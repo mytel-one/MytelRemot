@@ -1,0 +1,36 @@
+<svg class="mytel-elementor-logo-icon" viewBox="0 0 270 120" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hdrBlueClean" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#21a2ff"/>
+        <stop offset="1" stop-color="#005eea"/>
+      </linearGradient>
+
+      <linearGradient id="hdrOrangeClean" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffb13b"/>
+        <stop offset="1" stop-color="#ff7900"/>
+      </linearGradient>
+    </defs>
+
+    <!-- موج آبی سمت چپ -->
+    <g stroke-linecap="round" stroke-width="7" fill="none">
+      <path d="M13 59 V51 M27 69 V41 M41 78 V32 M55 89 V21 M69 74 V36 M83 63 V47" stroke="url(#hdrBlueClean)"/>
+    </g>
+
+    <!-- دایره اصلی -->
+    <circle cx="120" cy="58" r="42" fill="#061422" stroke="url(#hdrBlueClean)" stroke-width="7"/>
+
+    <!-- آیکن گوشی -->
+    <path
+      d="M6.62 10.79C8.06 13.62 10.38 15.93 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.69 6.45 9.06 7.57C9.17 7.92 9.09 8.31 8.81 8.59L6.62 10.79Z"
+      transform="translate(75 16) scale(3.55)"
+      fill="#ffffff"
+    />
+
+    <!-- نیم‌دایره نارنجی روی لبه دایره -->
+    <path d="M144 24 A42 42 0 0 1 144 92" stroke="url(#hdrOrangeClean)" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+    <!-- موج نارنجی بیرون دایره، نه داخل دایره -->
+    <g stroke-linecap="round" stroke-width="7" fill="none">
+      <path d="M178 63 V47 M192 74 V36 M206 89 V21 M220 78 V32 M234 69 V41 M248 59 V51" stroke="url(#hdrOrangeClean)"/>
+    </g>
+  </svg>
