@@ -1,0 +1,113 @@
+# MyTel Remote — requirement register (part B: interoperability, browser, organization, dashboard, commercial, API, infrastructure, admin, Docker)
+# Format: ID|method|platform|Title
+
+CMP-001|e2e|native|Official RustDesk to official RustDesk through the MyTel server
+CMP-002|e2e|native|Official RustDesk to MyTel Remote
+CMP-003|e2e|native|MyTel Remote to official RustDesk
+CMP-004|e2e|native|MyTel Remote to MyTel Remote
+CMP-005|e2e|web|Browser to official RustDesk
+CMP-006|e2e|web|Browser to MyTel Remote
+CMP-007|e2e|native|Interoperability tested on Windows, Linux, macOS, Android and iOS where supported
+CMP-008|e2e|native|Verified capabilities: ID/relay/API/key configuration, registration, discovery, direct and relay connections, authentication, encryption, reconnection, clipboard, file transfer, session permissions, address book
+CMP-009|e2e|native|At least the current compatible official release and another supported version tested
+CMP-010|review|native|Wire compatibility preserved; no unnecessary protocol-breaking modifications
+CMP-011|doc|web|Policy-bypass evaluation documented; no unenforced tenant, device or subscription restrictions advertised
+CMP-012|doc|docs|Compatibility matrix with actual versions, test environments, capabilities, limitations and evidence
+
+WEB-001|e2e|web|HTTPS, secure WebSockets, authentication and session authorization for browser sessions
+WEB-002|e2e|web|Actual remote screen rendering in the browser
+WEB-003|e2e|web|Keyboard input verified against a controlled test application on the remote endpoint
+WEB-004|e2e|web|Mouse input verified against a controlled test application on the remote endpoint
+WEB-005|e2e|web|Full-screen behavior and session controls
+WEB-006|e2e|web|Clipboard behavior
+WEB-007|e2e|web|Responsive viewport and session quality controls
+WEB-008|e2e|web|Connection statistics, reconnection and session termination
+WEB-009|e2e|web|Closing the browser or terminating the session releases resources
+WEB-010|e2e|web|Appropriate browser error handling
+WEB-011|e2e|web|Chrome, Edge, Firefox and Safari tested where environments are available
+WEB-012|auto|web|Browser sessions cannot bypass backend authorization
+
+ORG-001|e2e|web|Organizations
+ORG-002|e2e|web|Customers
+ORG-003|e2e|web|Departments
+ORG-004|e2e|web|Support teams
+ORG-005|e2e|web|Technicians
+ORG-006|e2e|web|Administrators and device owners
+ORG-007|e2e|web|Device groups
+ORG-008|e2e|web|User groups
+ORG-009|e2e|web|Shared address books
+ORG-010|e2e|web|Role-based access control (super administrator, administrator, organization administrator, support manager, technician, customer, read-only auditor)
+ORG-011|e2e|web|Granular permissions
+ORG-012|e2e|web|Device registration, approval and revocation
+ORG-013|e2e|web|Account suspension and device suspension
+ORG-014|e2e|web|Session history and audit records
+ORG-015|e2e|web|Support references, device notes and customer notes
+ORG-016|auto|server|Tenant isolation enforced at backend, database, API and protocol boundaries
+ORG-017|auto|server|Negative tests: cross-organization access, unauthorized device control, unauthorized session initiation, privilege escalation, unauthorized log access, ownership modification and exports are rejected
+
+DSH-001|e2e|web|Dashboard shows real collected data: devices, online/offline, sessions, organizations, users, technicians, relay status, throughput, CPU, RAM, disk, uptime, success and failure rates, session duration, recent events, security alerts
+DSH-002|review|web|No fabricated statistics; unavailable metrics are not shown as zero
+DSH-003|e2e|web|Date and organization filters, search, sorting, pagination and exports
+DSH-004|measure|server|Caching, aggregation and retention in place; no unnecessary heavy continuous queries
+
+COM-001|e2e|web|Customer support invitations
+COM-002|e2e|web|One-time support codes
+COM-003|e2e|web|Expiring support links
+COM-004|e2e|web|Technician assignments
+COM-005|e2e|web|Customer-approved access
+COM-006|e2e|web|Support ticket references
+COM-007|e2e|web|Session notes and customer history
+COM-008|e2e|web|Device labels and organization labels
+COM-009|e2e|web|Configurable webhooks
+COM-010|e2e|web|Customer-specific policies
+COM-011|e2e|web|Usage reporting
+COM-012|e2e|web|Subscription plans, device limits, technician limits and concurrent-session limits (implemented or a maintainable extension point)
+COM-013|review|all|No unauthorized billing, no invented pricing, no mandatory paid restrictions on independent self-hosted installations
+
+API-001|auto|server|Versioned documented API for organizations, users, technicians, devices, groups, sessions, audit, invitations, relay status, health, metrics and webhooks
+API-002|auto|server|Scoped credentials, token expiration and token revocation
+API-003|auto|server|Rate limiting
+API-004|auto|server|Pagination, consistent response structures, input validation and appropriate errors
+API-005|doc|server|API documentation and OpenAPI specification
+API-006|auto|server|API applies the same authorization as the web application and exposes no unnecessary sensitive information
+API-007|auto|server|API contract tests and authorization regression tests
+
+INF-001|manual|infra|Read-only preflight inspection of the deployment server completed
+INF-002|manual|infra|Infrastructure baseline captured before deployment (router, NAT, firewall, interfaces, routes, containers, ports, proxies, resources)
+INF-003|manual|server|Isolated directory and namespace, dedicated volumes, project networks, project container names and resource controls
+INF-004|manual|infra|Health of pre-existing services checked before and after deployment
+INF-005|manual|infra|DNS verified: A record, authoritative servers, TTL, no CDN or proxy interference
+INF-006|manual|infra|Read-only router discovery completed (interfaces, routes, firewall, NAT, existing forwards, VPN and voice policies)
+INF-007|manual|infra|NAT rules scoped to public address, WAN interface, protocol, port and destination, with unique comments; existing forwards untouched
+INF-008|scan|infra|No router SSH, Winbox, API, server SSH, database or internal service exposed publicly
+INF-009|e2e|infra|Internal access to the official hostname works from LAN clients, the server and workstations via the least disruptive method
+INF-010|manual|infra|Valid trusted TLS certificate with automated renewal, correct hostname and chain
+INF-011|review|server|Reverse proxy: hostname routing, HTTPS redirection, secure WebSocket forwarding, timeouts, forwarded headers, trusted proxies, secure cookies, upload limits, security headers, base URL
+INF-012|manual|infra|Private staging passed all pre-production gates before public exposure
+INF-013|manual|server|Secure administrator initialization completed before public exposure
+INF-014|manual|infra|Existing infrastructure remains healthy; no unresolved disruption
+INF-015|e2e|infra|Required TCP connectivity verified from LAN and WAN
+INF-016|e2e|infra|Required UDP functionality verified with protocol-level tests
+INF-017|e2e|infra|Actual WAN sessions verified (mandatory for public deployment)
+INF-018|e2e|server|Startup, readiness, dependencies, migrations, administrator access, device registration, session establishment and termination, persistence, server identity and recovery validated
+INF-019|doc|web|Website integration package prepared without modifying the live main website
+
+ADM-001|review|server|Strong unique administrator credential from a secure generator; no universal administrator password; secure initial setup
+ADM-002|e2e|web|MFA enabled where supported
+ADM-003|manual|infra|Private handover with actual values: URL, username, credential retrieval, MFA and reset instructions, ID/relay/API addresses, public key, version, directory, service status
+ADM-004|e2e|server|Self-hosting: unique per-installation keys, secrets and credentials; no hardcoded MyTel hostname or address in the universal distribution
+ADM-005|review|server|No mandatory telemetry; optional telemetry transparent and configurable
+ADM-006|e2e|server|Independent installation tested with a different hostname or isolated IP
+
+DOCK-001|build|server|Production Dockerfiles: multi-stage builds, version-pinned dependencies, maintained base images
+DOCK-002|scan|server|Non-root execution, minimal capabilities, no privileged containers, no Docker socket mounted
+DOCK-003|e2e|server|Health checks, readiness checks, restart policies and graceful shutdown
+DOCK-004|e2e|server|Dedicated persistent volumes, private container networks, resource controls, controlled migrations
+DOCK-005|build|server|linux/amd64 and linux/arm64 images where builds and compatibility tests permit
+DOCK-006|e2e|server|SQLite for lightweight installations and MariaDB/MySQL verified
+DOCK-007|scan|infra|Database ports not exposed publicly
+DOCK-008|e2e|server|Backup and restore tooling
+DOCK-009|scan|server|No secrets in image layers or metadata
+DOCK-010|e2e|server|Published image pullable and tested in a clean environment using public instructions; digests recorded
+DOCK-011|manual|server|Docker Hub image published with product documentation
+DOCK-012|build|server|Multi-architecture manifests where verified

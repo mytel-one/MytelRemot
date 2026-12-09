@@ -1,0 +1,3201 @@
+{
+ "product": "MyTel Remote",
+ "generated": "2026-12-09",
+ "requirements": [
+  {
+   "id": "ARC-001",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Upstream commit tracking: exact upstream versions, commits and dependency versions recorded",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-002",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Upstream synchronization documentation and patch inventory",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-003",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Architecture decision records maintained",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-004",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Dependency compatibility information, upgrade and security-update procedures",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-005",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Architecture diagrams: components, auth, enrollment, direct, relay, browser, DB and network boundaries, containers, admin access, backup, update flows",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-006",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Architecture limitations documented honestly",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-007",
+   "category": "ARC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Central defect register with severity, root cause, fix, regression test and verification evidence",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ARC-008",
+   "category": "ARC",
+   "method": "review",
+   "platform": "all",
+   "title": "Zero open P0/P1 and zero release-blocking P2 defects at stable publication",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-001",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "web",
+   "title": "Actual mytel.one design language analysed on desktop and mobile (logo, colors, typography, navigation, buttons, icons, contact info)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-002",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "all",
+   "title": "Verified MyTel assets used; no invented contact details, slogans or corporate information",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-003",
+   "category": "BRD",
+   "method": "doc",
+   "platform": "web",
+   "title": "Five design directions created and scored with documented weights; strengths and weaknesses recorded",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-004",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "web",
+   "title": "Selected direction fully implemented; independent design critique and iterative refinement performed",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-005",
+   "category": "BRD",
+   "method": "auto",
+   "platform": "web",
+   "title": "Design system: primary, secondary and semantic colors; light, dark and system themes",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-006",
+   "category": "BRD",
+   "method": "doc",
+   "platform": "web",
+   "title": "Design system: typography scale, redistributable Persian and English fonts, spacing, radii, elevation, shadows, grid, breakpoints",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-007",
+   "category": "BRD",
+   "method": "auto",
+   "platform": "web",
+   "title": "Design system: focus, hover, active, disabled, error, success and loading states",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-008",
+   "category": "BRD",
+   "method": "auto",
+   "platform": "web",
+   "title": "Reusable components: buttons, inputs, selectors, tables, navigation, tabs, menus, dialogs, tooltips, notifications, search, pagination, status indicators, device and session cards, charts, empty states, skeletons",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-009",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "all",
+   "title": "Design tokens consistent between web and native applications where practical",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-010",
+   "category": "BRD",
+   "method": "doc",
+   "platform": "web",
+   "title": "Design system documented for future maintainers",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-011",
+   "category": "BRD",
+   "method": "auto",
+   "platform": "web",
+   "title": "WCAG 2.2 AA met on supported web interfaces",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-012",
+   "category": "BRD",
+   "method": "e2e",
+   "platform": "web",
+   "title": "No fake buttons, no hardcoded production statistics, no dead navigation, no placeholder pages presented as complete",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-013",
+   "category": "BRD",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Search, filters, sorting, pagination, onboarding, actionable errors and clear confirmations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-014",
+   "category": "BRD",
+   "method": "visual",
+   "platform": "web",
+   "title": "Responsive layouts verified at 1920x1080, 1440x900, 1366x768, 1280x720, tablet and mobile",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-015",
+   "category": "BRD",
+   "method": "visual",
+   "platform": "web",
+   "title": "Light mode and dark mode verified visually",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-016",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "web",
+   "title": "Real screenshots captured from the actual product for documentation; no fabricated screenshots",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-017",
+   "category": "BRD",
+   "method": "auto",
+   "platform": "web",
+   "title": "Automated screenshot regression testing in place",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-018",
+   "category": "BRD",
+   "method": "manual",
+   "platform": "native",
+   "title": "Native application carries a full MyTel identity, not a RustDesk icon swap",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BRD-019",
+   "category": "BRD",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Mandatory upstream attribution preserved",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-001",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Public product welcome page redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-002",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Login redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-003",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Initial setup redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-004",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Registration (where enabled) redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-005",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Password recovery redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-006",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "MFA enrollment redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-007",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Main dashboard redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-008",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device inventory redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-009",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device details redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-010",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device groups redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-011",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Organizations redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-012",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Customers redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-013",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Technicians redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-014",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "User management redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-015",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Permission management redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-016",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Address books redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-017",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Active sessions redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-018",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Session history redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-019",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Remote session interface redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-020",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Support invitations redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-021",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Notifications redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-022",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Audit logs redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-023",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Relay monitoring redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-024",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "System health redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-025",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Server configuration redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-026",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Security settings redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-027",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Personal preferences redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-028",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Language settings redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-029",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Download center redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-030",
+   "category": "UI",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Help center redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-031",
+   "category": "UI",
+   "method": "visual",
+   "platform": "web",
+   "title": "Error pages redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UI-032",
+   "category": "UI",
+   "method": "visual",
+   "platform": "web",
+   "title": "Empty states redesigned and functional",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-001",
+   "category": "NTV",
+   "method": "manual",
+   "platform": "native",
+   "title": "Native identity: application name, package metadata, icons, installer graphics and splash screen",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-002",
+   "category": "NTV",
+   "method": "manual",
+   "platform": "native",
+   "title": "Native interface customized: main and connection windows, ID and password display, request dialogs, session toolbar, quality UI, settings, security, server config, address book, about, help links, tray, shortcuts, notifications, update and uninstall",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-003",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Official MyTel Edition preconfigured for the MyTel service with the verified public server key",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-004",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Universal Self-Hosted Edition allows custom ID server, relay server, API endpoint and public key",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-005",
+   "category": "NTV",
+   "method": "scan",
+   "platform": "native",
+   "title": "No private server keys, passwords or tokens embedded in any client",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-006",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Universal edition works without connectivity to MyTel infrastructure",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-007",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Distinct package identity; no collision with an installed official RustDesk application",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-008",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Remote desktop functionality and platform permission behavior preserved",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-009",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Windows x64 installer: metadata, branded icons, shortcuts, clean uninstall, verified startup",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-010",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Windows x64 portable executable verified",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-011",
+   "category": "NTV",
+   "method": "build",
+   "platform": "native",
+   "title": "Windows MSI and ARM64 artifacts where supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-012",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Linux DEB, RPM and AppImage packages (amd64; arm64 where supported)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-013",
+   "category": "NTV",
+   "method": "build",
+   "platform": "native",
+   "title": "macOS packages for Intel and Apple Silicon, or documented blocker",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-014",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Android APK (and AAB where appropriate)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-015",
+   "category": "NTV",
+   "method": "doc",
+   "platform": "native",
+   "title": "iOS build artifacts, signing documentation and deployment instructions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-016",
+   "category": "NTV",
+   "method": "doc",
+   "platform": "native",
+   "title": "Signing status labeled accurately; no false Authenticode, notarization or store-approval claims",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "NTV-017",
+   "category": "NTV",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Every published package verified to start (none described as verified if untested)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-001",
+   "category": "LOC",
+   "method": "manual",
+   "platform": "web",
+   "title": "Complete, natural Persian translations reviewed for professional wording",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-002",
+   "category": "LOC",
+   "method": "auto",
+   "platform": "web",
+   "title": "Complete English translations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-003",
+   "category": "LOC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "RTL and LTR layouts",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-004",
+   "category": "LOC",
+   "method": "visual",
+   "platform": "web",
+   "title": "Persian and English typography correct",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-005",
+   "category": "LOC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Mixed-language behavior: IP addresses, device IDs, password fields and URLs",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-006",
+   "category": "LOC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Correct date and time formatting per locale",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-007",
+   "category": "LOC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Persistent language selection",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-008",
+   "category": "LOC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Localized error messages, notifications and email templates",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-009",
+   "category": "LOC",
+   "method": "doc",
+   "platform": "docs",
+   "title": "Localized installation instructions and user guides (Persian and English)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-010",
+   "category": "LOC",
+   "method": "auto",
+   "platform": "web",
+   "title": "Translation completeness checks in CI",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-011",
+   "category": "LOC",
+   "method": "auto",
+   "platform": "web",
+   "title": "RTL and LTR visual regression tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LOC-012",
+   "category": "LOC",
+   "method": "visual",
+   "platform": "web",
+   "title": "No supported screen with missing translations, overlapping text, incorrect alignment or unreadable mixed-language content",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-001",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Remote screen viewing",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-002",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Remote mouse control",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-003",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Remote keyboard control",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-004",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Attended remote support",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-005",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Unattended access requires legitimate enrollment and authorization",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-006",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Device identification and registration",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-007",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Temporary passwords",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-008",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Secure permanent passwords",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-009",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Direct peer-to-peer connections",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-010",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Relay-based connections",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-011",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Automatic connection fallback and reconnection",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-012",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Image quality adjustment and adaptive bandwidth",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-013",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Multiple monitors and full-screen mode",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-014",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Clipboard synchronization",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-015",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "File transfer",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-016",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Remote audio where supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-017",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Session chat where supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-018",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Device online status, session statistics and connection quality",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-019",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Session termination",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-020",
+   "category": "RDP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Permission-controlled operations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-021",
+   "category": "RDP",
+   "method": "review",
+   "platform": "native",
+   "title": "No hidden access, consent bypass, covert monitoring, unauthorized persistence or concealed sessions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "RDP-022",
+   "category": "RDP",
+   "method": "doc",
+   "platform": "native",
+   "title": "Platform-specific limitations documented accurately",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-001",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Official RustDesk to official RustDesk through the MyTel server",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-002",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Official RustDesk to MyTel Remote",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-003",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "MyTel Remote to official RustDesk",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-004",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "MyTel Remote to MyTel Remote",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-005",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Browser to official RustDesk",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-006",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Browser to MyTel Remote",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-007",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Interoperability tested on Windows, Linux, macOS, Android and iOS where supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-008",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Verified capabilities: ID/relay/API/key configuration, registration, discovery, direct and relay connections, authentication, encryption, reconnection, clipboard, file transfer, session permissions, address book",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-009",
+   "category": "CMP",
+   "method": "e2e",
+   "platform": "native",
+   "title": "At least the current compatible official release and another supported version tested",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-010",
+   "category": "CMP",
+   "method": "review",
+   "platform": "native",
+   "title": "Wire compatibility preserved; no unnecessary protocol-breaking modifications",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-011",
+   "category": "CMP",
+   "method": "doc",
+   "platform": "web",
+   "title": "Policy-bypass evaluation documented; no unenforced tenant, device or subscription restrictions advertised",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CMP-012",
+   "category": "CMP",
+   "method": "doc",
+   "platform": "docs",
+   "title": "Compatibility matrix with actual versions, test environments, capabilities, limitations and evidence",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-001",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "HTTPS, secure WebSockets, authentication and session authorization for browser sessions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-002",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Actual remote screen rendering in the browser",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-003",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Keyboard input verified against a controlled test application on the remote endpoint",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-004",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Mouse input verified against a controlled test application on the remote endpoint",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-005",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Full-screen behavior and session controls",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-006",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Clipboard behavior",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-007",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Responsive viewport and session quality controls",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-008",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Connection statistics, reconnection and session termination",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-009",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Closing the browser or terminating the session releases resources",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-010",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Appropriate browser error handling",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-011",
+   "category": "WEB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Chrome, Edge, Firefox and Safari tested where environments are available",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "WEB-012",
+   "category": "WEB",
+   "method": "auto",
+   "platform": "web",
+   "title": "Browser sessions cannot bypass backend authorization",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-001",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Organizations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-002",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Customers",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-003",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Departments",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-004",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Support teams",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-005",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Technicians",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-006",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Administrators and device owners",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-007",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device groups",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-008",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "User groups",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-009",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Shared address books",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-010",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Role-based access control (super administrator, administrator, organization administrator, support manager, technician, customer, read-only auditor)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-011",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Granular permissions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-012",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device registration, approval and revocation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-013",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Account suspension and device suspension",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-014",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Session history and audit records",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-015",
+   "category": "ORG",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Support references, device notes and customer notes",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-016",
+   "category": "ORG",
+   "method": "auto",
+   "platform": "server",
+   "title": "Tenant isolation enforced at backend, database, API and protocol boundaries",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ORG-017",
+   "category": "ORG",
+   "method": "auto",
+   "platform": "server",
+   "title": "Negative tests: cross-organization access, unauthorized device control, unauthorized session initiation, privilege escalation, unauthorized log access, ownership modification and exports are rejected",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DSH-001",
+   "category": "DSH",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Dashboard shows real collected data: devices, online/offline, sessions, organizations, users, technicians, relay status, throughput, CPU, RAM, disk, uptime, success and failure rates, session duration, recent events, security alerts",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DSH-002",
+   "category": "DSH",
+   "method": "review",
+   "platform": "web",
+   "title": "No fabricated statistics; unavailable metrics are not shown as zero",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DSH-003",
+   "category": "DSH",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Date and organization filters, search, sorting, pagination and exports",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DSH-004",
+   "category": "DSH",
+   "method": "measure",
+   "platform": "server",
+   "title": "Caching, aggregation and retention in place; no unnecessary heavy continuous queries",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-001",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Customer support invitations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-002",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "One-time support codes",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-003",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Expiring support links",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-004",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Technician assignments",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-005",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Customer-approved access",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-006",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Support ticket references",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-007",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Session notes and customer history",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-008",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Device labels and organization labels",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-009",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Configurable webhooks",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-010",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Customer-specific policies",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-011",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Usage reporting",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-012",
+   "category": "COM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Subscription plans, device limits, technician limits and concurrent-session limits (implemented or a maintainable extension point)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "COM-013",
+   "category": "COM",
+   "method": "review",
+   "platform": "all",
+   "title": "No unauthorized billing, no invented pricing, no mandatory paid restrictions on independent self-hosted installations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-001",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "Versioned documented API for organizations, users, technicians, devices, groups, sessions, audit, invitations, relay status, health, metrics and webhooks",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-002",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "Scoped credentials, token expiration and token revocation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-003",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "Rate limiting",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-004",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "Pagination, consistent response structures, input validation and appropriate errors",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-005",
+   "category": "API",
+   "method": "doc",
+   "platform": "server",
+   "title": "API documentation and OpenAPI specification",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-006",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "API applies the same authorization as the web application and exposes no unnecessary sensitive information",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "API-007",
+   "category": "API",
+   "method": "auto",
+   "platform": "server",
+   "title": "API contract tests and authorization regression tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-001",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Read-only preflight inspection of the deployment server completed",
+   "status": "PASS",
+   "evidence": [
+    "Read-only preflight of the designated deployment host completed 2026-12-09",
+    "evidence kept in the private deployment record (owner-auditable, not published)"
+   ]
+  },
+  {
+   "id": "INF-002",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Infrastructure baseline captured before deployment (router, NAT, firewall, interfaces, routes, containers, ports, proxies, resources)",
+   "status": "PASS",
+   "evidence": [
+    "Infrastructure baseline (router export, NAT, firewall, addresses, routes, listening ports, resources) captured 2026-12-09 before any change",
+    "private deployment record"
+   ]
+  },
+  {
+   "id": "INF-003",
+   "category": "INF",
+   "method": "manual",
+   "platform": "server",
+   "title": "Isolated directory and namespace, dedicated volumes, project networks, project container names and resource controls",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-004",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Health of pre-existing services checked before and after deployment",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-005",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "DNS verified: A record, authoritative servers, TTL, no CDN or proxy interference",
+   "status": "PASS",
+   "evidence": [
+    "Public DNS check 2026-12-09: service hostname resolves to the approved public address with no CDN or proxy in front of it"
+   ]
+  },
+  {
+   "id": "INF-006",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Read-only router discovery completed (interfaces, routes, firewall, NAT, existing forwards, VPN and voice policies)",
+   "status": "PASS",
+   "evidence": [
+    "Read-only router discovery completed 2026-12-09",
+    "private deployment record"
+   ]
+  },
+  {
+   "id": "INF-007",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "NAT rules scoped to public address, WAN interface, protocol, port and destination, with unique comments; existing forwards untouched",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-008",
+   "category": "INF",
+   "method": "scan",
+   "platform": "infra",
+   "title": "No router SSH, Winbox, API, server SSH, database or internal service exposed publicly",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-009",
+   "category": "INF",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Internal access to the official hostname works from LAN clients, the server and workstations via the least disruptive method",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-010",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Valid trusted TLS certificate with automated renewal, correct hostname and chain",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-011",
+   "category": "INF",
+   "method": "review",
+   "platform": "server",
+   "title": "Reverse proxy: hostname routing, HTTPS redirection, secure WebSocket forwarding, timeouts, forwarded headers, trusted proxies, secure cookies, upload limits, security headers, base URL",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-012",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Private staging passed all pre-production gates before public exposure",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-013",
+   "category": "INF",
+   "method": "manual",
+   "platform": "server",
+   "title": "Secure administrator initialization completed before public exposure",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-014",
+   "category": "INF",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Existing infrastructure remains healthy; no unresolved disruption",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-015",
+   "category": "INF",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Required TCP connectivity verified from LAN and WAN",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-016",
+   "category": "INF",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Required UDP functionality verified with protocol-level tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-017",
+   "category": "INF",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Actual WAN sessions verified (mandatory for public deployment)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-018",
+   "category": "INF",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Startup, readiness, dependencies, migrations, administrator access, device registration, session establishment and termination, persistence, server identity and recovery validated",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INF-019",
+   "category": "INF",
+   "method": "doc",
+   "platform": "web",
+   "title": "Website integration package prepared without modifying the live main website",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-001",
+   "category": "ADM",
+   "method": "review",
+   "platform": "server",
+   "title": "Strong unique administrator credential from a secure generator; no universal administrator password; secure initial setup",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-002",
+   "category": "ADM",
+   "method": "e2e",
+   "platform": "web",
+   "title": "MFA enabled where supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-003",
+   "category": "ADM",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Private handover with actual values: URL, username, credential retrieval, MFA and reset instructions, ID/relay/API addresses, public key, version, directory, service status",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-004",
+   "category": "ADM",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Self-hosting: unique per-installation keys, secrets and credentials; no hardcoded MyTel hostname or address in the universal distribution",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-005",
+   "category": "ADM",
+   "method": "review",
+   "platform": "server",
+   "title": "No mandatory telemetry; optional telemetry transparent and configurable",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ADM-006",
+   "category": "ADM",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Independent installation tested with a different hostname or isolated IP",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-001",
+   "category": "DOCK",
+   "method": "build",
+   "platform": "server",
+   "title": "Production Dockerfiles: multi-stage builds, version-pinned dependencies, maintained base images",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-002",
+   "category": "DOCK",
+   "method": "scan",
+   "platform": "server",
+   "title": "Non-root execution, minimal capabilities, no privileged containers, no Docker socket mounted",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-003",
+   "category": "DOCK",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Health checks, readiness checks, restart policies and graceful shutdown",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-004",
+   "category": "DOCK",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Dedicated persistent volumes, private container networks, resource controls, controlled migrations",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-005",
+   "category": "DOCK",
+   "method": "build",
+   "platform": "server",
+   "title": "linux/amd64 and linux/arm64 images where builds and compatibility tests permit",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-006",
+   "category": "DOCK",
+   "method": "e2e",
+   "platform": "server",
+   "title": "SQLite for lightweight installations and MariaDB/MySQL verified",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-007",
+   "category": "DOCK",
+   "method": "scan",
+   "platform": "infra",
+   "title": "Database ports not exposed publicly",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-008",
+   "category": "DOCK",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Backup and restore tooling",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-009",
+   "category": "DOCK",
+   "method": "scan",
+   "platform": "server",
+   "title": "No secrets in image layers or metadata",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOCK-010",
+   "category": "DOCK",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Published image pullable and tested in a clean environment using public instructions; digests recorded",
+   "status": "BLOCKED",
+   "evidence": [
+    "Depends on DOCK-011"
+   ]
+  },
+  {
+   "id": "DOCK-011",
+   "category": "DOCK",
+   "method": "manual",
+   "platform": "server",
+   "title": "Docker Hub image published with product documentation",
+   "status": "BLOCKED",
+   "evidence": [
+    "No Docker Hub credential is available in any approved secure store",
+    "publication resumes when the owner supplies it"
+   ]
+  },
+  {
+   "id": "DOCK-012",
+   "category": "DOCK",
+   "method": "build",
+   "platform": "server",
+   "title": "Multi-architecture manifests where verified",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-001",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Method A: automated quick installer published through GitHub releases with checksum verification",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-002",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Method B: Docker Compose configuration and minimal environment template",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-003",
+   "category": "INS",
+   "method": "doc",
+   "platform": "server",
+   "title": "Method C: advanced enterprise configurations (existing proxy, external database, custom domains, certificates, private networks, separate relay, backup, monitoring)",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-004",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Standard installation requires no source compilation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-005",
+   "category": "INS",
+   "method": "auto",
+   "platform": "server",
+   "title": "Installer modes: interactive, non-interactive, fresh install, existing-install detection, architecture and distribution detection, Docker detection",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-006",
+   "category": "INS",
+   "method": "auto",
+   "platform": "server",
+   "title": "Installer validation: dependencies, disk capacity, memory, port conflicts",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-007",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Installer configuration: domain, IP-based, private network, HTTPS, existing reverse proxy, database selection, server key generation, administrator creation, persistent storage",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-008",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Verified Ubuntu and Debian versions supported",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-009",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Installer idempotent, version-aware, secure, non-destructive and safe to rerun; no silent key regeneration; user data preserved",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-010",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Dry-run or preflight; clear error messages and exit codes; no unrelated firewall or package changes",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-011",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Installation validation and error recovery",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-012",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Clean-install matrix: Ubuntu, Debian, Docker present and absent, existing proxy, occupied port, low memory, custom domain, IP-based, private LAN, public VPS, amd64, arm64, rerun, interrupted install, previous-version upgrade, data-preserving uninstall",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "INS-013",
+   "category": "INS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Published deployment artifacts reproduce the installation; actual installation duration measured",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-001",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote status, start, stop, restart, logs and health",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-002",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote doctor detects unhealthy containers, missing services, invalid configuration, database, DNS, TLS, port conflicts, resources, server keys, storage and network problems",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-003",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote version and update",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-004",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote backup",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-005",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote restore",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-006",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote rollback",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-007",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote config",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-008",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote reset-password",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-009",
+   "category": "MGT",
+   "method": "e2e",
+   "platform": "server",
+   "title": "mytel-remote uninstall preserves data by default; permanent deletion needs explicit confirmation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "MGT-010",
+   "category": "MGT",
+   "method": "review",
+   "platform": "server",
+   "title": "Management utility targets only the MyTel Remote deployment and never stops or removes unrelated containers",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPD-001",
+   "category": "UPD",
+   "method": "auto",
+   "platform": "native",
+   "title": "Update version checks use trusted update sources",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPD-002",
+   "category": "UPD",
+   "method": "auto",
+   "platform": "native",
+   "title": "Artifact integrity, release metadata and package verification",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPD-003",
+   "category": "UPD",
+   "method": "e2e",
+   "platform": "native",
+   "title": "User-visible update notifications and failed-update recovery",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPD-004",
+   "category": "UPD",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Configuration and server configuration preserved across updates; self-hosted configurations not broken",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPD-005",
+   "category": "UPD",
+   "method": "review",
+   "platform": "native",
+   "title": "Separate stable and prerelease channels; no unauthenticated update packages executed",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-001",
+   "category": "DLC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Download center with actual verified download links for supported platforms",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-002",
+   "category": "DLC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Operating-system requirements, architecture, edition, file size and version listed for every download",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-003",
+   "category": "DLC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Release notes and SHA-256 checksums; signing status shown accurately",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-004",
+   "category": "DLC",
+   "method": "doc",
+   "platform": "web",
+   "title": "Installation instructions and server configuration instructions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-005",
+   "category": "DLC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Guidance for official RustDesk users with clear copyable ID server, relay server, API server and public key values",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DLC-006",
+   "category": "DLC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Configuration import or QR workflows where technically supported and verified; no private keys in exports",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-001",
+   "category": "SEC",
+   "method": "doc",
+   "platform": "server",
+   "title": "Structured threat model covering native clients, browser client, admin panel, API, ID server, relay server, database, reverse proxy, containers, update mechanism, CI/CD and public deployment",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-002",
+   "category": "SEC",
+   "method": "auto",
+   "platform": "server",
+   "title": "Password hashing, MFA, session security and expiration, account recovery, brute-force protection and rate limiting verified",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-003",
+   "category": "SEC",
+   "method": "auto",
+   "platform": "server",
+   "title": "CSRF, XSS, SQL injection, SSRF and path traversal tested",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-004",
+   "category": "SEC",
+   "method": "auto",
+   "platform": "server",
+   "title": "Access control, tenant isolation, enrollment security, token revocation, secure file handling and secure WebSockets verified",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-005",
+   "category": "SEC",
+   "method": "review",
+   "platform": "server",
+   "title": "Server key protection; upstream encryption properties preserved; no unverified encryption claims",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-006",
+   "category": "SEC",
+   "method": "auto",
+   "platform": "server",
+   "title": "Static analysis, dependency scanning, container scanning, secret scanning and controlled dynamic testing performed",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-007",
+   "category": "SEC",
+   "method": "scan",
+   "platform": "all",
+   "title": "Zero unresolved known critical vulnerabilities and zero unresolved high-severity vulnerabilities affecting the release",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-008",
+   "category": "SEC",
+   "method": "scan",
+   "platform": "all",
+   "title": "No exposed credentials in history, artifacts, logs or documentation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-009",
+   "category": "SEC",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Explicit session authorization and transparent connection status; configurable access permissions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SEC-010",
+   "category": "SEC",
+   "method": "review",
+   "platform": "server",
+   "title": "No logging of passwords, clipboard or file contents; retention controls; no hidden session recording; minimal data collection",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-001",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "Baseline measurements: idle CPU and memory, startup time, image size, dashboard and API response, database, registration throughput, connection latency, relay throughput, session resources",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-002",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "No material unexplained performance regression against upstream under identical conditions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-003",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "Resource cleanup after sessions; no unbounded caches or inefficient polling",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-004",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "infra",
+   "title": "Isolated network impairment matrix: added latency 0/50/150/300 ms, packet loss 0/1/3/5 percent, low/medium/high bandwidth",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-005",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "Staged device registration load: 100, 500, 1000 and 5000 devices where resources permit",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-006",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "Concurrent sessions 1, 5, 10, 25, 50 and 100 where resources permit; simulated load distinguished from real graphical sessions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-007",
+   "category": "PRF",
+   "method": "measure",
+   "platform": "server",
+   "title": "Soak tests 1 h, 6 h, 24 h and 72 h where justified; pre/post resource comparison; no persistent abnormal memory growth",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PRF-008",
+   "category": "PRF",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Multiple relay servers and configurable relay endpoints validated; single-server installation stays simple",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-001",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Unit tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-002",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Integration tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-003",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "API contract tests and database migration tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-004",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Authentication, authorization and tenant isolation tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-005",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Browser workflow tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-006",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Native client build and functionality tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-007",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Protocol interoperability, device registration, session establishment and termination tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-008",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Localization, RTL, accessibility and visual regression tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-009",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-010",
+   "category": "TST",
+   "method": "auto",
+   "platform": "repo",
+   "title": "Security and performance regression tests; failure recovery; expected failure behavior",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "TST-011",
+   "category": "TST",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Test reports with executed, passed, failed and skipped counts, environments, versions and artifact ids; no deleted failing tests; skipped never counted as passed",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-A",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Scenario A: new server administrator installs from a clean Linux system using only public documentation and completes a remote session",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-B",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Scenario B: Windows customer downloads, verifies, installs, switches Persian and English, configures the server, gets a device ID, approves a session, uses input, clipboard and file transfer, disconnects and uninstalls cleanly",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-C",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Scenario C: existing RustDesk user configures the MyTel server, registers and tests direct and forced relay connectivity",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-D",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Scenario D: browser technician logs in, finds a device, starts a session, views and controls the screen, disconnects and reviews history",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-E",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Scenario E: enterprise customer creates organizations and technicians, assigns devices, configures permissions, verifies allowed and rejected access, isolation and audit records",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-F",
+   "category": "ACC",
+   "method": "visual",
+   "platform": "web",
+   "title": "Scenario F: Persian user completes full workflows with correct translation, typography, RTL alignment, readability and responsive behavior",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-G",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Scenario G: independent self-hoster installs on a different server and hostname, independent from the official service",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-H",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Scenario H: backup, restore, upgrade, rollback, credential reset, service restart, persistent configuration and preserved server identity",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "ACC-I",
+   "category": "ACC",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Scenario I: invalid configuration, unavailable relay, unavailable database, interrupted installation, network interruption, expired session and full disk produce useful errors and safe recovery",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-001",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Production DNS resolves correctly",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-002",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Public IP matches the approved deployment",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-003",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "HTTPS works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-004",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "TLS hostname matches",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-005",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Certificate chain is valid",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-006",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Login page loads",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-007",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Authentication succeeds",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-008",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Unauthorized access is rejected",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-009",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Dashboard displays actual information",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-010",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "ID service works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-011",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Relay service works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-012",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Required TCP traffic works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-013",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Required UDP functionality works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-014",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Official RustDesk registers",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-015",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "MyTel Remote client registers",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-016",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Direct session succeeds where network conditions permit",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-017",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Forced relay session succeeds",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-018",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Browser session succeeds",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-019",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Remote keyboard control works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-020",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Remote mouse control works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-021",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Supported file transfer works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-022",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Supported clipboard works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-023",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "native",
+   "title": "Session termination works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-024",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "web",
+   "title": "Session records are correct",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-025",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "LAN access works",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-026",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "WAN access works from an external endpoint",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-027",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "infra",
+   "title": "Existing infrastructure remains healthy",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "PUB-028",
+   "category": "PUB",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Published deployment artifacts reproduce the installation",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "VIS-001",
+   "category": "VIS",
+   "method": "visual",
+   "platform": "web",
+   "title": "Visual quality review: typography, alignment, hierarchy, contrast, icon and component consistency, brand consistency, truncation, keyboard navigation, zoom, display scaling, long names, large tables, loading and error states",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BKP-001",
+   "category": "BKP",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Backups cover database, configuration, server keys, device, user and organization records and required volumes; protected by permissions or encryption",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BKP-002",
+   "category": "BKP",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Manual and scheduled backups, retention policies and backup verification",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BKP-003",
+   "category": "BKP",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Restore commands, disaster-recovery instructions, upgrade and failed-migration recovery",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "BKP-004",
+   "category": "BKP",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Complete restoration into an isolated environment verified: administrators, devices, organizations, identity, keys and functionality",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPG-001",
+   "category": "UPG",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Pre-upgrade validation: disk space, configuration, compatibility, backup, recorded version and image digests, rollback instructions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPG-002",
+   "category": "UPG",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Upgrade uses version-pinned images, validated migrations, monitored readiness and preserves configuration and server identity",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "UPG-003",
+   "category": "UPG",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Post-upgrade verification of authentication, registration, sessions, persistence and data; tested recovery path; previous artifacts retained; upgrade paths documented",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-001",
+   "category": "OBS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Structured logs, log rotation and retention",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-002",
+   "category": "OBS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Health, readiness and liveness endpoints",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-003",
+   "category": "OBS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Resource metrics, relay health, connection statistics, database health and error reporting",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-004",
+   "category": "OBS",
+   "method": "e2e",
+   "platform": "server",
+   "title": "Optional Prometheus and Grafana integration",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-005",
+   "category": "OBS",
+   "method": "doc",
+   "platform": "server",
+   "title": "Administrator troubleshooting procedures for incorrect DNS, invalid TLS, failed installation, occupied ports, registration failures, relay failures, browser failures, incorrect keys, database failures, storage shortages and upgrade failures",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "OBS-006",
+   "category": "OBS",
+   "method": "scan",
+   "platform": "server",
+   "title": "No internal diagnostic information exposed publicly; diagnostic exports sanitize credentials and private data",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOC-001",
+   "category": "DOC",
+   "method": "doc",
+   "platform": "docs",
+   "title": "README in English and Persian: logo, introduction, website, service URL, real screenshots, verified features, platforms, compatibility matrix, verified badges, Docker links, quick start, Compose, client downloads, RustDesk interoperability, self-hosting, ports, HTTPS, MikroTik guidance, backup, upgrade, troubleshooting, security, license, attribution",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOC-002",
+   "category": "DOC",
+   "method": "doc",
+   "platform": "docs",
+   "title": "Full documentation set: architecture, installation, quick start, user guide, admin guide, configuration, networking, MikroTik, security, privacy, backup and restore, upgrade and rollback, troubleshooting, compatibility matrix, API, development, upstream sync, design system, performance report, test report, known limitations, release checklist",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOC-003",
+   "category": "DOC",
+   "method": "doc",
+   "platform": "docs",
+   "title": "Every documented command matches the released software; documentation links tested",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOC-004",
+   "category": "DOC",
+   "method": "doc",
+   "platform": "docs",
+   "title": "No fabricated badges or nonexistent download links; no private deployment details",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "DOC-005",
+   "category": "DOC",
+   "method": "doc",
+   "platform": "web",
+   "title": "Website integration pages (landing, features, download, self-hosting, installation, compatibility, FAQ, security, support, documentation links) in Persian and English with responsive design, metadata, canonical URLs and structured data",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "LIC-001",
+   "category": "LIC",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Complete license inventory; AGPL-3.0 obligations met (copyright notices, license texts, attribution, modification notices, corresponding source, build information); fonts, icons and graphics redistributable; LICENSE and THIRD_PARTY_NOTICES published",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-001",
+   "category": "CI",
+   "method": "auto",
+   "platform": "repo",
+   "title": "CI: formatting, linting and static analysis",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-002",
+   "category": "CI",
+   "method": "auto",
+   "platform": "repo",
+   "title": "CI: unit, integration, browser and compatibility tests",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-003",
+   "category": "CI",
+   "method": "auto",
+   "platform": "repo",
+   "title": "CI: dependency, secret and container scanning",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-004",
+   "category": "CI",
+   "method": "build",
+   "platform": "repo",
+   "title": "CI: Docker multi-architecture builds, native application builds and artifact packaging",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-005",
+   "category": "CI",
+   "method": "build",
+   "platform": "repo",
+   "title": "CI: checksums, SBOM generation and build provenance",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-006",
+   "category": "CI",
+   "method": "build",
+   "platform": "repo",
+   "title": "CI: release publication and Docker Hub publication",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-007",
+   "category": "CI",
+   "method": "review",
+   "platform": "repo",
+   "title": "CI: least-privilege permissions, protected release credentials, isolated pull requests, pinned third-party actions",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "CI-008",
+   "category": "CI",
+   "method": "review",
+   "platform": "repo",
+   "title": "CI: protected stable release path; failing mandatory tests block release; no automatic production deployment; separate development, prerelease and production workflows",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-001",
+   "category": "SCL",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Release artifacts carry version identifiers, source commit identifiers and dependency inventories",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-002",
+   "category": "SCL",
+   "method": "e2e",
+   "platform": "repo",
+   "title": "SHA-256 checksums published for release artifacts",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-003",
+   "category": "SCL",
+   "method": "doc",
+   "platform": "repo",
+   "title": "SBOMs generated for releases",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-004",
+   "category": "SCL",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Container digests recorded; build provenance; signing and attestation claims accurate",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-005",
+   "category": "SCL",
+   "method": "e2e",
+   "platform": "repo",
+   "title": "Released artifacts verified after publication",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "SCL-006",
+   "category": "SCL",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Every published artifact traceable to its source and build configuration",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-001",
+   "category": "GOV",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Engineering records maintained: project status, task register, defect register, dependency graph, architecture decisions, design review, test matrix, test report, security audit, performance report, compatibility matrix, change management, release checklist, known limitations, upstream sync, lessons learned",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-002",
+   "category": "GOV",
+   "method": "review",
+   "platform": "all",
+   "title": "Six structured review cycles completed with defects fixed, regression coverage added and tests rerun",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-003",
+   "category": "GOV",
+   "method": "review",
+   "platform": "repo",
+   "title": "Release progression discipline: alpha, beta, release candidate, stable; latest published only after stable qualification; no replaced versioned artifacts",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-004",
+   "category": "GOV",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Acceptance matrix available in machine-readable and human-readable form with evidence per requirement",
+   "status": "PASS",
+   "evidence": [
+    "docs/acceptance/requirements-*.txt + status.txt rendered by scripts/acceptance_report.py into docs/ACCEPTANCE_MATRIX.md and docs/acceptance/matrix.json"
+   ]
+  },
+  {
+   "id": "GOV-005",
+   "category": "GOV",
+   "method": "review",
+   "platform": "all",
+   "title": "Quality targets met: zero release-blocking P0/P1/P2, mandatory automated and end-to-end tests passing, no data-loss defects, no credential leakage, no unrelated infrastructure disruption",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-006",
+   "category": "GOV",
+   "method": "manual",
+   "platform": "infra",
+   "title": "Final private operational handover delivered with actual verified values",
+   "status": "NOT_RUN",
+   "evidence": []
+  },
+  {
+   "id": "GOV-007",
+   "category": "GOV",
+   "method": "doc",
+   "platform": "repo",
+   "title": "Final release report with direct links to published artifacts and actual test counts",
+   "status": "NOT_RUN",
+   "evidence": []
+  }
+ ]
+}

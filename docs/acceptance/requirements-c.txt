@@ -1,0 +1,161 @@
+# MyTel Remote — requirement register (part C: installer, management CLI, updates, download center, security, performance, tests, acceptance, production, backup, observability, docs, license, CI, supply chain, governance)
+# Format: ID|method|platform|Title
+
+INS-001|e2e|server|Method A: automated quick installer published through GitHub releases with checksum verification
+INS-002|e2e|server|Method B: Docker Compose configuration and minimal environment template
+INS-003|doc|server|Method C: advanced enterprise configurations (existing proxy, external database, custom domains, certificates, private networks, separate relay, backup, monitoring)
+INS-004|e2e|server|Standard installation requires no source compilation
+INS-005|auto|server|Installer modes: interactive, non-interactive, fresh install, existing-install detection, architecture and distribution detection, Docker detection
+INS-006|auto|server|Installer validation: dependencies, disk capacity, memory, port conflicts
+INS-007|e2e|server|Installer configuration: domain, IP-based, private network, HTTPS, existing reverse proxy, database selection, server key generation, administrator creation, persistent storage
+INS-008|e2e|server|Verified Ubuntu and Debian versions supported
+INS-009|e2e|server|Installer idempotent, version-aware, secure, non-destructive and safe to rerun; no silent key regeneration; user data preserved
+INS-010|e2e|server|Dry-run or preflight; clear error messages and exit codes; no unrelated firewall or package changes
+INS-011|e2e|server|Installation validation and error recovery
+INS-012|e2e|server|Clean-install matrix: Ubuntu, Debian, Docker present and absent, existing proxy, occupied port, low memory, custom domain, IP-based, private LAN, public VPS, amd64, arm64, rerun, interrupted install, previous-version upgrade, data-preserving uninstall
+INS-013|e2e|server|Published deployment artifacts reproduce the installation; actual installation duration measured
+
+MGT-001|e2e|server|mytel-remote status, start, stop, restart, logs and health
+MGT-002|e2e|server|mytel-remote doctor detects unhealthy containers, missing services, invalid configuration, database, DNS, TLS, port conflicts, resources, server keys, storage and network problems
+MGT-003|e2e|server|mytel-remote version and update
+MGT-004|e2e|server|mytel-remote backup
+MGT-005|e2e|server|mytel-remote restore
+MGT-006|e2e|server|mytel-remote rollback
+MGT-007|e2e|server|mytel-remote config
+MGT-008|e2e|server|mytel-remote reset-password
+MGT-009|e2e|server|mytel-remote uninstall preserves data by default; permanent deletion needs explicit confirmation
+MGT-010|review|server|Management utility targets only the MyTel Remote deployment and never stops or removes unrelated containers
+
+UPD-001|auto|native|Update version checks use trusted update sources
+UPD-002|auto|native|Artifact integrity, release metadata and package verification
+UPD-003|e2e|native|User-visible update notifications and failed-update recovery
+UPD-004|e2e|native|Configuration and server configuration preserved across updates; self-hosted configurations not broken
+UPD-005|review|native|Separate stable and prerelease channels; no unauthenticated update packages executed
+
+DLC-001|e2e|web|Download center with actual verified download links for supported platforms
+DLC-002|e2e|web|Operating-system requirements, architecture, edition, file size and version listed for every download
+DLC-003|e2e|web|Release notes and SHA-256 checksums; signing status shown accurately
+DLC-004|doc|web|Installation instructions and server configuration instructions
+DLC-005|e2e|web|Guidance for official RustDesk users with clear copyable ID server, relay server, API server and public key values
+DLC-006|e2e|web|Configuration import or QR workflows where technically supported and verified; no private keys in exports
+
+SEC-001|doc|server|Structured threat model covering native clients, browser client, admin panel, API, ID server, relay server, database, reverse proxy, containers, update mechanism, CI/CD and public deployment
+SEC-002|auto|server|Password hashing, MFA, session security and expiration, account recovery, brute-force protection and rate limiting verified
+SEC-003|auto|server|CSRF, XSS, SQL injection, SSRF and path traversal tested
+SEC-004|auto|server|Access control, tenant isolation, enrollment security, token revocation, secure file handling and secure WebSockets verified
+SEC-005|review|server|Server key protection; upstream encryption properties preserved; no unverified encryption claims
+SEC-006|auto|server|Static analysis, dependency scanning, container scanning, secret scanning and controlled dynamic testing performed
+SEC-007|scan|all|Zero unresolved known critical vulnerabilities and zero unresolved high-severity vulnerabilities affecting the release
+SEC-008|scan|all|No exposed credentials in history, artifacts, logs or documentation
+SEC-009|e2e|native|Explicit session authorization and transparent connection status; configurable access permissions
+SEC-010|review|server|No logging of passwords, clipboard or file contents; retention controls; no hidden session recording; minimal data collection
+
+PRF-001|measure|server|Baseline measurements: idle CPU and memory, startup time, image size, dashboard and API response, database, registration throughput, connection latency, relay throughput, session resources
+PRF-002|measure|server|No material unexplained performance regression against upstream under identical conditions
+PRF-003|measure|server|Resource cleanup after sessions; no unbounded caches or inefficient polling
+PRF-004|measure|infra|Isolated network impairment matrix: added latency 0/50/150/300 ms, packet loss 0/1/3/5 percent, low/medium/high bandwidth
+PRF-005|measure|server|Staged device registration load: 100, 500, 1000 and 5000 devices where resources permit
+PRF-006|measure|server|Concurrent sessions 1, 5, 10, 25, 50 and 100 where resources permit; simulated load distinguished from real graphical sessions
+PRF-007|measure|server|Soak tests 1 h, 6 h, 24 h and 72 h where justified; pre/post resource comparison; no persistent abnormal memory growth
+PRF-008|e2e|server|Multiple relay servers and configurable relay endpoints validated; single-server installation stays simple
+
+TST-001|auto|repo|Unit tests
+TST-002|auto|repo|Integration tests
+TST-003|auto|repo|API contract tests and database migration tests
+TST-004|auto|repo|Authentication, authorization and tenant isolation tests
+TST-005|auto|repo|Browser workflow tests
+TST-006|auto|repo|Native client build and functionality tests
+TST-007|auto|repo|Protocol interoperability, device registration, session establishment and termination tests
+TST-008|auto|repo|Localization, RTL, accessibility and visual regression tests
+TST-009|auto|repo|Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests
+TST-010|auto|repo|Security and performance regression tests; failure recovery; expected failure behavior
+TST-011|doc|repo|Test reports with executed, passed, failed and skipped counts, environments, versions and artifact ids; no deleted failing tests; skipped never counted as passed
+
+ACC-A|e2e|server|Scenario A: new server administrator installs from a clean Linux system using only public documentation and completes a remote session
+ACC-B|e2e|native|Scenario B: Windows customer downloads, verifies, installs, switches Persian and English, configures the server, gets a device ID, approves a session, uses input, clipboard and file transfer, disconnects and uninstalls cleanly
+ACC-C|e2e|native|Scenario C: existing RustDesk user configures the MyTel server, registers and tests direct and forced relay connectivity
+ACC-D|e2e|web|Scenario D: browser technician logs in, finds a device, starts a session, views and controls the screen, disconnects and reviews history
+ACC-E|e2e|web|Scenario E: enterprise customer creates organizations and technicians, assigns devices, configures permissions, verifies allowed and rejected access, isolation and audit records
+ACC-F|visual|web|Scenario F: Persian user completes full workflows with correct translation, typography, RTL alignment, readability and responsive behavior
+ACC-G|e2e|server|Scenario G: independent self-hoster installs on a different server and hostname, independent from the official service
+ACC-H|e2e|server|Scenario H: backup, restore, upgrade, rollback, credential reset, service restart, persistent configuration and preserved server identity
+ACC-I|e2e|server|Scenario I: invalid configuration, unavailable relay, unavailable database, interrupted installation, network interruption, expired session and full disk produce useful errors and safe recovery
+
+PUB-001|e2e|infra|Production DNS resolves correctly
+PUB-002|e2e|infra|Public IP matches the approved deployment
+PUB-003|e2e|infra|HTTPS works
+PUB-004|e2e|infra|TLS hostname matches
+PUB-005|e2e|infra|Certificate chain is valid
+PUB-006|e2e|web|Login page loads
+PUB-007|e2e|web|Authentication succeeds
+PUB-008|e2e|web|Unauthorized access is rejected
+PUB-009|e2e|web|Dashboard displays actual information
+PUB-010|e2e|infra|ID service works
+PUB-011|e2e|infra|Relay service works
+PUB-012|e2e|infra|Required TCP traffic works
+PUB-013|e2e|infra|Required UDP functionality works
+PUB-014|e2e|native|Official RustDesk registers
+PUB-015|e2e|native|MyTel Remote client registers
+PUB-016|e2e|native|Direct session succeeds where network conditions permit
+PUB-017|e2e|native|Forced relay session succeeds
+PUB-018|e2e|web|Browser session succeeds
+PUB-019|e2e|web|Remote keyboard control works
+PUB-020|e2e|web|Remote mouse control works
+PUB-021|e2e|native|Supported file transfer works
+PUB-022|e2e|native|Supported clipboard works
+PUB-023|e2e|native|Session termination works
+PUB-024|e2e|web|Session records are correct
+PUB-025|e2e|infra|LAN access works
+PUB-026|e2e|infra|WAN access works from an external endpoint
+PUB-027|e2e|infra|Existing infrastructure remains healthy
+PUB-028|e2e|server|Published deployment artifacts reproduce the installation
+
+VIS-001|visual|web|Visual quality review: typography, alignment, hierarchy, contrast, icon and component consistency, brand consistency, truncation, keyboard navigation, zoom, display scaling, long names, large tables, loading and error states
+
+BKP-001|e2e|server|Backups cover database, configuration, server keys, device, user and organization records and required volumes; protected by permissions or encryption
+BKP-002|e2e|server|Manual and scheduled backups, retention policies and backup verification
+BKP-003|e2e|server|Restore commands, disaster-recovery instructions, upgrade and failed-migration recovery
+BKP-004|e2e|server|Complete restoration into an isolated environment verified: administrators, devices, organizations, identity, keys and functionality
+
+UPG-001|e2e|server|Pre-upgrade validation: disk space, configuration, compatibility, backup, recorded version and image digests, rollback instructions
+UPG-002|e2e|server|Upgrade uses version-pinned images, validated migrations, monitored readiness and preserves configuration and server identity
+UPG-003|e2e|server|Post-upgrade verification of authentication, registration, sessions, persistence and data; tested recovery path; previous artifacts retained; upgrade paths documented
+
+OBS-001|e2e|server|Structured logs, log rotation and retention
+OBS-002|e2e|server|Health, readiness and liveness endpoints
+OBS-003|e2e|server|Resource metrics, relay health, connection statistics, database health and error reporting
+OBS-004|e2e|server|Optional Prometheus and Grafana integration
+OBS-005|doc|server|Administrator troubleshooting procedures for incorrect DNS, invalid TLS, failed installation, occupied ports, registration failures, relay failures, browser failures, incorrect keys, database failures, storage shortages and upgrade failures
+OBS-006|scan|server|No internal diagnostic information exposed publicly; diagnostic exports sanitize credentials and private data
+
+DOC-001|doc|docs|README in English and Persian: logo, introduction, website, service URL, real screenshots, verified features, platforms, compatibility matrix, verified badges, Docker links, quick start, Compose, client downloads, RustDesk interoperability, self-hosting, ports, HTTPS, MikroTik guidance, backup, upgrade, troubleshooting, security, license, attribution
+DOC-002|doc|docs|Full documentation set: architecture, installation, quick start, user guide, admin guide, configuration, networking, MikroTik, security, privacy, backup and restore, upgrade and rollback, troubleshooting, compatibility matrix, API, development, upstream sync, design system, performance report, test report, known limitations, release checklist
+DOC-003|doc|docs|Every documented command matches the released software; documentation links tested
+DOC-004|doc|docs|No fabricated badges or nonexistent download links; no private deployment details
+DOC-005|doc|web|Website integration pages (landing, features, download, self-hosting, installation, compatibility, FAQ, security, support, documentation links) in Persian and English with responsive design, metadata, canonical URLs and structured data
+
+LIC-001|doc|repo|Complete license inventory; AGPL-3.0 obligations met (copyright notices, license texts, attribution, modification notices, corresponding source, build information); fonts, icons and graphics redistributable; LICENSE and THIRD_PARTY_NOTICES published
+
+CI-001|auto|repo|CI: formatting, linting and static analysis
+CI-002|auto|repo|CI: unit, integration, browser and compatibility tests
+CI-003|auto|repo|CI: dependency, secret and container scanning
+CI-004|build|repo|CI: Docker multi-architecture builds, native application builds and artifact packaging
+CI-005|build|repo|CI: checksums, SBOM generation and build provenance
+CI-006|build|repo|CI: release publication and Docker Hub publication
+CI-007|review|repo|CI: least-privilege permissions, protected release credentials, isolated pull requests, pinned third-party actions
+CI-008|review|repo|CI: protected stable release path; failing mandatory tests block release; no automatic production deployment; separate development, prerelease and production workflows
+
+SCL-001|doc|repo|Release artifacts carry version identifiers, source commit identifiers and dependency inventories
+SCL-002|e2e|repo|SHA-256 checksums published for release artifacts
+SCL-003|doc|repo|SBOMs generated for releases
+SCL-004|doc|repo|Container digests recorded; build provenance; signing and attestation claims accurate
+SCL-005|e2e|repo|Released artifacts verified after publication
+SCL-006|doc|repo|Every published artifact traceable to its source and build configuration
+
+GOV-001|doc|repo|Engineering records maintained: project status, task register, defect register, dependency graph, architecture decisions, design review, test matrix, test report, security audit, performance report, compatibility matrix, change management, release checklist, known limitations, upstream sync, lessons learned
+GOV-002|review|all|Six structured review cycles completed with defects fixed, regression coverage added and tests rerun
+GOV-003|review|repo|Release progression discipline: alpha, beta, release candidate, stable; latest published only after stable qualification; no replaced versioned artifacts
+GOV-004|doc|repo|Acceptance matrix available in machine-readable and human-readable form with evidence per requirement
+GOV-005|review|all|Quality targets met: zero release-blocking P0/P1/P2, mandatory automated and end-to-end tests passing, no data-loss defects, no credential leakage, no unrelated infrastructure disruption
+GOV-006|manual|infra|Final private operational handover delivered with actual verified values
+GOV-007|doc|repo|Final release report with direct links to published artifacts and actual test counts

@@ -1,0 +1,14 @@
+# MyTel Remote — acceptance status register
+# Format: ID|STATUS|evidence (several evidence items with " ; ")
+# STATUS: PASS, FAIL, BLOCKED, NOT_APPLICABLE, NOT_RUN
+# A PASS must cite evidence. Evidence must stay public-safe: never paste
+# credentials, private addresses or router configuration here.
+# Requirements without a line here are NOT_RUN.
+
+INF-001|PASS|Read-only preflight of the designated deployment host completed 2026-12-09; evidence kept in the private deployment record (owner-auditable, not published)
+INF-002|PASS|Infrastructure baseline (router export, NAT, firewall, addresses, routes, listening ports, resources) captured 2026-12-09 before any change; private deployment record
+INF-005|PASS|Public DNS check 2026-12-09: service hostname resolves to the approved public address with no CDN or proxy in front of it
+INF-006|PASS|Read-only router discovery completed 2026-12-09; private deployment record
+GOV-004|PASS|docs/acceptance/requirements-*.txt + status.txt rendered by scripts/acceptance_report.py into docs/ACCEPTANCE_MATRIX.md and docs/acceptance/matrix.json
+DOCK-011|BLOCKED|No Docker Hub credential is available in any approved secure store; publication resumes when the owner supplies it
+DOCK-010|BLOCKED|Depends on DOCK-011
