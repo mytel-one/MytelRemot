@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => 'اتصال با RustDesk',
     'connections' => 'اتصال‌ها',
     'console' => 'کنسول',
-    'cortendesk' => 'CortenDesk',
+    'cortendesk' => ':product',
     'count_devices' => ':count دستگاه|:count دستگاه',
     'count_entries' => ':count مورد|:count مورد',
     'count_files' => ':count فایل|:count فایل',

@@ -33,7 +33,7 @@ return [
     'email_required' => 'Sign-in verification is enabled on this console, so your account needs an email address. Add one to continue.',
     'email_unverified' => 'Your identity provider reports this email address as unverified, and this console is set to require verification. Verify it with the provider, or ask an administrator to turn the requirement off under Settings → SSO.',
     'email_verification_unknown' => 'Your identity provider did not say whether this email address is verified, and this console is set to require that. An administrator can turn the requirement off under Settings → SSO.',
-    'file_type_not_allowed' => 'That file type is not an installer CortenDesk will hand out. Allowed: :allowed.',
+    'file_type_not_allowed' => 'That file type is not an installer :product will hand out. Allowed: :allowed.',
     'ftp_host_needed' => 'An FTP host is needed to copy backups there.',
     'grant_one_permission' => 'Grant at least one resource permission.',
     'group_gone' => 'That device group no longer exists.',

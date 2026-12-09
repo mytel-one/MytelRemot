@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'از طریق رله‌ی همین سرور منتقل شده است: :size',
     'path_relay_requested_hint' => 'از طریق یک رله برقرار شده است. رله‌ی این سرور آن را گزارش نکرده است.',
     'path_unknown' => 'نامشخص',
-    'path_unknown_hint' => 'گزارش نشده است. به RustDesk 1.5 روی دستگاه و CortenDesk Server 1.3.0 نیاز دارد. دسترسی مستقیم با IP هیچ‌وقت گزارش نمی‌شود.',
+    'path_unknown_hint' => 'گزارش نشده است. به RustDesk 1.5 روی دستگاه و :product Server 1.3.0 نیاز دارد. دسترسی مستقیم با IP هیچ‌وقت گزارش نمی‌شود.',
     'result' => 'نتیجه',
     'rows_per_page' => 'تعداد ردیف در هر صفحه',
     'search_device_id_from_ip' => 'جست‌وجوی شناسه‌ی دستگاه، مبدأ، IP، یادداشت…',

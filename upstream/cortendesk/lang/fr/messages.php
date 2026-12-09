@@ -33,7 +33,7 @@ return [
     'email_required' => 'La vérification de connexion est activée sur cette console : votre compte a donc besoin d’une adresse e-mail. Ajoutez-en une pour continuer.',
     'email_unverified' => 'Votre fournisseur d’identité indique que cette adresse e-mail n’est pas vérifiée, et cette console exige la vérification. Vérifiez-la auprès du fournisseur, ou demandez à un administrateur de désactiver cette exigence dans Paramètres → SSO.',
     'email_verification_unknown' => 'Votre fournisseur d’identité n’a pas indiqué si cette adresse e-mail est vérifiée, et cette console l’exige. Un administrateur peut désactiver cette exigence dans Paramètres → SSO.',
-    'file_type_not_allowed' => 'Ce type de fichier n’est pas un installateur que CortenDesk distribue. Autorisés : :allowed.',
+    'file_type_not_allowed' => 'Ce type de fichier n’est pas un installateur que :product distribue. Autorisés : :allowed.',
     'ftp_host_needed' => 'Un hôte FTP est nécessaire pour y copier les sauvegardes.',
     'grant_one_permission' => 'Accordez au moins une autorisation sur une ressource.',
     'group_gone' => 'Ce groupe d’appareils n’existe plus.',

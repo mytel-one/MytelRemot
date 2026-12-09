@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => 'RustDesk ile bağlan',
     'connections' => 'Bağlantılar',
     'console' => 'Konsol',
-    'cortendesk' => 'CortenDesk',
+    'cortendesk' => ':product',
     'count_devices' => ':count cihaz',
     'count_entries' => ':count kayıt',
     'count_files' => ':count dosya',

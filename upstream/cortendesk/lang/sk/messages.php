@@ -33,7 +33,7 @@ return [
     'email_required' => 'V tejto konzole je zapnuté overenie prihlásenia, preto váš účet potrebuje e-mailovú adresu. Pridajte ju a pokračujte.',
     'email_unverified' => 'Poskytovateľ identity označil e-mail ako neoverený a konzola vyžaduje overenie. Overte ho u poskytovateľa alebo požiadajte správcu o vypnutie požiadavky v Nastavenia → SSO.',
     'email_verification_unknown' => 'Poskytovateľ identity neuviedol, či je e-mail overený, a konzola to vyžaduje. Správca môže požiadavku vypnúť v Nastavenia → SSO.',
-    'file_type_not_allowed' => 'Tento typ súboru nie je podporovaný inštalátor. Povolené typy: :allowed.',
+    'file_type_not_allowed' => 'Tento typ súboru nie je inštalátor, ktorý :product distribuuje. Povolené typy: :allowed.',
     'ftp_host_needed' => 'Na kopírovanie záloh je potrebný FTP server.',
     'grant_one_permission' => 'Udeľte oprávnenie aspoň k jednému zdroju.',
     'group_gone' => 'Táto skupina zariadení už neexistuje.',

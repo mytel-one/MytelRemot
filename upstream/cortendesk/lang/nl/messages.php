@@ -33,7 +33,7 @@ return [
     'email_required' => 'Inlogverificatie is ingeschakeld op deze console, dus uw account heeft een e-mailadres nodig. Voeg er een toe om door te gaan.',
     'email_unverified' => 'Uw identiteitsprovider meldt dit e-mailadres als niet geverifieerd, en deze console vereist verificatie. Verifieer het bij de provider, of vraag een beheerder de vereiste uit te schakelen onder Instellingen → SSO.',
     'email_verification_unknown' => 'Uw identiteitsprovider heeft niet gemeld of dit e-mailadres is geverifieerd, en deze console vereist dat. Een beheerder kan de vereiste uitschakelen onder Instellingen → SSO.',
-    'file_type_not_allowed' => 'Dat bestandstype is geen installer die CortenDesk aanbiedt. Toegestaan: :allowed.',
+    'file_type_not_allowed' => 'Dat bestandstype is geen installer die :product aanbiedt. Toegestaan: :allowed.',
     'ftp_host_needed' => 'Er is een FTP-host nodig om back-ups daarheen te kopiëren.',
     'grant_one_permission' => 'Geef minimaal één machtiging voor een resource.',
     'group_gone' => 'Die apparaatgroep bestaat niet meer.',

@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Bu sunucunun relay’i üzerinden aktarıldı: :size.',
     'path_relay_requested_hint' => 'Relay üzerinden kuruldu. Bu sunucunun relay’i bildirmedi.',
     'path_unknown' => 'Bilinmiyor',
-    'path_unknown_hint' => 'Bildirilmedi. Cihazda RustDesk 1.5 ve CortenDesk Server 1.3.0 gerekir. Doğrudan IP erişimi hiçbir zaman bildirilmez.',
+    'path_unknown_hint' => 'Bildirilmedi. Cihazda RustDesk 1.5 ve :product Server 1.3.0 gerekir. Doğrudan IP erişimi hiçbir zaman bildirilmez.',
     'result' => 'Sonuç',
     'rows_per_page' => 'Sayfa başına satır',
     'search_device_id_from_ip' => 'Cihaz ID’si, kaynak, IP, not ara…',

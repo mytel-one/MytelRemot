@@ -23,7 +23,7 @@ Persian catalog follows. Decision record: ADR-005 in `ARCHITECTURE_DECISIONS.md`
 
 1. Add the key to `lang/en/<file>.php` and `lang/fa/<file>.php` in the same change. Give the key a
    readable name made of the first words of the English text, as the existing keys do.
-2. Keep every placeholder (`:name`, `:count`) and every HTML tag, link and `|` in both
+2. Keep every placeholder (`:name`, `:count`, `:product`) and every HTML tag, link and `|` in both
    languages. A key English writes with `|` needs exactly one `|` in Persian (two plural forms).
 3. Use it with `__('file.key', [...])`. Keys that are looked up at runtime (`validation.*`,
    `labels.*`, `devices.col_*`, `diagnostics.status_*`, `webclient.*`, `pagination.*`) count as used.
@@ -217,7 +217,47 @@ php artisan lang:check --accept-optional   re-records lang/optional-baseline.php
   English and every optional language all have, so nothing an optional language lacks today becomes
   a failure later.
 
-## 5. Fonts and right-to-left layout
+## 5. Product name
+
+No language file names the product (ADR-004). Where a text used to name the upstream product it now
+carries the placeholder `:product`, in all 15 languages, on these 16 keys:
+
+`account.two_factor_handled_by_sso`, `common.cortendesk`, `diagnostics.app_version`,
+`devices.release_id_unavailable`, `downloads.then_upload_it_here_cortendesk`, `logs.path_unknown_hint`,
+`messages.file_type_not_allowed`, `nav.about_copyright`, `nav.about_cortendesk`, `nav.auth_footer`,
+`nav.cortendesk_compares_running_version_agai`, `nav.sponsor_cortendesk`, `nav.sponsor_cortendesk_title`,
+`settings.base_url_only_cortendesk_appends`, `settings.needs_cortendesk_server_1_1`,
+`settings.relay_bandwidth_external`.
+
+Every call site has to pass the name:
+
+```php
+__('nav.about_cortendesk', ['product' => config('brand.name')])
+```
+
+Until a call site does, the page shows the text `:product` there. Call sites in the console (paths
+under `upstream/cortendesk/`):
+
+| Key | Call site |
+|---|---|
+| `account.two_factor_handled_by_sso` | `resources/views/livewire/two-factor-settings.blade.php` (two places) |
+| `common.cortendesk` | `resources/views/downloads/index.blade.php` (logo alt text); `resources/views/livewire/settings-page.blade.php` (About list) |
+| `diagnostics.app_version` | `resources/views/diagnostics/index.blade.php` (already passes `version`) |
+| `devices.release_id_unavailable` | `app/Livewire/DeviceDetail.php` |
+| `downloads.then_upload_it_here_cortendesk` | `resources/views/livewire/client-download-manager.blade.php` |
+| `logs.path_unknown_hint` | `resources/views/components/conn-path.blade.php` |
+| `messages.file_type_not_allowed` | `app/Livewire/ClientDownloadManager.php`; `resources/views/livewire/client-download-manager.blade.php` (`data-msg-type`) |
+| `nav.about_copyright` | `resources/views/layouts/partials/about-modal.blade.php` |
+| `nav.about_cortendesk`, `nav.cortendesk_compares_running_version_agai`, `nav.sponsor_cortendesk`, `nav.sponsor_cortendesk_title` | `resources/views/layouts/partials/sidebar.blade.php` |
+| `nav.auth_footer` | `resources/views/layouts/guest.blade.php` |
+| `settings.base_url_only_cortendesk_appends`, `settings.needs_cortendesk_server_1_1`, `settings.relay_bandwidth_external` | `resources/views/livewire/settings-page.blade.php` |
+
+`tests/Feature/ServerLinkTest.php` asserts one of these texts with the upstream name and has to
+follow. Email is separate: `mail.*` uses `:app`, which the mail classes pass as `config('app.name')`.
+`ProductNameTest.php` fails on a literal upstream name in any language file, and, as soon as one call
+site passes the name, also checks that the console pages never show `:product`.
+
+## 6. Fonts and right-to-left layout
 
 `public/assets/fonts/vazirmatn/` holds Vazirmatn 33.003, static WOFF2 weights Regular 400, Medium 500,
 SemiBold 600 and Bold 700 (about 50 KB each), and the upstream `OFL.txt` (SIL Open Font License 1.1;
@@ -280,7 +320,7 @@ The relative URLs assume the rules live in `public/assets/css/`. Vazirmatn stops
 request renders as 700. Monospace values (IDs, keys, addresses) keep the monospace stack and need an
 isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the element).
 
-## 6. Direction
+## 7. Direction
 
 - `App\Support\Locale::direction()` maps `fa`, `ar`, `he`, `ur` (with or without a region) to `rtl`.
 - `SetLocale` shares the value as `$direction`. A layout prints it with
@@ -289,7 +329,7 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   stylesheet serves both directions.
 - Keep technical values left-to-right and isolated: device IDs, addresses, URLs, keys, ports.
 
-## 7. Tests
+## 8. Tests
 
 `tests/Feature/MyTel/Localization/`:
 
@@ -303,10 +343,13 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   and digits, Latin digits only in a list of technical strings.
 - `LangCheckRulesTest.php`: the drift rules on small catalogs, the repository catalogs in order, and
   that `--accept-optional` rewrites the baseline without changing it.
+- `ProductNameTest.php`: no language file names the upstream product; no console page shows the
+  `:product` placeholder (runs once a call site passes the name).
 - `tests/Feature/LocaleTest.php`: `lang:check` succeeds.
 
-## 8. Open integration items
+## 9. Open integration items
 
+- Section 5: the call sites that have to pass `['product' => config('brand.name')]`.
 - The layouts print `lang` but no `dir`: `layouts/app.blade.php`, `layouts/guest.blade.php`,
   `webclient.blade.php`, `share.blade.php` and `mail/layout.blade.php`. Until they print
   `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`

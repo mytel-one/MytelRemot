@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'app_version' => 'CortenDesk v:version',
+    'app_version' => ':product v:version',
     'application' => 'برنامه',
     'bounded_probes_and_fleet_signals' => 'بررسی‌های محدود و نشانه‌های مجموعه‌ی دستگاه‌ها. هیچ ایمیل آزمایشی خودکار ارسال نمی‌شود.',
     'database' => 'پایگاه‌داده',

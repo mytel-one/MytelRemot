@@ -33,7 +33,7 @@ return [
     'email_required' => 'A verificação de login está habilitada neste console, por isso sua conta precisa de um endereço de e-mail. Adicione um para continuar.',
     'email_unverified' => 'Seu provedor de identidade informa que este endereço de e-mail não foi verificado, e este console está configurado para exigir verificação. Verifique-o no provedor ou peça a um administrador para desativar essa exigência em Configurações → SSO.',
     'email_verification_unknown' => 'Seu provedor de identidade não informou se este endereço de e-mail foi verificado, e este console está configurado para exigir isso. Um administrador pode desativar essa exigência em Configurações → SSO.',
-    'file_type_not_allowed' => 'Esse tipo de arquivo não é um instalador que o CortenDesk distribui. Permitidos: :allowed.',
+    'file_type_not_allowed' => 'Esse tipo de arquivo não é um instalador que o :product distribui. Permitidos: :allowed.',
     'ftp_host_needed' => 'É necessário um host FTP para copiar backups para lá.',
     'grant_one_permission' => 'Conceda pelo menos uma permissão de recurso.',
     'group_gone' => 'Esse grupo de dispositivos não existe mais.',
