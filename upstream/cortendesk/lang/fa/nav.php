@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'about_copyright' => '©:year CortenDesk، ساخته‌ی :author',
+    'about_cortendesk' => 'درباره‌ی CortenDesk',
+    'about_license' => 'مجوز AGPL-3.0',
+    'about_new_version' => 'نسخه‌ی جدیدی در دسترس است: v:version',
+    'about_release_notes_for' => 'یادداشت‌های انتشار v:version',
+    'about_released' => 'زمان انتشار: :date',
+    'about_version' => 'نسخه :version',
+    'auth_footer' => '©:year CortenDesk؛ کنسولی متن‌باز و سازگار با RustDesk Pro',
+    'close_menu' => 'بستن منو',
+    'cortendesk_compares_running_version_agai' => 'نسخه‌ی در حال اجرا توسط CortenDesk با آخرین انتشار مقایسه می‌شود.',
+    'diagnostics' => 'عیب‌یابی',
+    'file_transfers' => 'انتقال فایل‌ها',
+    'full_screen' => 'تمام‌صفحه',
+    'logins' => 'ورودها',
+    'logout' => 'خروج',
+    'monitor' => 'نمایشگر',
+    'release_check_unavailable' => 'بررسی انتشار در دسترس نیست',
+    'sponsor_cortendesk' => 'حمایت از CortenDesk',
+    'sponsor_cortendesk_title' => 'حمایت از CortenDesk (در زبانه‌ی جدید باز می‌شود)',
+    'theme_mode' => 'حالت ظاهر',
+    'toggle_menu' => 'باز و بسته کردن منو',
+    'up_to_date' => 'به‌روز',
+    'update_to_v_version' => 'به‌روزرسانی به v:version',
+    'version_version_is_available_opens' => 'نسخه‌ی :version در دسترس است. یادداشت‌های انتشار را باز می‌کند.',
+];
