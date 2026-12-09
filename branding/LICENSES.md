@@ -8,8 +8,8 @@ used. "Build-time only" means the thing is never distributed with the product.
 
 | File | What it is |
 |---|---|
-| `branding/official/00-mytel-elementor-logo-icon.svg` | The MyTel header emblem, copied byte for byte from the inline SVG of `https://mytel.one/` (captured 2026-12-09). Reference only; the build reads it. |
-| `branding/official/09-mytel-hero-svg.svg` | The MyTel hero lock-up from the same page. Reference only. |
+| `branding/official/00-mytel-elementor-logo-icon.svg` | The MyTel header emblem, copied unchanged from the inline SVG of `https://mytel.one/` (captured 2026-12-09; line endings normalised to LF by git). Reference only; the build reads it. |
+| `branding/official/09-mytel-hero-svg.svg` | The MyTel hero lock-up from the same page, same treatment. Reference only. |
 | `branding/svg/mytel-remote-emblem.svg` | The official emblem, unchanged, cropped view box. |
 | `branding/svg/mytel-remote-lockup-dark.svg`, `-light.svg` | Emblem plus the typeset product name, for dark and for light surfaces. |
 | `branding/svg/mytel-remote-icon.svg`, `-small.svg`, `-square.svg` | App-icon masters (rounded tile, tab-icon tile, square tile). |

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" data-theme-default="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyTel Remote — Direction 3 — high-density network operations</title>
+<style>
+@font-face{font-family:"Estedad";src:url("../../upstream/cortendesk/public/assets/fonts/estedad/Estedad-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Roboto";src:url("../../upstream/cortendesk/public/assets/fonts/roboto/Roboto-VF-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{--font-head:"Estedad","Vazirmatn",Tahoma,"Segoe UI",sans-serif;--font-body:"Roboto","Vazirmatn","Segoe UI",Tahoma,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--on-orange:#020914;--motion:180ms cubic-bezier(.2,.7,.3,1)}
+[data-theme="dark"]{color-scheme:dark;--bg:#020914;--surface:#0b1d31;--surface-2:#10253c;--surface-3:#16304d;--line:#29445e;--line-soft:#1a3250;--ink:#edf5ff;--copy:#c0d1e4;--muted:#8fa6bf;--accent:#ff9f22;--accent-soft:rgba(255,159,34,.14);--link:#83c7ff;--ok:#00c2b8;--ok-soft:rgba(0,194,184,.15);--warn:#ffb020;--warn-soft:rgba(255,176,32,.15);--bad:#ff5252;--bad-soft:rgba(255,82,82,.15);--info:#83c7ff;--info-soft:rgba(131,199,255,.15);--track:#16304d;--shadow:0 12px 32px rgba(0,0,0,.35);--c1:#168bff;--c2:#ff9f22;--c3:#00c2b8;--c4:#8b5cf6;--c5:#83c7ff}
+[data-theme="light"]{color-scheme:light;--bg:#f2f6fb;--surface:#ffffff;--surface-2:#f4f7fb;--surface-3:#e8eef6;--line:#d3deea;--line-soft:#e4ebf3;--ink:#0b1d31;--copy:#33475f;--muted:#5b6f86;--accent:#b4530a;--accent-soft:rgba(255,138,0,.12);--link:#0857d6;--ok:#0b7d75;--ok-soft:rgba(11,125,117,.13);--warn:#9a5b00;--warn-soft:rgba(154,91,0,.13);--bad:#d92d20;--bad-soft:rgba(217,45,32,.10);--info:#0857d6;--info-soft:rgba(10,103,255,.10);--track:#dfe8f2;--shadow:0 8px 24px rgba(11,29,49,.08);--c1:#0a67ff;--c2:#ff8a00;--c3:#00a396;--c4:#7c3aed;--c5:#0a67ff}
+[data-theme="dark"] body{--side-a:#071321;--side-b:#020914;--side-line:#13273c;--side-ink:#edf5ff;--side-copy:#8fa6bf;--side-hover:rgba(131,199,255,.09)}
+[data-theme="light"] body{--side-a:#0b1d31;--side-b:#020914;--side-line:#1b3350;--side-ink:#edf5ff;--side-copy:#8fa6bf;--side-hover:rgba(131,199,255,.09)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font-body);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[lang="fa"] body{line-height:1.8}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;font-weight:600;line-height:1.3;color:var(--ink)}
+html[lang="fa"] h1,html[lang="fa"] h2,html[lang="fa"] h3,html[lang="fa"] h4{line-height:1.5}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+input{background:none;border:0;outline:0;min-width:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--focus,#ff9f22);outline-offset:3px}
+[data-theme="light"] :focus-visible{--focus:#c2560a}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-size:.92em}
+.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.ic .f{fill:currentColor;stroke:none}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.dot.ok{color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.dot.warn{color:var(--warn)}
+.dot.bad{color:var(--bad)}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-family:var(--font-head);font-weight:700;font-size:14px;color:#0b1d31;background:linear-gradient(135deg,#83c7ff,#168bff)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform var(--motion),box-shadow var(--motion),background-color var(--motion)}
+.btn-primary{background:linear-gradient(135deg,#ff8a00,#ff9f22);color:var(--on-orange);box-shadow:0 8px 20px rgba(255,138,0,.22)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--link)}
+.more .ic{transition:transform var(--motion)}
+.more:hover .ic{transform:translateX(2px)}
+[dir="rtl"] .more:hover .ic{transform:scaleX(-1) translateX(2px)}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.kpi{--tone:var(--info);display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px;min-width:0;transition:transform var(--motion),box-shadow var(--motion),border-color var(--motion)}
+.kpi.t-blue{--tone:var(--info)}.kpi.t-green{--tone:var(--ok)}.kpi.t-purple{--tone:#8b5cf6}.kpi.t-teal{--tone:var(--c3)}.kpi.t-red{--tone:var(--bad)}
+.kpi-top{display:flex;align-items:center;gap:12px;min-width:0}
+.kpi-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,transparent)}
+.kpi-label{font-size:13px;color:var(--muted);font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.kpi-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.kpi-value{font-family:var(--font-head);font-size:30px;font-weight:700;line-height:1;color:var(--ink)}
+.kpi-spark{color:var(--tone);opacity:.9}
+.spark{width:84px;height:26px;display:block}
+.kpi-foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend{display:inline-flex;color:var(--ok)}
+.card{min-width:0;display:flex;flex-direction:column}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 0}
+.card-t{min-width:0}
+.ct{font-size:15px;font-weight:600}
+.cs{font-size:12.5px;color:var(--muted);margin-top:3px}
+.card-a{display:flex;align-items:center;gap:12px;flex:none}
+.card-b{padding:14px 20px 18px;min-width:0;flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-soft)}
+.seg-i{padding:4px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg-i.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.chart-wrap{width:100%}
+.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line-soft);stroke-width:1}
+.chart .lab{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:12.5px;color:var(--copy)}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:9px;height:9px;border-radius:3px;flex:none;display:inline-block}
+.legend.v{flex-direction:column;gap:0;margin:0;flex:1}
+.legend.v li{justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-soft);gap:12px}
+.legend.v li:last-child{border-bottom:0}
+.lg-c{margin-inline-start:auto;color:var(--ink);font-weight:600}
+.lg-p{color:var(--muted);min-width:36px;text-align:end}
+.donut-row{display:flex;align-items:center;gap:20px}
+.donut-box{position:relative;flex:none}
+.donut{width:150px;height:150px;display:block}
+.donut-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut-c b{font-family:var(--font-head);font-size:28px;line-height:1}
+.donut-c span{font-size:12px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row{--tone:var(--info);display:grid;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"l c p" "t t t";align-items:center;column-gap:12px;row-gap:6px;font-size:13px}
+.bar-row.t-blue{--tone:var(--info)}.bar-row.t-green{--tone:var(--ok)}.bar-row.t-amber{--tone:var(--warn)}.bar-row.t-muted{--tone:var(--muted)}
+.bar-l{grid-area:l;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-c{grid-area:c;font-weight:600}
+.bar-p{grid-area:p;color:var(--muted);text-align:end}
+.track{grid-area:t;height:7px;border-radius:999px;background:var(--track);overflow:hidden}
+.fill{display:block;height:100%;border-radius:999px;background:var(--tone)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-remote{background:var(--info-soft);color:var(--info)}
+.b-file{background:var(--accent-soft);color:var(--accent)}
+.b-terminal{background:var(--ok-soft);color:var(--ok)}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.tbl-wrap{overflow-x:auto;margin:0 -20px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:start;font-size:12px;font-weight:600;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background-color var(--motion)}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl th:first-child,.tbl td:first-child{padding-inline-start:20px}
+.tbl th:last-child,.tbl td:last-child{padding-inline-end:20px}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who-t{min-width:0;display:flex;flex-direction:column}
+.cell-t{display:block;font-weight:600;color:var(--ink);white-space:nowrap}
+.cell-t.live{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.cell-s{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.cell-s.id{color:var(--link)}
+.act{text-align:end}
+.danger{color:var(--bad);font-weight:600;font-size:13px}
+.feed{display:flex;flex-direction:column}
+.feed-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.feed-item:last-child{border-bottom:0;padding-bottom:0}
+.feed-item .dot{margin-top:8px}
+.feed-item .dot.bad{background:var(--bad);color:var(--bad)}
+.feed-item .dot.warn{background:var(--warn);color:var(--warn)}
+.feed-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.feed-n{font-weight:600;color:var(--ink)}
+.feed-s{font-size:12.5px;color:var(--muted)}
+.acts{display:flex;align-items:center;gap:4px}
+.iconbtn{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);transition:background-color var(--motion),color var(--motion)}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.iconbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.user{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 4px;border-radius:999px;transition:background-color var(--motion)}
+.user:hover{background:var(--surface-2)}
+.user-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.user-n{font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap}
+.user-r{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.quick{display:flex;align-items:center;gap:10px}
+.q-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.q-box{display:flex;align-items:center;gap:8px;height:40px;min-width:0;padding:0 5px 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);transition:border-color var(--motion),box-shadow var(--motion)}
+.q-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.q-i{flex:1 1 0px;width:190px;font-size:14px;color:var(--ink);text-align:start}
+[dir="rtl"] .q-i{text-align:end}
+.q-b{height:32px;padding:0 13px;border-radius:9px;font-size:13px}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-s,.top-e{display:flex;align-items:center;gap:12px;min-width:0}
+.m-brand{display:none;align-items:center;gap:9px}
+.m-brand .appicon{width:30px;height:30px;display:block}
+.m-word{font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+.m-word b{color:var(--accent);font-weight:700}
+.menu-btn{display:none}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--side-a),var(--side-b));border-inline-end:1px solid var(--side-line);color:var(--side-copy)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 18px;border-bottom:1px solid var(--side-line);color:var(--side-ink)}
+.emblem{height:22px;width:auto;display:block}
+.appicon{width:38px;height:38px;display:block;flex:none}
+.brand-name{font-family:var(--font-head);font-weight:700;font-size:17px;color:var(--side-ink);white-space:nowrap}
+.brand-name b{color:#ff9f22;font-weight:700}
+.nav{flex:1;overflow-y:auto;padding:8px 10px 14px;scrollbar-width:thin}
+.glabel{font-size:12px;font-weight:600;color:#6f8ba8;padding:18px 12px 6px}
+.item{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:11px;color:var(--side-copy);font-size:14px;white-space:nowrap;transition:background-color var(--motion),color var(--motion)}
+.item:hover{background:var(--side-hover);color:var(--side-ink)}
+.item.on{background:rgba(255,159,34,.14);color:#ff9f22;font-weight:600}
+.item.on::before{content:"";position:absolute;inset-inline-start:-10px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#168bff,#ff8a00)}
+[dir="rtl"] .item.on::before{border-radius:3px 0 0 3px}
+.il{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.count{margin-inline-start:auto;font-size:12px;color:var(--side-copy);background:rgba(131,199,255,.13);border-radius:999px;padding:1px 8px}
+.chev{margin-inline-start:auto;color:var(--side-copy);display:inline-flex}
+.sub .item{height:34px;padding-inline-start:43px;font-size:13px}
+.sidefoot{padding:12px 14px;border-top:1px solid var(--side-line);display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--side-copy)}
+.vrow{display:flex;align-items:center;justify-content:space-between}
+.vpill{font-family:var(--font-mono);font-size:12px;border:1px solid var(--side-line);border-radius:999px;padding:3px 9px;color:var(--side-copy)}
+.sidefoot a{display:inline-flex;align-items:center;gap:8px}
+.sidefoot a:hover{color:var(--side-ink)}
+.sidefoot .iconbtn{color:var(--side-copy)}
+.sidefoot .iconbtn:hover{background:var(--side-hover);color:var(--side-ink)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}
+.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.stack .card{flex:1}
+.main{min-width:0;display:flex;flex-direction:column}
+.content{padding:24px;display:flex;flex-direction:column;gap:20px;max-width:1560px;width:100%;margin:0 auto}
+
+body{font-size:13px;line-height:1.45}
+html[lang="fa"] body{line-height:1.7}
+.app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+.side{background:#050d18}
+[data-theme="light"] .side{background:#071321}
+.brand{height:52px;padding:0 14px;gap:9px}
+.emblem{height:16px}
+.brand-name{font-size:14px}
+.nav{padding:6px 8px}
+.glabel{font-size:11px;padding:12px 10px 4px;color:#5f7a97}
+.item{height:30px;gap:10px;border-radius:6px;font-size:13px}
+.item.on{background:rgba(22,139,255,.16);color:#83c7ff}
+.item.on::before{inset-inline-start:-8px;top:6px;bottom:6px;width:2px;background:#168bff}
+.sub .item{height:26px;padding-inline-start:39px;font-size:12px}
+.sidefoot{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 10px;font-size:11px}
+.sidefoot a{display:none}
+.top{height:46px;padding:0 16px;background:#050d18}
+[data-theme="light"] .top{background:var(--surface)}
+.main{min-width:0}
+.content{padding:12px 14px 20px;display:flex;flex-direction:column;gap:12px}
+.head{align-items:center}
+.head h1{font-size:17px}
+.ok-line{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ok)}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kpi{background:var(--surface);border:0;border-radius:0;box-shadow:none;padding:9px 12px;gap:2px;display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-areas:"ic top" "ic val" "ic foot";column-gap:10px}
+.kpi:hover{transform:none;background:var(--surface-2)}
+.kpi-ic{grid-area:ic;width:26px;height:26px;border-radius:6px}
+.kpi-ic .ic{width:16px;height:16px}
+.kpi-top{grid-area:top;display:contents}.kpi-row{grid-area:val}.kpi-foot{grid-area:foot}
+.kpi-value{font-size:22px}
+.kpi-spark{display:none}
+.kpi-label{font-size:11.5px}
+.kpi-foot{font-size:11px}
+.grid{gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.card-h{padding:8px 12px 0}
+.ct{font-size:13px}.cs{font-size:11.5px;margin-top:1px}
+.card-b{padding:8px 12px 10px}
+.tbl{font-size:12.5px}
+.tbl th{font-size:11px;padding:6px 8px}
+.tbl td{padding:6px 8px}
+.tbl th:first-child,.tbl td:first-child{padding-inline-start:12px}
+.tbl th:last-child,.tbl td:last-child{padding-inline-end:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;white-space:nowrap}
+.status.online{color:var(--ok)}.status.offline{color:var(--muted)}.status.pending{color:var(--warn)}
+.pf{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-inline-end:7px;background:var(--c1)}
+.pf.linux{background:var(--c3)}.pf.mac{background:var(--c4)}.pf.android{background:var(--c2)}
+.rowact{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600}
+.rowact .go{color:var(--link)}
+.feed-item{padding:8px 0}
+.feed-item:first-child{padding-top:0}
+.feed-n{font-size:12.5px}
+.feed-s{font-size:11.5px}
+.minis{display:flex;flex-direction:column}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.mini:last-child{border-bottom:0;padding-bottom:0}
+.mini:first-child{padding-top:2px}
+.mini .avatar{width:28px;height:28px;font-size:12px}
+.mini-t{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.mini .cell-t{display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.mini .cell-s{display:flex;align-items:center;gap:6px}
+.mini .badge{padding:0 7px;font-size:11px}
+.mini .danger{font-size:12px}
+.arrowic{display:inline-flex;color:var(--muted)}
+.legend{margin-top:6px;gap:2px 14px;font-size:11.5px}
+.card-a .more{font-size:12px}
+@media (max-width:1360px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.s8,.s6,.s5,.s4{grid-column:span 12}}
+@media (max-width:1023px){.content{padding:12px;gap:10px}}
+
+@media (max-width:1023px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.top{padding:0 14px}
+.top .crumb{display:none}
+.menu-btn{display:grid}
+.m-brand{display:flex}
+.user-t{display:none}
+.user{padding:4px}
+.user>.ic{display:none}
+.iconbtn.fs{display:none}
+}
+@media (max-width:640px){
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{padding:14px;gap:8px}.kpi-value{font-size:24px}.kpi-spark{display:none}.kpi-ic{width:32px;height:32px}
+.head h1{font-size:20px}
+.hide-sm{display:none}
+.m-quick{padding:14px 16px}
+.m-quick .q-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.q-i{width:auto}
+.card-h{flex-wrap:wrap}
+.tbl-wrap{margin:0}
+.tbl th:first-child,.tbl td:first-child{padding-inline-start:16px}
+.tbl th:last-child,.tbl td:last-child{padding-inline-end:16px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>                <linearGradient id="m-blue" gradientUnits="userSpaceOnUse"
+                    x1="13" y1="21" x2="83" y2="89">
+                    <stop offset="0" stop-color="#21a2ff"/>
+                    <stop offset="1" stop-color="#005eea"/>
+                </linearGradient>
+                <linearGradient id="m-blue-ring" gradientUnits="userSpaceOnUse"
+                    x1="78" y1="16" x2="162" y2="100">
+                    <stop offset="0" stop-color="#21a2ff"/>
+                    <stop offset="1" stop-color="#005eea"/>
+                </linearGradient>
+                <linearGradient id="m-orange-ring" gradientUnits="userSpaceOnUse"
+                    x1="144" y1="24" x2="162" y2="92">
+                    <stop offset="0" stop-color="#ffb13b"/>
+                    <stop offset="1" stop-color="#ff7900"/>
+                </linearGradient>
+                <linearGradient id="m-orange" gradientUnits="userSpaceOnUse"
+                    x1="178" y1="21" x2="248" y2="89">
+                    <stop offset="0" stop-color="#ffb13b"/>
+                    <stop offset="1" stop-color="#ff7900"/>
+                </linearGradient>                <linearGradient id="m-i-blue" gradientUnits="userSpaceOnUse"
+                    x1="13" y1="21" x2="83" y2="89">
+                    <stop offset="0" stop-color="#21a2ff"/>
+                    <stop offset="1" stop-color="#005eea"/>
+                </linearGradient>
+                <linearGradient id="m-i-blue-ring" gradientUnits="userSpaceOnUse"
+                    x1="78" y1="16" x2="162" y2="100">
+                    <stop offset="0" stop-color="#21a2ff"/>
+                    <stop offset="1" stop-color="#005eea"/>
+                </linearGradient>
+                <linearGradient id="m-i-orange-ring" gradientUnits="userSpaceOnUse"
+                    x1="144" y1="24" x2="162" y2="92">
+                    <stop offset="0" stop-color="#ffb13b"/>
+                    <stop offset="1" stop-color="#ff7900"/>
+                </linearGradient>
+                <linearGradient id="m-i-orange" gradientUnits="userSpaceOnUse"
+                    x1="178" y1="21" x2="248" y2="89">
+                    <stop offset="0" stop-color="#ffb13b"/>
+                    <stop offset="1" stop-color="#ff7900"/>
+                </linearGradient><linearGradient id="m-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10253c"/><stop offset="1" stop-color="#020914"/></linearGradient></defs></svg>
+<div class="app"><aside class="side"><a class="brand" href="#"><svg class="emblem " viewBox="8 10.5 245 95" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-width="7" fill="none">
+    <path d="M13 59 V51 M27 69 V41 M41 78 V32 M55 89 V21 M69 74 V36 M83 63 V47" stroke="url(#m-blue)"/>
+</g>
+<circle cx="120" cy="58" r="42" fill="#061422" stroke="url(#m-blue-ring)" stroke-width="7"/>
+<path d="M6.62 10.79C8.06 13.62 10.38 15.93 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.69 6.45 9.06 7.57C9.17 7.92 9.09 8.31 8.81 8.59L6.62 10.79Z" transform="translate(75 16) scale(3.55)" fill="#ffffff"/>
+<path d="M144 24 A42 42 0 0 1 144 92" stroke="url(#m-orange-ring)" stroke-width="8" fill="none" stroke-linecap="round"/>
+<g stroke-linecap="round" stroke-width="7" fill="none">
+    <path d="M178 63 V47 M192 74 V36 M206 89 V21 M220 78 V32 M234 69 V41 M248 59 V51" stroke="url(#m-orange)"/>
+</g></svg><span class="brand-name" dir="ltr">MyTel<b> Remote</b></span></a><nav class="nav "><a class="item on" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2M5.8 9.8v9.7h12.4V9.8"/></svg><span class="il" data-i="nav_overview">Overview</span></a><div class="glabel" data-i="nav_manage">Manage</div><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg><span class="il" data-i="nav_devices">Devices</span><span class="count num" data-d="128">128</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5zM5 17.5A2.5 2.5 0 0 1 7.5 15H19M9 8.5h6"/></svg><span class="il" data-i="nav_address_books">Address books</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.3 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.3-3.9-8.5S9.4 5.9 12 3.5z"/></svg><span class="il" data-i="nav_web_client">Web client</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 19.2c.7-3.2 3.2-5 6.2-5s5.5 1.8 6.2 5M16 5.4a3.5 3.5 0 0 1 0 6.2M17.6 14.5c2 .7 3.2 2.3 3.6 4.7"/></svg><span class="il" data-i="nav_groups">Groups</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6"/><path d="M3.6 19.6c.8-3.4 3.4-5.3 6.4-5.3 1.2 0 2.3.3 3.3.9"/><circle cx="17.8" cy="17.3" r="2.6"/><path d="M17.8 13.6v1.1M17.8 19.9v1.1M14.6 17.3h1.1M19.9 17.3h1.1"/></svg><span class="il" data-i="nav_users">Users</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.3 5 6v5.4c0 4.3 2.9 7.7 7 9.3 4.1-1.6 7-5 7-9.3V6z"/></svg><span class="il" data-i="nav_roles">Roles</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.3 5 6v5.4c0 4.3 2.9 7.7 7 9.3 4.1-1.6 7-5 7-9.3V6z"/><circle cx="12" cy="10.8" r="2.2"/><path d="M12 13v3.2"/></svg><span class="il" data-i="nav_strategies">Strategies</span></a><div class="glabel" data-i="nav_monitor">Monitor</div><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="il" data-i="nav_logs">Logs</span><i class="chev"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M9.5 6 15 12l-5.5 6"/></svg></i></a><div class="glabel" data-i="nav_system">System</div><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="il" data-i="nav_settings">Settings</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span class="il" data-i="nav_diagnostics">Diagnostics</span></a><a class="item" href="#"><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg><span class="il" data-i="nav_downloads">Client downloads</span></a></nav><div class="sidefoot"><div class="vrow"><button class="vpill" type="button">v1.24.0</button><button class="iconbtn" type="button"><span data-i="theme">Theme mode</span><svg class="ic " width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div><a href="#"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5zM5 17.5A2.5 2.5 0 0 1 7.5 15H19M9 8.5h6"/></svg><span data-i="docs">Documentation</span></a><a href="#"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 13.5V11a7.5 7.5 0 0 1 15 0v2.5M4.5 13.5a2 2 0 0 0-2 2v1.5a2 2 0 0 0 2 2h1.5v-5.5M19.5 13.5a2 2 0 0 1 2 2v1.5a2 2 0 0 1-2 2H18v-5.5M17.5 19.8c0 1.5-1.7 2.2-4 2.2"/></svg><span data-i="support">Support</span></a></div></aside><div class="main"><header class="top"><div class="top-s"><button class="iconbtn menu-btn" type="button"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="m-brand"><svg class="appicon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="114.5" fill="url(#m-tile)"/><g transform="translate(-60.581 109.399) scale(2.528)"><g stroke-linecap="round" stroke-width="7" fill="none">
+    <path d="M55 89 V21 M69 74 V36 M83 63 V47" stroke="url(#m-i-blue)"/>
+</g>
+<circle cx="120" cy="58" r="42" fill="#061422" stroke="url(#m-i-blue-ring)" stroke-width="7"/>
+<path d="M6.62 10.79C8.06 13.62 10.38 15.93 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.69 6.45 9.06 7.57C9.17 7.92 9.09 8.31 8.81 8.59L6.62 10.79Z" transform="translate(75 16) scale(3.55)" fill="#ffffff"/>
+<path d="M144 24 A42 42 0 0 1 144 92" stroke="url(#m-i-orange-ring)" stroke-width="8" fill="none" stroke-linecap="round"/>
+<g stroke-linecap="round" stroke-width="7" fill="none">
+    <path d="M178 63 V47 M192 74 V36 M206 89 V21" stroke="url(#m-i-orange)"/>
+</g></g></svg><span class="m-word" dir="ltr">MyTel<b> Remote</b></span></div><div class="crumb"><span data-i="console">Console</span><svg class="ic " width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M9.5 6 15 12l-5.5 6"/></svg><b data-i="page_title">Overview</b></div></div><div class="top-e"><div class="acts"><button class="iconbtn lang" type="button"><span data-i="language">Language</span><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h9M8.5 3.5v2M11 5.5c-.8 4-3.6 7.2-7 8.6M6 9c1.3 2.4 3.7 4.2 6.2 5M13 20.5l4.2-10 4.3 10M14.7 16.8h5.6"/></svg></button><button class="iconbtn theme" type="button"><span data-i="theme">Theme mode</span><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button><button class="iconbtn fs" type="button"><span data-i="fullscreen">Full screen</span><svg class="ic " width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="user" type="button"><span class="avatar">A</span><span class="user-t"><span class="user-n" data-l data-en="Amir Rezaei" data-fa="امیر رضایی">Amir Rezaei</span><span class="user-r" data-i="role_admin">Administrator</span></span><svg class="ic " width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M9.5 6 15 12l-5.5 6"/></svg></button></div></header><main class="content"><div class="head"><div><h1 data-i="page_title">Overview</h1><p data-i="page_sub">Fleet status and activity over the last 14 days.</p></div><span class="ok-line"><i class="dot ok"></i><span data-i="all_ok">All relay and ID servers are reachable</span></span></div><div class="kpis"><a class="kpi t-blue" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></span><span class="kpi-label" data-i="kpi_devices">Devices</span></span><span class="kpi-row"><span class="kpi-value num" data-d="128">128</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,27 9.692,25.5 17.385,23.25 25.077,21 32.769,18.75 40.462,16.5 48.154,15 55.846,12.75 63.538,11.25 71.231,9.75 78.923,8.25 86.615,7.5 94.308,6 102,3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><i class="trend up"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><span data-i="kpi_devices_foot">+6 vs last 14 days</span></span></a><a class="kpi t-green" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></span><span class="kpi-label" data-i="kpi_online">Online now</span></span><span class="kpi-row"><span class="kpi-value num" data-d="94">94</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,19.727 9.692,17.545 17.385,13.182 25.077,11 32.769,9.545 40.462,7.364 48.154,13.909 55.846,27 63.538,10.273 71.231,6.636 78.923,5.182 86.615,5.909 94.308,3.727 102,3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><i class="trend up"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><span data-i="kpi_online_foot">73% of the fleet</span></span></a><a class="kpi t-purple" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6"/><path d="M3.6 19.6c.8-3.4 3.4-5.3 6.4-5.3 1.2 0 2.3.3 3.3.9"/><circle cx="17.8" cy="17.3" r="2.6"/><path d="M17.8 13.6v1.1M17.8 19.9v1.1M14.6 17.3h1.1M19.9 17.3h1.1"/></svg></span><span class="kpi-label" data-i="kpi_users">Users</span></span><span class="kpi-row"><span class="kpi-value num" data-d="12">12</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,21 9.692,21 17.385,15 25.077,15 32.769,9 40.462,9 48.154,9 55.846,27 63.538,9 71.231,3 78.923,3 86.615,3 94.308,3 102,3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><span data-i="kpi_users_foot">5 signed in today</span></span></a><a class="kpi t-teal" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M12 17v3.5M8.5 20.5h7M12 9v4M10 11h4"/></svg></span><span class="kpi-label" data-i="kpi_sessions">Sessions</span></span><span class="kpi-row"><span class="kpi-value num" data-d="3">3</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,23 9.692,15 17.385,11 25.077,7 32.769,3 40.462,11 48.154,19 55.846,27 63.538,15 71.231,7 78.923,11 86.615,3 94.308,15 102,19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><i class="dot ok"></i><span data-i="kpi_sessions_foot">Live now</span></span></a><a class="kpi t-blue" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></span><span class="kpi-label" data-i="kpi_connections">Connections</span></span><span class="kpi-row"><span class="kpi-value num" data-d="41">41</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,24.659 9.692,10.61 17.385,7.098 25.077,6.512 32.769,5.927 40.462,7.683 48.154,17.634 55.846,27 63.538,8.854 71.231,3 78.923,8.268 86.615,3 94.308,11.78 102,7.683" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><i class="trend up"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><span data-i="kpi_connections_foot">+7 vs yesterday</span></span></a><a class="kpi t-red" href="#"><span class="kpi-top"><span class="kpi-ic"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5a6 6 0 0 1 6 6v3.5l1.8 3H4.2L6 14.5V11a6 6 0 0 1 6-6zM10 20.5a2.3 2.3 0 0 0 4 0M12 9v3.5M12 15.3h.01"/></svg></span><span class="kpi-label" data-i="kpi_alarms">Alarms (24h)</span></span><span class="kpi-row"><span class="kpi-value num" data-d="2">2</span><span class="kpi-spark"><svg class="spark" viewBox="0 0 104 30" aria-hidden="true"><polyline points="2,27 9.692,27 17.385,15 25.077,27 32.769,27 40.462,3 48.154,27 55.846,27 63.538,27 71.231,15 78.923,27 86.615,27 94.308,15 102,3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="kpi-foot"><i class="dot warn"></i><span data-i="kpi_alarms_foot">Latest 18 min ago</span></span></a></div><div class="grid"><div class="s8"><section class="card "><header class="card-h"><div class="card-t"><h3 class="ct" data-i="devices_title">Devices</h3><div class="cs" data-i="platforms_sub">Share of 128 devices</div></div><div class="card-a"><a class="more" href="#"><span data-i="all_devices">All devices</span><svg class="ic " width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></header><div class="card-b"><div class="tbl-wrap"><table class="tbl"><thead><tr><th class=""><span data-i="col_device">Device</span></th><th class="hide-sm"><span data-i="col_id">ID</span></th><th class="hide-sm"><span data-i="col_platform">Platform</span></th><th class="hide-sm"><span data-i="col_version">Version</span></th><th class=""><span data-i="col_status">Status</span></th><th class="hide-sm"><span data-i="col_last_seen">Last seen</span></th><th class="act"><span data-i="col_action">Action</span></th></tr></thead><tbody><tr><td><span class="cell-t"><bdi dir="ltr">ACCOUNTING-PC07</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">1 842 207 331</span></td><td class="hide-sm"><span class="cell-s"><i class="pf "></i>Windows 11</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.5</span></td><td><span class="status online"><i class="dot ok"></i><span data-i="online">Online</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="just now" data-fa="همین حالا">just now</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">FRONT-DESK-02</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">5 129 664 018</span></td><td class="hide-sm"><span class="cell-s"><i class="pf "></i>Windows 10</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.5</span></td><td><span class="status online"><i class="dot ok"></i><span data-i="online">Online</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="just now" data-fa="همین حالا">just now</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">BACKUP-SRV-01</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">9 330 412 775</span></td><td class="hide-sm"><span class="cell-s"><i class="pf linux"></i>Ubuntu 24.04</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.2</span></td><td><span class="status online"><i class="dot ok"></i><span data-i="online">Online</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="1 min ago" data-fa="۱ دقیقه پیش">1 min ago</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">HR-LAPTOP-14</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">3 718 204 559</span></td><td class="hide-sm"><span class="cell-s"><i class="pf "></i>Windows 11</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.5</span></td><td><span class="status online"><i class="dot ok"></i><span data-i="online">Online</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="2 min ago" data-fa="۲ دقیقه پیش">2 min ago</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">CEO-MACBOOK</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">2 260 917 804</span></td><td class="hide-sm"><span class="cell-s"><i class="pf mac"></i>macOS 15</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.5</span></td><td><span class="status online"><i class="dot ok"></i><span data-i="online">Online</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="4 min ago" data-fa="۴ دقیقه پیش">4 min ago</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">WAREHOUSE-TAB-03</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">7 415 330 292</span></td><td class="hide-sm"><span class="cell-s"><i class="pf android"></i>Android 14</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.2</span></td><td><span class="status offline"><i class="dot off"></i><span data-i="offline">Offline</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="38 min ago" data-fa="۳۸ دقیقه پیش">38 min ago</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">BRANCH-POS-11</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">4 902 551 637</span></td><td class="hide-sm"><span class="cell-s"><i class="pf "></i>Windows 10</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.0</span></td><td><span class="status offline"><i class="dot off"></i><span data-i="offline">Offline</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="2 h ago" data-fa="۲ ساعت پیش">2 h ago</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr><tr><td><span class="cell-t"><bdi dir="ltr">SALES-LAPTOP-21</bdi></span></td><td class="hide-sm"><span class="cell-s mono id" dir="ltr">6 118 740 023</span></td><td class="hide-sm"><span class="cell-s"><i class="pf "></i>Windows 11</span></td><td class="hide-sm"><span class="cell-s mono" dir="ltr">1.4.5</span></td><td><span class="status pending"><i class="dot warn"></i><span data-i="pending">Pending approval</span></span></td><td class="hide-sm"><span class="cell-s" data-l data-en="yesterday" data-fa="دیروز">yesterday</span></td><td class="act"><span class="rowact"><a class="go" href="#" data-i="connect_btn">Connect</a></span></td></tr></tbody></table></div></div></section></div><div class="s4"><section class="card "><header class="card-h"><div class="card-t"><h3 class="ct" data-i="sessions_title">Active sessions</h3><div class="cs" data-i="sessions_sub">Connections open right now</div></div><div class="card-a"><span class="badge b-ok"><i class="dot ok"></i><span data-i="live">3 live</span></span></div></header><div class="card-b"><ul class="minis"><li class="mini"><span class="avatar">S</span><div class="mini-t"><span class="cell-t"><span data-l data-en="Sara Mohammadi" data-fa="سارا محمدی">Sara Mohammadi</span><span class="arrowic"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></span><bdi dir="ltr">ACCOUNTING-PC07</bdi></span><span class="cell-s"><span class="badge b-remote" data-i="type_remote">Remote control</span><i class="dot ok"></i><span data-l data-en="42 min ago" data-fa="۴۲ دقیقه پیش">42 min ago</span></span></div><a class="danger" href="#" data-i="disconnect">Disconnect</a></li><li class="mini"><span class="avatar">R</span><div class="mini-t"><span class="cell-t"><span data-l data-en="Reza Karimi" data-fa="رضا کریمی">Reza Karimi</span><span class="arrowic"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></span><bdi dir="ltr">FRONT-DESK-02</bdi></span><span class="cell-s"><span class="badge b-file" data-i="type_file">File transfer</span><i class="dot ok"></i><span data-l data-en="12 min ago" data-fa="۱۲ دقیقه پیش">12 min ago</span></span></div><a class="danger" href="#" data-i="disconnect">Disconnect</a></li><li class="mini"><span class="avatar">N</span><div class="mini-t"><span class="cell-t"><span data-l data-en="Niloofar Ahmadi" data-fa="نیلوفر احمدی">Niloofar Ahmadi</span><span class="arrowic"><svg class="ic " width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></span><bdi dir="ltr">BACKUP-SRV-01</bdi></span><span class="cell-s"><span class="badge b-terminal" data-i="type_terminal">Terminal</span><i class="dot ok"></i><span data-l data-en="3 min ago" data-fa="۳ دقیقه پیش">3 min ago</span></span></div><a class="danger" href="#" data-i="disconnect">Disconnect</a></li></ul></div></section></div></div><div class="grid"><div class="s6"><section class="card "><header class="card-h"><div class="card-t"><h3 class="ct" data-i="chart_title">Connections</h3><div class="cs" data-i="chart_sub">Sessions per day by type · last 14 days</div></div><div class="card-a"><div class="seg" role="group"><span class="seg-i on">14D</span><span class="seg-i">30D</span><span class="seg-i">90D</span></div></div></header><div class="card-b"><div class="chart-wrap"><svg class="chart" viewBox="0 0 680 250" role="img"><line class="grid" x1="34" x2="672" y1="224" y2="224"/><text class="lab num" x="26" y="228" text-anchor="end">0</text><line class="grid" x1="34" x2="672" y1="152" y2="152"/><text class="lab num" x="26" y="156" text-anchor="end">20</text><line class="grid" x1="34" x2="672" y1="80" y2="80"/><text class="lab num" x="26" y="84" text-anchor="end">40</text><line class="grid" x1="34" x2="672" y1="8" y2="8"/><text class="lab num" x="26" y="12" text-anchor="end">60</text><rect x="44.937" y="191.6" width="23.697" height="32.4" rx="2" fill="var(--c1)"/><rect x="44.937" y="184.4" width="23.697" height="7.2" rx="2" fill="var(--c2)"/><rect x="44.937" y="180.8" width="23.697" height="3.6" rx="2" fill="var(--c3)"/><rect x="90.509" y="134" width="23.697" height="90" rx="2" fill="var(--c1)"/><rect x="90.509" y="105.2" width="23.697" height="28.8" rx="2" fill="var(--c2)"/><rect x="90.509" y="94.4" width="23.697" height="10.8" rx="2" fill="var(--c3)"/><text class="lab" x="102.357" y="244" text-anchor="middle" data-l data-en="Nov 28" data-fa="۷ آذر">Nov 28</text><rect x="136.08" y="112.4" width="23.697" height="111.6" rx="2" fill="var(--c1)"/><rect x="136.08" y="80" width="23.697" height="32.4" rx="2" fill="var(--c2)"/><rect x="136.08" y="72.8" width="23.697" height="7.2" rx="2" fill="var(--c3)"/><rect x="181.651" y="123.2" width="23.697" height="100.8" rx="2" fill="var(--c1)"/><rect x="181.651" y="83.6" width="23.697" height="39.6" rx="2" fill="var(--c2)"/><rect x="181.651" y="69.2" width="23.697" height="14.4" rx="2" fill="var(--c3)"/><text class="lab" x="193.5" y="244" text-anchor="middle" data-l data-en="Nov 30" data-fa="۹ آذر">Nov 30</text><rect x="227.223" y="101.6" width="23.697" height="122.4" rx="2" fill="var(--c1)"/><rect x="227.223" y="76.4" width="23.697" height="25.2" rx="2" fill="var(--c2)"/><rect x="227.223" y="65.6" width="23.697" height="10.8" rx="2" fill="var(--c3)"/><rect x="272.794" y="119.6" width="23.697" height="104.4" rx="2" fill="var(--c1)"/><rect x="272.794" y="83.6" width="23.697" height="36" rx="2" fill="var(--c2)"/><rect x="272.794" y="76.4" width="23.697" height="7.2" rx="2" fill="var(--c3)"/><text class="lab" x="284.643" y="244" text-anchor="middle" data-l data-en="Dec 2" data-fa="۱۱ آذر">Dec 2</text><rect x="318.366" y="159.2" width="23.697" height="64.8" rx="2" fill="var(--c1)"/><rect x="318.366" y="141.2" width="23.697" height="18" rx="2" fill="var(--c2)"/><rect x="318.366" y="137.6" width="23.697" height="3.6" rx="2" fill="var(--c3)"/><rect x="363.937" y="198.8" width="23.697" height="25.2" rx="2" fill="var(--c1)"/><rect x="363.937" y="195.2" width="23.697" height="3.6" rx="2" fill="var(--c2)"/><rect x="363.937" y="195.2" width="23.697" height="0" rx="2" fill="var(--c3)"/><text class="lab" x="375.786" y="244" text-anchor="middle" data-l data-en="Dec 4" data-fa="۱۳ آذر">Dec 4</text><rect x="409.509" y="126.8" width="23.697" height="97.2" rx="2" fill="var(--c1)"/><rect x="409.509" y="94.4" width="23.697" height="32.4" rx="2" fill="var(--c2)"/><rect x="409.509" y="83.6" width="23.697" height="10.8" rx="2" fill="var(--c3)"/><rect x="455.08" y="105.2" width="23.697" height="118.8" rx="2" fill="var(--c1)"/><rect x="455.08" y="62" width="23.697" height="43.2" rx="2" fill="var(--c2)"/><rect x="455.08" y="47.6" width="23.697" height="14.4" rx="2" fill="var(--c3)"/><text class="lab" x="466.929" y="244" text-anchor="middle" data-l data-en="Dec 6" data-fa="۱۵ آذر">Dec 6</text><rect x="500.651" y="116" width="23.697" height="108" rx="2" fill="var(--c1)"/><rect x="500.651" y="87.2" width="23.697" height="28.8" rx="2" fill="var(--c2)"/><rect x="500.651" y="80" width="23.697" height="7.2" rx="2" fill="var(--c3)"/><rect x="546.223" y="94.4" width="23.697" height="129.6" rx="2" fill="var(--c1)"/><rect x="546.223" y="58.4" width="23.697" height="36" rx="2" fill="var(--c2)"/><rect x="546.223" y="47.6" width="23.697" height="10.8" rx="2" fill="var(--c3)"/><text class="lab" x="558.071" y="244" text-anchor="middle" data-l data-en="Dec 8" data-fa="۱۷ آذر">Dec 8</text><rect x="591.794" y="108.8" width="23.697" height="115.2" rx="2" fill="var(--c1)"/><rect x="591.794" y="76.4" width="23.697" height="32.4" rx="2" fill="var(--c2)"/><rect x="591.794" y="69.2" width="23.697" height="7.2" rx="2" fill="var(--c3)"/><rect x="637.366" y="119.6" width="23.697" height="104.4" rx="2" fill="var(--c1)"/><rect x="637.366" y="87.2" width="23.697" height="32.4" rx="2" fill="var(--c2)"/><rect x="637.366" y="76.4" width="23.697" height="10.8" rx="2" fill="var(--c3)"/><text class="lab" x="649.214" y="244" text-anchor="middle" data-l data-en="Dec 10" data-fa="۱۹ آذر">Dec 10</text></svg></div><ul class="legend"><li><i class="sw" style="background:var(--c1)"></i><span data-i="legend_remote">Remote control</span></li><li><i class="sw" style="background:var(--c2)"></i><span data-i="legend_file">File transfer</span></li><li><i class="sw" style="background:var(--c3)"></i><span data-i="legend_other">Other</span></li></ul></div></section></div><div class="s3"><section class="card "><header class="card-h"><div class="card-t"><h3 class="ct" data-i="paths_title">How sessions connected</h3><div class="cs" data-i="paths_sub">Sessions · last 14 days</div></div><div class="card-a"><a class="more" href="#"><span data-i="view_log">View log</span><svg class="ic " width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></header><div class="card-b"><ul class="bars"><li class="bar-row t-relay"><a class="bar-l" href="#"><span data-i="path_relay">Relay</span></a><span class="bar-c num" data-d="312">312</span><span class="bar-p num" data-d="61%">61%</span><span class="track"><span class="fill" style="width:61%"></span></span></li><li class="bar-row t-direct"><a class="bar-l" href="#"><span data-i="path_direct">Direct</span></a><span class="bar-c num" data-d="148">148</span><span class="bar-p num" data-d="29%">29%</span><span class="track"><span class="fill" style="width:29%"></span></span></li><li class="bar-row t-lan"><a class="bar-l" href="#"><span data-i="path_lan">LAN</span></a><span class="bar-c num" data-d="41">41</span><span class="bar-p num" data-d="8%">8%</span><span class="track"><span class="fill" style="width:8%"></span></span></li><li class="bar-row t-unknown"><a class="bar-l" href="#"><span data-i="path_unknown">Unknown</span></a><span class="bar-c num" data-d="10">10</span><span class="bar-p num" data-d="2%">2%</span><span class="track"><span class="fill" style="width:2%"></span></span></li></ul></div></section></div><div class="s3"><section class="card "><header class="card-h"><div class="card-t"><h3 class="ct" data-i="alerts_title">Alerts</h3><div class="cs" data-i="alerts_sub">Last 24 hours</div></div><div class="card-a"><a class="more" href="#"><span data-i="alarm_log">Alarm log</span><svg class="ic " width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="flip" d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></header><div class="card-b"><ul class="feed"><li class="feed-item"><i class="dot bad"></i><div class="feed-t"><span class="feed-n" data-i="alert_more">Many failed attempts (>30)</span><span class="feed-s"><bdi dir="ltr">FRONT-DESK-02</bdi> · <span data-l data-en="18 min ago" data-fa="۱۸ دقیقه پیش">18 min ago</span></span></div></li><li class="feed-item"><i class="dot warn"></i><div class="feed-t"><span class="feed-n" data-i="alert_rapid">Rapid access attempts</span><span class="feed-s"><bdi dir="ltr">ACCOUNTING-PC07</bdi> · <span data-l data-en="1 h ago" data-fa="۱ ساعت پیش">1 h ago</span></span></div></li></ul></div></section></div></div></main></div></div>
+<script>var T = {"nav_overview": {"en": "Overview", "fa": "نمای کلی"}, "nav_manage": {"en": "Manage", "fa": "مدیریت"}, "nav_devices": {"en": "Devices", "fa": "دستگاه‌ها"}, "nav_address_books": {"en": "Address books", "fa": "دفترچه‌های آدرس"}, "nav_web_client": {"en": "Web client", "fa": "کلاینت وب"}, "nav_groups": {"en": "Groups", "fa": "گروه‌ها"}, "nav_users": {"en": "Users", "fa": "کاربران"}, "nav_roles": {"en": "Roles", "fa": "نقش‌ها"}, "nav_strategies": {"en": "Strategies", "fa": "سیاست‌ها"}, "nav_monitor": {"en": "Monitor", "fa": "پایش"}, "nav_logs": {"en": "Logs", "fa": "گزارش‌ها"}, "nav_connections": {"en": "Connections", "fa": "اتصال‌ها"}, "nav_file_transfers": {"en": "File transfers", "fa": "انتقال فایل‌ها"}, "nav_alarms": {"en": "Alarms", "fa": "هشدارها"}, "nav_logins": {"en": "Logins", "fa": "ورودها"}, "nav_console": {"en": "Console", "fa": "کنسول"}, "nav_system": {"en": "System", "fa": "سیستم"}, "nav_settings": {"en": "Settings", "fa": "تنظیمات"}, "nav_diagnostics": {"en": "Diagnostics", "fa": "عیب‌یابی"}, "nav_downloads": {"en": "Client downloads", "fa": "دانلود کلاینت"}, "docs": {"en": "Documentation", "fa": "مستندات"}, "support": {"en": "Support", "fa": "پشتیبانی"}, "theme": {"en": "Theme mode", "fa": "حالت نمایش"}, "language": {"en": "Language", "fa": "زبان"}, "fullscreen": {"en": "Full screen", "fa": "تمام‌صفحه"}, "menu": {"en": "Menu", "fa": "منو"}, "account": {"en": "My account", "fa": "حساب کاربری من"}, "two_factor": {"en": "Two-factor authentication", "fa": "احراز هویت دومرحله‌ای"}, "logout": {"en": "Sign out", "fa": "خروج"}, "role_admin": {"en": "Administrator", "fa": "مدیر سیستم"}, "role_support": {"en": "Support technician", "fa": "کارشناس پشتیبانی"}, "console": {"en": "Console", "fa": "کنسول"}, "page_title": {"en": "Overview", "fa": "نمای کلی"}, "page_sub": {"en": "Fleet status and activity over the last 14 days.", "fa": "وضعیت و فعالیت ناوگان در ۱۴ روز گذشته."}, "hello": {"en": "Good morning, Amir", "fa": "صبح بخیر، امیر"}, "range": {"en": "Range", "fa": "بازه"}, "view_log": {"en": "View log", "fa": "مشاهدهٔ گزارش"}, "kpi_devices": {"en": "Devices", "fa": "دستگاه‌ها"}, "kpi_devices_foot": {"en": "+6 vs last 14 days", "fa": "۶+ نسبت به ۱۴ روز گذشته"}, "kpi_online": {"en": "Online now", "fa": "آنلاین اکنون"}, "kpi_online_foot": {"en": "73% of the fleet", "fa": "۷۳ درصد از ناوگان"}, "kpi_users": {"en": "Users", "fa": "کاربران"}, "kpi_users_foot": {"en": "5 signed in today", "fa": "۵ ورود امروز"}, "kpi_sessions": {"en": "Sessions", "fa": "نشست‌ها"}, "kpi_sessions_foot": {"en": "Live now", "fa": "در حال اجرا"}, "kpi_connections": {"en": "Connections", "fa": "اتصال‌ها"}, "kpi_connections_foot": {"en": "+7 vs yesterday", "fa": "۷+ نسبت به دیروز"}, "kpi_alarms": {"en": "Alarms (24h)", "fa": "هشدارها (۲۴ ساعت)"}, "kpi_alarms_foot": {"en": "Latest 18 min ago", "fa": "آخرین، ۱۸ دقیقه پیش"}, "chart_title": {"en": "Connections", "fa": "اتصال‌ها"}, "chart_sub": {"en": "Sessions per day by type · last 14 days", "fa": "نشست‌های روزانه بر اساس نوع · ۱۴ روز گذشته"}, "legend_remote": {"en": "Remote control", "fa": "کنترل از راه دور"}, "legend_file": {"en": "File transfer", "fa": "انتقال فایل"}, "legend_other": {"en": "Other", "fa": "سایر"}, "platforms_title": {"en": "Device platforms", "fa": "سیستم‌عامل دستگاه‌ها"}, "platforms_sub": {"en": "Share of 128 devices", "fa": "سهم از ۱۲۸ دستگاه"}, "all_devices": {"en": "All devices", "fa": "همهٔ دستگاه‌ها"}, "paths_title": {"en": "How sessions connected", "fa": "روش اتصال نشست‌ها"}, "paths_sub": {"en": "Sessions · last 14 days", "fa": "نشست‌ها · ۱۴ روز گذشته"}, "path_relay": {"en": "Relay", "fa": "رله"}, "path_direct": {"en": "Direct", "fa": "مستقیم"}, "path_lan": {"en": "LAN", "fa": "شبکهٔ محلی"}, "path_unknown": {"en": "Unknown", "fa": "نامشخص"}, "sessions_title": {"en": "Active sessions", "fa": "نشست‌های فعال"}, "sessions_sub": {"en": "Connections open right now", "fa": "اتصال‌های باز در این لحظه"}, "col_from": {"en": "From", "fa": "مبدأ"}, "col_to": {"en": "To", "fa": "مقصد"}, "col_type": {"en": "Type", "fa": "نوع"}, "col_started": {"en": "Started", "fa": "شروع"}, "col_action": {"en": "Action", "fa": "عملیات"}, "disconnect": {"en": "Disconnect", "fa": "قطع اتصال"}, "type_remote": {"en": "Remote control", "fa": "کنترل از راه دور"}, "type_file": {"en": "File transfer", "fa": "انتقال فایل"}, "type_terminal": {"en": "Terminal", "fa": "ترمینال"}, "versions_title": {"en": "Client versions", "fa": "نسخه‌های کلاینت"}, "versions_sub": {"en": "Top 6 in use", "fa": "۶ نسخهٔ پرکاربرد"}, "alerts_title": {"en": "Alerts", "fa": "هشدارها"}, "alerts_sub": {"en": "Last 24 hours", "fa": "۲۴ ساعت گذشته"}, "alarm_log": {"en": "Alarm log", "fa": "گزارش هشدارها"}, "alert_more": {"en": "Many failed attempts (>30)", "fa": "تلاش‌های ناموفق زیاد (بیش از ۳۰)"}, "alert_rapid": {"en": "Rapid access attempts", "fa": "تلاش‌های پیاپی برای دسترسی"}, "connect_title": {"en": "Connect to a device", "fa": "اتصال به دستگاه"}, "connect_hint": {"en": "Device ID", "fa": "شناسهٔ دستگاه"}, "connect_btn": {"en": "Connect", "fa": "اتصال"}, "recent": {"en": "Recent devices", "fa": "دستگاه‌های اخیر"}, "live": {"en": "3 live", "fa": "۳ نشست فعال"}, "devices_title": {"en": "Devices", "fa": "دستگاه‌ها"}, "col_device": {"en": "Device", "fa": "دستگاه"}, "col_id": {"en": "ID", "fa": "شناسه"}, "col_platform": {"en": "Platform", "fa": "سیستم‌عامل"}, "col_version": {"en": "Version", "fa": "نسخه"}, "col_status": {"en": "Status", "fa": "وضعیت"}, "col_last_seen": {"en": "Last seen", "fa": "آخرین حضور"}, "online": {"en": "Online", "fa": "آنلاین"}, "offline": {"en": "Offline", "fa": "آفلاین"}, "pending": {"en": "Pending approval", "fa": "در انتظار تأیید"}, "all_ok": {"en": "All relay and ID servers are reachable", "fa": "همهٔ سرورهای رله و شناسه در دسترس‌اند"}, "approval_banner": {"en": "2 devices are waiting for approval.", "fa": "۲ دستگاه در انتظار تأیید هستند."}, "review": {"en": "Review", "fa": "بررسی"}, "quick": {"en": "Quick connect", "fa": "اتصال سریع"}, "unit_min": {"en": "min", "fa": "دقیقه"}};</script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang') || ((navigator.language || 'en').indexOf('fa') === 0 ? 'fa' : 'en');
+  var root = document.documentElement;
+  root.setAttribute('data-theme', q.get('theme') || root.getAttribute('data-theme-default'));
+  root.setAttribute('lang', lang);
+  root.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+  function digits(s) { return lang === 'fa' ? s.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : s; }
+  document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); var v = T[k] && T[k][lang]; if (v) { el.innerHTML = v; } });
+  document.querySelectorAll('[data-l]').forEach(function (el) { var v = el.getAttribute('data-' + lang); if (v) { el.textContent = v; } });
+  document.querySelectorAll('[data-d]').forEach(function (el) { el.textContent = digits(el.getAttribute('data-d')); });
+  document.querySelectorAll('[data-ph-fa]').forEach(function (el) { el.setAttribute('placeholder', el.getAttribute('data-ph-' + lang)); });
+})();
+</script>
+</body>
+</html>
