@@ -1,0 +1,40 @@
+# cargo audit configuration, read by local runs and the security-scan
+# workflow. Advisories that a semver-compatible `cargo update` fixes are not
+# listed here: update the lockfile instead. Each entry below was checked
+# against what hbbs and hbbr actually run.
+
+[advisories]
+ignore = [
+  # users 0.11: root appended to group listings (2025-0040), and an unaligned
+  # read of the group member list (2023-0059). hbb_common only re-exports the
+  # crate (`pub use users`); nothing in hbb_common, hbbs or hbbr calls it. No
+  # fixed release exists.
+  "RUSTSEC-2025-0040",
+  "RUSTSEC-2023-0059",
+
+  # atty 0.2: unaligned read, in its Windows-only code path. Pulled in by
+  # flexi_logger 0.22, hbb_common's env_logger 0.9 and the clap 2 that
+  # bindgen 0.59 uses at build time; the release binaries are Linux only.
+  # Unmaintained, so there is no fixed release.
+  "RUSTSEC-2021-0145",
+
+  # zstd 0.13 / zstd-safe 7: a reused stream context leaking data, legacy
+  # frame decompression exposing uninitialised memory, and seekable
+  # decompression past the end. hbb_common pins zstd 0.13 (the fixes are in
+  # 0.14 / zstd-safe 8) and only calls bulk compression and a plain stream
+  # decoder for client message payloads. hbbs and hbbr never compress or
+  # decompress: they forward messages as they are.
+  "RUSTSEC-2026-0391",
+  "RUSTSEC-2026-0398",
+  "RUSTSEC-2026-0403",
+
+  # rsa 0.9 Marvin timing side channel; no fixed release. In Cargo.lock only
+  # through sqlx-mysql, which is not built: sqlx's mysql feature is off
+  # (`cargo tree -i rsa --target all` finds no dependent).
+  "RUSTSEC-2023-0071",
+
+  # crypto-bigint 0.5 timing variability. Present in Cargo.lock but not in
+  # the build for any target (`cargo tree -i crypto-bigint --target all -e
+  # all` finds no dependent), so it is never compiled.
+  "RUSTSEC-2026-0387",
+]
