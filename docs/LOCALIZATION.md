@@ -229,33 +229,18 @@ carries the placeholder `:product`, in all 15 languages, on these 16 keys:
 `settings.base_url_only_cortendesk_appends`, `settings.needs_cortendesk_server_1_1`,
 `settings.relay_bandwidth_external`.
 
-Every call site has to pass the name:
+No call site passes the name. `App\Support\ProductNameLoader` wraps the translation
+loader and replaces `:product` with `config('brand.name')` when a line is loaded, so
+every `__('…')` call, in views, Livewire components and the strings injected into the
+browser client, receives the finished text. A call may still pass the name itself; it
+then arrives after the replacement and changes nothing.
 
-```php
-__('nav.about_cortendesk', ['product' => config('brand.name')])
-```
+Other placeholders in the same line (`:version`, `:year`, `:author`) are left alone.
+Email is separate: `mail.*` uses `:app`, which the mail classes pass as
+`config('app.name')`, whose default is the product name.
 
-Until a call site does, the page shows the text `:product` there. Call sites in the console (paths
-under `upstream/cortendesk/`):
-
-| Key | Call site |
-|---|---|
-| `account.two_factor_handled_by_sso` | `resources/views/livewire/two-factor-settings.blade.php` (two places) |
-| `common.cortendesk` | `resources/views/downloads/index.blade.php` (logo alt text); `resources/views/livewire/settings-page.blade.php` (About list) |
-| `diagnostics.app_version` | `resources/views/diagnostics/index.blade.php` (already passes `version`) |
-| `devices.release_id_unavailable` | `app/Livewire/DeviceDetail.php` |
-| `downloads.then_upload_it_here_cortendesk` | `resources/views/livewire/client-download-manager.blade.php` |
-| `logs.path_unknown_hint` | `resources/views/components/conn-path.blade.php` |
-| `messages.file_type_not_allowed` | `app/Livewire/ClientDownloadManager.php`; `resources/views/livewire/client-download-manager.blade.php` (`data-msg-type`) |
-| `nav.about_copyright` | `resources/views/layouts/partials/about-modal.blade.php` |
-| `nav.about_cortendesk`, `nav.cortendesk_compares_running_version_agai`, `nav.sponsor_cortendesk`, `nav.sponsor_cortendesk_title` | `resources/views/layouts/partials/sidebar.blade.php` |
-| `nav.auth_footer` | `resources/views/layouts/guest.blade.php` |
-| `settings.base_url_only_cortendesk_appends`, `settings.needs_cortendesk_server_1_1`, `settings.relay_bandwidth_external` | `resources/views/livewire/settings-page.blade.php` |
-
-`tests/Feature/ServerLinkTest.php` asserts one of these texts with the upstream name and has to
-follow. Email is separate: `mail.*` uses `:app`, which the mail classes pass as `config('app.name')`.
-`ProductNameTest.php` fails on a literal upstream name in any language file, and, as soon as one call
-site passes the name, also checks that the console pages never show `:product`.
+`ProductNameTest.php` fails on a literal upstream name in any language file, checks that
+the loader fills the placeholder, and checks that no console page shows `:product`.
 
 ## 6. Fonts and right-to-left layout
 
@@ -343,13 +328,12 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   and digits, Latin digits only in a list of technical strings.
 - `LangCheckRulesTest.php`: the drift rules on small catalogs, the repository catalogs in order, and
   that `--accept-optional` rewrites the baseline without changing it.
-- `ProductNameTest.php`: no language file names the upstream product; no console page shows the
-  `:product` placeholder (runs once a call site passes the name).
+- `ProductNameTest.php`: no language file names the upstream product; the translation
+  loader fills `:product`; no console page shows the placeholder.
 - `tests/Feature/LocaleTest.php`: `lang:check` succeeds.
 
 ## 9. Open integration items
 
-- Section 5: the call sites that have to pass `['product' => config('brand.name')]`.
 - The layouts print `lang` but no `dir`: `layouts/app.blade.php`, `layouts/guest.blade.php`,
   `webclient.blade.php`, `share.blade.php` and `mail/layout.blade.php`. Until they print
   `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`

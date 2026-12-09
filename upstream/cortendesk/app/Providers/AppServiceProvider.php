@@ -18,6 +18,7 @@ use App\Services\HbbrConsole;
 use App\Services\HbbsConsole;
 use App\Services\SocketTcpProbe;
 use App\Support\AuditLogStream;
+use App\Support\ProductNameLoader;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(HealthProbeLimiter::class, FileHealthProbeLimiter::class);
         $this->app->bind(RelayConsole::class, HbbrConsole::class);
         $this->app->bind(IdServerConsole::class, HbbsConsole::class);
+        // Every translation line gets the product name in place of :product.
+        $this->app->extend('translation.loader', fn ($loader) => new ProductNameLoader($loader));
     }
 
     /**

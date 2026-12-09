@@ -1,26 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Support\ProductNameLoader;
 
 /*
  * No language file names the product (ADR-004): the texts carry a :product
- * placeholder and each call site passes config('brand.name').
+ * placeholder and ProductNameLoader fills it with config('brand.name').
  */
-
-/** Whether any view or class already passes the product name to a translation. */
-function productPlaceholderIsWired(): bool
-{
-    foreach ([resource_path('views'), app_path()] as $dir) {
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
-        foreach ($iterator as $file) {
-            if ($file->getExtension() === 'php' && preg_match("/'product'\s*=>/", (string) file_get_contents($file->getPathname()))) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
 
 it('keeps the upstream product name out of every language file', function () {
     $offenses = [];
@@ -31,6 +17,22 @@ it('keeps the upstream product name out of every language file', function () {
     }
 
     expect($offenses)->toBe([]);
+});
+
+it('fills the product placeholder when a line is loaded', function () {
+    config(['brand.name' => 'Example Remote']);
+
+    expect(app('translator')->getLoader())->toBeInstanceOf(ProductNameLoader::class)
+        ->and(__('common.cortendesk'))->toBe('Example Remote')
+        ->and(__('settings.needs_cortendesk_server_1_1'))
+        ->toBe('Needs Example Remote Server 1.1.0 or later linked to this console.');
+});
+
+it('leaves other placeholders alone', function () {
+    config(['brand.name' => 'Example Remote']);
+    $lines = app('translator')->getLoader()->load('en', 'nav');
+
+    expect($lines['about_copyright'])->toBe('©:year Example Remote by :author');
 });
 
 it('never shows the product placeholder to the user', function () {
@@ -44,4 +46,4 @@ it('never shows the product placeholder to the user', function () {
     foreach ($pages as $url) {
         expect($this->actingAs($admin)->get($url)->assertOk()->getContent())->not->toContain(':product');
     }
-})->skip(fn () => ! productPlaceholderIsWired(), 'no view or class passes the product name yet (NEEDS INTEGRATION)');
+});

@@ -256,7 +256,7 @@ it('warns in settings when the mode needs a link that is missing', function () {
 
     Livewire::actingAs($admin)->test(SettingsPage::class)
         ->assertSee('Approved-only mode and incoming-only devices are not enforced.')
-        ->assertSee('Needs CortenDesk Server 1.1.0 or later');
+        ->assertSee('Needs '.config('brand.name').' Server 1.1.0 or later');
 });
 
 // ---- diagnostics -------------------------------------------------------------
