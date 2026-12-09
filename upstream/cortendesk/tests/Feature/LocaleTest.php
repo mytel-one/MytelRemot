@@ -59,7 +59,7 @@ it('reads Ukrainian with one, few and many forms (#187)', function () {
         ->toBe(['1 пристрій', '3 пристрої', '5 пристроїв', '11 пристроїв', '21 пристрій', '22 пристрої']);
 });
 
-it('keeps every catalog in step with English', function () {
+it('keeps Persian complete with English and the other catalogs intact', function () {
     $this->artisan('lang:check')->assertSuccessful();
 })->skip(fn () => count(glob(lang_path('*'), GLOB_ONLYDIR)) < count(User::LOCALES), 'catalogs still being written');
 

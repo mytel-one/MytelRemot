@@ -33,7 +33,7 @@ return [
     'email_required' => 'Die Anmeldebestätigung ist auf dieser Konsole aktiviert, daher benötigt Ihr Konto eine E-Mail-Adresse. Fügen Sie eine hinzu, um fortzufahren.',
     'email_unverified' => 'Ihr Identitätsanbieter meldet diese E-Mail-Adresse als nicht verifiziert, und diese Konsole verlangt eine Verifizierung. Verifizieren Sie sie beim Anbieter oder bitten Sie einen Administrator, die Anforderung unter Einstellungen → SSO abzuschalten.',
     'email_verification_unknown' => 'Ihr Identitätsanbieter hat nicht angegeben, ob diese E-Mail-Adresse verifiziert ist, und diese Konsole verlangt das. Ein Administrator kann die Anforderung unter Einstellungen → SSO abschalten.',
-    'file_type_not_allowed' => 'Dieser Dateityp ist kein Installer, den CortenDesk ausliefert. Erlaubt: :allowed.',
+    'file_type_not_allowed' => 'Dieser Dateityp ist kein Installer, den :product ausliefert. Erlaubt: :allowed.',
     'ftp_host_needed' => 'Zum Kopieren von Backups wird ein FTP-Host benötigt.',
     'grant_one_permission' => 'Erteilen Sie mindestens eine Ressourcenberechtigung.',
     'group_gone' => 'Diese Gerätegruppe existiert nicht mehr.',

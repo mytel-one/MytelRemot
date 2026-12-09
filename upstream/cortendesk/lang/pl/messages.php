@@ -33,7 +33,7 @@ return [
     'email_required' => 'W tej konsoli włączona jest weryfikacja logowania, więc Twoje konto potrzebuje adresu e-mail. Dodaj go, aby kontynuować.',
     'email_unverified' => 'Twój dostawca tożsamości zgłasza ten adres e-mail jako niezweryfikowany, a ta konsola wymaga weryfikacji. Zweryfikuj go u dostawcy lub poproś administratora o wyłączenie tego wymogu w Ustawienia → SSO.',
     'email_verification_unknown' => 'Twój dostawca tożsamości nie podał, czy ten adres e-mail jest zweryfikowany, a ta konsola tego wymaga. Administrator może wyłączyć ten wymóg w Ustawienia → SSO.',
-    'file_type_not_allowed' => 'Ten typ pliku nie jest instalatorem, który CortenDesk udostępnia. Dozwolone: :allowed.',
+    'file_type_not_allowed' => 'Ten typ pliku nie jest instalatorem, który :product udostępnia. Dozwolone: :allowed.',
     'ftp_host_needed' => 'Aby kopiować tam kopie zapasowe, potrzebny jest host FTP.',
     'grant_one_permission' => 'Przyznaj co najmniej jedno uprawnienie do zasobu.',
     'group_gone' => 'Ta grupa urządzeń już nie istnieje.',

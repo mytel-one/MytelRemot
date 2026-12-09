@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'ID sunucusunda :id kaydı yok; ID zaten serbest.',
     'release_id_released' => ':id serbest bırakıldı. Artık bir makine bu ID’yi kaydedebilir.',
     'release_id_released_online' => ':id serbest bırakıldı. Bu ID’yi kullanan makine çevrimiçiydi; çalışmaya devam ederse ID’yi geri alır.',
-    'release_id_unavailable' => 'ID sunucusuna ulaşılamadı. ID’yi serbest bırakmak için CortenDesk ile gelen sunucunun 1.4.0 veya sonraki sürümü gerekir.',
+    'release_id_unavailable' => 'ID sunucusuna ulaşılamadı. ID’yi serbest bırakmak için :product ile gelen sunucunun 1.4.0 veya sonraki sürümü gerekir.',
     'remove_from_book' => ':book defterinden kaldır',
     'remove_from_this_address_book' => 'Bu adres defterinden kaldır',
     'remove_this_device_from_book' => 'Bu cihaz :book defterinden kaldırılsın mı?',

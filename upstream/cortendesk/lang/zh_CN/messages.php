@@ -33,7 +33,7 @@ return [
     'email_required' => '此控制台已启用登录验证，因此你的账户需要邮箱地址。请添加一个以继续。',
     'email_unverified' => '你的身份提供商报告此邮箱地址未经验证，而此控制台要求已验证的邮箱。请在提供商处验证，或请管理员在“设置 → SSO”中关闭此要求。',
     'email_verification_unknown' => '你的身份提供商未说明此邮箱地址是否已验证，而此控制台要求已验证的邮箱。管理员可以在“设置 → SSO”中关闭此要求。',
-    'file_type_not_allowed' => '该文件类型不是 CortenDesk 会分发的安装程序。允许的类型：:allowed。',
+    'file_type_not_allowed' => '该文件类型不是 :product 会分发的安装程序。允许的类型：:allowed。',
     'ftp_host_needed' => '需要填写 FTP 主机才能将备份复制过去。',
     'grant_one_permission' => '请至少授予一项资源权限。',
     'group_gone' => '该设备组已不存在。',

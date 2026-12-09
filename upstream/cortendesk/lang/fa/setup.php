@@ -1,0 +1,25 @@
+<?php
+
+return [
+    '1_point_client_at_this' => '۱. یک کلاینت را به این کنسول وصل کنید',
+    '2_confirm_first_heartbeat' => '۲. اولین ضربان را تأیید کنید',
+    '3_recommended_security' => '۳. تنظیمات امنیتی پیشنهادی',
+    'administrator_2fa' => 'تأیید هویت دومرحله‌ای مدیر',
+    'and_enter_your_id_server' => 'را باز کنید و سرور شناسه، سرور رله، کلید و سرور API خود را وارد کنید.',
+    'complete_server_settings' => 'تنظیمات سرور',
+    'copy_them_from_client_setup' => 'آن‌ها را از بخش راه‌اندازی کلاینت کپی کنید',
+    'device_approval' => 'تأیید دستگاه',
+    'device_has_checked_in' => 'یک دستگاه به کنسول متصل شد.',
+    'do_this_later' => 'بعداً انجام می‌دهم',
+    'finish_setup' => 'پایان راه‌اندازی',
+    'first' => 'را اول کامل کنید.',
+    'first_run_setup' => 'راه‌اندازی اولیه',
+    'hold_new_devices_for_review' => 'دستگاه‌های جدید تا بررسی شوند در فهرست دستگاه‌ها نمایش داده نشوند.',
+    'in_rustdesk_open' => 'در RustDesk مسیر',
+    'one_or_more_of_those' => 'یک یا چند مورد از آن مقادیر هنوز تنظیم نشده است.',
+    'protect_console_access_with_authenticato' => 'دسترسی به کنسول را با یک برنامه‌ی تأیید هویت و کدهای بازیابی محافظت کنید.',
+    'review_security_settings' => 'بازبینی تنظیمات امنیتی',
+    'set_up_your_first_rustdesk' => 'اولین دستگاه RustDesk خود را راه بیندازید',
+    'two_steps_configure_client_then' => 'دو مرحله دارد: اول یک کلاینت را پیکربندی کنید و بعد مطمئن شوید که به کنسول وصل می‌شود.',
+    'waiting_for_device_to_check' => 'در انتظار اتصال دستگاه. این صفحه هر ۱۰ ثانیه یک‌بار بررسی می‌کند.',
+];

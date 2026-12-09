@@ -33,7 +33,7 @@ return [
     'email_required' => 'A bejelentkezés-ellenőrzés be van kapcsolva ezen a konzolon, ezért a fiókjához e-mail-cím szükséges. A folytatáshoz adjon meg egyet.',
     'email_unverified' => 'Az identitásszolgáltatója szerint ez az e-mail-cím nincs ellenőrizve, a konzol viszont megköveteli az ellenőrzést. Ellenőriztesse a szolgáltatónál, vagy kérje meg egy rendszergazdát, hogy kapcsolja ki a követelményt a Beállítások → SSO alatt.',
     'email_verification_unknown' => 'Az identitásszolgáltatója nem közölte, hogy ez az e-mail-cím ellenőrzött-e, a konzol viszont ezt megköveteli. Egy rendszergazda kikapcsolhatja a követelményt a Beállítások → SSO alatt.',
-    'file_type_not_allowed' => 'Ez a fájltípus nem olyan telepítő, amelyet a CortenDesk kiad. Engedélyezett: :allowed.',
+    'file_type_not_allowed' => 'Ez a fájltípus nem olyan telepítő, amelyet a :product kiad. Engedélyezett: :allowed.',
     'ftp_host_needed' => 'A mentések másolásához meg kell adni egy FTP-kiszolgálót.',
     'grant_one_permission' => 'Adjon meg legalább egy erőforrás-jogosultságot.',
     'group_gone' => 'Ez az eszközcsoport már nem létezik.',

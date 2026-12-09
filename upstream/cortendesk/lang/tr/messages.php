@@ -33,7 +33,7 @@ return [
     'email_required' => 'Bu konsolda giriş doğrulaması etkin; bu nedenle hesabınızda e-posta adresi olmalıdır. Devam etmek için bir adres ekleyin.',
     'email_unverified' => 'Kimlik sağlayıcınız bu e-posta adresinin doğrulanmadığını bildiriyor; konsol ise doğrulama gerektiriyor. Adresi sağlayıcınızda doğrulayın veya yöneticinizden Ayarlar → SSO bölümündeki zorunluluğu kaldırmasını isteyin.',
     'email_verification_unknown' => 'Kimlik sağlayıcınız e-posta adresinin doğrulanıp doğrulanmadığını bildirmedi; konsol ise doğrulama gerektiriyor. Yönetici Ayarlar → SSO bölümünden bu zorunluluğu kaldırabilir.',
-    'file_type_not_allowed' => 'Bu dosya türü CortenDesk’in dağıtabileceği bir kurulum paketi değil. İzin verilenler: :allowed.',
+    'file_type_not_allowed' => 'Bu dosya türü :product’in dağıtabileceği bir kurulum paketi değil. İzin verilenler: :allowed.',
     'ftp_host_needed' => 'Yedekleri kopyalamak için bir FTP sunucusu gereklidir.',
     'grant_one_permission' => 'En az bir kaynak izni verin.',
     'group_gone' => 'Bu cihaz grubu artık mevcut değil.',
