@@ -37,9 +37,10 @@ class User extends Authenticatable
     /** Console themes a user can pick (issue #94). "system" follows the browser. */
     public const THEMES = ['dark', 'light', 'system'];
 
-    /** Console languages, by code, with the name each is shown under (always its own). */
+    /** Console languages, by code, with the name each is shown under (always its own). en and fa are complete; the rest fall back to English. */
     public const LOCALES = [
         'en' => 'English',
+        'fa' => 'فارسی',
         'de' => 'Deutsch',
         'es' => 'Español',
         'fr' => 'Français',

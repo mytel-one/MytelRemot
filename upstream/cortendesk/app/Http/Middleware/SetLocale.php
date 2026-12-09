@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\Locale;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
@@ -12,6 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Picks the console language: the signed-in user's saved choice, else the
  * language-menu choice kept in the session, else the browser's Accept-Language, else APP_LOCALE. Anything not in User::LOCALES
  * is ignored, so a stale or hand-edited value falls back to English.
+ *
+ * The text direction of that language is shared with every view as $direction,
+ * for the layouts' <html dir> attribute.
  */
 class SetLocale
 {
@@ -33,6 +37,7 @@ class SetLocale
 
         app()->setLocale($locale);
         Carbon::setLocale($locale);
+        view()->share('direction', Locale::direction($locale));
 
         return $next($request);
     }
