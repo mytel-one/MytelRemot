@@ -56,7 +56,7 @@ done
 
 docker run --rm --network "$NETWORK" \
     -v "$APP:/src:ro" -v "$APP_VOLUME:/app" -v "$CACHE_VOLUME:/root/.cache/composer" \
-    -w /app -e DB_HOST="$DB_CONTAINER" -e TEST_FILTER="$FILTER" "$IMAGE" bash -lc '
+    -w /app -e DB_HOST="$DB_CONTAINER" -e DB_DATABASE=cortendesk_test -e TEST_FILTER="$FILTER" "$IMAGE" bash -lc '
         set -euo pipefail
         rsync -a --delete --exclude vendor --exclude .git --exclude node_modules --exclude .env /src/ /app/
         composer install --no-interaction --no-progress --prefer-dist
