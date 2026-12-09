@@ -1,0 +1,48 @@
+# Real-network acceptance probe.
+#
+# The unmodified official RustDesk client runs on a GitHub-hosted runner, i.e. on a
+# network outside the server's own. It checks the public entry points, registers at the
+# deployment over the public Internet and then stays online, so a console user on
+# another network can open a real session to it.
+#
+# Repository variables: E2E_SERVER (public ID/relay host), E2E_CONSOLE_URL (console
+# base URL), E2E_SERVER_KEY (server public key).
+# Repository secrets: E2E_DEVICE_PASSWORD, E2E_API_TOKEN (optional, device read scope).
+name: e2e-wan
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes the device stays online for manual sessions
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+
+jobs:
+  device:
+    name: Official client on an external network
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.minutes) + 20 }}
+    env:
+      E2E_SERVER: ${{ vars.E2E_SERVER }}
+      E2E_CONSOLE_URL: ${{ vars.E2E_CONSOLE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probe the public entry points
+        run: bash tests/e2e/wan/probe.sh
+
+      - name: Register the test device and keep it online
+        env:
+          E2E_SERVER_KEY: ${{ vars.E2E_SERVER_KEY }}
+          E2E_DEVICE_PASSWORD: ${{ secrets.E2E_DEVICE_PASSWORD }}
+          E2E_API_TOKEN: ${{ secrets.E2E_API_TOKEN }}
+        run: bash tests/e2e/wan/device.sh "wan-rig-${GITHUB_RUN_ID}" "${{ inputs.minutes }}"
+
+      - name: Device log
+        if: always()
+        run: |
+          docker exec "wan-rig-${GITHUB_RUN_ID}" tail -n 60 /tmp/rustdesk-server.log 2>/dev/null || true
