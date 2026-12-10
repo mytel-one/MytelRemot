@@ -40,8 +40,10 @@
 #   - the Persian page keeps its catalog while WordPress keeps one for the
 #     language of the site;
 #   - other spellings redirect, unknown paths are 404, a query string cannot
-#     reach a page, the shortcode embeds, deactivation removes the rules,
-#     uninstall removes the settings, and PHP writes no warning;
+#     reach a page, an address under a base that was left behind is a 404
+#     until the addresses are rebuilt, the shortcode embeds, deactivation
+#     removes the rules, uninstall removes the settings and every row it
+#     keeps, and PHP writes no warning;
 #   - the unit checks of lab-unit.php pass.
 set -euo pipefail
 
@@ -831,6 +833,7 @@ smoke() {
 
     step "another base address, with MYTEL_REMOTE_SLUG"
     wpx config set MYTEL_REMOTE_SLUG "'mytel-remote'" --raw
+    sleep 2 # The web server has to see the constant before the next request (see below).
     wpx plugin deactivate "$plugin"
     wpx plugin activate "$plugin"
     page '/mytel-remote/download/'
@@ -838,7 +841,17 @@ smoke() {
     has "http://$site/mytel-remote/download/" 'canonical with the other slug'
     page '/remote/download/'
     status_is 404 '/remote/download/ with the other slug'
+    # The slug was changed and the addresses were not rebuilt: the stored ones
+    # still lead to the plugin, under the base that was left behind. That is no
+    # page: a 404, not the home page with the status 200.
+    wpx eval "\$o = array(); foreach ( (array) get_option( 'rewrite_rules' ) as \$k => \$v ) { \$o[ str_replace( '^mytel-remote/', '^remote/', (string) \$k ) ] = \$v; } update_option( 'rewrite_rules', \$o );"
+    page '/remote/en/download/'
+    status_is 404 'an address under the base that was left behind, before the addresses are rebuilt'
+    has 'Page not found' 'the page that is not served is the one of WordPress, not the home page and not one of the plugin'
+    page '/remote/'
+    status_is 404 'the base that was left behind, before the addresses are rebuilt'
     wpx config delete MYTEL_REMOTE_SLUG
+    sleep 2 # PHP keeps the wp-config.php it compiled for two seconds; the web server has to see the constant gone before the next request.
     wpx plugin deactivate "$plugin"
     wpx plugin activate "$plugin"
 
@@ -847,8 +860,8 @@ smoke() {
     page '/remote/en/download/'
     # Whatever GitHub answers, the page has to answer and to say which state it is in.
     status_is 200 'the repository of the product, whatever GitHub answers'
-    live_state="$(state_text)"
-    [ -n "$live_state" ] || fail "the repository of the product: the page names no state (HTTP $HTTP)"
+    live_state="$(state_text)" || live_state=''
+    [ -n "$live_state" ] || fail "the repository of the product: the page names no state (HTTP $HTTP, $(printf '%s' "$BODY" | wc -c) bytes, titled $(printf '%s' "$BODY" | grep -o '<title>[^<]*</title>' | head -1))"
     ok
     say "   repository of the product: $live_state"
     setting github_repository mytel-one/this-repository-does-not-exist

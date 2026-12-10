@@ -143,6 +143,56 @@ $expect( 'remote/download', Routes::path( 'download', 'fa' ), 'path of a page' )
 $expect( 'remote/en', Routes::path( 'overview', 'en' ), 'path of the other language' );
 $expect( 'remote/en/download', Routes::path( 'download', 'en' ), 'path of a page in the other language' );
 
+// An address under a base that was left behind (the slug was changed in
+// wp-config.php, the addresses were not rebuilt) still reaches the plugin
+// through the stored rules. It is no page: a 404, not the home page.
+$refuse           = new \ReflectionMethod( Plugin::class, 'refuse_an_old_address' );
+if ( PHP_VERSION_ID < 80500 ) {
+	$refuse->setAccessible( true );
+}
+$wp_before          = $GLOBALS['wp'];
+$wp_query_before    = $GLOBALS['wp_query'];
+$wp_rewrite_before  = $GLOBALS['wp_rewrite'];
+$stored             = '^remote/en/(download|help|security)/?$';
+$GLOBALS['wp']      = (object) array( 'matched_rule' => $stored );
+$GLOBALS['wp_rewrite'] = new class( $stored ) {
+	public $rules;
+
+	public function __construct( string $rule ) {
+		$this->rules = array( $rule => 'index.php?mytel_remote_page=$matches[2]&mytel_remote_lang=$matches[1]' );
+	}
+
+	public function wp_rewrite_rules() {
+		return $this->rules;
+	}
+};
+$GLOBALS['wp_query'] = new \WP_Query();
+$refuse->invoke( null );
+$expect( true, $GLOBALS['wp_query']->is_404(), 'an address under the base that was left behind is a 404' );
+$GLOBALS['wp']       = (object) array( 'matched_rule' => null );
+$GLOBALS['wp_query'] = new \WP_Query();
+$refuse->invoke( null );
+$expect( false, $GLOBALS['wp_query']->is_404(), 'a request that matched no rule is left to WordPress' );
+$site_rule              = '([^/]+)/?$';
+$GLOBALS['wp']          = (object) array( 'matched_rule' => $site_rule );
+$GLOBALS['wp_rewrite']  = new class( $site_rule ) {
+	public $rules;
+
+	public function __construct( string $rule ) {
+		$this->rules = array( $rule => 'index.php?name=$matches[1]' );
+	}
+
+	public function wp_rewrite_rules() {
+		return $this->rules;
+	}
+};
+$GLOBALS['wp_query']    = new \WP_Query();
+$refuse->invoke( null );
+$expect( false, $GLOBALS['wp_query']->is_404(), 'a rule of the site itself is left to WordPress' );
+$GLOBALS['wp']          = $wp_before;
+$GLOBALS['wp_query']    = $wp_query_before;
+$GLOBALS['wp_rewrite']  = $wp_rewrite_before;
+
 // Settings: a wrong value never replaces a good one.
 $bad = Settings::sanitize(
 	array(

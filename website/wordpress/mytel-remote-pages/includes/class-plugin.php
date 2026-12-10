@@ -71,6 +71,7 @@ final class Plugin {
 		$request = isset( $wp->request ) && is_string( $wp->request ) ? $wp->request : '';
 		$route   = Routes::match( $request );
 		if ( null === $route ) {
+			self::refuse_an_old_address();
 			return;
 		}
 
@@ -91,6 +92,29 @@ final class Plugin {
 			}
 		);
 		exit;
+	}
+
+	/**
+	 * The base address was changed in wp-config.php, and the addresses of the
+	 * site were not rebuilt: the stored ones still lead to this plugin, under
+	 * the base that was left behind. WordPress would then show its home page
+	 * under such an address, with the status 200. The address is no page: the
+	 * visitor and a search engine get a 404, until the addresses are rebuilt.
+	 */
+	private static function refuse_an_old_address(): void {
+		global $wp, $wp_rewrite, $wp_query;
+
+		$rule   = isset( $wp->matched_rule ) && is_string( $wp->matched_rule ) ? $wp->matched_rule : '';
+		$rules  = is_object( $wp_rewrite ) && method_exists( $wp_rewrite, 'wp_rewrite_rules' ) ? (array) $wp_rewrite->wp_rewrite_rules() : array();
+		$target = '' !== $rule && isset( $rules[ $rule ] ) && is_string( $rules[ $rule ] ) ? $rules[ $rule ] : '';
+		if ( false === strpos( $target, self::QUERY_PAGE . '=' ) ) {
+			return;
+		}
+		if ( $wp_query instanceof \WP_Query ) {
+			$wp_query->set_404();
+		}
+		status_header( 404 );
+		nocache_headers();
 	}
 
 	/**
