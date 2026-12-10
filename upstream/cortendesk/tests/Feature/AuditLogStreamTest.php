@@ -10,6 +10,7 @@ use App\Models\LoginLog;
 use App\Models\RelaySession;
 use App\Models\User;
 use App\Support\AuditLogStream;
+use Database\Factories\UserFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -42,7 +43,7 @@ function streamAdmin(): User
         'username' => 'auditor',
         'name' => 'Auditor',
         'email' => 'auditor@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
         'is_active' => true,
     ]);

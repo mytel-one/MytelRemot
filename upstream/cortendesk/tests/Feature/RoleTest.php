@@ -18,6 +18,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Support\Permissions;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 /*
@@ -278,7 +279,7 @@ it('never lets a delegated user-manager mint an administrator', function () {
         ->test(UserList::class)
         ->call('create')
         ->set('username', 'sneaky')
-        ->set('password', 'secret-password')
+        ->set('password', UserFactory::PASSWORD)
         ->set('is_admin', true)
         ->call('save')
         ->assertHasNoErrors();
@@ -294,7 +295,7 @@ it('never lets a delegated user-manager hand out a role', function () {
         ->test(UserList::class)
         ->call('create')
         ->set('username', 'sneaky2')
-        ->set('password', 'secret-password')
+        ->set('password', UserFactory::PASSWORD)
         ->set('role_id', $powerful->id)
         ->call('save')
         ->assertHasNoErrors();
@@ -344,7 +345,7 @@ it('clamps device-group grants to what the delegated user-manager can see', func
         ->test(UserList::class)
         ->call('create')
         ->set('username', 'newbie')
-        ->set('password', 'secret-password')
+        ->set('password', UserFactory::PASSWORD)
         ->set('device_group_ids', [$mine->id, $theirs->id])
         ->call('save')
         ->assertHasNoErrors();
@@ -389,7 +390,7 @@ it('never lets a delegated user-manager grant a user group that carries folders 
         ->test(UserList::class)
         ->call('create')
         ->set('username', 'puppet')
-        ->set('password', 'secret-password')
+        ->set('password', UserFactory::PASSWORD)
         ->set('user_group_ids', [$staff->id, $harmless->id])
         ->call('save')
         ->assertHasNoErrors();
@@ -673,7 +674,7 @@ it('still lets an administrator grant admin, roles and any device group', functi
         ->test(UserList::class)
         ->call('create')
         ->set('username', 'delegate')
-        ->set('password', 'secret-password')
+        ->set('password', UserFactory::PASSWORD)
         ->set('role_id', $role->id)
         ->set('device_group_ids', [$group->id])
         ->call('save')

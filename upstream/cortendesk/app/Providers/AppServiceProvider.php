@@ -20,10 +20,13 @@ use App\Services\SocketTcpProbe;
 use App\Support\AuditLogStream;
 use App\Support\ProductNameLoader;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpClientFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -67,29 +70,47 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->streamAuditRecords();
 
+        // The optional breach lookup (mytel.password_breach_check) must not
+        // hold a password form for the framework's default 30 seconds when
+        // the service is unreachable; the lookup then fails open, as upstream.
+        // extend(): the framework binds the verifier lazily, after this runs.
+        $this->app->extend(UncompromisedVerifier::class, function ($verifier, $app) {
+            return new NotPwnedVerifier($app[HttpClientFactory::class], 5);
+        });
+
         // Heartbeat, sysinfo and audit posts from RustDesk clients. A device
         // heartbeats every 15 s, every 3 s during a session (20 a minute), so
         // 120 leaves room. The per-address ceiling is for a whole fleet
         // behind one NAT: about 1,500 idle devices or 300 in sessions.
-        RateLimiter::for('device-sync', fn (Request $request) => [
-            Limit::perMinute(120)->by('device|'.$request->ip().'|'.(string) $request->input('id')),
-            Limit::perMinute(6000)->by('address|'.$request->ip()),
-        ]);
+        //
+        // Audit records carry no credential, so they are additionally capped
+        // per device id on its own: changing address does not multiply what
+        // one id may add to its own history (AuditController refuses the ids
+        // that are not registered).
+        RateLimiter::for('device-sync', function (Request $request) {
+            $deviceId = (string) $request->input('id');
+
+            return [
+                Limit::perMinute(120)->by('device|'.$request->ip().'|'.$deviceId),
+                Limit::perMinute(6000)->by('address|'.$request->ip()),
+                ...$request->is('api/audit/*')
+                    ? [Limit::perMinute(120)->by('audit-device|'.$deviceId)]
+                    : [],
+            ];
+        });
 
         // Guard for the RustDesk client API: Authorization: Bearer <token>
-        // issued by POST /api/login and stored in client_tokens.
+        // issued by POST /api/login. Only its sha256 is stored (ClientToken),
+        // so the lookup goes through the hash.
         Auth::viaRequest('client-token', function (Request $request) {
             $bearer = $request->bearerToken();
             if (! $bearer) {
                 return null;
             }
 
-            $token = ClientToken::query()->where('token', $bearer)->first();
-            if (! $token || ! $token->isValid()) {
-                return null;
-            }
+            $token = ClientToken::findValid($bearer);
 
-            if (! $token->user || ! $token->user->is_active) {
+            if (! $token || ! $token->user || ! $token->user->is_active) {
                 return null;
             }
 

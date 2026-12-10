@@ -8,6 +8,7 @@ use App\Models\DeviceGroup;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\DeviceEnrollment;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 /**
@@ -30,7 +31,7 @@ function enrollLogin(User $user, string $id, string $uuid = 'u-enroll'): void
 {
     test()->postJson('/api/login', [
         'username' => $user->username,
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'id' => $id,
         'uuid' => $uuid,
         'type' => 'account',
@@ -48,7 +49,7 @@ function enrollAssignHeaders(): array
 
 function enrollUser(string $username = 'tech'): User
 {
-    return User::create(['username' => $username, 'password' => 'secret-password', 'is_active' => true]);
+    return User::create(['username' => $username, 'password' => UserFactory::PASSWORD, 'is_active' => true]);
 }
 
 // ---------------------------------------------------------- default group ---
@@ -165,7 +166,7 @@ function enrollPhoneLogin(User $user, string $id, string $uuid = 'cGhvbmU='): vo
 {
     test()->postJson('/api/login', [
         'username' => $user->username,
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'id' => $id,
         'uuid' => $uuid,
         'type' => 'account',
@@ -248,7 +249,7 @@ it('still asks a device registered at sign-in for its inventory', function () {
 // ---------------------------------------------------------------- settings ---
 
 it('saves both settings from the Server tab and refuses a vanished group', function () {
-    $admin = User::create(['username' => 'enroll-admin', 'password' => 'secret-password', 'is_admin' => true]);
+    $admin = User::create(['username' => 'enroll-admin', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
     $this->actingAs($admin);
     $group = DeviceGroup::create(['name' => 'New arrivals']);
 
@@ -294,7 +295,7 @@ it('leaves new devices able to start sessions by default, and existing ones alon
 });
 
 it('saves the setting and presets the Add device form from it', function () {
-    $admin = User::create(['username' => 'enroll-admin', 'password' => 'secret-password', 'is_admin' => true]);
+    $admin = User::create(['username' => 'enroll-admin', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
     $this->actingAs($admin);
 
     Livewire::test(SettingsPage::class)

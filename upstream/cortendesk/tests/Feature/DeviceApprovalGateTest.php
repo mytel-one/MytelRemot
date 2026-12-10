@@ -18,13 +18,14 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 function gateAdmin(): User
 {
     $user = User::create([
         'username' => 'gate-admin',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
     test()->actingAs($user);
@@ -110,7 +111,7 @@ it('hides pending devices from the main device list but shows them on the Pendin
 });
 
 it('excludes pending devices from the group-tab peers endpoint', function () {
-    $user = User::create(['username' => 'peer-user', 'password' => 'secret-password', 'is_admin' => true]);
+    $user = User::create(['username' => 'peer-user', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
     enableGate();
     sysinfoRegister('300000006');
 

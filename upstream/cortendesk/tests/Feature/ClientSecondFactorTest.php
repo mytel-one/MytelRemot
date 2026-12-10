@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\MailSettings;
 use App\Support\TwoFactor;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,7 +24,7 @@ function clientTfaUser(array $attributes = []): User
     return User::create(array_merge([
         'username' => 'operator',
         'email' => 'operator@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
     ], $attributes));
 }
@@ -44,7 +45,7 @@ function clientTotpNow(string $secret): string
 function clientPasswordStep(string $id = '123456789')
 {
     return test()->postJson('/api/login', [
-        'username' => 'operator', 'password' => 'secret-password',
+        'username' => 'operator', 'password' => UserFactory::PASSWORD,
         'id' => $id, 'uuid' => 'dXVpZA==', 'autoLogin' => true, 'type' => 'account',
         'deviceInfo' => ['os' => 'windows', 'type' => 'client', 'name' => 'PC'],
     ]);
@@ -231,7 +232,7 @@ it('shares the per-account code budget across addresses', function () {
 
     foreach ([1, 2] as $n) {
         $prompt = $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.'.$n])->postJson('/api/login', [
-            'username' => 'operator', 'password' => 'secret-password',
+            'username' => 'operator', 'password' => UserFactory::PASSWORD,
             'id' => '123456789', 'uuid' => 'dXVpZA==', 'autoLogin' => true, 'type' => 'account',
             'deviceInfo' => ['os' => 'windows', 'type' => 'client', 'name' => 'PC'],
         ])->json('secret');

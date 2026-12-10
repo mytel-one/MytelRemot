@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminApi;
 
 use App\Models\ConsoleAudit;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ class UsersController extends AdminApiController
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')],
             'name' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', ...PasswordRules::rules()],
             'is_active' => ['boolean'],
             'note' => ['nullable', 'string'],
         ]);

@@ -7,13 +7,14 @@ use App\Livewire\SettingsPage;
 use App\Models\ConsoleAudit;
 use App\Models\Device;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 function auditAdmin(): User
 {
     return User::create([
         'username' => 'audit-admin',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
 }
@@ -100,7 +101,7 @@ it('redirects guests from the console audit page', function () {
 it('bounces non-admins from the console audit page', function () {
     $user = User::create([
         'username' => 'plain-user',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
     ]);
 

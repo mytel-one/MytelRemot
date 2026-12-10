@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\User;
 use App\Models\UserGroup;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 /** @return array<string,string> bearer headers for the client API */
@@ -18,12 +19,12 @@ function clientHeaders(User $user): array
 
 function admin(): User
 {
-    return User::create(['username' => 'admin-'.uniqid(), 'password' => 'secret-password', 'is_admin' => true]);
+    return User::create(['username' => 'admin-'.uniqid(), 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
 }
 
 function plainUser(): User
 {
-    return User::create(['username' => 'user-'.uniqid(), 'password' => 'secret-password', 'is_admin' => false]);
+    return User::create(['username' => 'user-'.uniqid(), 'password' => UserFactory::PASSWORD, 'is_admin' => false]);
 }
 
 function deviceIn(?DeviceGroup $group, ?User $owner = null): Device

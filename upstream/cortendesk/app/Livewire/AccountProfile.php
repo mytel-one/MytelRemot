@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\ConsoleAudit;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -87,7 +88,7 @@ class AccountProfile extends Component
 
         $this->validate([
             'currentPassword' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'same:passwordConfirmation'],
+            'password' => ['required', ...PasswordRules::rules(), 'same:passwordConfirmation'],
             'passwordConfirmation' => ['required', 'string'],
         ], [
             'password.same' => __('messages.new_passwords_mismatch'),

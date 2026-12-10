@@ -8,9 +8,9 @@ use App\Models\User;
  * one NAT spent the sign-in budget, and /api/login counted each request twice.
  */
 
-function limitLogin()
+function limitLogin(string $username = 'nobody')
 {
-    return test()->postJson('/api/login', ['username' => 'nobody', 'password' => 'wrong', 'id' => '1', 'uuid' => 'u']);
+    return test()->postJson('/api/login', ['username' => $username, 'password' => 'wrong', 'id' => '1', 'uuid' => 'u']);
 }
 
 it('lets heartbeats from the same address leave sign-in alone', function () {
@@ -22,12 +22,17 @@ it('lets heartbeats from the same address leave sign-in alone', function () {
     limitLogin()->assertOk();
 });
 
-it('allows twenty sign-in attempts a minute, not ten', function () {
-    foreach (range(1, 20) as $_) {
-        limitLogin()->assertOk();
+it('allows twenty failed sign-ins a minute from one address, not ten', function () {
+    // A different account each time: one account has a budget of five failures
+    // of its own (ClientLoginThrottleTest), this one is the address's.
+    foreach (range(1, 20) as $n) {
+        limitLogin("nobody-{$n}")->assertOk()->assertJsonPath('error', 'Wrong credentials');
     }
 
-    limitLogin()->assertStatus(429);
+    // The twenty-first is stopped by the address's failure budget (the console
+    // form's limiter, see ClientLoginThrottleTest): a message the client shows,
+    // not the bare 429 of the route's request-rate ceiling.
+    limitLogin('nobody-21')->assertOk()->assertJsonPath('error', fn (string $error) => str_starts_with($error, 'Too many attempts'));
 });
 
 it('limits heartbeats per device, not per address', function () {

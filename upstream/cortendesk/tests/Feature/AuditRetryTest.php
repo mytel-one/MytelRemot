@@ -48,6 +48,15 @@ function retryAdmin(): User
     return User::factory()->admin()->create();
 }
 
+// Audit records are stored only for devices the console has registered. These
+// posts carry several spellings of a uuid for the same device, so the rows are
+// the kind that carries none yet and contradicts nothing.
+beforeEach(function () {
+    foreach (['111', '333', '444'] as $id) {
+        Device::firstOrCreate(['rustdesk_id' => $id], ['uuid' => '']);
+    }
+});
+
 // --------------------------------------------------------- empty body ----
 
 it('answers every tokenless audit post with 200 and an empty body', function (string $url, array $body) {
@@ -260,7 +269,8 @@ it('finds a clipboard transfer by a file name', function () {
 });
 
 it('shows clipboard file names on the device detail page', function () {
-    $device = Device::create(['rustdesk_id' => '111', 'uuid' => 'u', 'hostname' => 'DESK']);
+    $device = Device::where('rustdesk_id', '111')->sole();
+    $device->update(['hostname' => 'DESK']);
     $this->postJson('/api/audit/file', clipboardAudit())->assertOk();
 
     $this->actingAs(retryAdmin())
@@ -312,7 +322,7 @@ function storeRetried(callable $create, Carbon $at): void
 
 function seedRetryCopies(): void
 {
-    Device::create(['rustdesk_id' => '111', 'uuid' => 'u', 'hostname' => 'NEW', 'version' => '1.5.0']);
+    Device::where('rustdesk_id', '111')->update(['uuid' => 'u', 'hostname' => 'NEW', 'version' => '1.5.0']);
     Device::create(['rustdesk_id' => '999', 'uuid' => 'v', 'hostname' => 'OLD', 'version' => '1.4.9']);
 
     $at = Carbon::parse('2026-10-03 09:00:00');
@@ -402,7 +412,7 @@ it('looks at older rows and older clients only when asked', function () {
 });
 
 it('leaves identical records that do not follow the retry schedule', function () {
-    Device::create(['rustdesk_id' => '111', 'uuid' => 'u', 'hostname' => 'NEW', 'version' => '1.5.1']);
+    Device::where('rustdesk_id', '111')->update(['uuid' => 'u', 'hostname' => 'NEW', 'version' => '1.5.1']);
     // Same second, then 60s and 90s later: a person, not the client's retries.
     foreach (['09:00:00', '09:00:00', '09:01:00', '09:02:30'] as $time) {
         Carbon::setTestNow('2026-10-03 '.$time);

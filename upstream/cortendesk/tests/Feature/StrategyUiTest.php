@@ -14,6 +14,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Strategy;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -295,7 +296,7 @@ it('assigns devices, users and device groups, and changes what resolves', functi
     $admin = uiAdmin();
     $strategy = Strategy::create(['name' => 'Field team', 'enabled' => true]);
 
-    $owner = User::create(['username' => 'field-owner', 'password' => 'secret-password']);
+    $owner = User::create(['username' => 'field-owner', 'password' => UserFactory::PASSWORD]);
     $group = DeviceGroup::create(['name' => 'Field']);
 
     $direct = uiDevice();
@@ -389,7 +390,7 @@ it('explains which assignment level won, in resolution order', function () {
     $userPolicy = Strategy::create(['name' => 'Owner policy', 'enabled' => true]);
     $groupPolicy = Strategy::create(['name' => 'Group policy', 'enabled' => true]);
 
-    $owner = User::create(['username' => 'explained', 'password' => 'secret-password']);
+    $owner = User::create(['username' => 'explained', 'password' => UserFactory::PASSWORD]);
     $group = DeviceGroup::create(['name' => 'Explained']);
     $device = uiDevice(['user_id' => $owner->id, 'device_group_id' => $group->id]);
 
@@ -496,7 +497,7 @@ it('ignores a strategy assignment posted by a non-admin', function () {
 
 it('re-resolves devices after a bulk owner reassignment', function () {
     $policy = Strategy::create(['name' => 'Owner policy', 'enabled' => true]);
-    $owner = User::create(['username' => 'bulk-owner', 'password' => 'secret-password']);
+    $owner = User::create(['username' => 'bulk-owner', 'password' => UserFactory::PASSWORD]);
     Strategy::assignTo(Strategy::LEVEL_USER, $owner->id, $policy->id);
 
     $device = uiDevice();

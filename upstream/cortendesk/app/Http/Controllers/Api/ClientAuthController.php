@@ -97,6 +97,38 @@ class ClientAuthController extends Controller
         $username = (string) $request->input('username', '');
         $password = (string) $request->input('password', '');
         $deviceInfo = (array) $request->input('deviceInfo', []);
+        $ip = (string) $request->ip();
+
+        // The console form's two limiters (AuthController::login), counted on
+        // its keys: five failures per account and address, twenty per address
+        // across all accounts. One budget for both channels means going
+        // through the API instead of the form buys no extra guesses. The
+        // address-wide limit comes first — it is the one that catches
+        // spraying. HTTP 200 with an error body, because the client treats a
+        // non-200 as a reason to retry.
+        $accountKey = AuthController::loginAccountKey($username, $ip);
+        $addressKey = AuthController::loginAddressKey($ip);
+
+        foreach ([
+            [$addressKey, AuthController::MAX_PER_ADDRESS, AlarmLog::TYP_SPRAYING, [
+                'ip' => $ip, 'attempts' => AuthController::MAX_PER_ADDRESS, 'window' => self::DECAY.'s', 'last_username' => $username,
+            ]],
+            [$accountKey, AuthController::MAX_PER_ACCOUNT, AlarmLog::TYP_BRUTE_FORCE, [
+                'ip' => $ip, 'username' => $username, 'attempts' => AuthController::MAX_PER_ACCOUNT, 'window' => self::DECAY.'s',
+            ]],
+        ] as [$key, $max, $alarmType, $alarmInfo]) {
+            if (! RateLimiter::tooManyAttempts($key, $max)) {
+                continue;
+            }
+
+            // Cache::add is atomic, so a sustained attack raises one alarm
+            // per cooldown, exactly as the console form does.
+            if (Cache::add('alarm-raised:'.sha1($key), true, self::ALARM_COOLDOWN)) {
+                AlarmLog::console($alarmType, $alarmInfo);
+            }
+
+            return response()->json(['error' => __('messages.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)])]);
+        }
 
         $user = User::where('username', $username)->first();
         $ok = $user !== null
@@ -107,6 +139,9 @@ class ClientAuthController extends Controller
         $this->log($request, $username, $ok ? $user : null, $ok);
 
         if (! $ok) {
+            RateLimiter::hit($accountKey, self::DECAY);
+            RateLimiter::hit($addressKey, self::DECAY);
+
             // Same reasoning as the console form: unauthenticated, repeatable,
             // and delivery is a synchronous HTTP call, so it happens after the
             // response and its cooldown keys on the address alone.
@@ -120,6 +155,10 @@ class ClientAuthController extends Controller
             // The client shows this message verbatim (after i18n lookup).
             return response()->json(['error' => 'Wrong credentials']);
         }
+
+        // Only the account counter: like the form, the address counter survives
+        // a success, so a valid credential cannot reset the spraying budget.
+        RateLimiter::clear($accountKey);
 
         // The console form's refusals, in the same order.
         if ($user->isSsoProvisioned()) {
@@ -290,7 +329,7 @@ class ClientAuthController extends Controller
 
         // AuthBody: access_token, type and user are required by the client.
         return response()->json([
-            'access_token' => $token->token,
+            'access_token' => $token->plainText(),
             'type' => 'access_token',
             'tfa_type' => '',
             'secret' => '',

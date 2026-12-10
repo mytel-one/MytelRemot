@@ -3,13 +3,14 @@
 use App\Livewire\SettingsPage;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 function actingSettingsAdmin(): User
 {
     $user = User::create([
         'username' => 'settings-admin',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
     test()->actingAs($user);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Console\Commands\CheckDeviceNotifications;
 use App\Http\Controllers\Controller;
 use App\Models\AuditConnection;
+use App\Models\ClientToken;
 use App\Models\Device;
 use App\Models\Strategy;
 use App\Services\AppriseNotifications;
@@ -43,8 +44,9 @@ class SyncController extends Controller
         }
 
         // uuid pinning: once a device has a uuid, a mismatching sender may not
-        // update presence (spoof guard for this tokenless endpoint).
-        if (! $this->uuidMatches($device->uuid, $uuid)) {
+        // update presence (spoof guard for this tokenless endpoint). A device
+        // without one may be written only while it can still be claimed.
+        if (! $this->mayReport($device, $uuid, $request)) {
             return response()->json((object) []);
         }
 
@@ -53,8 +55,9 @@ class SyncController extends Controller
             'last_online_ip' => $request->ip(),
         ];
 
-        // Self-heal legacy imports: pin the uuid in the exact form the
-        // client sends (base64) so future comparisons are direct.
+        // Legacy and pre-registered rows arrive without a uuid: pin it in the
+        // exact form the client sends (base64) so future comparisons are
+        // direct. Only possible while the row can still be claimed.
         if ($uuid !== '' && $device->uuid !== $uuid) {
             $update['uuid'] = $uuid;
         }
@@ -126,7 +129,7 @@ class SyncController extends Controller
             return response('SYSINFO_UPDATED');
         }
 
-        if ($device !== null && ! $this->uuidMatches($device->uuid, $uuid)) {
+        if ($device !== null && ! $this->knowsUuid($device, $uuid) && ! $this->mayClaim($device, $uuid, $request)) {
             // Same RustDesk id from a different machine — reject silently.
             return response('SYSINFO_UPDATED');
         }
@@ -182,7 +185,87 @@ class SyncController extends Controller
     }
 
     /**
-     * Compare a stored device uuid with the one a client sent.
+     * May a heartbeat write this device's presence? A sender that knows the
+     * stored uuid may, always, and so may one that sends no uuid at all (it
+     * can only move the presence stamp, not the uuid). Anything else needs
+     * the row to be still claimable.
+     */
+    private function mayReport(Device $device, string $uuid, Request $request): bool
+    {
+        if ($device->uuid !== '') {
+            return $uuid === '' || $this->uuidMatches($device->uuid, $uuid);
+        }
+
+        return $this->mayClaim($device, $uuid, $request);
+    }
+
+    /** Does the request prove it is the device, by naming the stored uuid? */
+    private function knowsUuid(Device $device, string $uuid): bool
+    {
+        // An empty uuid is no proof: it would otherwise empty the stored one.
+        return $device->uuid !== '' && $uuid !== '' && $this->uuidMatches($device->uuid, $uuid);
+    }
+
+    /**
+     * May this request take over a device row that has no uuid yet?
+     *
+     * Such a row is anyone's to fill in, so it is not for good: only while
+     * the device is pending, or was only just registered (a row made by a
+     * sign-in or an import that carries no uuid, and is waiting for the
+     * client's first sysinfo), or when the request carries a client token
+     * issued to this very device. An approved device is closed to everyone
+     * else, whichever uuid they send.
+     */
+    private function mayClaim(Device $device, string $uuid, Request $request): bool
+    {
+        if ($device->uuid !== '') {
+            return false;
+        }
+
+        return $device->isPending()
+            || $device->created_at?->gt(now()->subMinutes(self::claimWindow()))
+            || $this->tokenIssuedTo($request, $device, $uuid) !== null;
+    }
+
+    /** Minutes after a device row is created during which it may still be claimed. */
+    private static function claimWindow(): int
+    {
+        return max(0, (int) config('mytel.device_claim_window_minutes', 15));
+    }
+
+    /**
+     * The valid client token this request carried that was issued to this
+     * device, or null. A token that recorded a uuid at sign-in belongs to
+     * that uuid as well as to that device id.
+     */
+    private function tokenIssuedTo(Request $request, Device $device, string $uuid): ?ClientToken
+    {
+        $bearer = $request->bearerToken();
+
+        if ($bearer === null || $bearer === '') {
+            return null;
+        }
+
+        $token = ClientToken::findValid($bearer);
+
+        if ($token === null || $token->device_id !== $device->rustdesk_id
+            || ! $token->user || ! $token->user->is_active) {
+            return null;
+        }
+
+        $signedInUuid = (string) $token->device_uuid;
+
+        if ($signedInUuid !== '' && ($uuid === '' || ! $this->uuidMatches($signedInUuid, $uuid))) {
+            return null;
+        }
+
+        return $token;
+    }
+
+    /**
+     * Compare a stored device uuid with the one a client sent. Shared with
+     * the audit endpoints, which refuse a record whose uuid contradicts the
+     * registered device.
      *
      * Clients send base64(machine uuid) (spec §0.6), but databases imported
      * from lejianwen/rustdesk-api hold a mix of base64 and plain uuids (its
@@ -190,7 +273,7 @@ class SyncController extends Controller
      * equal when they match after base64 canonicalization in either
      * direction; genuinely different machines still mismatch.
      */
-    private function uuidMatches(string $stored, string $sent): bool
+    public static function uuidMatches(string $stored, string $sent): bool
     {
         if ($stored === '' || $sent === '') {
             return true;

@@ -5,6 +5,7 @@ use App\Models\ClientToken;
 use App\Models\PasswordReset;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
@@ -115,29 +116,29 @@ it('emails a link that can be found by username or email', function () {
 });
 
 it('resets the password through the link', function () {
-    $user = User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    $user = User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $token = requestReset('marc');
 
     $this->get(route('password.reset', ['token' => $token]))->assertOk();
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('login'));
 
-    expect(Hash::check('brand-new-password', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::PASSWORD, $user->fresh()->password))->toBeTrue();
 });
 
 it('lets the user sign in with the new password', function () {
-    $user = User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    $user = User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $token = requestReset('marc');
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ]);
 
-    $this->post(route('login.attempt'), ['username' => 'marc', 'password' => 'brand-new-password'])
+    $this->post(route('login.attempt'), ['username' => 'marc', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('overview'));
 
     $this->assertAuthenticatedAs($user->fresh());
@@ -150,45 +151,45 @@ it('rejects a reused link', function () {
     $token = requestReset('marc');
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'first-new-password',
-        'password_confirmation' => 'first-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ]);
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'second-new-password',
-        'password_confirmation' => 'second-new-password',
+        'password' => UserFactory::FORMER_PASSWORD,
+        'password_confirmation' => UserFactory::FORMER_PASSWORD,
     ])->assertRedirect(route('login'));
 
-    expect(Hash::check('first-new-password', User::first()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::PASSWORD, User::first()->password))->toBeTrue();
 });
 
 it('rejects an expired link', function () {
-    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $token = requestReset('marc');
 
     PasswordReset::query()->update(['expires_at' => now()->subMinute()]);
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('login'));
 
-    expect(Hash::check('old-password-1', User::first()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, User::first()->password))->toBeTrue();
 });
 
 it('retires an earlier link when a new one is requested', function () {
-    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $first = requestReset('marc');
 
     Mail::fake();
     requestReset('marc');
 
     $this->post(route('password.update', ['token' => $first]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('login'));
 
-    expect(Hash::check('old-password-1', User::first()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, User::first()->password))->toBeTrue();
 });
 
 it('rejects a made-up token', function () {
@@ -215,15 +216,15 @@ it('revokes existing sessions and client tokens on reset', function () {
 
     $token = requestReset('marc');
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ]);
 
     expect(ClientToken::query()->where('user_id', $user->id)->count())->toBe(0);
 });
 
 it('enforces a minimum length on the new password', function () {
-    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $token = requestReset('marc');
 
     $this->post(route('password.update', ['token' => $token]), [
@@ -231,19 +232,19 @@ it('enforces a minimum length on the new password', function () {
         'password_confirmation' => 'short',
     ])->assertSessionHasErrors('password');
 
-    expect(Hash::check('old-password-1', User::first()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, User::first()->password))->toBeTrue();
 });
 
 it('requires the confirmation to match', function () {
-    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => 'old-password-1']);
+    User::factory()->create(['username' => 'marc', 'email' => 'marc@example.com', 'password' => UserFactory::FORMER_PASSWORD]);
     $token = requestReset('marc');
 
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
         'password_confirmation' => 'something-else',
     ])->assertSessionHasErrors('password');
 
-    expect(Hash::check('old-password-1', User::first()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, User::first()->password))->toBeTrue();
 });
 
 it('still requires the second factor afterwards', function () {
@@ -253,11 +254,11 @@ it('still requires the second factor afterwards', function () {
 
     $token = requestReset('marc');
     $this->post(route('password.update', ['token' => $token]), [
-        'password' => 'brand-new-password',
-        'password_confirmation' => 'brand-new-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ]);
 
-    $this->post(route('login.attempt'), ['username' => 'marc', 'password' => 'brand-new-password'])
+    $this->post(route('login.attempt'), ['username' => 'marc', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('login.2fa'));
 
     $this->assertGuest();

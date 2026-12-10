@@ -6,13 +6,14 @@ use App\Models\AddressBookRule;
 use App\Models\Device;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 function actingAdmin(): User
 {
     $user = User::create([
         'username' => 'admin-test',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
     test()->actingAs($user);
@@ -269,7 +270,7 @@ it('export respects the active filters', function () {
 });
 
 it('export is scoped: a non-admin gets only devices they can see', function () {
-    $owner = User::create(['username' => 'plain-user', 'password' => 'secret-password']);
+    $owner = User::create(['username' => 'plain-user', 'password' => UserFactory::PASSWORD]);
     makeDevice(['alias' => 'Mine', 'user_id' => $owner->id]);
     makeDevice(['alias' => 'NotMine']);
 
@@ -328,7 +329,7 @@ it('resets columns to the defaults', function () {
 
 it('never shows the owner column to a non-admin, even if saved', function () {
     $user = User::create([
-        'username' => 'plain-user2', 'password' => 'secret-password',
+        'username' => 'plain-user2', 'password' => UserFactory::PASSWORD,
         'devices_columns' => ['owner', 'alias'],
     ]);
     makeDevice(['user_id' => $user->id]);
@@ -356,7 +357,7 @@ it('selects the whole page and bulk-deletes into the recycle bin', function () {
 });
 
 it('bulk delete silently skips devices outside the user\'s scope', function () {
-    $owner = User::create(['username' => 'scoped-user', 'password' => 'secret-password']);
+    $owner = User::create(['username' => 'scoped-user', 'password' => UserFactory::PASSWORD]);
     $mine = makeDevice(['user_id' => $owner->id]);
     $foreign = makeDevice();
 
@@ -406,10 +407,10 @@ it('skips devices already present in the chosen book and says so', function () {
 });
 
 it('refuses to add entries to a book shared read-only', function () {
-    $bookOwner = User::create(['username' => 'book-owner', 'password' => 'secret-password']);
+    $bookOwner = User::create(['username' => 'book-owner', 'password' => UserFactory::PASSWORD]);
     $book = AddressBook::create(['name' => 'Team', 'owner_user_id' => $bookOwner->id, 'is_personal' => false]);
 
-    $viewer = User::create(['username' => 'viewer', 'password' => 'secret-password']);
+    $viewer = User::create(['username' => 'viewer', 'password' => UserFactory::PASSWORD]);
     $book->rules()->create(['subject_type' => 'user', 'subject_id' => $viewer->id, 'permission' => AddressBookRule::PERM_READ]);
     $device = makeDevice(['user_id' => $viewer->id]);
 

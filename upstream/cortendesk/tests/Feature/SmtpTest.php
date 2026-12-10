@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\MailSettings;
 use App\Support\LoginEmailVerification;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -16,7 +17,7 @@ function mailAdmin(): User
     $user = User::create([
         'username' => 'mail-admin',
         'email' => 'mail-admin@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
     test()->actingAs($user);
@@ -286,9 +287,9 @@ function brokenRelay(): void
 
 it('keeps an ordinary user out when a code cannot be sent', function () {
     brokenRelay();
-    User::factory()->create(['username' => 'user', 'email' => 'u@example.com', 'password' => 'pw-123456', 'is_admin' => false]);
+    User::factory()->create(['username' => 'user', 'email' => 'u@example.com', 'password' => UserFactory::PASSWORD, 'is_admin' => false]);
 
-    $this->post(route('login.attempt'), ['username' => 'user', 'password' => 'pw-123456'])
+    $this->post(route('login.attempt'), ['username' => 'user', 'password' => UserFactory::PASSWORD])
         ->assertSessionHasErrors('username');
 
     $this->assertGuest();
@@ -296,9 +297,9 @@ it('keeps an ordinary user out when a code cannot be sent', function () {
 
 it('lets an administrator in to repair it', function () {
     brokenRelay();
-    User::factory()->create(['username' => 'boss', 'email' => 'b@example.com', 'password' => 'pw-123456', 'is_admin' => true]);
+    User::factory()->create(['username' => 'boss', 'email' => 'b@example.com', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
 
-    $this->post(route('login.attempt'), ['username' => 'boss', 'password' => 'pw-123456']);
+    $this->post(route('login.attempt'), ['username' => 'boss', 'password' => UserFactory::PASSWORD]);
 
     $this->assertAuthenticated();
     expect(session('mail_repair'))->toBeTrue();

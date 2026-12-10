@@ -5,6 +5,7 @@ use App\Models\AddressBookRule;
 use App\Models\ConsoleAudit;
 use App\Models\User;
 use App\Models\UserGroup;
+use Database\Factories\UserFactory;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Testing\TestResponse;
@@ -21,7 +22,7 @@ function abUser(bool $admin = false): User
         'username' => $name,
         'name' => $name,
         'email' => $name.'@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => $admin,
         'is_active' => true,
     ]);

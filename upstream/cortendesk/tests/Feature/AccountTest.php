@@ -4,6 +4,7 @@ use App\Livewire\AccountProfile;
 use App\Models\ConsoleAudit;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
@@ -140,50 +141,50 @@ it('audits a profile change', function () {
 // --- Password --------------------------------------------------------------
 
 it('changes the password when the current one is given', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'old-password-123')
-        ->set('password', 'brand-new-password')
-        ->set('passwordConfirmation', 'brand-new-password')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
+        ->set('password', UserFactory::PASSWORD)
+        ->set('passwordConfirmation', UserFactory::PASSWORD)
         ->call('updatePassword')
         ->assertHasNoErrors()
         ->assertSet('passwordSaved', true);
 
-    expect(Hash::check('brand-new-password', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::PASSWORD, $user->fresh()->password))->toBeTrue();
 });
 
 it('refuses a password change without the current password', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
         ->set('currentPassword', 'wrong-password')
-        ->set('password', 'brand-new-password')
-        ->set('passwordConfirmation', 'brand-new-password')
+        ->set('password', UserFactory::PASSWORD)
+        ->set('passwordConfirmation', UserFactory::PASSWORD)
         ->call('updatePassword')
         ->assertHasErrors('currentPassword');
 
-    expect(Hash::check('old-password-123', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, $user->fresh()->password))->toBeTrue();
 });
 
 it('requires the confirmation to match', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'old-password-123')
-        ->set('password', 'brand-new-password')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
+        ->set('password', UserFactory::PASSWORD)
         ->set('passwordConfirmation', 'something-else')
         ->call('updatePassword')
         ->assertHasErrors('password');
 
-    expect(Hash::check('old-password-123', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, $user->fresh()->password))->toBeTrue();
 });
 
 it('enforces a minimum password length', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'old-password-123')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
         ->set('password', 'short')
         ->set('passwordConfirmation', 'short')
         ->call('updatePassword')
@@ -191,24 +192,24 @@ it('enforces a minimum password length', function () {
 });
 
 it('clears the password fields after a change', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'old-password-123')
-        ->set('password', 'brand-new-password')
-        ->set('passwordConfirmation', 'brand-new-password')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
+        ->set('password', UserFactory::PASSWORD)
+        ->set('passwordConfirmation', UserFactory::PASSWORD)
         ->call('updatePassword')
         ->assertSet('currentPassword', '')
         ->assertSet('password', '');
 });
 
 it('audits a password change', function () {
-    $user = User::factory()->create(['password' => 'old-password-123']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'old-password-123')
-        ->set('password', 'brand-new-password')
-        ->set('passwordConfirmation', 'brand-new-password')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
+        ->set('password', UserFactory::PASSWORD)
+        ->set('passwordConfirmation', UserFactory::PASSWORD)
         ->call('updatePassword');
 
     expect(ConsoleAudit::query()->where('action', 'account.password')->exists())->toBeTrue();
@@ -226,17 +227,17 @@ it('offers no password form to an SSO-provisioned account', function () {
 });
 
 it('refuses a password change on an SSO-provisioned account', function () {
-    $user = User::factory()->create(['password' => 'known-password-1']);
+    $user = User::factory()->create(['password' => UserFactory::FORMER_PASSWORD]);
     $user->forceFill(['auth_provider' => 'oidc'])->save();
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'known-password-1')
-        ->set('password', 'brand-new-password')
-        ->set('passwordConfirmation', 'brand-new-password')
+        ->set('currentPassword', UserFactory::FORMER_PASSWORD)
+        ->set('password', UserFactory::PASSWORD)
+        ->set('passwordConfirmation', UserFactory::PASSWORD)
         ->call('updatePassword')
         ->assertHasErrors('currentPassword');
 
-    expect(Hash::check('known-password-1', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check(UserFactory::FORMER_PASSWORD, $user->fresh()->password))->toBeTrue();
 });
 
 it('keeps the password form for a linked local account', function () {

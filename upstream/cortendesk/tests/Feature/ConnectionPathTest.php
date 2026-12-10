@@ -2,6 +2,7 @@
 
 use App\Livewire\ConnectionLog;
 use App\Models\AuditConnection;
+use App\Models\Device;
 use App\Models\RelaySession;
 use App\Models\User;
 use App\Services\ConnectionPath;
@@ -18,6 +19,9 @@ const PATH_SECRET = 'path-test-secret';
 beforeEach(function () {
     config(['cortendesk.server_secret' => PATH_SECRET]);
     $this->travelTo(now()->startOfMinute());
+
+    // Audit posts are stored only for devices the console has registered.
+    Device::firstOrCreate(['rustdesk_id' => '111111111'], ['uuid' => '']);
 });
 
 function relayReport(array $session): TestResponse

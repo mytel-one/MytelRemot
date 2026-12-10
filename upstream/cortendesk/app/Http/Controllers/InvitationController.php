@@ -8,6 +8,7 @@ use App\Models\Invitation;
 use App\Models\LoginLog;
 use App\Models\User;
 use App\Models\UserGroup;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,7 @@ class InvitationController extends Controller
 
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'same:password_confirmation'],
+            'password' => ['required', ...PasswordRules::rules(), 'same:password_confirmation'],
             'password_confirmation' => ['required', 'string'],
         ], [
             'password.same' => __('messages.passwords_mismatch'),

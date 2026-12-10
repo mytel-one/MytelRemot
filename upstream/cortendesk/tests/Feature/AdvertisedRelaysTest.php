@@ -5,6 +5,7 @@ use App\Livewire\SettingsPage;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\AdvertisedRelays;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -54,7 +55,7 @@ beforeEach(function () {
     ]);
     $this->hbbs = new FakeRelayListConsole;
     app()->instance(IdServerConsole::class, $this->hbbs);
-    $this->actingAs(User::create(['username' => 'relay-admin', 'password' => 'secret-password', 'is_admin' => true]));
+    $this->actingAs(User::create(['username' => 'relay-admin', 'password' => UserFactory::PASSWORD, 'is_admin' => true]));
 });
 
 afterEach(function () {

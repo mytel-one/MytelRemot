@@ -40,7 +40,12 @@ Route::get('/version', fn () => response(config('cortendesk.api_version')));
 // twice (group + route).
 Route::middleware('throttle:240,1,client-auth')->group(function () {
     Route::match(['get', 'head'], '/login-options', [ClientAuthController::class, 'loginOptions']);
-    Route::post('/login', [ClientAuthController::class, 'login'])->middleware('throttle:20,1,client-login');
+
+    // A request-rate ceiling only. What limits guessing is in the controller:
+    // five failures per account and address and twenty per address, the console
+    // form's limiters with its alarms. It sits well above them so that a
+    // refusal reaches the client as a message and not as this ceiling's 429.
+    Route::post('/login', [ClientAuthController::class, 'login'])->middleware('throttle:120,1,client-login');
 
     // Client SSO (spec §6–7). Tokenless: the app has no token yet. The poll is
     // deliberately generous — the client polls once a second for 180 seconds.

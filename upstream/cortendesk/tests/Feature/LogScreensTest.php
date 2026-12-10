@@ -5,13 +5,14 @@ use App\Livewire\FileTransferLog;
 use App\Livewire\LoginLogList;
 use App\Models\AuditConnection;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 function logScreensUser(): User
 {
     return User::create([
         'username' => 'log-tester',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
 }

@@ -7,25 +7,34 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * Compares the running version (the VERSION file, via config) against the
- * VERSION file on GitHub's default branch. Cached so a page load never waits
- * on the network more than once every few hours.
+ * VERSION file published for this product (config/brand.php). Cached so a
+ * page load never waits on the network more than once every few hours.
+ *
+ * Off by default (brand.update_check): a self-hosted installation must not
+ * depend on, or report to, anyone's infrastructure. The address that is
+ * contacted belongs to this product; nothing here ever asks an upstream
+ * project.
  */
 class UpdateChecker
 {
     private const CACHE_KEY = 'cortendesk.latest_version';
 
-    private const VERSION_URL = 'https://raw.githubusercontent.com/marcpope/cortendesk/main/VERSION';
-
     /** Release page for a version: what changed, plus the pull lines. */
     public static function releaseNotesUrl(string $version): string
     {
-        return 'https://github.com/marcpope/cortendesk/releases/tag/v'.$version;
+        return rtrim((string) config('brand.releases_url'), '/').'/tag/v'.$version;
     }
 
-    /** False when CORTENDESK_UPDATE_CHECK turns the check off. */
+    /** False unless brand.update_check turns the check on. */
     public static function enabled(): bool
     {
-        return (bool) config('cortendesk.update_check', true);
+        return (bool) config('brand.update_check', false);
+    }
+
+    /** The VERSION file that is read, from brand.update_check_url. */
+    public static function versionUrl(): string
+    {
+        return trim((string) config('brand.update_check_url'));
     }
 
     /** The newer version string if an upgrade is available, else null. */
@@ -44,7 +53,7 @@ class UpdateChecker
     /** Latest published version, cached ~6h. Empty string means "check failed". */
     public static function latestVersion(): ?string
     {
-        if (! self::enabled()) {
+        if (! self::enabled() || self::versionUrl() === '') {
             return null;
         }
 
@@ -55,11 +64,11 @@ class UpdateChecker
 
         $value = Cache::remember(self::CACHE_KEY, now()->addHours(6), function () {
             try {
-                $resp = Http::timeout(4)->get(self::VERSION_URL);
+                $resp = Http::timeout(4)->get(self::versionUrl());
 
                 return $resp->ok() ? trim($resp->body()) : '';
             } catch (\Throwable) {
-                return ''; // cache the failure briefly; avoids hammering GitHub
+                return ''; // cache the failure briefly; avoids hammering the host
             }
         });
 

@@ -13,6 +13,16 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
+     * The password factory-made users get. It satisfies the console's
+     * password policy (App\Support\PasswordRules), so tests may also submit
+     * it wherever a password is set through a form.
+     */
+    public const PASSWORD = 'MyTel-Remote-2026';
+
+    /** A second password that satisfies the policy, for tests that change one into another. */
+    public const FORMER_PASSWORD = 'MyTel-Remote-2025';
+
+    /**
      * The current password being used by the factory.
      */
     protected static ?string $password;
@@ -28,7 +38,7 @@ class UserFactory extends Factory
             'username' => fake()->unique()->userName(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make(self::PASSWORD),
             'is_admin' => false,
             'is_active' => true,
             'remember_token' => Str::random(10),
