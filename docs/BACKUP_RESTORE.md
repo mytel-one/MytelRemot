@@ -80,8 +80,9 @@ age-keygen -o mytel-remote-backup-key.txt        # elsewhere: shows the public k
 sudo mytel-remote backup --encrypt --recipient-key /root/backup-recipient.txt
 ```
 
-`/root/backup-recipient.txt` holds the line `age1...`. The private key file
-is needed to read the backups; without it they are lost.
+The file holds the public key as `age-keygen` prints it (`Public key: age1...`)
+or as the bare `age1...`; several keys, one per line, encrypt for all of them.
+The private key file is needed to read the backups; without it they are lost.
 
 ## 4. Testing a backup
 

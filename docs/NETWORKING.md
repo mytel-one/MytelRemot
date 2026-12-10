@@ -30,20 +30,41 @@ renew the certificate (HTTP-01) and to send the redirect.
 
 ## 2. Firewall
 
-Only the ports above. On the host itself (ufw, shown for the standard
-deployment with built-in TLS):
+Only the ports above. They belong in the firewall in front of the server —
+a router ([MIKROTIK.md](MIKROTIK.md)) — or in the firewall of the host itself,
+as described below. Do not open 3306: the MariaDB of the deployment publishes
+no port and is reached only on its private Docker network. The installer never
+changes a firewall; these rules are yours to set.
+
+On the host itself, a host firewall does less than its rules suggest. Docker
+publishes the ports with rules of its own that forward the connections to the
+containers, and a forwarded connection does not pass the input chain of the
+host. A rule there that allows one of these ports changes nothing, and a rule
+that denies it does not close it. (Tried on a test engine with Docker 29: an
+input rule that dropped the port of a container left it reachable from
+outside, while it did cut the port for the host's own programs.)
+
+Two places do close a port Docker publishes, both tried the same way: the host
+itself kept access (which is what a reverse proxy on the same machine needs)
+and the port was no longer reachable from outside.
+
+The `DOCKER-USER` chain of iptables, which every forwarded connection passes
+first:
 
 ```
-sudo ufw allow 80/tcp
-sudo ufw allow 443/tcp
-sudo ufw allow 21115:21119/tcp
-sudo ufw allow 21116/udp
+sudo iptables -I DOCKER-USER -i eth0 -p tcp --dport 8080 -j DROP
 ```
 
-Without built-in TLS, allow `8080/tcp` instead of 80 and 443 unless a reverse
-proxy on the same host takes them. Do not open 3306: the MariaDB of the
-deployment publishes no port and is reached only on its private Docker
-network. The installer never changes a firewall; these rules are yours to set.
+`eth0` is the interface the connections come in on; `8080` is the port as the
+containers see it, so the rule meets every container that has this port, not
+only this product's. It does not survive a reboot by itself.
+
+nftables, in the forward hook: `examples/firewall/nftables.conf` states what
+the product needs and, where wanted, drops everything else Docker forwards.
+
+For the console port behind a reverse proxy on the same host, no firewall rule
+is needed: bind the port to the loopback interface
+(`examples/compose.proxy-loopback.yml`, section 4).
 
 The health endpoints are public and rate-limited by the product itself (one
 bucket per endpoint for the whole installation): watch them from outside, not
@@ -99,23 +120,10 @@ Two complete examples are in the repository: `docker/reverse-proxy/nginx.conf.ex
 `docker/reverse-proxy/Caddyfile.example` (Caddy with automatic certificates).
 They assume the proxy runs on the same host and the console on `127.0.0.1:8080`.
 With a proxy on the same host, bind the console's port to the loopback
-interface so it is not reachable directly: put this in
-`/opt/mytel-remote/compose.custom.yml`:
-
-```yaml
-services:
-  app:
-    ports: !override
-      - "127.0.0.1:${MYTEL_REMOTE_HTTP_PORT:-8080}:8080"
-      - "21115:21115"
-      - "21116:21116"
-      - "21116:21116/udp"
-      - "21117:21117"
-      - "21118:21118"
-      - "21119:21119"
-```
-
-and run `mytel-remote start`.
+interface, so that nothing else reaches it directly: copy
+`examples/compose.proxy-loopback.yml` to `/opt/mytel-remote/compose.custom.yml`
+and run `mytel-remote start`. Without it the plain-HTTP port of the console is
+published on every interface of the host.
 
 ## 5. WebSocket paths and timeouts
 

@@ -136,7 +136,7 @@ is not part of `mytel-remote`, and never prunes Docker.
 The installer keeps `.env` and the data. Only what an option explicitly changes
 is touched (the image, the name, TLS, the web port). It cannot change the
 database type or move the data directory: that is a migration, see
-[BACKUP_RESTORE.md](BACKUP_RESTORE.md#moving-to-another-host-or-database).
+[BACKUP_RESTORE.md](BACKUP_RESTORE.md#restoring-onto-a-new-machine).
 The administrator password in `.env` is used only when the administrator
 account is first created; the installer never replaces it on an existing
 installation. A password of an existing account is changed with
