@@ -34,6 +34,7 @@ use App\MyTel\Api\Envelope;
 use App\MyTel\Api\JsonErrors;
 use App\MyTel\Api\JsonObjectBody;
 use App\MyTel\Api\PlatformOnly;
+use App\MyTel\Api\TenantWrite;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
@@ -44,12 +45,14 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | A request to /api/v1 goes through its middleware in this order:
 |
-|   JsonErrors, ApiAuth, ApiThrottle, JsonObjectBody, api-token-can, PlatformOnly, ApiBindings
+|   JsonErrors, ApiAuth, ApiThrottle, JsonObjectBody, api-token-can, PlatformOnly, TenantWrite, ApiBindings
 |
 | - JsonErrors first, so that every refusal — 401, 403, 404, 422 and 429 alike
 |   — leaves in the one envelope shape.
 | - the token and its permission before the row lookup: a token without the
 |   permission is answered 403 on every id alike and cannot tell which exist.
+| - TenantWrite on the write routes only (the last but one), for an account
+|   that is held to no organization at all.
 |
 | The framework's Authenticate, ThrottleRequests and SubstituteBindings would
 | not keep that order. The router moves them ahead of every other middleware
@@ -63,7 +66,7 @@ use Illuminate\Support\Facades\Route;
 | framework's — and they are all of one rank: the order is the one written
 | above, cached routes or not. The permission (api-token-can) and the
 | platform-only gate (PlatformOnly) are declared route by route and come
-| after the group's; ApiBindings is put last below.
+| after the group's; TenantWrite and ApiBindings are put below, in that order.
 */
 
 /*
@@ -178,8 +181,10 @@ Route::middleware([VerifyServerSecret::class, 'throttle:600,1,server-link'])
 |
 | A token is held to the organization of the account that issued it on every
 | route (ADR-006, the tenant scope of the tenancy package); a platform
-| administrator sees everything. `organizations` themselves are for platform
-| administrators only (PlatformOnly), as the /organizations page is.
+| administrator sees everything. An account of no organization, where several
+| are installed, is held to nothing: it lists no tenant row and writes none
+| (TenantWrite). `organizations` themselves are for platform administrators
+| only (PlatformOnly), as the /organizations page is.
 |
 | Spec: docs/api/openapi.yaml, guide: docs/API.md.
 */
@@ -343,13 +348,27 @@ Route::middleware([JsonErrors::class, ApiAuth::class, ApiThrottle::class, JsonOb
 
 /*
 |--------------------------------------------------------------------------
-| The row lookup is the last step before the controller
+| Who may write, and the row lookup: the last two steps before the controller
 |--------------------------------------------------------------------------
-| A route with a {parameter} takes its row from ApiBindings, after the token
-| and its permission have been checked (the order is written out at the top of
-| this file). Every route of the API that names a parameter gets it last,
-| from here: said once, and so not forgotten on a route added later.
+| Both come after the token and its permission have been checked (the order is
+| written out at the top of this file), and both are put on from here: said
+| once, and so not forgotten on a route added later.
+|
+| - TenantWrite is on every route that writes. The rows it stops are those an
+|   account of no organization would file outside every organization. The
+|   caller's own tokens are not tenant rows (`/tokens` is reached through the
+|   account alone), so they are left out; `/organizations` keeps it too, where
+|   PlatformOnly has answered already for every account but a platform
+|   administrator.
+| - A route with a {parameter} takes its row from ApiBindings, last of all.
 */
+foreach (Route::getRoutes() as $route) {
+    if (str_starts_with($route->uri(), 'api/v1/') && ! str_starts_with($route->uri(), 'api/v1/tokens')
+        && array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) !== []) {
+        $route->middleware(TenantWrite::class);
+    }
+}
+
 foreach (Route::getRoutes() as $route) {
     if (str_starts_with($route->uri(), 'api/v1/') && str_contains($route->uri(), '{')) {
         $route->middleware(ApiBindings::class);

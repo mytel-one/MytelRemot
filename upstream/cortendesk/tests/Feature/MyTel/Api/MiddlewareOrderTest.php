@@ -18,7 +18,7 @@
 | One letter for each middleware of the stack, so that the order can be read:
 |
 |   E JsonErrors   A ApiAuth   T ApiThrottle   B JsonObjectBody
-|   C api-token-can   P PlatformOnly   R ApiBindings (the row lookup)
+|   C api-token-can   P PlatformOnly   W TenantWrite (writes but /tokens)   R ApiBindings (the row lookup)
 |
 | and "?" for anything else, which is what the test fails on when one of the
 | framework's three comes back onto a route.
@@ -31,6 +31,7 @@ use App\MyTel\Api\ApiThrottle;
 use App\MyTel\Api\JsonErrors;
 use App\MyTel\Api\JsonObjectBody;
 use App\MyTel\Api\PlatformOnly;
+use App\MyTel\Api\TenantWrite;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
@@ -54,6 +55,7 @@ function apiMiddlewareLetter(string $middleware): string
         JsonObjectBody::class => 'B',
         ApiTokenCan::class => 'C',
         PlatformOnly::class => 'P',
+        TenantWrite::class => 'W',
         ApiBindings::class => 'R',
     ][explode(':', $middleware)[0]] ?? '?';
 }
@@ -117,6 +119,12 @@ it('runs the middleware of every route of /api/v1 in one order, however the rout
         $expected = $path === '/api/v1'
             ? 'ET'
             : 'EATB'.($permissions[$name] === null ? '' : 'C').($platformOnly[explode('/', $path)[3]] ? 'P' : '');
+
+        // The write gate is on every route that writes, but on the caller's own tokens.
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true) && $path !== '/api/v1/tokens'
+            && ! str_starts_with($path, '/api/v1/tokens/')) {
+            $expected .= 'W';
+        }
 
         if (str_contains($path, '{')) {
             $expected .= 'R';

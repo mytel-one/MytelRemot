@@ -176,15 +176,32 @@ nothing is filtered by the API's own code.
 
 - The row of another organization is **not found** (404), never shown and never
   changed, whatever its id.
-- A body that would file a row into another organization, or join one of its
-  rows (a customer in a team, a device in a group, an account in a department's
-  team), is refused before anything is written: 422 on the field.
+- Three operations name a row in their body and look it up as a path would:
+  adding or removing a member of a user group or of a device group, and
+  assigning a device. A row of another organization is 404 there too, the same
+  as the read of that row and the same as for an id that does not exist.
+- Any other body attribute that names a row of another organization —
+  `owner_user_id`, `account_manager_id`, the subject of a rule, `customer_id`
+  inside a case — fails validation: 422 on that field, with the message an id
+  that does not exist gets. Nothing is written.
+- `organization_id` naming another organization than the caller's is 403.
 - A **platform administrator** sees every organization. On the lists of
   devices, users, user groups, device groups and address books the filter
   `organization=<id or slug>` narrows to one; in a body that creates a row,
-  `organization_id` says where to file it.
+  `organization_id` says where to file it. The account behind such a token has
+  no organization of its own: an account that nobody files goes to the default
+  organization, and a user group, a device group or an address book made
+  without one is filed in none.
 - An account that is the contact of one customer and does not manage customers
   gets that customer, its devices and its cases, and nothing else.
+- An account filed in no organization follows the installation. Where it has
+  **one** organization, the account belongs to it like every other. Where it
+  has **several**, the account belongs to none: it lists no tenant row — its
+  own account and its own tokens are the only rows it is shown — and it may
+  write none. Every write but on `/tokens` is refused with 422 on
+  `organization_id`, before any row is looked up. The console files a new
+  account that nobody files in the default organization; an account of none at
+  all is what an installation upgraded from an earlier release may still hold.
 - `organizations` is for platform administrators only: any other account is
   answered 403 on all of its endpoints, whatever its token holds.
 
@@ -485,17 +502,18 @@ and on 422 the fields:
 |---|---|
 | 400 | The body of a write is not one JSON object, or came under a content type its method would not read: on a `DELETE`, anything but JSON; on `PUT` and `PATCH`, anything but JSON or a form. |
 | 401 | No token, or one that is unknown, revoked, expired, or whose owner is gone, disabled or may no longer manage tokens. |
-| 403 | The token does not hold the permission the route needs; the resource is for platform administrators only; or a token without `address_book:rw` asks to remove a device from address books. |
-| 404 | A row with this id that the caller may see does not exist — one of another organization included; or a path under `/api/v1` that is not served. |
+| 403 | The token does not hold the permission the route needs; the resource is for platform administrators only; `organization_id` names another organization than the caller's; or a token without `address_book:rw` asks to remove a device from address books. |
+| 404 | A row with this id that the caller may see does not exist — one of another organization included, in the body of the membership and assignment operations as on a path; or a path under `/api/v1` that is not served. |
 | 405 | The path is served, but not with this method. `Allow` names the methods it takes. |
 | 409 | Adding a peer whose RustDesk id is already in that address book. Nothing is added. |
-| 422 | The body failed validation, or names a row of another organization. |
+| 422 | The body failed validation, or names a row that is not in the caller's organization — one that does not exist and one of another organization are answered alike; or the account belongs to no organization in an installation that has several (section 3), on `organization_id`. |
 | 429 | The request ceiling of the account was reached. `Retry-After` says how long to wait. |
 | 503 | `/health` only: the console is not ready. |
 
 A 404 never says which model the id was looked for, and a 403 never says
 whether the row exists: a token cannot find out what another organization owns.
-Validation is answered on the fields, with one message each.
+A 422 says of a row of another organization what it says of an id that does
+not exist. Validation is answered on the fields, with one message each.
 
 ## 7. Rate limit
 
