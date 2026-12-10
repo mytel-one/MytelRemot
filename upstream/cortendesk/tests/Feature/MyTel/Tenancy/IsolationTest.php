@@ -507,11 +507,11 @@ it('refuses an address book owned by an account of another organization', functi
 
     $this->withHeaders($headers)->postJson('/api/v1/address-books', [
         'name' => 'Looking over the fence', 'owner_user_id' => $world['b']['users']->getKey(),
-    ])->assertForbidden();
+    ])->assertStatus(422)->assertJsonValidationErrors('owner_user_id');
 
     $this->withHeaders($headers)->putJson('/api/v1/address-books/'.$world['a']['address_books']->getKey(), [
         'name' => 'Acme directory', 'owner_user_id' => $world['b']['users']->getKey(),
-    ])->assertForbidden();
+    ])->assertStatus(422)->assertJsonValidationErrors('owner_user_id');
 
     expect(AddressBook::withoutGlobalScopes()->where('name', 'Looking over the fence')->exists())->toBeFalse()
         ->and($world['a']['address_books']->fresh()->owner_user_id)->toBe($world['a']['users']->getKey());

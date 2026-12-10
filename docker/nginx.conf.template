@@ -1,0 +1,184 @@
+# MyTel Remote container nginx — rendered by docker/entrypoint.sh with envsubst
+# (only the ${...} variables listed there are substituted; $nginx_vars are
+# untouched). nginx runs as the unprivileged runtime user, so it listens on
+# 8080 and keeps its files in the runtime directory.
+#
+# Derived from the CortenDesk container nginx configuration
+# (github.com/marcpope/cortendesk, AGPL-3.0, Marc Pope and contributors).
+worker_processes auto;
+pid ${RUNTIME_DIR}/nginx.pid;
+error_log /dev/stderr warn;
+# Sized from CORTENDESK_NGINX_WORKER_CONNECTIONS: two descriptors per proxied
+# connection, capped at the container's hard limit.
+worker_rlimit_nofile ${NGINX_WORKER_RLIMIT_NOFILE};
+# A graceful stop (SIGQUIT, the supervisord stopsignal) waits for requests in
+# flight; this bounds it, so an open WebSocket of the browser client cannot
+# hold the stop until Docker kills the container.
+worker_shutdown_timeout 20s;
+
+events { worker_connections ${NGINX_WORKER_CONNECTIONS}; }
+
+http {
+    include /etc/nginx/mime.types;
+    # Alpine's mime.types has no entry for the web client's manifest.
+    types { application/manifest+json webmanifest; }
+    default_type application/octet-stream;
+
+    server_tokens off;
+    sendfile on;
+    tcp_nopush on;
+    keepalive_timeout 30s;
+    client_header_timeout 30s;
+    # Receiving a request body has its own budget below; these only bound a
+    # client that stalls before sending anything.
+    client_body_timeout 60s;
+    send_timeout 60s;
+    # Everything except the installer upload endpoint (below) keeps a small
+    # body limit, so no other route buffers a large anonymous POST.
+    client_max_body_size 32m;
+
+    # Temp directories: Alpine's defaults under /var/lib/nginx belong to the
+    # nginx package's own user, which is not the user nginx runs as here.
+    client_body_temp_path ${RUNTIME_DIR}/nginx/client_body;
+    proxy_temp_path ${RUNTIME_DIR}/nginx/proxy;
+    fastcgi_temp_path ${RUNTIME_DIR}/nginx/fastcgi;
+    uwsgi_temp_path ${RUNTIME_DIR}/nginx/uwsgi;
+    scgi_temp_path ${RUNTIME_DIR}/nginx/scgi;
+
+    # Access log: one line per request, on. The query string is left out
+    # (share links, signed upload URLs, invitation and sign-in codes travel in
+    # it) and $log_uri cuts the tokens that are part of the path. The Referer
+    # and User-Agent headers are not logged: a Referer repeats query strings.
+    # $request_uri is the path as the client sent it: $uri would be
+    # /index.php for every dynamic request, once try_files has run.
+    log_format mytel '$remote_addr - $remote_user [$time_local] '
+                     '"$request_method $log_uri $server_protocol" '
+                     '$status $body_bytes_sent $request_time';
+    access_log /dev/stdout mytel;
+
+    map $request_uri $log_path {
+        default     $request_uri;
+        ~^(?<p>[^?]*) $p;
+    }
+    map $log_path $log_uri {
+        default $log_path;
+        ~^/(invite|reset-password)(/|%2[fF])[^/]+(/.*)?$ /$1/[redacted]$3;
+    }
+
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+
+    # When a TLS-terminating proxy forwards X-Forwarded-Proto: https, tell PHP
+    # the request is secure (belt-and-suspenders alongside the console's
+    # trusted proxies, so scheme detection is correct however the container is
+    # fronted).
+    map $http_x_forwarded_proto $fcgi_https {
+        default '';
+        https   'on';
+    }
+
+    # Proxies whose X-Forwarded-For the WebSocket bridge passes on to hbbs and
+    # hbbr (written by the entry point from TRUSTED_PROXIES).
+    include ${RUNTIME_DIR}/nginx-trusted-proxies.conf;
+
+    server {
+        listen 8080;
+        server_name _;
+        root /app/public;
+        index index.php;
+
+        # Hidden files stay hidden: .env, .htaccess, .git and anything else
+        # that starts with a dot, at the root or in any directory.
+        location ~ (^|/)\. {
+            return 404;
+        }
+
+        # WebSocket bridge for the native web client -> hbbs/hbbr.
+        # RUSTDESK_WS_HOST is derived from the ID server address (or set
+        # explicitly). A TLS reverse proxy in front of this container turns
+        # these into the wss:// endpoints the browser requires.
+        # The upstream is a variable so nginx resolves it per-request instead
+        # of refusing to start when the host isn't resolvable yet.
+        resolver ${NGINX_RESOLVER} valid=30s;
+        set $rd_ws_host "${RUSTDESK_WS_HOST}";
+
+        location = /ws/id {
+            proxy_pass http://$rd_ws_host:21118/;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            # hbbs/hbbr take the client address from these headers on ws, so
+            # never pass a client-supplied one through (upstream
+            # rustdesk-server #634). A forwarded address counts only from a
+            # trusted proxy; hbbs/hbbr trust this nginx only
+            # (--trusted-proxies in rustdesk-server.conf).
+            real_ip_header X-Forwarded-For;
+            real_ip_recursive on;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+            proxy_buffering off;
+        }
+        location = /ws/relay {
+            proxy_pass http://$rd_ws_host:21119/;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            real_ip_header X-Forwarded-For;
+            real_ip_recursive on;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+            proxy_buffering off;
+        }
+
+        # Livewire's temporary-upload endpoint, the only route that takes an
+        # installer. Sized from CORTENDESK_DOWNLOADS_MAX_MB with headroom for
+        # the multipart framing. Requests still need Livewire's signed URL.
+        location ~ ^/livewire-[0-9a-f]+/upload-file$ {
+            client_max_body_size ${CORTENDESK_UPLOAD_BODY_MB}m;
+            # Buffered on the data volume, not in the container's own layer.
+            client_body_temp_path ${CORTENDESK_UPLOAD_TMP}/nginx;
+            fastcgi_pass 127.0.0.1:9000;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+            fastcgi_param SCRIPT_NAME /index.php;
+            fastcgi_param HTTPS $fcgi_https if_not_empty;
+            # PHP answers only after it has copied the whole file once more;
+            # 10 GB on a slow disk takes longer than five minutes.
+            fastcgi_read_timeout 3600s;
+        }
+
+        # Installer files, sent by nginx when the download controller answers
+        # with X-Accel-Redirect. internal: unreachable from outside.
+        location /_cortendesk_downloads/ {
+            internal;
+            alias ${CORTENDESK_DOWNLOADS_PATH}/;
+            types { }
+            default_type application/octet-stream;
+            add_header X-Content-Type-Options nosniff always;
+        }
+
+        location / {
+            try_files $uri $uri/ /index.php?$query_string;
+        }
+
+        location ~ \.php$ {
+            fastcgi_pass 127.0.0.1:9000;
+            fastcgi_index index.php;
+            fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+            fastcgi_param HTTPS $fcgi_https if_not_empty;
+            # Save hashes the installer before it answers: minutes for a
+            # multi-gigabyte file on a slow host. PHP's own time limit still
+            # ends every other request long before this.
+            fastcgi_read_timeout 3600s;
+            # Absolute: the configuration lives outside /etc/nginx, and a
+            # relative include is resolved against its directory.
+            include /etc/nginx/fastcgi_params;
+        }
+    }
+}

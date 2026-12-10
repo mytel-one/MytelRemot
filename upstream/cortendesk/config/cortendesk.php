@@ -13,8 +13,21 @@ return [
     'api_version' => env('CORTENDESK_API_VERSION', trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0'),
 
     // Release date of that version (YYYY-MM-DD), written alongside VERSION at
-    // release time. Shown in the About dialog; null hides the line.
-    'released_at' => trim((string) @file_get_contents(base_path('RELEASED'))) ?: null,
+    // release time. Shown in the About dialog; null hides the line. A version
+    // named through the environment (the product image does that) brings its
+    // own date the same way, or none: the date in RELEASED is the date of this
+    // tree's own last release, not of a version named over it.
+    'released_at' => (static function (): ?string {
+        $named = env('CORTENDESK_RELEASED_AT');
+        if ($named !== null) {
+            $named = trim((string) $named);
+
+            return $named === '' ? null : $named;
+        }
+        $file = trim((string) @file_get_contents(base_path('RELEASED')));
+
+        return $file === '' ? null : $file;
+    })(),
 
     /*
     |--------------------------------------------------------------------------

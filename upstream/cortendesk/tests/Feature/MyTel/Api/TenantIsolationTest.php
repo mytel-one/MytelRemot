@@ -11,22 +11,28 @@
 | organization of the account behind the token, so a row of another
 | organization is not found, and a request that tries to file a row into one
 | or join one is refused before anything is written. A platform administrator
-| sees everything.
+| sees everything. An account that is held to nothing at all — of no
+| organization, where several are installed — reads no tenant row, and writes
+| none: the one rule, on both sides.
 */
 
 use App\Models\AddressBook;
 use App\Models\AddressBookEntry;
 use App\Models\AddressBookRule;
 use App\Models\Device;
+use App\Models\DeviceGroup;
 use App\Models\Invitation;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserGroup;
 use App\MyTel\Models\Customer;
 use App\MyTel\Models\CustomerNote;
 use App\MyTel\Models\Department;
+use App\MyTel\Models\Organization;
 use App\MyTel\Models\SupportCase;
 use App\MyTel\Models\Team;
 use App\MyTel\Models\Webhook;
+use App\MyTel\Tenancy\OrganizationRegistry;
 use App\MyTel\Tenancy\SystemRoles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -53,6 +59,8 @@ function apiSnapshot(array $world): array
         'webhooks' => Webhook::count(),
         'invitations' => Invitation::count(),
         'books' => AddressBook::count(),
+        'groups' => UserGroup::count(),
+        'floors' => DeviceGroup::count(),
         'peers' => AddressBookEntry::count(),
         'rules' => AddressBookRule::count(),
         'team members' => DB::table('team_user')->count(),
@@ -160,41 +168,103 @@ it('refuses to file a row into another organization, or to join one to it, and w
     $world = ApiWorld::world();
     $token = ApiWorld::token($world['acmeAdmin']);
     $id = fn (string $key): int => (int) $world[$key]->getKey();
+    // The same calls, each naming a row that is not there at all where it named Globex's.
+    $none = fn (string $key): int => str_starts_with($key, 'globex') ? 999999 : $id($key);
 
     config(['mytel.webhooks.allow_private_networks' => true]);
     Http::fake();
 
     $calls = [
-        ['POST', '/api/v1/departments', ['name' => 'Sneaked', 'organization_id' => $id('globex')], 403],
-        ['POST', '/api/v1/departments', ['name' => 'Sneaked', 'parent_id' => $id('globexDepartment')], 422],
-        ['PUT', '/api/v1/departments/{acmeDepartment}', ['organization_id' => $id('globex')], 422],
-        ['POST', '/api/v1/teams', ['name' => 'Sneaked', 'organization_id' => $id('globex')], 403],
-        ['POST', '/api/v1/customers', ['contact_person' => 'Sneak', 'organization_id' => $id('globex')], 403],
-        ['POST', '/api/v1/customers', ['contact_person' => 'Sneak', 'account_manager_id' => $id('globexAdmin')], 422],
-        ['POST', '/api/v1/support-cases', ['customer_id' => $id('globexCustomer'), 'subject' => 'Sneaked'], 422],
-        ['POST', '/api/v1/support-cases', ['customer_id' => $id('acmeCustomer'), 'subject' => 'Sneaked', 'assignee_id' => $id('globexAdmin')], 422],
-        ['POST', '/api/v1/webhooks', ['name' => 'Sneaked', 'url' => 'http://127.0.0.1:9999/hook', 'events' => ['support_case.created'], 'organization_id' => $id('globex')], 403],
-        ['POST', '/api/v1/teams/{acmeTeam}/members', ['user_id' => $id('globexAdmin')], 422],
-        ['POST', '/api/v1/teams/{acmeTeam}/customers', ['customer_id' => $id('globexCustomer')], 422],
-        ['POST', '/api/v1/customers/{acmeCustomer}/devices', ['device_id' => $id('globexDevice')], 422],
-        ['POST', '/api/v1/address-books', ['name' => 'Sneaked', 'owner_user_id' => $id('globexAdmin')], 422],
-        ['POST', '/api/v1/address-books/{acmeBook}/rules', ['subject_type' => 'user', 'subject_id' => $id('globexAdmin'), 'permission' => AddressBookRule::PERM_READ], 422],
-        ['POST', '/api/v1/devices/{acmeDevice}/assign', ['user_id' => $id('globexAdmin')], 404],
-        ['POST', '/api/v1/devices/{acmeDevice}/assign', ['device_group_id' => $id('globexDeviceGroup')], 404],
-        ['POST', '/api/v1/invitations', ['email' => 'sneak@example.com', 'username' => 'sneak', 'organization_id' => $id('globex')], 403],
+        // Another organization named in organization_id: 403.
+        ['POST', '/api/v1/departments', fn ($x) => ['name' => 'Sneaked', 'organization_id' => $x('globex')], 403],
+        ['POST', '/api/v1/teams', fn ($x) => ['name' => 'Sneaked', 'organization_id' => $x('globex')], 403],
+        ['POST', '/api/v1/customers', fn ($x) => ['contact_person' => 'Sneak', 'organization_id' => $x('globex')], 403],
+        ['POST', '/api/v1/webhooks', fn ($x) => ['name' => 'Sneaked', 'url' => 'http://127.0.0.1:9999/hook', 'events' => ['support_case.created'], 'organization_id' => $x('globex')], 403],
+        ['POST', '/api/v1/invitations', fn ($x) => ['email' => 'sneak@example.com', 'username' => 'sneak', 'organization_id' => $x('globex')], 403],
+
+        // A row of another organization named in the body: 422, on the field.
+        ['POST', '/api/v1/departments', fn ($x) => ['name' => 'Sneaked', 'parent_id' => $x('globexDepartment')], 422],
+        ['PUT', '/api/v1/departments/{acmeDepartment}', fn ($x) => ['parent_id' => $x('globexDepartment')], 422],
+        ['PUT', '/api/v1/departments/{acmeDepartment}', fn ($x) => ['organization_id' => $x('globex')], 422],
+        ['POST', '/api/v1/customers', fn ($x) => ['contact_person' => 'Sneak', 'account_manager_id' => $x('globexAdmin')], 422],
+        ['PUT', '/api/v1/customers/{acmeCustomer}', fn ($x) => ['account_manager_id' => $x('globexAdmin')], 422],
+        ['POST', '/api/v1/support-cases', fn ($x) => ['customer_id' => $x('globexCustomer'), 'subject' => 'Sneaked'], 422],
+        ['POST', '/api/v1/support-cases', fn ($x) => ['customer_id' => $x('acmeCustomer'), 'subject' => 'Sneaked', 'assignee_id' => $x('globexAdmin')], 422],
+        ['PUT', '/api/v1/support-cases/{acmeSupportCase}', fn ($x) => ['assignee_id' => $x('globexAdmin')], 422],
+        ['POST', '/api/v1/teams/{acmeTeam}/members', fn ($x) => ['user_id' => $x('globexAdmin')], 422],
+        ['POST', '/api/v1/teams/{acmeTeam}/customers', fn ($x) => ['customer_id' => $x('globexCustomer')], 422],
+        ['POST', '/api/v1/customers/{acmeCustomer}/devices', fn ($x) => ['device_id' => $x('globexDevice')], 422],
+        ['POST', '/api/v1/address-books', fn ($x) => ['name' => 'Sneaked', 'owner_user_id' => $x('globexAdmin')], 422],
+        ['PUT', '/api/v1/address-books/{acmeBook}', fn ($x) => ['owner_user_id' => $x('globexAdmin')], 422],
+        ['POST', '/api/v1/address-books/{acmeBook}/rules', fn ($x) => ['subject_type' => 'user', 'subject_id' => $x('globexAdmin'), 'permission' => AddressBookRule::PERM_READ], 422],
+        ['PUT', '/api/v1/address-books/{acmeBook}/rules/{acmeRule}', fn ($x) => ['subject_type' => 'user', 'subject_id' => $x('globexAdmin')], 422],
+        ['POST', '/api/v1/invitations', fn ($x) => ['email' => 'sneak@example.com', 'username' => 'sneak', 'device_group_ids' => [$x('globexDeviceGroup')]], 422],
+
+        // A row of another organization named where one is joined to another: 404, as the read of that row answers.
+        ['POST', '/api/v1/devices/{acmeDevice}/assign', fn ($x) => ['user_id' => $x('globexAdmin')], 404],
+        ['POST', '/api/v1/devices/{acmeDevice}/assign', fn ($x) => ['device_group_id' => $x('globexDeviceGroup')], 404],
+        ['POST', '/api/v1/user-groups/{acmeUserGroup}/members', fn ($x) => ['user_id' => $x('globexAdmin')], 404],
+        ['DELETE', '/api/v1/user-groups/{acmeUserGroup}/members', fn ($x) => ['user_id' => $x('globexAdmin')], 404],
+        ['POST', '/api/v1/device-groups/{acmeDeviceGroup}/members', fn ($x) => ['device_id' => $x('globexDevice')], 404],
+        ['DELETE', '/api/v1/device-groups/{acmeDeviceGroup}/members', fn ($x) => ['device_id' => $x('globexDevice')], 404],
     ];
     $before = apiSnapshot($world);
 
     foreach ($calls as [$method, $template, $body, $status]) {
         $path = ApiWorld::uri($template, $world);
-        $response = ApiWorld::call($this, $method, $path, $token, $body);
+        $answers = [];
 
-        expect($response->getStatusCode())->toBe($status, "$method $path")
-            ->and($response->json('code'))->toBe($status, "$method $path")
-            ->and($response->json('data'))->toBeNull("$method $path wrote something back");
+        // Once naming the row of another organization, once a row that is not there at all.
+        foreach (['theirs' => $id, 'missing' => $none] as $kind => $named) {
+            $response = ApiWorld::call($this, $method, $path, $token, $body($named));
+
+            expect($response->getStatusCode())->toBe($status, "$method $path, $kind")
+                ->and($response->json('code'))->toBe($status, "$method $path, $kind")
+                ->and($response->json('data'))->toBeNull("$method $path, $kind wrote something back");
+
+            $answers[$kind] = ['errors' => $response->json('errors'), 'message' => $response->json('message')];
+        }
+
+        // The two cannot be told apart. A body attribute that names a row never says that
+        // the row is of another organization; organization_id keeps its one answer, 403.
+        expect($answers['missing'])->toBe($answers['theirs'], "$method $path");
+
+        if ($status === 422) {
+            expect(stripos((string) json_encode($answers['theirs']), 'another organization'))->toBeFalse("$method $path");
+        }
     }
 
     expect(apiSnapshot($world))->toBe($before, 'a refused request changed a row');
+
+    Http::assertNothingSent();
+});
+
+it('says of two rows joined across organizations what it says of a row that is not there, to a platform administrator too', function () {
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['platform']);
+    $id = fn (string $key): int => (int) $world[$key]->getKey();
+
+    // A platform administrator may name any organization, so the rules that look a row up
+    // through the tenant scope see every row there is. Two rows of different organizations
+    // are still not joined, and the refusal keeps the one wording of a row that is not there.
+    $calls = [
+        ['POST', '/api/v1/customers', ['contact_person' => 'Sneak', 'organization_id' => $id('acme'), 'account_manager_id' => $id('globexAdmin')], 'account_manager_id'],
+        ['POST', '/api/v1/departments', ['name' => 'Sneaked', 'organization_id' => $id('acme'), 'parent_id' => $id('globexDepartment')], 'parent_id'],
+        ['POST', '/api/v1/support-cases', ['customer_id' => $id('globexCustomer'), 'subject' => 'Sneaked', 'assignee_id' => $id('acmeUser')], 'assignee_id'],
+        ['POST', '/api/v1/customers/{acmeCustomer}/devices', ['device_id' => $id('globexDevice')], 'device_id'],
+        ['POST', '/api/v1/teams/{acmeTeam}/members', ['user_id' => $id('globexAdmin')], 'user_id'],
+        ['POST', '/api/v1/teams/{acmeTeam}/customers', ['customer_id' => $id('globexCustomer')], 'customer_id'],
+    ];
+    $before = apiSnapshot($world);
+
+    foreach ($calls as [$method, $template, $body, $field]) {
+        ApiWorld::call($this, $method, ApiWorld::uri($template, $world), $token, $body)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors($field)
+            ->assertJsonPath("errors.$field", ['That row does not exist in this organization.']);
+    }
+
+    expect(apiSnapshot($world))->toBe($before, 'two rows of different organizations were joined');
 });
 
 it('shows a platform administrator everything, narrowed to one organization on request', function () {
@@ -255,18 +325,168 @@ it('holds a contact of a customer to that customer, its devices and its cases', 
     expect(SupportCase::withoutGlobalScopes()->count())->toBe(2);
 });
 
-it('keeps an account of no organization, where several are installed, out of every tenant row', function () {
-    $world = ApiWorld::world();
-    // The system "administrator" role holds everything but the is_admin flag, so this account
-    // belongs to no organization wherever several are installed.
+/**
+ * An account filed in no organization at all, in an installation that has several. Saved
+ * through the model it would be filed in the default one (DEF-009); written past it is
+ * what an installation upgraded from before that still holds. The system "administrator"
+ * role holds every area but the is_admin flag: the account is held to nothing, not
+ * unrestricted like a platform administrator.
+ */
+function apiUnfiledAccount(): User
+{
     $unfiled = User::factory()->create([
         'username' => 'unfiled', 'role_id' => Role::where('name', SystemRoles::ADMINISTRATOR)->value('id'),
     ]);
 
-    foreach (['/api/v1/customers', '/api/v1/departments', '/api/v1/sessions'] as $path) {
-        expect(ApiWorld::call($this, 'GET', $path, ApiWorld::token($unfiled))->json('total'))->toBe(0, $path);
+    DB::table('users')->where('id', $unfiled->getKey())->update(['organization_id' => null]);
+
+    return $unfiled->fresh();
+}
+
+it('keeps an account of no organization, where several are installed, out of every tenant row', function () {
+    $world = ApiWorld::world();
+    $unfiled = apiUnfiledAccount();
+    $token = ApiWorld::token($unfiled);
+
+    expect(OrganizationRegistry::current()->singleId())->toBeNull()->and($unfiled->organization_id)->toBeNull();
+
+    // It lists no tenant row on any list of the API. Its own account is the one row it is
+    // shown, its own tokens its own, and the organizations are for platform administrators only.
+    $reads = array_filter(ApiWorld::routes(), fn (array $route) => $route[0] === 'GET' && ! str_contains($route[1], '{')
+        && ! in_array($route[1], ['/api/v1', '/api/v1/health', '/api/v1/relay-status'], true));
+
+    foreach ($reads as [, $path]) {
+        $response = ApiWorld::call($this, 'GET', $path, $token);
+
+        if ($path === '/api/v1/organizations') {
+            $response->assertForbidden();
+        } elseif ($path === '/api/v1/users') {
+            expect($response->assertOk()->json('total'))->toBe(1)
+                ->and($response->json('data.0.id'))->toBe($unfiled->getKey());
+        } elseif ($path === '/api/v1/tokens') {
+            expect($response->assertOk()->json('total'))->toBe(1);
+        } else {
+            expect($response->assertOk()->json('total'))->toBe(0, $path);
+        }
     }
 
-    ApiWorld::call($this, 'POST', '/api/v1/departments', ApiWorld::token($unfiled), ['name' => 'Nowhere'])
-        ->assertStatus(422)->assertJsonValidationErrors('organization_id');
+    // Every write but on its own tokens is refused with the one answer, before any row is
+    // looked up and whatever the body says. Left through, the tenant hook files what such
+    // an account writes outside every organization, where no account's scope finds it.
+    config(['mytel.webhooks.allow_private_networks' => true]);
+    Http::fake();
+    $before = apiSnapshot($world);
+    $writes = array_filter(ApiWorld::routes(), fn (array $route) => in_array($route[0], ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+        && ! str_starts_with($route[1], '/api/v1/tokens') && ! str_starts_with($route[1], '/api/v1/organizations'));
+
+    // The three the tenant hook used to file outside every organization are among them.
+    expect(array_column($writes, 1))->toContain('/api/v1/address-books', '/api/v1/user-groups', '/api/v1/device-groups');
+
+    // The three the tenant hook used to file outside every organization, each with the body
+    // that was written: the one answer.
+    foreach (['/api/v1/address-books', '/api/v1/user-groups', '/api/v1/device-groups'] as $path) {
+        ApiWorld::call($this, 'POST', $path, $token, ['name' => 'Nowhere'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors', ['organization_id' => ['This account belongs to no organization.']], $path);
+    }
+
+    // And every other write but on its own tokens: before any row is looked up and whatever
+    // the body says.
+    foreach ($writes as [$method, $template]) {
+        $path = ApiWorld::uri($template, $world);
+        $response = ApiWorld::call($this, $method, $path, $token, []);
+
+        expect($response->getStatusCode())->toBe(422, "$method $path")
+            ->and($response->json('errors'))->toBe(['organization_id' => ['This account belongs to no organization.']], "$method $path")
+            ->and($response->json('data'))->toBeNull("$method $path");
+    }
+
+    expect(apiSnapshot($world))->toBe($before, 'an account of no organization wrote a row');
+
+    Http::assertNothingSent();
+
+    // The organizations keep their one answer for every account but a platform administrator.
+    foreach ([['POST', '/api/v1/organizations'], ['PUT', '/api/v1/organizations/{id}'], ['DELETE', '/api/v1/organizations/{id}']] as [$method, $template]) {
+        ApiWorld::call($this, $method, ApiWorld::uri($template, $world), $token, [])->assertForbidden();
+    }
+
+    // Its own tokens are not tenant rows: it creates and revokes them like any account.
+    $made = ApiWorld::call($this, 'POST', '/api/v1/tokens', $token, ['name' => 'second', 'permissions' => ApiWorld::all()])
+        ->assertCreated()->assertJsonPath('data.status', 'active');
+
+    expect(ApiWorld::call($this, 'GET', '/api/v1/tokens', $token)->assertOk()->json('total'))->toBe(2);
+
+    ApiWorld::call($this, 'DELETE', '/api/v1/tokens/'.$made->json('data.id'), $token)
+        ->assertOk()->assertJsonPath('data.status', 'revoked');
+});
+
+it('holds an account that nobody filed to the default organization it was filed in, on both sides', function () {
+    $world = ApiWorld::world();
+    // DEF-009: an account that is not a platform administrator gets an organization when
+    // nobody names one. This is the account the installation makes; the one above is written
+    // past the model.
+    $filed = User::factory()->create([
+        'username' => 'filed', 'role_id' => Role::where('name', SystemRoles::ADMINISTRATOR)->value('id'),
+    ]);
+    $default = OrganizationRegistry::current()->defaultId();
+    $token = ApiWorld::token($filed);
+
+    expect($filed->organization_id)->toBe($default);
+
+    // The default organization holds no tenant row of this world: none of Acme's or Globex's is listed...
+    foreach (['/api/v1/customers', '/api/v1/departments', '/api/v1/sessions', '/api/v1/address-books', '/api/v1/user-groups', '/api/v1/device-groups'] as $path) {
+        expect(ApiWorld::call($this, 'GET', $path, $token)->assertOk()->json('total'))->toBe(0, $path);
+    }
+
+    // ...and what it writes lands there, and nowhere else.
+    ApiWorld::call($this, 'POST', '/api/v1/departments', $token, ['name' => 'Default desks'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/address-books', $token, ['name' => 'Default book'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/user-groups', $token, ['name' => 'Default group'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/device-groups', $token, ['name' => 'Default floor'])->assertCreated();
+
+    foreach ([
+        Department::withoutGlobalScopes()->where('name', 'Default desks'),
+        AddressBook::withoutGlobalScopes()->where('name', 'Default book'),
+        UserGroup::withoutGlobalScopes()->where('name', 'Default group'),
+        DeviceGroup::withoutGlobalScopes()->where('name', 'Default floor'),
+    ] as $query) {
+        expect((int) $query->value('organization_id'))->toBe($default);
+    }
+
+    foreach (['/api/v1/departments', '/api/v1/address-books', '/api/v1/user-groups', '/api/v1/device-groups'] as $path) {
+        expect(ApiWorld::call($this, 'GET', $path, $token)->assertOk()->json('total'))->toBe(1, $path);
+    }
+});
+
+it('lets an account filed in no organization read and write the only organization of an installation that has one', function () {
+    // The migration leaves exactly one organization: a test that creates no second one is
+    // an installation with a single organization, as the tenancy package's own tests say.
+    expect(DB::table('organizations')->count())->toBe(1);
+
+    $only = (int) DB::table('organizations')->value('id');
+    $unfiled = apiUnfiledAccount();
+    $token = ApiWorld::token($unfiled);
+    Tenancy::customer(Organization::query()->sole(), 'Ann Only');
+
+    // There is nobody else's: what the organization holds is this account's to read...
+    ApiWorld::call($this, 'GET', '/api/v1/customers', $token)->assertOk()->assertJsonPath('total', 1);
+
+    // ...and to write, there and nowhere else.
+    ApiWorld::call($this, 'POST', '/api/v1/departments', $token, ['name' => 'Only desks'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/address-books', $token, ['name' => 'Only book'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/user-groups', $token, ['name' => 'Only group'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/device-groups', $token, ['name' => 'Only floor'])->assertCreated();
+
+    foreach ([
+        Department::withoutGlobalScopes()->where('name', 'Only desks'),
+        AddressBook::withoutGlobalScopes()->where('name', 'Only book'),
+        UserGroup::withoutGlobalScopes()->where('name', 'Only group'),
+        DeviceGroup::withoutGlobalScopes()->where('name', 'Only floor'),
+    ] as $query) {
+        expect((int) $query->value('organization_id'))->toBe($only);
+    }
+
+    foreach (['/api/v1/departments', '/api/v1/address-books', '/api/v1/user-groups', '/api/v1/device-groups'] as $path) {
+        expect(ApiWorld::call($this, 'GET', $path, $token)->assertOk()->json('total'))->toBe(1, $path);
+    }
 });

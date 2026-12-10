@@ -26,7 +26,8 @@ use Symfony\Component\HttpFoundation\Response;
  * breaking a page; mytel.csp_enforce sends it enforced instead. See
  * docs/SECURITY_HARDENING.md.
  *
- * Strict-Transport-Security (mytel.hsts) is sent only when the request is
+ * Strict-Transport-Security (mytel.hsts) is off until the operator switches
+ * it on (MYTEL_REMOTE_HSTS=on), and is then sent only when the request is
  * HTTPS, directly or behind a trusted TLS-terminating proxy: a browser would
  * ignore it over plain HTTP anyway.
  *

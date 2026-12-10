@@ -44,17 +44,22 @@ trap cleanup EXIT
 docker volume create "$registry" >/dev/null
 docker volume create "$build" >/dev/null
 
-# The same packages and the same build-time database as the server stage of
-# docker/Dockerfile (the sqlx macros check their SQL against it). The build
-# script of the servers writes into their tree, so the tree is copied into
-# the build volume first; nothing is written to the checkout.
+# The same packages, the same build-time database and the same patches to the
+# shared library as the server stage of docker/Dockerfile (the sqlx macros
+# check their SQL against the database). The build script of the servers writes
+# into their tree, so the tree is copied into the build volume first; nothing is
+# written to the checkout.
 docker run --rm --name mytel-remote-servers-test \
     --cpus "$cpus" --memory "$memory" -e CARGO_BUILD_JOBS="$cpus" \
-    -v "$server:/src:ro" -v "$build:/work" -v "$registry:/cargo" \
+    -v "$server:/src:ro" -v "$CI_ROOT/docker/patches/hbb_common:/patches:ro" \
+    -v "$build:/work" -v "$registry:/cargo" \
     -e CARGO_HOME=/cargo -e DATABASE_URL=sqlite:///work/server/db_v2.sqlite3 \
     "$image" sh -c '
         apk add --no-cache git gcc musl-dev make perl >/dev/null
         mkdir -p /work/server
         cd /src && tar --exclude=./target -cf - . | tar -xf - -C /work/server
+        cd /work/server/libs/hbb_common && rm -f .git
+        # --ignore-whitespace: a checkout with CRLF line endings still applies.
+        for patch in /patches/*.patch; do git apply --ignore-whitespace --whitespace=nowarn "$patch"; done
         cd /work/server && exec cargo test --locked "$@"
     ' sh "$@"

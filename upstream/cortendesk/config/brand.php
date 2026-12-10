@@ -29,6 +29,12 @@ return [
 
     'releases_url' => env('MYTEL_REMOTE_RELEASES_URL', 'https://github.com/mytel-one/MytelRemot/releases'),
 
+    // The version this installation runs. The installer writes it
+    // (MYTEL_REMOTE_VERSION); it is empty on a development checkout. With it
+    // the About box links to the source of exactly this version, as the AGPL
+    // asks (section 13); without it, to the repository.
+    'version' => env('MYTEL_REMOTE_VERSION', ''),
+
     'license' => 'AGPL-3.0',
 
     // The credit the AGPL-3.0 requires: the project this console derives from.

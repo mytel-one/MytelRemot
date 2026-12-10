@@ -1,0 +1,41 @@
+# Build context for docker/Dockerfile. BuildKit uses this per-Dockerfile file
+# in preference to <context>/.dockerignore, so the repository root needs no
+# ignore file of its own. An allow-list: everything is left out except what the
+# image builds from.
+*
+!docker
+docker/dev
+!upstream
+upstream/*
+!upstream/cortendesk
+!upstream/cortendesk-server
+# The server stage fetches the shared library itself, at the commit the tree pins.
+upstream/cortendesk-server/libs/hbb_common
+!installer
+installer/*
+!installer/mytel-remote
+!installer/lib
+# The notices of the image (THIRD_PARTY_NOTICES.md and the licence texts under licenses/).
+!THIRD_PARTY_NOTICES.md
+!licenses
+licenses/cache
+
+# Never part of an image. (.env.example is a template without secrets and is
+# shipped on purpose; the "!" comes after the rule it undoes.)
+**/.git
+**/.env
+**/.env.*
+!docker/.env.example
+**/node_modules
+# Composer's vendor directory. The front-end libraries the console links on
+# every page lie under a directory of the same name (Bootstrap, its scripts,
+# the icon font, the charts): they are part of the image. Leaving them out
+# with the rest made every page of the image render without a layout, without
+# icons and without its menus (DEF-019).
+**/vendor
+!upstream/cortendesk/public/assets/vendor
+!upstream/cortendesk/public/assets/vendor/**
+**/target
+upstream/cortendesk/tests
+upstream/cortendesk/.github
+upstream/cortendesk/public/rdclient

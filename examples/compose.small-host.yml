@@ -1,0 +1,42 @@
+# MyTel Remote — limits for a small host (2 processors, about 1.3 GB of memory).
+#
+# The tool adds /opt/mytel-remote/compose.custom.yml to every Compose call
+# while the file exists. To use this example:
+#
+#   sudo cp examples/compose.small-host.yml /opt/mytel-remote/compose.custom.yml
+#   sudo mytel-remote start            # makes the containers again, with the limits
+#
+# To lift the limits: remove the file and run `mytel-remote start` again.
+# Updates keep the file, and it is in every backup.
+#
+# A limit is a ceiling, not a reservation: nothing is set apart in advance.
+# What the stack uses at rest is in docs/DEPLOYMENT.md; the rest of the memory
+# stays with the system and with Docker itself. A container that reaches its
+# memory limit is stopped by the kernel and started again by Docker, so stay
+# above what the stack really needs.
+services:
+  app:
+    deploy:
+      resources:
+        limits:
+          # The console, the ID server and the relay share this container.
+          cpus: "1.50"
+          memory: 640M
+
+  # With MariaDB (MYTEL_REMOTE_DB=mariadb) take these four lines in as well:
+  # they lower the limit of compose.mariadb.yml (512M); the default buffer
+  # pool of 128M still fits under it.
+  # db:
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 384M
+
+  # With built-in TLS (MYTEL_REMOTE_TLS=builtin) take these four lines in as
+  # well. Caddy is small; the limit is there so that it can never grow into
+  # the memory of the console.
+  # caddy:
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 64M
