@@ -113,8 +113,8 @@ servers:
 
   | Crate | Where | What was found |
   | --- | --- | --- |
-  | `hbb_common` (submodule `libs/hbb_common`) | `rustdesk/hbb_common` at commit `229b904508364c8997aad0fb5af57effac859f60` | No file named like a licence anywhere in the tree, no `license` or `license-file` field in `Cargo.toml` (authors "open-trade <info@opentradesolutions.com>"), and the GitHub API reports no licence for the repository (read 2026-12-10) |
-  | `default_net` | `rustdesk-org/default_net` at commit `78f8f70cd85151a3a2c4a3230d80d5272703c02e` | The same: no licence file, no `license` field, no licence detected (read 2026-12-10) |
+  | `hbb_common` (submodule `libs/hbb_common`) | `rustdesk/hbb_common` at commit `229b904508364c8997aad0fb5af57effac859f60` | No file named like a licence anywhere in the tree, no `license` or `license-file` field in `Cargo.toml` (authors "open-trade <info@opentradesolutions.com>"), and the GitHub API reports no licence for the repository (read 2026-12-10). crates.io hosts no crate of that name (asked the same day), so that tree is the only source |
+  | `default_net` | `rustdesk-org/default_net` at commit `78f8f70cd85151a3a2c4a3230d80d5272703c02e` | The same: no licence file, no `license` field, no licence detected (read 2026-12-10). It is not a fork of the crate of the same name on crates.io (`shellrow/netdev`, MIT): the repository was created on 2025-01-16 with five source files of its own, for another purpose (the hardware address of the default interface), and the two files comparable by name share nothing with that crate (compared with its version 0.22.0). No licence of a third party covers it |
 
   Both are compiled into the servers and are distributed only as part of the AGPL-3.0 work; the
   upstream `NOTICE` says of `hbb_common` that it "is used unmodified". **That is a risk to confirm

@@ -114,7 +114,7 @@ finding. The `security` workflow stays red on every revision that contains them.
 | Point | Evidence | Owner |
 | --- | --- | --- |
 | `hbb_common` (submodule of the server tree, commit `229b9045`) states no licence: no licence file, no `license` field, none detected by GitHub | `licenses/packages.json`; read 2026-12-10 | Owner: confirm with the RustDesk project or counsel, acknowledge in `licenses/acknowledgements.json`, or replace the crate |
-| `default_net` (git dependency at `78f8f70c`) states no licence, the same way | `licenses/cache/git-sources.json` | The same |
+| `default_net` (git dependency at `78f8f70c`) states no licence, the same way. It is not a fork of the MIT-licensed crate of the same name on crates.io, so no licence of a third party covers it | `licenses/cache/git-sources.json`; files compared 2026-12-10 | The same |
 | Copyright lines of the 528 crates of the servers are not collected | the lock file and the registries state none | Release: generate them from the crate sources at release time (for example with `cargo about`) and ship them |
 | The product image contains the AGPL text (`/app/LICENSE` of the console, the same bytes as the `LICENSE` of the repository) but not `THIRD_PARTY_NOTICES.md`, `licenses/` or the notices of the crates | `docker/Dockerfile` on the operations branch copies the console tree only; read in an image built locally on 2026-12-10 | Operations package: copy them into the image |
 | Users of the console without settings access, and the guest pages, show no licence notice and no source link (AGPL section 13 says all users) | The About box is rendered for `consoleAllows('setting')` only | Owner and design: decide where the offer appears for them |
