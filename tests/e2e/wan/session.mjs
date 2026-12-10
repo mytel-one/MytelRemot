@@ -6,6 +6,12 @@
 //   E2E_DEVICE_ID=<device id> E2E_DEVICE_PASSWORD=<device password> \
 //   E2E_TEXT=<text typed on the remote computer> node tests/e2e/wan/session.mjs [screenshots-dir]
 //
+// E2E_TEXT must contain only unshifted characters (small letters, digits, space,
+// slash, dash, dot): automation sends a capital letter or a symbol like ">" without
+// the Shift key, and the remote computer then receives the unshifted key. The
+// default creates a file on the device; check it there afterwards, because only
+// the device can prove that the keystrokes arrived.
+//
 // Needs the playwright package and a Chromium browser. Exits non-zero when the session
 // does not show the remote screen. The result is printed as one JSON line.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -22,7 +28,7 @@ const username = need('E2E_CONSOLE_USERNAME');
 const password = need('E2E_CONSOLE_PASSWORD');
 const deviceId = need('E2E_DEVICE_ID');
 const devicePassword = need('E2E_DEVICE_PASSWORD');
-const typed = process.env.E2E_TEXT ?? 'echo MyTel Remote session ok';
+const typed = process.env.E2E_TEXT ?? 'touch /tmp/e2e-wan-ok';
 const shots = process.argv[2] ?? 'e2e-shots';
 mkdirSync(shots, { recursive: true });
 
@@ -42,9 +48,11 @@ try {
     await page.screenshot({ path: `${shots}/01-login.png` });
     await page.fill('#username', username);
     await page.fill('#password', password);
+    // Enter in the password field submits the sign-in form, whichever visible or
+    // hidden button the page places before it.
     await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle' }),
-        page.click('button[type=submit]'),
+        page.waitForURL((target) => !target.pathname.endsWith('/login'), { timeout: 30000 }),
+        page.press('#password', 'Enter'),
     ]);
     if (page.url().includes('/login')) throw new Error('sign-in did not leave the sign-in page');
     result.steps.push('signed in');
@@ -74,15 +82,22 @@ try {
     result.sessionMs = sessionMs;
     await sleep(3000);
 
-    // The remote screen is being drawn when the canvas holds more than one colour.
-    result.screenDrawn = await page.evaluate(() => {
-        const canvas = document.querySelector('#rd-canvas');
-        if (!canvas || canvas.width === 0 || canvas.height === 0) return false;
-        const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-        const colours = new Set();
-        for (let i = 0; i < data.length; i += 4 * 997) colours.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
-        return colours.size > 1;
-    });
+    // The remote screen is being drawn when the canvas has a size and the client
+    // reports frames per second. (The canvas is painted from a worker, so its
+    // pixels cannot be read here; the screenshots show the picture.)
+    result.screen = await page.evaluate(() => ({
+        width: document.querySelector('#rd-canvas')?.width ?? 0,
+        height: document.querySelector('#rd-canvas')?.height ?? 0,
+        resolution: document.querySelector('#rd-stat-res')?.textContent?.trim() ?? null,
+    }));
+    result.framesPerSecond = null;
+    for (let i = 0; i < 30 && result.framesPerSecond === null; i += 1) {
+        const text = (await page.textContent('#rd-stat-fps').catch(() => null)) ?? '';
+        const fps = Number.parseFloat(text);
+        if (Number.isFinite(fps) && fps > 0) result.framesPerSecond = fps;
+        else await sleep(1000);
+    }
+    result.screenDrawn = result.screen.width > 0 && result.screen.height > 0 && result.framesPerSecond !== null;
     result.transport = (await page.textContent('#rd-stat-transport').catch(() => null)) ?? null;
     await page.screenshot({ path: `${shots}/04-session.png` });
 
