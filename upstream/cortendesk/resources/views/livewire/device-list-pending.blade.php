@@ -56,6 +56,7 @@
                         <td class="rd-mono">{{ $device->last_online_ip ?: '—' }}</td>
                         <td class="text-end rd-rowact">
                             @if (auth()->user()?->consoleAllows('device', 'rw'))
+                                @include('mytel.partials.approval-organization', ['device' => $device])
                                 <a href="javascript:void(0);" class="text-success me-2" wire:click="approveDevice({{ $device->id }})">
                                     <i class="ri-check-line me-1"></i>{{ __('devices.approve') }}
                                 </a>
@@ -106,6 +107,7 @@
                         </span>
                         <div class="rd-mini-acts">
                             @if (auth()->user()?->consoleAllows('device', 'rw'))
+                                @include('mytel.partials.approval-organization', ['device' => $device])
                                 <a href="javascript:void(0);" class="rd-iconbtn text-success" title="{{ __('devices.approve') }}" wire:click="approveDevice({{ $device->id }})"><i class="ri-check-line"></i></a>
                                 <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('devices.reject') }}"
                                    wire:click="rejectDevice({{ $device->id }})"

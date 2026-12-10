@@ -24,7 +24,7 @@ final class DefaultOrganization
             return (int) $id;
         }
 
-        return (int) DB::table('organizations')->insertGetId([
+        $id = (int) DB::table('organizations')->insertGetId([
             'name' => Organization::DEFAULT_NAME,
             'slug' => Organization::DEFAULT_SLUG,
             'note' => null,
@@ -36,13 +36,25 @@ final class DefaultOrganization
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        // Written past the model, so nothing flushed what the registry may already know.
+        OrganizationRegistry::flush();
+
+        return $id;
     }
 
-    /** Move every tenant-owned row that belongs to no organization into the given one. */
+    /**
+     * Move every tenant-owned row that belongs to no organization into the given one.
+     *
+     * Safe to run again: only rows without an organization move, so nothing a platform
+     * administrator filed is ever moved twice. Full administrators stay outside every
+     * organization, and so do the system roles — they are the platform's own rows, which
+     * every organization shares (the migration runs this before it inserts them).
+     */
     public static function assignLegacyRows(int $organizationId): void
     {
         $tables = [
-            'devices', 'device_groups', 'user_groups', 'address_books', 'roles', 'strategies',
+            'devices', 'device_groups', 'user_groups', 'address_books', 'strategies',
             'invitations', 'device_shares', 'client_downloads',
         ];
 
@@ -50,10 +62,36 @@ final class DefaultOrganization
             DB::table($table)->whereNull('organization_id')->update(['organization_id' => $organizationId]);
         }
 
+        DB::table('roles')
+            ->whereNull('organization_id')
+            ->where('is_system', false)
+            ->update(['organization_id' => $organizationId]);
+
         // Full administrators are installation-wide and stay outside every organization.
         DB::table('users')
             ->whereNull('organization_id')
             ->where('is_admin', false)
             ->update(['organization_id' => $organizationId]);
+    }
+
+    /**
+     * The backfill of an installation with one organization, applied again at every start.
+     *
+     * There, a row without an organization can belong to nobody else: it was written past
+     * the model (a command, a seeder with its events off) and the accounts of the
+     * organization could not see it. It is filed now. Nothing an administrator decided is
+     * touched, because nothing on the console files a row in no organization on purpose.
+     *
+     * With several organizations it is the other way round: a row without one is the
+     * platform's by design — an account or a pending device waiting for a platform
+     * administrator to name its organization — so nothing moves.
+     */
+    public static function backfill(): void
+    {
+        $only = OrganizationRegistry::current()->singleId();
+
+        if ($only !== null && $only === self::ensure()) {
+            self::assignLegacyRows($only);
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\ApprovesDevices;
 use App\Livewire\Concerns\AuthorizesConsole;
 use App\Livewire\Concerns\DeletesDevices;
 use App\Livewire\Concerns\EditsDevices;
@@ -23,7 +24,7 @@ use Pdo\Sqlite;
 
 class DeviceList extends Component
 {
-    use AuthorizesConsole, DeletesDevices, EditsDevices, WithPagination;
+    use ApprovesDevices, AuthorizesConsole, DeletesDevices, EditsDevices, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
 
@@ -588,7 +589,7 @@ class DeviceList extends Component
         $this->authorizeConsole('device', 'rw');
 
         $device = $this->scopedPendingDevice($id);
-        $device->update(['status' => Device::STATUS_ACTIVE]);
+        $device->forceFill($this->approvalOrganization($device))->update(['status' => Device::STATUS_ACTIVE]);
         ConsoleAudit::record('device.approve', 'Approved device '.$device->rustdesk_id, 'device', $device->rustdesk_id);
     }
 

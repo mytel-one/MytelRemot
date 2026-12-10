@@ -240,8 +240,10 @@ it('lets a platform administrator file an unassigned account, create members, an
     $platform = Tenancy::admin();
     $defaultId = DB::table('organizations')->where('slug', 'default')->value('id');
 
-    // An account written straight into the database, filed nowhere.
+    // An account written straight into the database, filed nowhere — what the model no
+    // longer produces (DEF-009), but what an installation upgraded from it still holds.
     $unassigned = User::forceCreate(['username' => 'nowhere', 'password' => 'secret-password', 'organization_id' => null]);
+    DB::table('users')->where('id', $unassigned->id)->update(['organization_id' => null]);
 
     $this->actingAs($platform, 'web');
 

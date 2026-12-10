@@ -24,6 +24,10 @@ class OrganizationRegistry
 
     private bool $singleKnown = false;
 
+    private ?int $defaultId = null;
+
+    private bool $defaultKnown = false;
+
     public static function current(): self
     {
         $app = app();
@@ -80,5 +84,27 @@ class OrganizationRegistry
         }
 
         return $this->singleId;
+    }
+
+    /**
+     * The default organization (ADR-006): the one the migration makes and the Organizations
+     * screen never deletes. An account that is not a platform administrator goes there when
+     * nobody named an organization and the installation has several. Null when the row is
+     * gone, or before the organizations table exists.
+     */
+    public function defaultId(): ?int
+    {
+        if (! $this->defaultKnown) {
+            try {
+                $id = DB::table('organizations')->where('slug', Organization::DEFAULT_SLUG)->value('id');
+            } catch (QueryException) {
+                $id = null;
+            }
+
+            $this->defaultId = $id === null ? null : (int) $id;
+            $this->defaultKnown = true;
+        }
+
+        return $this->defaultId;
     }
 }
