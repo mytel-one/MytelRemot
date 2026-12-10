@@ -4,6 +4,7 @@
 # pages the real plugin serves.
 #
 #   website/tools/wp-lab.sh up       start MariaDB 10.6 and the latest WordPress, bound to 127.0.0.1 only
+#                                     (MR_LAB_WP_IMAGE=wordpress:php8.0-apache for another PHP)
 #   website/tools/wp-lab.sh smoke    the checks below; stops at the first failure
 #   website/tools/wp-lab.sh export   write the eight pages of website/preview from the running plugin
 #   website/tools/wp-lab.sh down     remove the containers, the network and the temporary files
@@ -41,6 +42,7 @@ db="$name-db"
 wp="$name-wp"
 net="$name-net"
 port="${MR_LAB_PORT:-18089}"
+wp_image="${MR_LAB_WP_IMAGE:-wordpress:latest}" # another image, for another PHP: wordpress:php8.0-apache
 site='mr.preview'
 state="/tmp/$name"
 wpcli='https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar'
@@ -80,9 +82,14 @@ check_head() { # <path> <html lang> <dir> <canonical path> <h1>
     has '</title>' "$1 a closed title"
     exactly '<h1' 1 "$1 one h1"
     has "<h1>$5</h1>" "$1 h1"
-    has '<a class="mr-brand" href="http://'"$site"'/" aria-label="MyTel Remote">' "$1 brand link to the home page"
+    has '<a class="mr-brand" href="http://'"$site"'/">' "$1 brand link to the home page"
+    # The lock-up names the link itself, in the language of the page.
+    if [ "$3" = rtl ]; then
+        has 'focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-403.113 4 662.613 100" width="662.613" height="100" role="img" aria-label="مای‌تل ریموت">' "$1 the Persian lock-up, with its name"
+    else
+        has 'focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="1.5 4 716.736 108" width="716.736" height="108" role="img" aria-label="MyTel Remote">' "$1 the English lock-up, with its name"
+    fi
     lacks '<span></span>' "$1 no empty span"
-    has '<svg aria-hidden="true" focusable="false"' "$1 the brand mark is decorative"
     has '<meta name="description" content="' "$1 description"
     has 'property="og:title" content="' "$1 Open Graph title"
     has 'name="twitter:card" content="summary">' "$1 Twitter card"
@@ -91,7 +98,6 @@ check_head() { # <path> <html lang> <dir> <canonical path> <h1>
     has "<link rel=\"alternate\" hreflang=\"$2\" href=\"http://$site$4\">" "$1 hreflang"
     exactly '<link rel="alternate" hreflang="' 3 "$1 hreflang pair and default"
     has "<link rel=\"alternate\" hreflang=\"x-default\" href=\"http://$site/remote/" "$1 default language"
-    has '<meta name="description" content="' "$1 description"
     has "property=\"og:url\" content=\"http://$site$4\"" "$1 Open Graph address"
     has "property=\"og:locale\" content=\"$locale\"" "$1 Open Graph locale"
     has "<link rel=\"stylesheet\" href=\"/wp-content/plugins/mytel-remote-pages/assets/mytel-remote-pages.css?ver=" "$1 stylesheet"
@@ -174,7 +180,7 @@ up() {
         -e MARIADB_PASSWORD=wordpress -e MARIADB_ROOT_PASSWORD=root mariadb:10.6 >/dev/null
     docker run -d --name "$wp" --network "$net" -p "127.0.0.1:$port:80" \
         -e WORDPRESS_DB_HOST="$db" -e WORDPRESS_DB_USER=wordpress \
-        -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress wordpress:latest >/dev/null
+        -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress "$wp_image" >/dev/null
 
     wait_for 'the web server' web_answers
     docker exec "$wp" sh -c "curl -fsSL -o /tmp/wp-cli.phar '$wpcli'"
@@ -202,7 +208,10 @@ smoke() {
     wpx site switch-language en_US >/dev/null 2>&1 || true
     wpx config delete MYTEL_REMOTE_SLUG >/dev/null 2>&1 || true
     docker exec "$wp" sh -c "$hosts_without_github"
-    wpx post list --post_type=post --post_status=any --field=ID | grep -vx 1 | xargs -r wpx post delete --force >/dev/null 2>&1 || true
+    # Posts of an interrupted earlier run (the page with id 1 is the site's own).
+    wpx post list --post_type=post --post_status=any --field=ID | awk '$0 != "1"' | while IFS= read -r leftover; do
+        wpx post delete "$leftover" --force >/dev/null
+    done
     docker exec "$wp" sh -c ': >/var/www/html/wp-content/debug.log' # Only what this run writes counts.
     docker cp "$here/lab-unit.php" "$wp:/tmp/lab-unit.php"
     wpx eval-file /tmp/lab-unit.php
@@ -223,7 +232,8 @@ smoke() {
     has '>معرفی</a>' '/remote/ Persian navigation'
     lacks 'Remote desktop and remote support, on servers you control' '/remote/ no English sentence'
     has '"@type":"SoftwareApplication"' '/remote/ SoftwareApplication'
-    exactly '<svg aria-hidden="true" focusable="false"' 2 '/remote/ two decorative marks'
+    exactly '<svg aria-hidden="true" focusable="false"' 1 '/remote/ one decorative mark: the product mark in the hero'
+    lacks 'mytel-remote-emblem' '/remote/ the old emblem is gone'
     has 'هنوز هیچ نسخه‌ای منتشر نشده است.' '/remote/ no release yet'
     has 'سرویس رسمی هنوز آغاز به کار نکرده است' '/remote/ the official service is not announced as open'
     has 'چیزی برای نصب وجود ندارد' '/remote/ nothing to install while there is no release'
@@ -247,6 +257,9 @@ smoke() {
     check_head '/remote/en/help/' en-US ltr '/remote/en/help/' 'Help and documentation'
     exactly '"@type":"Question"' 6 '/remote/en/help/ six questions'
     has 'Nothing to install yet' '/remote/en/help/ nothing to install yet'
+    lacks 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md"' '/remote/en/help/ no link to an installation guide while there is nothing to install'
+    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/KNOWN_LIMITATIONS.md"' '/remote/en/help/ link to the known limitations'
+    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/LICENSE"' '/remote/en/help/ link to the licence text'
     check_head '/remote/en/security/' en-US ltr '/remote/en/security/' 'Security'
     has 'No version is published yet, so no version is supported.' '/remote/en/security/ no version without a release'
 
@@ -254,6 +267,11 @@ smoke() {
     forget
     page '/remote/'
     has 'دانلودها و یادداشت‌های انتشار در صفحهٔ دانلود هستند.' '/remote/ neutral line while nothing is known'
+    has 'نباید در محیط تولیدی از آن استفاده کرد' '/remote/ the caution for production stays while nothing is known'
+    lacks 'چیزی برای نصب وجود ندارد' '/remote/ no claim about downloads while nothing is known'
+    page '/remote/en/'
+    has 'it should not be used in production.' 'overview in English while nothing is known: the caution stays'
+    lacks 'there is nothing to install' 'overview in English while nothing is known: no claim about downloads'
     page '/remote/en/help/'
     lacks 'Nothing to install yet' '/remote/en/help/ no release is assumed while nothing is known'
     wpx eval "if ( false !== get_transient( '$transient' ) ) { exit( 1 ); }" || fail 'a page other than the download page asked GitHub'
@@ -330,12 +348,14 @@ smoke() {
     exactly 'dir="rtl"' 1 'direction on the document only'
     page '/remote/en/'
     has 'Latest release: <a' 'overview shows the release'
-    lacks 'there is nothing to install' 'overview with a release: no sentence about nothing to install'
+    lacks 'work in progress toward version 1.0.0' 'overview with a release: nothing about work in progress'
     page '/remote/'
     has 'آخرین انتشار: <a' 'overview shows the release, in Persian'
-    lacks 'چیزی برای نصب وجود ندارد' 'Persian overview with a release: no sentence about nothing to install'
+    lacks 'کار روی مای‌تل ریموت تا نسخهٔ پایدار' 'Persian overview with a release: nothing about work in progress'
     page '/remote/en/help/'
     lacks 'Nothing to install yet' 'help page without the notice'
+    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md"' 'help page with a release: the installation guide'
+    has 'The step-by-step guide is part of the documentation' 'help page with a release: the sentence about the guide'
     page '/remote/en/security/'
     has 'The supported versions are listed in the security policy.' 'security page with a release'
 
@@ -504,9 +524,11 @@ export_pages() {
     # relative: the name of the lab becomes mytel.one, pages and assets become files.
     local dest="$preview"
     install_plugin
+    setting font_stylesheet_url '' # Nothing is requested from another server by a file opened locally.
     forget
     seed "$state/empty.json" # The product has no release: the preview shows that state.
-    setting font_stylesheet_url '' # Nothing is requested from another server by a file opened locally.
+    # (After the setting: every change of the settings forgets the cached answer,
+    # and a page that is written with a cold cache would differ from its twin.)
     rm -rf "$dest/index.html" "$dest/en" "$dest/download" "$dest/help" "$dest/security" "$dest/assets"
     mkdir -p "$dest/assets/brand" "$dest/en/download" "$dest/en/help" "$dest/en/security" "$dest/download" "$dest/help" "$dest/security"
     cp "$package/assets/mytel-remote-pages.css" "$dest/assets/"
@@ -527,7 +549,7 @@ export_pages() {
             -e "s#href=\"/remote/download/\"#href=\"${up}download/index.html\"#g" \
             -e "s#href=\"/remote/security/\"#href=\"${up}security/index.html\"#g" \
             -e "s#href=\"/remote/\"#href=\"${up}index.html\"#g" \
-            -e "s#href=\"/wp-content/plugins/mytel-remote-pages/#href=\"${up}assets/#g" \
+            -e "s#href=\"/wp-content/plugins/mytel-remote-pages/assets/#href=\"${up}assets/#g" \
             -e 's#\?ver=[0-9.]+"#"#g' \
             <<<"$BODY" >"$dest/$2"
     }

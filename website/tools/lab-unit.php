@@ -196,7 +196,7 @@ $expect( false, str_contains( $safe, 'javascript:' ), 'a javascript link is remo
 $expect( false, str_contains( $safe, 'onclick' ), 'an event attribute is removed' );
 $expect( true, str_contains( $safe, '<a href="https://example.invalid/">y</a>' ), 'a good link survives' );
 $expect( 'x', Html::link( 'javascript:alert(1)', 'x' ), 'no link without a usable address' );
-$mark = '<span class="mr-ext" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg></span>';
+$mark = '<span class="mr-ext" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 12 12 4M6 4h6v6"/><path d="M12 12 4 4M10 4H4v6"/></svg></span>';
 $expect( '<a href="https://example.invalid/">x' . $mark . '</a>', Html::link( 'https://example.invalid/', 'x' ), 'a link to another site carries the outward arrow' );
 $expect( '<a href="' . home_url( '/x/' ) . '">x</a>', Html::link( home_url( '/x/' ), 'x' ), 'a link inside this site has no arrow' );
 $other_scheme = set_url_scheme( home_url( '/x/' ), 'https' );
@@ -205,7 +205,8 @@ $expect( '<a href="' . home_url( '/x/' ) . '">&lt;b&gt;</a>', Html::link( home_u
 $expect( '<code dir="ltr">&lt;b&gt;</code>', Html::code( '<b>' ), 'code is escaped' );
 $expect( '<bdi dir="ltr">&lt;b&gt;</bdi>', Html::bdi( '<b>' ), 'an isolated value is escaped' );
 
-// Brand marks: inline SVG, hidden from assistive technology when it is decorative.
+// Brand marks: inline SVG. A decorative one is hidden from assistive technology;
+// any other keeps the name its file gives it.
 $icon = Html::svg( 'mytel-remote-icon.svg', true );
 $expect( true, str_starts_with( $icon, '<svg aria-hidden="true" focusable="false"' ), 'a decorative brand mark is hidden from assistive technology' );
 $expect( false, str_contains( $icon, '<?xml' ), 'the XML declaration is not HTML' );
@@ -213,8 +214,18 @@ $expect( false, str_contains( $icon, '<title>' ), 'a decorative brand mark bring
 $expect( false, str_contains( $icon, 'aria-label' ) || str_contains( $icon, 'role=' ), 'a decorative brand mark has no name of its own' );
 $expect( false, str_contains( $icon, '<script' ) || str_contains( $icon, 'onload=' ) || str_contains( $icon, '<foreignObject' ), 'a brand mark has nothing active in it' );
 $expect( true, str_contains( $icon, '</svg>' ), 'a brand mark is complete' );
+$mark = Html::svg( 'mytel-remote-mark.svg', true );
+$expect( true, str_starts_with( $mark, '<svg aria-hidden="true" focusable="false"' ), 'the product mark in the hero is decorative' );
+foreach ( array( 'fa' => 'مای‌تل ریموت', 'en' => 'MyTel Remote' ) as $language => $name ) {
+	$lockup = Html::svg( 'fa' === $language ? 'mytel-remote-lockup-fa-dark.svg' : 'mytel-remote-lockup-dark.svg', false );
+	$expect( true, str_contains( $lockup, 'role="img" aria-label="' . $name . '"' ), "the $language lock-up carries its name, which names the link" );
+	$expect( true, str_starts_with( $lockup, '<svg focusable="false" xmlns=' ), "the $language lock-up is not hidden" );
+	$expect( false, str_contains( $lockup, '<title>' ), "the $language lock-up brings no second title" );
+	$expect( false, str_contains( $lockup, 'aria-hidden' ), "the $language lock-up is visible to assistive technology" );
+}
 $expect( '', Html::svg( '../mytel-remote-pages', false ), 'nothing outside the brand folder' );
 $expect( '', Html::svg( 'does-not-exist.svg', false ), 'nothing for a missing file' );
+$expect( '', Html::svg( 'mytel-remote-emblem.svg', false ), 'nothing for a file that is no longer shipped' );
 
 // The outward arrow survives the filter that translated texts go through.
 $filtered = Html::safe( Html::link( 'https://example.invalid/', 'x' ) );
