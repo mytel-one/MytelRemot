@@ -25,9 +25,6 @@ use Tests\Feature\MyTel\Api\ApiWorld;
  * it names pointing at rows of the world. The examples are written to be
  * realistic, so they name ids that only exist in a real installation; the
  * contract is about everything else in them.
- *
- * @param  array<string, mixed>  $world
- * @return array<string, mixed>|null
  */
 function apiDocumentedRequest(string $method, string $path, array $world): ?array
 {
@@ -37,27 +34,40 @@ function apiDocumentedRequest(string $method, string $path, array $world): ?arra
         return null;
     }
 
-    $fromWorld = [
-        'POST /api/v1/support-cases' => ['customer_id' => 'acmeCustomer'],
-        'PUT /api/v1/support-cases/{supportCase}' => ['customer_id' => 'acmeCustomer'],
-        'POST /api/v1/teams/{team}/members' => ['user_id' => 'acmeUser'],
-        'POST /api/v1/teams/{team}/customers' => ['customer_id' => 'acmeCustomer'],
-        'POST /api/v1/customers/{customer}/devices' => ['device_id' => 'acmeDevice'],
-        'POST /api/v1/devices/{device}/assign' => ['user_id' => 'acmeUser', 'device_group_id' => 'acmeDeviceGroup'],
-        'POST /api/v1/device-groups/{deviceGroup}/members' => ['device_id' => 'acmeDevice'],
-        'DELETE /api/v1/device-groups/{deviceGroup}/members' => ['device_id' => 'acmeDevice'],
-        'DELETE /api/v1/user-groups/{userGroup}/members' => ['user_id' => 'acmeUser'],
-        'POST /api/v1/webhooks' => ['url' => 'http://127.0.0.1:9999/hook'],
+    $body = apiBodyFromExample($body, $world);
+
+    // The documented receiver is a public name; the test's is the loopback address its fake answers.
+    if ($path === '/api/v1/webhooks') {
+        $body['url'] = 'http://127.0.0.1:9999/hook';
+    }
+
+    return $body;
+}
+
+/**
+ * A documented request body as a request to a world: every id it names is the
+ * id of a row of the world. A whole number under a field that names one row
+ * ("user_id": 1, "organization_id": 1) takes that row's id; a list of them
+ * ("tag_ids": [1]) becomes the list of that row's id, as long as it was.
+ */
+function apiBodyFromExample(array $body, array $world): array
+{
+    $rows = [
+        'user_id' => 'acmeUser', 'owner_user_id' => 'acmeUser', 'account_manager_id' => 'acmeUser',
+        'subject_id' => 'acmeUser', 'assignee_id' => 'acmeUser', 'parent_id' => 'acmeDepartment',
+        'device_id' => 'acmeDevice', 'device_group_id' => 'acmeDeviceGroup', 'customer_id' => 'acmeCustomer',
+        'organization_id' => 'acme',
     ];
-    $named = $fromWorld[ApiSpec::name($method, $path)] ?? [];
 
-    foreach ($body as $field => $value) {
-        if ($field === 'organization_id') {
-            $body[$field] = $world['acme']->getKey();
+    array_walk_recursive($body, function (mixed &$value, mixed $field) use ($rows, $world): void {
+        if (is_int($value) && isset($rows[$field])) {
+            $value = $world[$rows[$field]]->getKey();
         }
+    });
 
-        if (isset($named[$field])) {
-            $body[$field] = $world[$named[$field]]->getKey();
+    foreach (['user_group_ids' => 'acmeUserGroup', 'device_group_ids' => 'acmeDeviceGroup', 'tag_ids' => 'acmeTag'] as $field => $row) {
+        if (isset($body[$field]) && is_array($body[$field])) {
+            $body[$field] = array_map(fn () => $world[$row]->getKey(), $body[$field]);
         }
     }
 
@@ -98,8 +108,9 @@ it('documents every route of /api/v1, and no route that is missing', function ()
 it('names for every operation the permission its route declares, and the errors the route answers', function () {
     ApiSpec::reachable() || $this->markTestSkipped(ApiSpec::UNREACHABLE);
 
-    // The directory reads the permission off the route table itself.
-    $served = [];
+    // The directory reads the permission off the route table itself. It is in no resource's
+    // list, being the list: no permission, and a token is the one thing it does not need.
+    $served = ['GET /api/v1' => [null, false]];
 
     foreach (ApiWorld::call($this, 'GET', '/api/v1')->json('data.resources') as $resource) {
         foreach ($resource['endpoints'] as $endpoint) {
@@ -116,33 +127,46 @@ it('names for every operation the permission its route declares, and the errors 
         $count++;
         $ids[] = $operation['operationId'] ?? null;
 
-        expect($served)->toHaveKey($name, "$name is not served")
-            ->and($operation)->toHaveKey('operationId', $name)
-            ->and($operation)->toHaveKeys(['summary', 'description', 'tags', 'security'], $name)
-            ->and($operation['summary'])->not->toBe('', "$name has no summary")
-            ->and($operation['description'])->not->toBe('', "$name has no description")
+        expect(array_key_exists($name, $served))->toBeTrue("$name is not served")
+            ->and($operation)->toHaveKeys(['operationId', 'summary', 'description', 'tags', 'security'], $name)
+            ->and($operation['summary'])->toBeString()->not->toBe('', "$name has no summary")
+            ->and($operation['description'])->toBeString()->not->toBe('', "$name has no description")
             // The permission is the route's, read from the route table by the directory.
             ->and($operation['x-permission'] ?? null)->toBe($served[$name][0], "$name: the documented permission")
             ->and($operation['x-platform-only'] ?? false)->toBe((bool) $served[$name][1], "$name: platform administrators only")
-            // Every error the API answers is in the one envelope.
-            ->and($codes)->toContain('401', $name)
-            ->and(data_get($operation, 'responses.401.content.application/json.schema.$ref'))->toBe('#/components/schemas/Error', "$name: 401 is the Error envelope");
+            // The request ceiling is on every route, and its refusal is in the envelope.
+            ->and(in_array('429', $codes, true))->toBeTrue("$name does not document 429")
+            ->and(data_get($operation, 'responses.429.content.application/json.schema.$ref'))->toBe('#/components/schemas/Error', "$name: 429 is the Error envelope");
 
-        if ($path !== '/api/v1') {
-            expect($operation['security'])->toBe([['bearerAuth' => []]], "$name is behind a token");
+        // Every refusal an operation documents leaves in the one envelope.
+        foreach ($operation['responses'] as $code => $response) {
+            if ((int) $code >= 400 && (int) $code < 500) {
+                expect(in_array(data_get($response, 'content.application/json.schema.$ref'),
+                    ['#/components/schemas/Error', '#/components/schemas/ValidationError'], true))->toBeTrue("$name: $code is the envelope");
+            }
+        }
+
+        if ($path === '/api/v1') {
+            // The directory needs no token, and so never answers 401.
+            expect($operation['security'])->toBe([], "$name needs no token");
+        } else {
+            expect($operation['security'])->toBe([['bearerAuth' => []]], "$name is behind a token")
+                ->and(in_array('401', $codes, true))->toBeTrue("$name does not document 401")
+                ->and(data_get($operation, 'responses.401.content.application/json.schema.$ref'))->toBe('#/components/schemas/Error', "$name: 401 is the Error envelope");
         }
 
         if ($served[$name][0] !== null) {
-            expect($codes)->toContain('403', $name);
+            expect(in_array('403', $codes, true))->toBeTrue("$name needs a permission and does not document 403");
         }
 
         if (str_contains($path, '{')) {
-            expect($codes)->toContain('404', "$name");
+            expect(in_array('404', $codes, true))->toBeTrue("$name names a row and does not document 404");
         }
 
-        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
-            expect($codes)->toContain('422', $name)
-                ->toContain('400', $name)
+        // A write that takes fields says what it answers when they fail, and when its body is not one object.
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true) && isset($operation['requestBody'])) {
+            expect(in_array('422', $codes, true))->toBeTrue("$name takes fields and does not document 422")
+                ->and(in_array('400', $codes, true))->toBeTrue("$name takes a body and does not document 400")
                 ->and(data_get($operation, 'responses.422.content.application/json.schema.$ref'))
                 ->toBe('#/components/schemas/ValidationError', "$name: 422 is the ValidationError envelope");
         }
@@ -161,13 +185,14 @@ it('is a readable OpenAPI 3.1 document that defines every schema it refers to', 
         ->and($document['info']['title'])->toBeString()->not->toBe('')
         ->and($document['info']['version'])->toBeString()->not->toBe('')
         ->and($document['servers'][0]['url'])->toBe('/')
-        ->and($document['components']['securitySchemes']['bearerAuth']['scheme'])->toBe('http')
-        ->and($document['components']['securitySchemes']['bearerAuth']['bearerFormat'])->toBeString();
+        ->and($document['components']['securitySchemes']['bearerAuth']['type'])->toBe('http')
+        ->and($document['components']['securitySchemes']['bearerAuth']['scheme'])->toBe('bearer')
+        ->and($document['components']['securitySchemes']['bearerAuth']['bearerFormat'])->toBeString()->not->toBe('');
 
     $names = [];
 
     array_walk_recursive($document, function (mixed $value, mixed $key) use (&$names): void {
-        if ($key === '$ref' && is_string($value) && preg_match('#^#/components/schemas/([A-Za-z0-9_]+)$#', $value, $match)) {
+        if ($key === '$ref' && is_string($value) && preg_match('{^#/components/schemas/([A-Za-z0-9_]+)$}', $value, $match)) {
             $names[] = $match[1];
         }
     });
@@ -175,6 +200,6 @@ it('is a readable OpenAPI 3.1 document that defines every schema it refers to', 
     expect($names)->not->toBeEmpty();
 
     foreach (array_unique($names) as $name) {
-        expect($document['components']['schemas'])->toHaveKey($name, "$name is referred to and not defined");
+        expect(array_key_exists($name, $document['components']['schemas']))->toBeTrue("$name is referred to and not defined");
     }
 });

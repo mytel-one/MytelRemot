@@ -18,6 +18,7 @@ use App\MyTel\Models\Team;
 use App\MyTel\Models\Webhook;
 use App\MyTel\Tenancy\SystemRoles;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -107,7 +108,7 @@ final class ApiWorld
         return $routes;
     }
 
-    /** @return array<string, \Illuminate\Database\Eloquent\Model> */
+    /** @return array<string, Model> */
     public static function world(): array
     {
         $platform = User::factory()->admin()->create(['username' => 'platform.admin']);

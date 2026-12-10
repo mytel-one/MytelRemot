@@ -14,8 +14,19 @@
 | sees everything.
 */
 
+use App\Models\AddressBook;
+use App\Models\AddressBookEntry;
+use App\Models\AddressBookRule;
+use App\Models\Device;
+use App\Models\Invitation;
 use App\Models\Role;
 use App\Models\User;
+use App\MyTel\Models\Customer;
+use App\MyTel\Models\CustomerNote;
+use App\MyTel\Models\Department;
+use App\MyTel\Models\SupportCase;
+use App\MyTel\Models\Team;
+use App\MyTel\Models\Webhook;
 use App\MyTel\Tenancy\SystemRoles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -32,18 +43,18 @@ function apiSnapshot(array $world): array
     return [
         'users' => User::count(),
         'active users' => User::where('is_active', true)->count(),
-        'devices' => \App\Models\Device::withTrashed()->count(),
-        'live devices' => \App\Models\Device::count(),
-        'departments' => \App\MyTel\Models\Department::count(),
-        'teams' => \App\MyTel\Models\Team::count(),
-        'customers' => \App\MyTel\Models\Customer::count(),
-        'cases' => \App\MyTel\Models\SupportCase::count(),
-        'notes' => \App\MyTel\Models\CustomerNote::count(),
-        'webhooks' => \App\MyTel\Models\Webhook::count(),
-        'invitations' => \App\Models\Invitation::count(),
-        'books' => \App\Models\AddressBook::count(),
-        'peers' => \App\Models\AddressBookEntry::count(),
-        'rules' => \App\Models\AddressBookRule::count(),
+        'devices' => Device::withTrashed()->count(),
+        'live devices' => Device::count(),
+        'departments' => Department::count(),
+        'teams' => Team::count(),
+        'customers' => Customer::count(),
+        'cases' => SupportCase::count(),
+        'notes' => CustomerNote::count(),
+        'webhooks' => Webhook::count(),
+        'invitations' => Invitation::count(),
+        'books' => AddressBook::count(),
+        'peers' => AddressBookEntry::count(),
+        'rules' => AddressBookRule::count(),
         'team members' => DB::table('team_user')->count(),
         'team customers' => DB::table('customer_team')->count(),
         'customer devices' => DB::table('customer_device')->count(),
@@ -241,7 +252,7 @@ it('holds a contact of a customer to that customer, its devices and its cases', 
         'customer_id' => $other->getKey(), 'subject' => 'Not mine',
     ])->assertStatus(422)->assertJsonValidationErrors('customer_id');
 
-    expect(\App\MyTel\Models\SupportCase::withoutGlobalScopes()->count())->toBe(2);
+    expect(SupportCase::withoutGlobalScopes()->count())->toBe(2);
 });
 
 it('keeps an account of no organization, where several are installed, out of every tenant row', function () {

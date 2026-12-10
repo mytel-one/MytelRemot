@@ -8,15 +8,11 @@
 
 use App\Models\AlarmLog;
 use App\Models\AuditConnection;
-use App\Models\ApiToken;
 use App\Models\AuditFileTransfer;
 use App\Models\ConsoleAudit;
-use App\Models\Device;
-use App\Models\DeviceGroup;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Models\UserGroup;
-use App\MyTel\Models\Customer;
 use App\MyTel\Models\Department;
 use App\MyTel\Models\SupportCase;
 use App\MyTel\Models\Team;

@@ -106,7 +106,8 @@ final class ApiSpec
         if (isset($schema['$ref'])) {
             $node = self::load();
 
-            foreach (explode('/', ltrim((string) $schema['$ref'], '/')) as $segment) {
+            // "#/components/schemas/User": a pointer into the document, from its root.
+            foreach (explode('/', ltrim((string) $schema['$ref'], '#/')) as $segment) {
                 $node = $node[str_replace(['~1', '~0'], ['/', '~'], $segment)]
                     ?? throw new LogicException('The specification points at '.$schema['$ref'].', which does not exist.');
             }
@@ -151,22 +152,22 @@ final class ApiSpec
         }
 
         if ($actual === null) {
-            expect($types)->toContain('null', "$where is null, which the specification does not allow");
+            expect(in_array('null', $types, true))->toBeTrue("$where is null, which the specification does not allow");
 
             return;
         }
 
         if (isset($schema['enum'])) {
-            expect($schema['enum'])->toContain($actual, "$where is not one of the documented values");
+            expect(in_array($actual, $schema['enum'], true))->toBeTrue("$where is not one of the documented values");
         }
 
         if (is_array($actual)) {
             if (array_is_list($actual)) {
-                expect($types)->toContain('array', "$where is a list, which the specification does not say");
+                expect(in_array('array', $types, true))->toBeTrue("$where is a list, which the specification does not say");
                 $items = self::resolve($schema['items'] ?? throw new LogicException("$where: a list schema without items"));
 
                 foreach ($actual as $index => $item) {
-                    self::assertShape($item, $items, "$where[$index]");
+                    self::assertShape($item, $items, "{$where}[$index]");
                 }
 
                 return;
@@ -199,7 +200,7 @@ final class ApiSpec
         };
 
         if ($types !== ['string'] || ! is_string($actual)) {
-            expect($types)->toContain($php, "$where is a $php, which the specification does not say");
+            expect(in_array($php, $types, true))->toBeTrue("$where is a $php, which the specification does not say");
         }
     }
 
@@ -215,13 +216,13 @@ final class ApiSpec
         $status = (string) $response->getStatusCode();
         $name = self::name($method, $path);
 
-        expect(array_map('strval', array_keys($operation['responses'])))->toContain($status, "$name answered $status, which the specification does not document");
+        expect(in_array($status, array_map('strval', array_keys($operation['responses'])), true))->toBeTrue("$name answered $status, which the specification does not document");
         expect((int) $status)->toBeLessThan(400, "$name answered $status to a request made as documented");
 
         $described = $operation['responses'][$status] ?? $operation['responses'][(int) $status];
         $json = $described['content']['application/json'] ?? throw new LogicException("$name: no JSON answer documented for $status");
 
-        expect($json)->toHaveKey('example', "$name documents no example for $status");
+        expect(array_key_exists('example', $json))->toBeTrue("$name documents no example for $status");
 
         $body = $response->json();
 

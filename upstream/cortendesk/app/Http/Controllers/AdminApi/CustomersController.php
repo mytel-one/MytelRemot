@@ -233,7 +233,6 @@ class CustomersController extends AdminApiController
     {
         $this->visibleTo($request, $customer);
 
-
         if ((bool) $customer->is_active !== $active) {
             $customer->update(['is_active' => $active]);
         }
