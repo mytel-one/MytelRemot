@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RequireEmailAddress;
 use App\Http\Middleware\RequireMailHealthy;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionCookieFollowsScheme;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleHealthProbe;
@@ -80,7 +81,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Security headers on every response. First in the global stack, so
         // that error pages and responses short-circuited by other middleware
         // pass back through it too. Settings: config/mytel.php.
-        $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->prepend(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The web client's address-book sign-in is fetched by the session

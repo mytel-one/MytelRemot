@@ -1,12 +1,6 @@
 <?php
 
 use App\Http\Middleware\SetTenant;
-use App\MyTel\Livewire\Customers;
-use App\MyTel\Livewire\Departments;
-use App\MyTel\Livewire\Organizations;
-use App\MyTel\Livewire\SupportCases;
-use App\MyTel\Livewire\Teams;
-use App\MyTel\Livewire\Webhooks;
 use Illuminate\Support\Facades\Route;
 
 /*

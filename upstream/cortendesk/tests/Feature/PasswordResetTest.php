@@ -6,6 +6,7 @@ use App\Models\PasswordReset;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
@@ -59,7 +60,7 @@ it('is withdrawn when password sign-in is disabled', function () {
     Setting::put('oidc_enabled', '1');
     Setting::put('oidc_discovery_url', 'https://idp.test');
     Setting::put('oidc_client_id', 'client');
-    Setting::put('oidc_client_secret', \Illuminate\Support\Facades\Crypt::encryptString('s'));
+    Setting::put('oidc_client_secret', Crypt::encryptString('s'));
     Setting::put('oidc_disable_local_login', '1');
 
     $this->get(route('password.request'))->assertRedirect(route('login'));

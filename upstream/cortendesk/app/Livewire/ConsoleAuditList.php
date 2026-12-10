@@ -2,10 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Support\Label;
 use App\Livewire\Concerns\AuthorizesConsole;
 use App\Models\ConsoleAudit;
 use App\Support\Csv;
+use App\Support\Label;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 use Livewire\Component;

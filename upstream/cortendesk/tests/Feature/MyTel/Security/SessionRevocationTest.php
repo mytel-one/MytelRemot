@@ -6,6 +6,7 @@ use App\Models\PasswordReset;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -44,7 +45,7 @@ function forgetInMemorySession(): void
 {
     app()->forgetInstance('session.store');
     app()->forgetInstance('auth.driver');
-    app()->forgetInstance(\Illuminate\Contracts\Auth\Guard::class);
+    app()->forgetInstance(Guard::class);
     app('auth')->forgetGuards();
     app('session')->forgetDrivers();
 

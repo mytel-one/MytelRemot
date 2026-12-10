@@ -12,7 +12,6 @@
 | address itself is what is being refused.
 */
 
-use App\Models\Role;
 use App\MyTel\Livewire\Webhooks;
 use App\MyTel\Models\SupportCase;
 use App\MyTel\Models\Webhook;

@@ -12,10 +12,8 @@
 | platform administrator assigns it, which also answers the approval gate.
 */
 
-use App\Livewire\DeviceList;
 use App\Models\Device;
 use App\Models\Setting;
-use App\Models\User;
 use App\MyTel\Livewire\Organizations;
 use App\MyTel\Models\Customer;
 use App\MyTel\Tenancy\SystemRoles;

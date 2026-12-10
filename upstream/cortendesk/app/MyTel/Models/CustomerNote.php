@@ -2,8 +2,8 @@
 
 namespace App\MyTel\Models;
 
-use App\MyTel\Tenancy\BelongsToOrganization;
 use App\Models\User;
+use App\MyTel\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

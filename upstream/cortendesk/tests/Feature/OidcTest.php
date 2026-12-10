@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\UserList;
+use App\Models\ClientToken;
 use App\Models\ConsoleAudit;
 use App\Models\LoginLog;
 use App\Models\Setting;
@@ -186,7 +187,7 @@ it('refuses client API password sign-in while local login is disabled', function
         ->assertJsonMissingPath('access_token')
         ->assertJsonPath('error', 'Password sign-in is disabled. Use single sign-on.');
 
-    expect(\App\Models\ClientToken::count())->toBe(0);
+    expect(ClientToken::count())->toBe(0);
 });
 
 it('keeps client API password sign-in when the switch is on but SSO is unconfigured', function () {

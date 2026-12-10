@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DeviceShare extends Model
 {
     use BelongsToOrganization;
+
     /** Lifetime choices, in minutes. */
     public const DURATIONS = ['15m' => 15, '1h' => 60, '8h' => 480, '24h' => 1440, '7d' => 10080];
 

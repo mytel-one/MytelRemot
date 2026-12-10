@@ -4,6 +4,7 @@ use App\Livewire\AccountProfile;
 use App\Models\ConsoleAudit;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\OidcService;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -318,7 +319,7 @@ it('exempts SSO sessions from the email requirement', function () {
     $user = User::factory()->create(['email' => null]);
 
     $this->actingAs($user)
-        ->withSession([\App\Services\OidcService::SESSION_PROVIDER => true])
+        ->withSession([OidcService::SESSION_PROVIDER => true])
         ->get(route('devices'))->assertOk();
 });
 

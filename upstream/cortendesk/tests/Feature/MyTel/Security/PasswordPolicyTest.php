@@ -9,9 +9,12 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\PasswordRules;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\NotPwnedVerifier;
 use Livewire\Livewire;
 
 /*
@@ -186,15 +189,15 @@ it('refuses a password found in a breach, sending only a hash prefix', function 
 
 it('gives up on an unreachable breach service after five seconds', function () {
     // The framework's own verifier with a shorter limit: its default is 30 s.
-    $verifier = app(Illuminate\Contracts\Validation\UncompromisedVerifier::class);
+    $verifier = app(UncompromisedVerifier::class);
 
-    expect($verifier)->toBeInstanceOf(Illuminate\Validation\NotPwnedVerifier::class)
+    expect($verifier)->toBeInstanceOf(NotPwnedVerifier::class)
         ->and((new ReflectionProperty($verifier, 'timeout'))->getValue($verifier))->toBe(5);
 });
 
 it('accepts a password when the breach service cannot be reached, and reports the failure', function () {
     config(['mytel.password_breach_check' => true]);
-    Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException('unreachable'));
+    Http::fake(fn () => throw new ConnectionException('unreachable'));
 
     expect(PasswordRules::passes('Abcdefghijk1'))->toBeTrue();
 });

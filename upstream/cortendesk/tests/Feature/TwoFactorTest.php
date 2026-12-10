@@ -5,11 +5,14 @@ use App\Livewire\UserList;
 use App\Models\ConsoleAudit;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\OidcService;
 use App\Support\TwoFactor;
 use Database\Factories\UserFactory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\HandleRequests;
 
 /** Compute a valid TOTP for a secret at the current (frozen) time. */
 function totpFor(string $secret): string
@@ -263,10 +266,10 @@ it('lets Livewire round-trips through while enforcement is walking a user to set
     Setting::put('two_factor_required', '1');
     $user = User::factory()->create();
 
-    $updateUri = app(\Livewire\Mechanisms\HandleRequests\HandleRequests::class)->getUpdateUri();
+    $updateUri = app(HandleRequests::class)->getUpdateUri();
 
     // The premise: the real update URI is NOT under a literal livewire/ prefix.
-    expect(Illuminate\Http\Request::create($updateUri)->is('livewire/*'))->toBeFalse();
+    expect(Request::create($updateUri)->is('livewire/*'))->toBeFalse();
 
     // The round-trip must reach Livewire, not the enforcement redirect. (The
     // empty payload makes Livewire itself 4xx/5xx — that's fine; the redirect
@@ -376,7 +379,7 @@ it('tells a local account signed in through SSO that 2FA is for its password sig
     Setting::put('two_factor_required', '1');
     $user = User::factory()->create();
     $user->forceFill(['oidc_iss' => 'https://idp.test', 'oidc_sub' => 'abc'])->save();
-    session([App\Services\OidcService::SESSION_PROVIDER => true]);
+    session([OidcService::SESSION_PROVIDER => true]);
 
     Livewire::actingAs($user)->test(TwoFactorSettings::class)
         ->assertSee(__('account.two_factor_required_for_password'))

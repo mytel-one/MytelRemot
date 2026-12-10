@@ -4,6 +4,7 @@ namespace App\MyTel\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The value must be the id of a row of the given model that the current account can
@@ -12,10 +13,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final class InOrganization implements ValidationRule
 {
-    private function __construct(private readonly string $model)
-    {}
+    private function __construct(private readonly string $model) {}
 
-    /** @param  class-string<\Illuminate\Database\Eloquent\Model>  $model */
+    /** @param  class-string<Model>  $model */
     public static function of(string $model): self
     {
         return new self($model);

@@ -47,19 +47,3 @@ parameters:
             identifier: property.notFound
             count: 1
             path: app/Livewire/StrategyList.php
-        # Strategy::resolvedDevices() (app/Models/Strategy.php) has no return
-        # type, so Larastan does not recognise it as a relation. Declaring
-        # `: HasMany` on the method fixes this; delete the entry afterwards.
-        -
-            message: '#^Relation ''resolvedDevices'' is not found in App\\Models\\Strategy model\.$#'
-            identifier: larastan.relationExistence
-            count: 1
-            path: app/Livewire/StrategyList.php
-        # Real finding, left to the application owners: env() in a seeder
-        # returns null once the configuration is cached, which the container
-        # image does. Replace with config() or seed from the installer.
-        -
-            message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-            identifier: larastan.noEnvCallsOutsideOfConfig
-            count: 2
-            path: database/seeders/DockerSeeder.php

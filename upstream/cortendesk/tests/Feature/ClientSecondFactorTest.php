@@ -183,7 +183,7 @@ it('emails a code when sign-in verification is on', function () {
         return true;
     });
 
-    clientCodeStep($step1->json('secret'), '999999' === $code ? '000000' : '999999', totp: false)
+    clientCodeStep($step1->json('secret'), $code === '999999' ? '000000' : '999999', totp: false)
         ->assertJsonPath('error', 'That code is incorrect or has expired.');
     clientCodeStep($step1->json('secret'), $code, totp: false)
         ->assertJsonStructure(['access_token']);

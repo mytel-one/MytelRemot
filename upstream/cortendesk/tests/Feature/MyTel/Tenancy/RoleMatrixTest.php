@@ -11,13 +11,12 @@
 | more than one organization, and the platform-only role is never given to one.
 */
 
-use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Role;
 use App\Models\User;
 use App\MyTel\Models\Customer;
-use App\Support\Permissions;
 use App\MyTel\Tenancy\SystemRoles;
+use App\Support\Permissions;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

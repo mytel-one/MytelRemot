@@ -131,7 +131,7 @@ TXT;
         // Not a failure: the English text is shown where a key is missing.
         ksort($untranslated);
         foreach ($untranslated as $key => $locales) {
-            $this->line("not translated in ".implode(', ', $locales).": $key");
+            $this->line('not translated in '.implode(', ', $locales).": $key");
         }
         if ($untranslated !== []) {
             $this->warn(count($untranslated).' key(s) are shown in English in the optional languages.');
@@ -151,9 +151,9 @@ TXT;
     /**
      * How one language stands against English.
      *
-     * @param  array<string, string>  $english   "file.key" => text
-     * @param  array<string, string>  $other     the same for that language
-     * @param  array<string, true>    $baseline  keys an optional language must keep
+     * @param  array<string, string>  $english  "file.key" => text
+     * @param  array<string, string>  $other  the same for that language
+     * @param  array<string, true>  $baseline  keys an optional language must keep
      * @return array{problems: list<string>, untranslated: list<string>}
      */
     public static function diff(string $locale, array $english, array $other, bool $required, array $baseline): array

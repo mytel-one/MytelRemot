@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Support\Label;
 use App\Models\ClientToken;
 use App\Models\Device;
 use App\Models\DeviceShare;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Label;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 

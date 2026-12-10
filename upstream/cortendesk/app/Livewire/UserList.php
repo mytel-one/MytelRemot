@@ -9,8 +9,6 @@ use App\Models\Role;
 use App\Models\Strategy;
 use App\Models\User;
 use App\Support\PasswordRules;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;

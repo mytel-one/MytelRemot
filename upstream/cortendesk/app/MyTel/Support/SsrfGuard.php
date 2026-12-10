@@ -44,6 +44,7 @@ final class SsrfGuard
      * Validate a webhook URL: scheme, host and resolved addresses.
      *
      * @return list<string> The addresses the host resolves to, for pinning the connection.
+     *
      * @throws ValidationException With the reason on the `url` key.
      */
     public static function resolve(string $url): array

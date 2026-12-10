@@ -5,6 +5,9 @@ use App\Models\Device;
 use App\Models\LoginLog;
 use App\Models\OidcAuthRequest;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,7 +27,7 @@ use App\Models\User;
  * The ID token has to carry THIS row's nonce — the client flow keeps its nonce
  * on the row rather than in a session, and rejects anything else.
  */
-function completeClientFlow(OidcAuthRequest $pending): \Illuminate\Testing\TestResponse
+function completeClientFlow(OidcAuthRequest $pending): TestResponse
 {
     // The shared fixture signs a fixed nonce, so align the row with it. The
     // real check (row nonce vs token nonce) still runs — see the mismatch test.
@@ -120,7 +123,7 @@ it('reports an error body when SSO is off', function () {
 
 it('does not leave a pending row when the provider is unreachable', function () {
     configureOidc();
-    Illuminate\Support\Facades\Http::fake([OIDC_ISSUER.'/.well-known/*' => Illuminate\Support\Facades\Http::response(null, 500)]);
+    Http::fake([OIDC_ISSUER.'/.well-known/*' => Http::response(null, 500)]);
 
     $this->postJson('/api/oidc/auth', ['id' => '1', 'uuid' => 'u'])
         ->assertOk()
@@ -339,7 +342,7 @@ it('holds a pending-approval account out of the client flow', function () {
 
 it('answers with an error, not a 500, when the provider refuses the connection', function () {
     configureOidc();
-    Illuminate\Support\Facades\Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException('Connection refused'));
+    Http::fake(fn () => throw new ConnectionException('Connection refused'));
 
     $this->postJson('/api/oidc/auth', ['id' => '1', 'uuid' => 'u'])
         ->assertOk()
@@ -350,7 +353,7 @@ it('answers with an error, not a 500, when the provider refuses the connection',
 
 it('sends the console back to sign-in when the provider refuses the connection', function () {
     configureOidc();
-    Illuminate\Support\Facades\Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException('Connection refused'));
+    Http::fake(fn () => throw new ConnectionException('Connection refused'));
 
     $this->get(route('login.oidc'))->assertRedirect(route('login'));
 });

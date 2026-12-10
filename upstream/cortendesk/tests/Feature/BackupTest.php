@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\BackupManager;
+use App\Models\ConsoleAudit;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -614,7 +615,7 @@ it('logs a scheduled run as system and notifies that it completed', function () 
 
     Artisan::call('cortendesk:backup --scheduled');
 
-    $audit = \App\Models\ConsoleAudit::where('action', 'backup.create')->sole();
+    $audit = ConsoleAudit::where('action', 'backup.create')->sole();
     expect($audit->username)->toBe('system')
         ->and($audit->user_id)->toBeNull()
         ->and($audit->summary)->toStartWith('Scheduled backup: Wrote cortendesk-backup-');
@@ -638,7 +639,7 @@ it('reports a failed off-site copy as a failed backup', function () {
 
     expect(Artisan::call('cortendesk:backup'))->toBe(1);
 
-    $audit = \App\Models\ConsoleAudit::where('action', 'backup.create')->sole();
+    $audit = ConsoleAudit::where('action', 'backup.create')->sole();
     expect($audit->user_id)->toBe($admin->id)
         ->and($audit->summary)->toContain('Off-site copy failed');
 

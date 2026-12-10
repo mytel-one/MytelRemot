@@ -7,11 +7,12 @@
 
 use App\MyTel\Support\WebhookDelivery;
 use App\MyTel\Tenancy\SystemRoles;
+use App\Support\Permissions;
 
 it('defines every console area in every system role, and no area the console does not have', function (string $name) {
     $permissions = SystemRoles::permissions($name);
 
-    expect(array_keys($permissions))->toEqualCanonicalizing(\App\Support\Permissions::CONSOLE_RESOURCES)
+    expect(array_keys($permissions))->toEqualCanonicalizing(Permissions::CONSOLE_RESOURCES)
         ->and(array_unique($permissions))->each->toBeIn(['none', 'r', 'rw']);
 })->with(SystemRoles::names());
 

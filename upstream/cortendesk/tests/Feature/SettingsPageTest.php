@@ -4,6 +4,7 @@ use App\Livewire\SettingsPage;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Env;
 use Livewire\Livewire;
 
 function actingSettingsAdmin(): User
@@ -224,7 +225,7 @@ it('trims whitespace from the id and relay server on save', function () {
     actingSettingsAdmin();
 
     Livewire::test(SettingsPage::class)
-        ->set('idServer', "  hbbs.example.com:21116 ")
+        ->set('idServer', '  hbbs.example.com:21116 ')
         ->set('relayServer', "hbbs.example.com:21117\n")
         ->call('save')
         ->assertHasNoErrors();
@@ -239,7 +240,7 @@ it('trims the public key coming from the environment', function () {
     // would pass even if the config file dropped the trim entirely.
     // env() resolves through Laravel's own repository, populated at boot, so
     // putenv() alone does not reach it — the value has to be set there.
-    $repo = \Illuminate\Support\Env::getRepository();
+    $repo = Env::getRepository();
     $original = $repo->get('CORTENDESK_PUBLIC_KEY');
     $repo->set('CORTENDESK_PUBLIC_KEY', "  key-from-env  \n");
 

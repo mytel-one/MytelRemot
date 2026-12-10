@@ -17,6 +17,7 @@ use App\Models\User;
 use App\MyTel\Livewire\Organizations;
 use App\MyTel\Livewire\Teams;
 use App\MyTel\Tenancy\SystemRoles;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -96,7 +97,7 @@ it('enforces the account limit on the upstream Users screen as well', function (
 
     Livewire::test(UserList::class)
         ->set('username', 'late')
-        ->set('password', 'Strong-Pass-2026')
+        ->set('password', UserFactory::PASSWORD)
         ->call('save')
         ->assertHasErrors('organization');
 

@@ -427,7 +427,7 @@ class Strategy extends Model
     }
 
     /** Devices whose cached resolution currently points at this strategy. */
-    public function resolvedDevices()
+    public function resolvedDevices(): HasMany
     {
         return $this->hasMany(Device::class, 'strategy_id_resolved');
     }

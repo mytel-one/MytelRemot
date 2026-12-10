@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\UserGroup;
 use App\MyTel\Models\Customer;
 use App\MyTel\Models\Organization;
+use App\MyTel\Tenancy\SystemRoles;
 use Illuminate\Support\Str;
 
 /**
@@ -84,6 +85,7 @@ final class Tenancy
      * Bearer headers for a client token of $user. The request guard remembers its user
      * for the life of the application and tests reuse one across requests, so the
      * guards are forgotten first, the way the upstream client-API tests do.
+     *
      * @return array<string,string>
      */
     public static function clientHeaders(User $user, string $deviceId = '990000001'): array
@@ -124,8 +126,8 @@ final class Tenancy
     {
         $acme = self::organization('Acme');
         $globex = self::organization('Globex');
-        $acmeTech = self::user($acme, \App\MyTel\Tenancy\SystemRoles::TECHNICIAN);
-        $globexTech = self::user($globex, \App\MyTel\Tenancy\SystemRoles::TECHNICIAN);
+        $acmeTech = self::user($acme, SystemRoles::TECHNICIAN);
+        $globexTech = self::user($globex, SystemRoles::TECHNICIAN);
 
         $acmeGroup = DeviceGroup::forceCreate(['name' => 'Acme desks', 'organization_id' => $acme->getKey()]);
         $globexGroup = DeviceGroup::forceCreate(['name' => 'Globex servers', 'organization_id' => $globex->getKey()]);

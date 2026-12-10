@@ -2,10 +2,10 @@
 
 namespace App\MyTel\Livewire;
 
+use App\Models\ConsoleAudit;
 use App\MyTel\Livewire\Concerns\WorksInOrganization;
 use App\MyTel\Models\Department;
 use App\MyTel\Rules\InOrganization;
-use App\Models\ConsoleAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;

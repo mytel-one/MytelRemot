@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
 class ClientDownload extends Model
 {
     use BelongsToOrganization;
+
     /** The disk the uploaded bytes live on (rooted in /data in Docker). */
     public const DISK = 'downloads';
 

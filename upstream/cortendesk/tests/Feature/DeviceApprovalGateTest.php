@@ -15,7 +15,6 @@ use App\Models\ApiToken;
 use App\Models\ClientToken;
 use App\Models\ConsoleAudit;
 use App\Models\Device;
-use App\Models\DeviceGroup;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Factories\UserFactory;

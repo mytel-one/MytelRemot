@@ -631,35 +631,35 @@ it('refreshes the acknowledgement timestamp under enforce', function () {
     // re-echoes an identical map every heartbeat, which used to leave
     // strategy_acked_at frozen at the first ack — the console then showed a
     // stale "last confirmed" while the policy was being actively enforced.
-    $strategy = \App\Models\Strategy::create([
+    $strategy = Strategy::create([
         'name' => 'Enforced', 'enabled' => true, 'enforce' => true,
-        'options' => \App\Models\Strategy::sanitizeOptions(['enable-file-transfer' => 'N']),
+        'options' => Strategy::sanitizeOptions(['enable-file-transfer' => 'N']),
     ]);
 
-    $device = dev(['status' => \App\Models\Device::STATUS_ACTIVE]);
-    \App\Models\Strategy::assignTo('device', $device->id, $strategy->id);
+    $device = dev(['status' => Device::STATUS_ACTIVE]);
+    Strategy::assignTo('device', $device->id, $strategy->id);
     $device->refresh();
 
     // First delivery, then the ack on the following heartbeat.
-    \App\Models\Strategy::deliveryFor($device, 0);
+    Strategy::deliveryFor($device, 0);
     $device->refresh();
-    \App\Models\Strategy::deliveryFor($device, (int) $device->strategy_version);
+    Strategy::deliveryFor($device, (int) $device->strategy_version);
     $device->refresh();
 
     $firstAck = $device->strategy_acked_at;
     expect($firstAck)->not->toBeNull();
 
     // An immediate re-echo of the SAME map must not churn the row.
-    \App\Models\Strategy::deliveryFor($device, (int) $device->strategy_version);
+    Strategy::deliveryFor($device, (int) $device->strategy_version);
     $device->refresh();
     expect($device->strategy_acked_at->timestamp)->toBe($firstAck->timestamp);
 
     // Once the timestamp goes stale, the next echo refreshes it.
     $device->forceFill([
-        'strategy_acked_at' => now()->subSeconds(\App\Models\Strategy::ACK_REFRESH_SECONDS + 5),
+        'strategy_acked_at' => now()->subSeconds(Strategy::ACK_REFRESH_SECONDS + 5),
     ])->saveQuietly();
 
-    \App\Models\Strategy::deliveryFor($device, (int) $device->strategy_version);
+    Strategy::deliveryFor($device, (int) $device->strategy_version);
     $device->refresh();
 
     expect($device->strategy_acked_at->gt($firstAck->subSecond()))->toBeTrue()

@@ -2,6 +2,7 @@
 
 namespace App\MyTel\Tenancy;
 
+use App\Models\Role;
 use App\MyTel\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,7 @@ trait BelongsToOrganization
      * name is unique installation-wide, so the system roles exist once, not per organization.
      */
     private const ORGANIZATION_SHARED_COLUMNS = [
-        \App\Models\Role::class => 'is_system',
+        Role::class => 'is_system',
     ];
 
     public function organization(): BelongsTo

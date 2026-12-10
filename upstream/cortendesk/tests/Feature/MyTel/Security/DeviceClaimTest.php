@@ -3,6 +3,7 @@
 use App\Models\ClientToken;
 use App\Models\Device;
 use App\Models\User;
+use Database\Seeders\DockerSeeder;
 use Illuminate\Testing\TestResponse;
 
 /*
@@ -251,7 +252,7 @@ it('is not claimed by an expired token', function () {
 // --- The approval gate is on by default -------------------------------------
 
 it('leaves a device nobody has seen before waiting for approval', function () {
-    $this->seed(Database\Seeders\DockerSeeder::class);
+    $this->seed(DockerSeeder::class);
 
     postedSysinfo('real-uuid', [], '555000111')->assertStatus(200);
 

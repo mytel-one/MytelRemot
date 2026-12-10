@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ClientOidcController;
 use App\Http\Controllers\Api\GroupTabController;
 use App\Http\Controllers\Api\ServerLinkController;
 use App\Http\Controllers\Api\SyncController;
+use App\Http\Controllers\Api\WebClientController;
 use App\Http\Middleware\VerifyServerSecret;
 use Illuminate\Support\Facades\Route;
 
@@ -92,7 +93,7 @@ Route::middleware('auth:client')->group(function () {
     Route::delete('/ab/tag/{guid}', [AddressBookController::class, 'tagDelete']);
 
     // Web client bootstrap (V1 static client served at /webclient/)
-    Route::match(['get', 'post'], '/server-config', [\App\Http\Controllers\Api\WebClientController::class, 'serverConfig']);
+    Route::match(['get', 'post'], '/server-config', [WebClientController::class, 'serverConfig']);
 
     // Group tab
     Route::get('/device-group/accessible', [GroupTabController::class, 'deviceGroups']);

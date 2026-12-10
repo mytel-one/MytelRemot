@@ -4,6 +4,7 @@ use App\Models\AlarmLog;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Testing\TestResponse;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,7 +20,7 @@ beforeEach(function () {
 });
 
 /** Submit a wrong password for a username. */
-function badLogin(string $username = 'victim'): \Illuminate\Testing\TestResponse
+function badLogin(string $username = 'victim'): TestResponse
 {
     return test()->post(route('login.attempt'), [
         'username' => $username,
