@@ -10,7 +10,7 @@ openapi: "3.1.0"
 info:
   title: "MyTel Remote console API"
   version: "1.24.0"
-  description: "The automation API of the MyTel Remote console, version 1 (/api/v1). Every request carries an API token: Authorization: Bearer <token>, created through this API or on the console's API tokens page. Every answer is one JSON envelope: code, data and message; a list adds total, current, total_pages and per_page; an error has the HTTP status in code, null in data, and on 422 errors naming each field that failed. A token sees and changes the organization of the account that created it; a platform administrator sees everything, and the resource organizations is for platform administrators only. Each operation names the permission its route needs in x-permission. Requests are limited to 120 a minute for one account; the 429 carries Retry-After. Within version 1 fields are only added: a field is never removed and never changes its meaning. That gets a new version under a new prefix, and the old one keeps answering. docs/API.md in the repository tells how to create a token and shows one call for each resource."
+  description: "The automation API of the MyTel Remote console, version 1 (/api/v1). Every request carries an API token: Authorization: Bearer <token>, created through this API or on the console's API tokens page. Every answer is one JSON envelope: code, data and message; a list adds total, current, total_pages and per_page; an error has the HTTP status in code, null in data, and on 422 errors naming each field that failed. A token sees and changes the organization of the account that created it; a platform administrator sees everything, and the resource organizations is for platform administrators only. A row of another organization is not found (404), a body attribute that names one is 422 and is answered as an id that does not exist is, and organization_id naming another organization than the caller's is 403. An account filed in no organization belongs to the only organization of an installation that has one; where several are installed it lists no tenant row, and every write of the API but on its own tokens (/tokens) is refused with 422 on organization_id. Each operation names the permission its route needs in x-permission. Requests are limited to 120 a minute for one account; the 429 carries Retry-After. Within version 1 fields are only added: a field is never removed and never changes its meaning. That gets a new version under a new prefix, and the old one keeps answering. docs/API.md in the repository tells how to create a token and shows one call for each resource."
 servers:
   - url: "/"
     description: "The console the token was created on."
@@ -563,7 +563,7 @@ paths:
     post:
       operationId: "createUser"
       summary: "Create a user"
-      description: "Creates a user. `username` and `email` must not belong to another account, and `password` must meet the console's password policy. The account is filed in the organization of the account behind the token; a platform administrator's account is filed in none."
+      description: "Creates a user. `username` and `email` must not belong to another account, and `password` must meet the console's password policy. The account is filed in the organization of the account behind the token; behind a platform administrator's token, in the default organization."
       tags:
         - "Users"
       security:
@@ -622,7 +622,7 @@ paths:
                   note: "Created by the inventory sync"
                   is_admin: false
                   is_active: true
-                  organization_id: null
+                  organization_id: 1
                   groups: []
                   created_at: "2026-12-10T14:41:21+00:00"
                 message: "User created."
@@ -645,7 +645,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -765,7 +765,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The account is the one that signed the request. `errors` says so on the field of the path."
+          description: "The account is the one that signed the request. `errors` says so on the field of the path. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -834,7 +834,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The account is the one that signed the request. `errors` says so on the field of the path."
+          description: "The account is the one that signed the request. `errors` says so on the field of the path. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -902,6 +902,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -955,6 +961,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -1233,6 +1245,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -1324,13 +1342,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         404:
-          description: "There is no row with this id that the caller may see. A row of another organization is answered the same way."
+          description: "There is no row with this id that the caller may see. The account or device group named in the body is looked up the same way. A row of another organization is answered the same way."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -1388,6 +1406,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -1465,6 +1489,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -1611,7 +1641,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -1741,7 +1771,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -1797,6 +1827,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -1814,7 +1850,7 @@ paths:
     post:
       operationId: "addUserGroupMember"
       summary: "Add an account to a user group"
-      description: "The group is returned with its members."
+      description: "The group is returned with its members. An account the caller may not see is answered 404, as an id that does not exist is."
       tags:
         - "User groups"
       security:
@@ -1867,13 +1903,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         404:
-          description: "There is no row with this id that the caller may see. A row of another organization is answered the same way."
+          description: "There is no row with this id that the caller may see. The account to add is looked up the same way. A row of another organization is answered the same way."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -1887,7 +1923,7 @@ paths:
     delete:
       operationId: "removeUserGroupMember"
       summary: "Remove an account from a user group"
-      description: "The account is named by `user_id` or by `user_name`; a body that names neither is answered 422. `data` is null."
+      description: "The account is named by `user_id` or by `user_name`; a body that names neither is answered 422, and an account the caller may not see is answered 404, as an id that does not exist is. `data` is null."
       tags:
         - "User groups"
       security:
@@ -1932,13 +1968,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         404:
-          description: "There is no row with this id that the caller may see. A row of another organization is answered the same way."
+          description: "There is no row with this id that the caller may see. The account to remove is looked up the same way. A row of another organization is answered the same way."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body does not name the row to remove. `errors` says so."
+          description: "The body does not name the row to remove. `errors` says so. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2094,7 +2130,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2224,7 +2260,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2280,6 +2316,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -2297,7 +2339,7 @@ paths:
     post:
       operationId: "addDeviceGroupMember"
       summary: "Add a device to a device group"
-      description: "The group is returned with its devices."
+      description: "The group is returned with its devices. A device the caller may not see is answered 404, as an id that does not exist is."
       tags:
         - "Device groups"
       security:
@@ -2352,13 +2394,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         404:
-          description: "There is no row with this id that the caller may see. A row of another organization is answered the same way."
+          description: "There is no row with this id that the caller may see. The device to add is looked up the same way. A row of another organization is answered the same way."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2372,7 +2414,7 @@ paths:
     delete:
       operationId: "removeDeviceGroupMember"
       summary: "Remove a device from a device group"
-      description: "The device is named by `device_id` or by `rustdesk_id`; a body that names neither is answered 422. `data` is null."
+      description: "The device is named by `device_id` or by `rustdesk_id`; a body that names neither is answered 422, and a device the caller may not see is answered 404, as an id that does not exist is. `data` is null."
       tags:
         - "Device groups"
       security:
@@ -2417,13 +2459,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         404:
-          description: "There is no row with this id that the caller may see. A row of another organization is answered the same way."
+          description: "There is no row with this id that the caller may see. The device to remove is looked up the same way. A row of another organization is answered the same way."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body does not name the row to remove. `errors` says so."
+          description: "The body does not name the row to remove. `errors` says so. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2602,7 +2644,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2745,7 +2787,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -2801,6 +2843,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -2962,7 +3010,7 @@ paths:
                 data: null
                 message: "Peer already in this address book."
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3033,7 +3081,7 @@ paths:
     post:
       operationId: "addAddressBookRule"
       summary: "Add a rule to an address book"
-      description: "A rule about an account or a user group names it: with `subject_type` user or group, `subject_id` is required and must be a row of the caller's organization (422 otherwise). A rule about everyone has no subject."
+      description: "A rule about an account or a user group names it: with `subject_type` user or group, `subject_id` is required and must be a row of the caller's organization (422 otherwise, answered as an id that does not exist is). A rule about everyone has no subject."
       tags:
         - "Address books"
       security:
@@ -3090,7 +3138,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3215,7 +3263,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3309,7 +3357,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3365,6 +3413,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -3443,7 +3497,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3499,6 +3553,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -3577,7 +3637,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -3633,6 +3693,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -4496,7 +4562,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message."
           content:
             application/json:
               schema:
@@ -4660,7 +4726,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message."
           content:
             application/json:
               schema:
@@ -5022,13 +5088,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `organization:rw`."
+          description: "The token does not hold `organization:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5163,7 +5229,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5219,6 +5285,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -5366,13 +5438,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `team:rw`."
+          description: "The token does not hold `team:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5525,7 +5597,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5581,6 +5653,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -5666,7 +5744,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5756,7 +5834,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -5840,6 +5918,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -5920,6 +6004,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -6116,13 +6206,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `customer:rw`."
+          description: "The token does not hold `customer:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -6275,7 +6365,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -6331,6 +6421,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -6454,7 +6550,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -6527,6 +6623,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -6595,6 +6697,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -6722,7 +6830,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -6792,6 +6900,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -7023,13 +7137,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `support_case:rw`."
+          description: "The token does not hold `support_case:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -7187,7 +7301,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -7243,6 +7357,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -7416,13 +7536,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `webhook:rw`."
+          description: "The token does not hold `webhook:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -7565,7 +7685,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -7621,6 +7741,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -7687,6 +7813,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -7758,6 +7890,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        422:
+          description: "The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
         429:
           description: "More than 120 requests in a minute for the account. `Retry-After` says how many seconds to wait."
           content:
@@ -7936,13 +8074,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         403:
-          description: "The token does not hold `user:rw`."
+          description: "The token does not hold `user:rw`. An account of an organization that names another one in organization_id is refused here as well."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -8010,7 +8148,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The invitation was already accepted. `errors` says so on the field of the path."
+          description: "The invitation was already accepted. `errors` says so on the field of the path. The account behind the token belongs to no organization, in an installation that has several: nothing is written, and `errors` says so on organization_id."
           content:
             application/json:
               schema:
@@ -8201,7 +8339,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         422:
-          description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
+          description: "The body failed validation, or names a row that is not in the caller's organization: one that does not exist and one of another organization are answered alike. `errors` names each field with one message."
           content:
             application/json:
               schema:
