@@ -155,9 +155,16 @@ Rules that are checked by tests and by the detector:
   foot 116 px. Below `md` (768 px) the sidebar becomes an off-canvas drawer.
 - **Dashboard tiles and lists.** A row of stat tiles keeps the room for a
   label of two lines, so the numbers of a row sit on one line; on phones the
-  row is two columns (one below 360 px). On wide screens every row of the
-  device list holds one line, except the two cells that carry a title over a
-  sub-line, so all the rows are as tall as each other.
+  row is two columns (one below 360 px).
+- **Lists with row actions** measure their own wrapper, with a container
+  query — not the window, which says nothing about the room the table has
+  with the sidebar open or folded to a rail. From 1000 px of wrapper every
+  value holds one line, the column heads too, and the second line of a cell
+  keeps the room for two lines, so all the rows are as tall as each other.
+  Below that the cells wrap as upstream lays them out, and a browser without
+  container queries always wraps. (A first version measured the window: at
+  1366 px the list grew wider than its wrapper and lost its action buttons
+  at the left edge.)
 - **Brand.** `layouts/partials/brand` is the only lock-up: an icon (`sm` or
   `md`) and the word split into `MyTel` + an orange second word, read from
   `config('brand.name')`. Include it; never paste a logo path. Sizes come

@@ -711,21 +711,48 @@ html[lang="fa"] .table > thead > tr > th {
     color: var(--mytel-text);
 }
 
-/* On a wide screen every cell of the device list holds one line, except the
-   two that carry a title over a sub-line (and so wrap by design): all the rows
-   of a list are as tall as each other and nothing breaks in the middle of a
-   name or a time. The cells sit a little closer together to pay for it. */
-@media (min-width: 992px) {
+/* Lists with row actions. With room, every cell that holds a value holds one line — all the rows
+   of a list are as tall as each other and nothing breaks in the middle of a name or a time; a
+   device still carries its system over a second line, which wraps when it is long. The wrapper of
+   the table is the measure, not the window: it is narrower with the sidebar open than with it
+   folded to a rail. Below 1000 px the list needs 988 px with these columns, so the cells sit
+   closer together there; from 1080 px they get their full padding. Without room, and in a browser
+   without container queries, the cells wrap as upstream lays them out. (With the window as the
+   measure, the list lost its action buttons at the left edge of a 1366 px window.) */
+.table-responsive:has(td.rd-rowact) {
+    container-type: inline-size;
+}
+
+@container (min-width: 1000px) {
+    .table:has(td.rd-rowact) > :not(caption) > * > * {
+        padding-inline: 0.5rem;
+    }
+
+    .table:has(td.rd-rowact) td:not(:has(.rd-cell-title)),
+    .table .rd-cell-title,
+    .table:has(td.rd-rowact) th,
+    html[lang="fa"] .table:has(td.rd-rowact) th {
+        white-space: nowrap;
+    }
+
+    .table:has(td.rd-rowact) th .rd-sort-btn {
+        white-space: nowrap;
+    }
+
+    /* Every second line keeps the room for two lines, so the rows of the list are as tall as each
+       other whether a device's system is short or long. */
+    .table .rd-cell-sub {
+        min-height: 3.2em;
+    }
+
+    html[lang="fa"] .table .rd-cell-sub {
+        min-height: 3.6em;
+    }
+}
+
+@container (min-width: 1080px) {
     .table:has(td.rd-rowact) > :not(caption) > * > * {
         padding-inline: 0.75rem;
-    }
-
-    .table:has(td.rd-rowact) td:not(:has(.rd-cell-title)) {
-        white-space: nowrap;
-    }
-
-    .table .rd-cell-title {
-        white-space: nowrap;
     }
 }
 
@@ -737,6 +764,17 @@ html[lang="fa"] .table > thead > tr > th {
 .rd-cell-sub {
     font-size: var(--mytel-text-xs);
     line-height: 1.6;
+}
+
+/* The second line of a list cell (a device's system and user) breaks where the two lines come
+   out even, and never takes a third: in a narrow column a long name would otherwise fall into
+   three short lines and make its row taller than the others. */
+.table .rd-cell-sub {
+    display: -webkit-box;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 html[lang="fa"] :is(.rd-cell-sub, .rd-cell-title) {
