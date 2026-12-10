@@ -8,7 +8,7 @@
                 wire:click="filterByChip('all')" title="{{ __('devices.show_every_device') }}">
             <i class="ri-computer-line rd-chip-icon"></i>
             <span class="rd-chip-value">{{ \App\Support\Locale::number($totalCount) }}</span>
-            <span class="rd-chip-label">{{ __('common.devices') }}</span>
+            <span class="rd-chip-label">{{ __('devices.chip_devices') }}</span>
         </button>
         <button type="button" class="rd-chip rd-chip-btn rd-tone-green @if(! $trashed && ! $pendingTab && $status === 'online') rd-chip-active @endif"
                 wire:click="filterByChip('online')" title="{{ __('devices.only_devices_online_now') }}">
@@ -218,13 +218,13 @@
                             <x-sortable-th :field="$key" :sort="$sortField" :dir="$sortDirection">{{ __('devices.col_'.$key) }}</x-sortable-th>
                         @endif
                     @endforeach
-                    @if ($cols['os'])<x-sortable-th field="os" :sort="$sortField" :dir="$sortDirection">OS</x-sortable-th>@endif
-                    @if ($cols['username'])<th>User</th>@endif
-                    @if ($cols['ip'])<x-sortable-th field="ip" :sort="$sortField" :dir="$sortDirection">IP</x-sortable-th>@endif
-                    @if ($cols['lan_ip'])<th title="Last seen during a connection">LAN IP</th>@endif
-                    @if ($cols['cpu'])<th>CPU</th>@endif
-                    @if ($cols['memory'])<th>Memory</th>@endif
-                    @if ($cols['uuid'])<th>UUID</th>@endif
+                    @if ($cols['os'])<x-sortable-th field="os" :sort="$sortField" :dir="$sortDirection">{{ __('devices.col_os') }}</x-sortable-th>@endif
+                    @if ($cols['username'])<th>{{ __('devices.col_username') }}</th>@endif
+                    @if ($cols['ip'])<x-sortable-th field="ip" :sort="$sortField" :dir="$sortDirection">{{ __('devices.col_ip') }}</x-sortable-th>@endif
+                    @if ($cols['lan_ip'])<th title="{{ __('devices.lan_ip_head_title') }}">{{ __('devices.col_lan_ip') }}</th>@endif
+                    @if ($cols['cpu'])<th>{{ __('devices.col_cpu') }}</th>@endif
+                    @if ($cols['memory'])<th>{{ __('devices.col_memory') }}</th>@endif
+                    @if ($cols['uuid'])<th>{{ __('devices.col_uuid') }}</th>@endif
                     @foreach (['first_seen' => 'First Seen', 'last_seen' => 'Last Seen'] as $key => $label)
                         @if ($cols[$key])
                             <x-sortable-th :field="$key" :sort="$sortField" :dir="$sortDirection">{{ __('devices.col_'.$key) }}</x-sortable-th>

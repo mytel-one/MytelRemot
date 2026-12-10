@@ -128,7 +128,7 @@
             <h4 class="header-title">{{ __('account.appearance') }}</h4>
         </div>
         <div class="card-body">
-            <div class="btn-group" role="group" aria-label="Theme">
+            <div class="btn-group" role="group" aria-label="{{ __('account.appearance') }}">
                 <input type="radio" class="btn-check" id="theme-dark" value="dark" wire:model.live="theme">
                 <label class="btn btn-outline-primary" for="theme-dark"><i class="ri-moon-line me-1"></i>{{ __('account.dark') }}</label>
                 <input type="radio" class="btn-check" id="theme-light" value="light" wire:model.live="theme">

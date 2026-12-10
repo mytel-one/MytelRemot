@@ -16,6 +16,8 @@ return [
     'back_to_devices' => 'بازگشت به دستگاه‌ها',
     'can_be_controlled_cannot_start' => 'قابل کنترل است، اما نمی‌تواند نشست آغاز کند',
     'can_start_sessions' => 'امکان آغاز نشست',
+    // برچسب چیپ شمارش بالای فهرست؛ پس از عدد، نام جمع نمی‌آید: «۱۱ دستگاه»
+    'chip_devices' => 'دستگاه',
     'choose' => 'انتخاب…',
     'clear' => 'پاک کردن',
     'clear_selection' => 'لغو انتخاب',
@@ -98,6 +100,7 @@ return [
     'it_is_in_no_address' => 'در هیچ دفترچه آدرسی نیست.',
     'it_moves_to_recycle_bin' => 'به سطل بازیافت منتقل می‌شود و از آن‌جا می‌توانید بازیابی‌اش کنید.',
     'lan_ip' => 'IP شبکه‌ی محلی',
+    'lan_ip_head_title' => 'در زمان یک اتصال دیده شده است',
     'last_ip' => 'آخرین IP',
     'last_seen' => 'آخرین مشاهده',
     'last_seen_during_connection_when' => 'آخرین مشاهده در جریان یک اتصال، :when',

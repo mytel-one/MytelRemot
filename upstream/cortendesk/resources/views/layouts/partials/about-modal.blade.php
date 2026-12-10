@@ -32,7 +32,7 @@
                 <p class="rd-about-tagline">{{ __('mytel_ui.about_tagline') }}</p>
                 <div class="rd-about-version">{{ __('nav.about_version', ['version' => $aboutVersion]) }}</div>
                 @if ($aboutReleased)
-                    <div class="rd-about-released">{{ __('nav.about_released', ['date' => \Illuminate\Support\Carbon::parse($aboutReleased)->locale(app()->getLocale())->isoFormat('LL')]) }}</div>
+                    <div class="rd-about-released">{{ __('nav.about_released', ['date' => \App\Support\Locale::dateWords(\Illuminate\Support\Carbon::parse($aboutReleased))]) }}</div>
                 @endif
 
                 @if ($aboutUpgrade)
