@@ -1,0 +1,26 @@
+# gitleaks rules for scripts/ci/gitleaks.sh: gitleaks's default rules plus
+# the exceptions below. Each exception is a false positive that was read in
+# the source. Add one only after reading the match, never to silence a finding.
+#
+# On the tree of 2026-12-10 the default rules report 17 findings in the first
+# import of the web client; all 17 are covered here and nothing else is.
+
+[extend]
+useDefault = true
+
+# The exceptions are matched against the whole match, key and value together,
+# so a real value next to one of these names is still reported.
+[allowlist]
+description = "Symbol tables of the built web client and a browser storage key name"
+regexTarget = "match"
+regexes = [
+    # webclient/src/ui/session-prefs.ts: the name of a localStorage key.
+    '''PREFS_KEY = 'cortendesk\.rdprefs\.v1[']''',
+
+    # public/rdclient/*.js and *.js.map: the export table of libsodium lists
+    # names in pairs, and the name after crypto_*key* looks like a value
+    # (for example crypto_kdf_KEYBYTES","crypto_kdf_blake2b_BYTES_MAX).
+    # The value part must be an underscore-separated identifier.
+    '''(?i)_?crypto_[a-z0-9_]*key(bytes|gen)", ?"?_?[a-z0-9]+(_[a-z0-9]+)+"?''',
+    '''modControlKeys", ?"?i18n_[a-z0-9_]+"?''',
+]

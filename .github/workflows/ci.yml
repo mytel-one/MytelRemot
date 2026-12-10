@@ -1,0 +1,189 @@
+# Continuous integration: every push to main and the work branches, and every
+# pull request. Any failure fails the run.
+#
+# Third-party actions are pinned to full commit SHAs (the tag is in the
+# trailing comment). Bump them by hand and verify the new SHA with:
+#   gh api repos/<owner>/<repo>/commits/<sha>
+# Tools that run as container images are pinned by digest inside scripts/ci/.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'wp/**'
+  pull_request:
+  workflow_dispatch:
+
+# Every job only reads the repository. The checkout does not leave the token
+# in the working tree (persist-credentials: false).
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  console:
+    name: Console (PHP 8.5, ${{ matrix.db }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The two databases and the test login of scripts/dev/test-php.sh.
+        db:
+          - mariadb:10.6
+          - mysql:8.4
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cortendesk_test
+          MYSQL_USER: cortendesk_test
+          MYSQL_PASSWORD: cortendesk_test
+        ports:
+          - 3306:3306
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cortendesk_test
+      DB_USERNAME: cortendesk_test
+      DB_PASSWORD: cortendesk_test
+    defaults:
+      run:
+        working-directory: upstream/cortendesk
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, bcmath, intl, ftp, mbstring, sodium, zip
+          coverage: none
+          tools: composer
+      - name: Composer files are valid and the lock is current
+        run: composer validate --strict --no-interaction
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Wait for the database
+        run: |
+          for _ in $(seq 1 60); do
+              if php -r 'new PDO("mysql:host=127.0.0.1;port=3306;dbname=cortendesk_test", "cortendesk_test", "cortendesk_test");' 2>/dev/null; then
+                  exit 0
+              fi
+              sleep 2
+          done
+          echo "The database did not start" >&2
+          exit 1
+      - name: Tests
+        run: php artisan test
+      - name: Translations
+        run: php artisan lang:check
+
+  formatting:
+    name: Formatting (Pint on changed files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The changed files are found with the history of the branch.
+          fetch-depth: 0
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, bcmath, intl, ftp, mbstring, sodium, zip
+          coverage: none
+          tools: composer
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+        working-directory: upstream/cortendesk
+      - name: Pint
+        env:
+          CI_BASE_SHA: ${{ github.event.before }}
+          CI_BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
+        run: scripts/ci/pint-changed.sh
+
+  static-analysis:
+    name: Static analysis (PHPStan, Larastan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, bcmath, intl, ftp, mbstring, sodium, zip
+          coverage: none
+          tools: composer
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+        working-directory: upstream/cortendesk
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --memory-limit=1G
+        working-directory: upstream/cortendesk
+
+  webclient:
+    name: Web client
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: upstream/cortendesk/webclient
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+
+  shellcheck:
+    name: ShellCheck (installer, docker, scripts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        run: scripts/ci/shellcheck.sh
+
+  actionlint:
+    name: actionlint (workflows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: scripts/ci/actionlint.sh

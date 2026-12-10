@@ -1,0 +1,183 @@
+# Release evidence: the mandatory tests on the tagged commit, then checksums,
+# an SBOM and a build information file attached to the published release, then
+# a verification download.
+#
+# Runs when a release is published (stable or pre-release), or by hand for an
+# already published release (workflow_dispatch, tag = v1.0.0).
+#
+# The tests run first. A failure stops the workflow and nothing is attached to
+# the release. Nothing in this workflow deploys anywhere.
+#
+# The two test jobs are the console and webclient jobs of ci.yml. Keep them
+# identical.
+#
+# Third-party actions are pinned to full commit SHAs (the tag is in the
+# trailing comment). Bump them by hand and verify the new SHA with:
+#   gh api repos/<owner>/<repo>/commits/<sha>
+name: Release
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The published release tag to attest (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One attestation per tag at a time, never cancelled half-way.
+concurrency:
+  group: release-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  check:
+    name: Release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The tag names a version and the release is published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "Not a version tag: $RELEASE_TAG" >&2
+              exit 1
+          fi
+          state="$(gh release view "$RELEASE_TAG" --json isDraft,publishedAt --jq '"draft=\(.isDraft) published=\(.publishedAt != null)"')"
+          echo "$state"
+          if [ "$state" != 'draft=false published=true' ]; then
+              echo "There is no published release for $RELEASE_TAG." >&2
+              exit 1
+          fi
+
+  tests-console:
+    name: Tests, console (PHP 8.5, ${{ matrix.db }})
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        db:
+          - mariadb:10.6
+          - mysql:8.4
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cortendesk_test
+          MYSQL_USER: cortendesk_test
+          MYSQL_PASSWORD: cortendesk_test
+        ports:
+          - 3306:3306
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cortendesk_test
+      DB_USERNAME: cortendesk_test
+      DB_PASSWORD: cortendesk_test
+    defaults:
+      run:
+        working-directory: upstream/cortendesk
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, bcmath, intl, ftp, mbstring, sodium, zip
+          coverage: none
+          tools: composer
+      - name: Composer files are valid and the lock is current
+        run: composer validate --strict --no-interaction
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Wait for the database
+        run: |
+          for _ in $(seq 1 60); do
+              if php -r 'new PDO("mysql:host=127.0.0.1;port=3306;dbname=cortendesk_test", "cortendesk_test", "cortendesk_test");' 2>/dev/null; then
+                  exit 0
+              fi
+              sleep 2
+          done
+          echo "The database did not start" >&2
+          exit 1
+      - name: Tests
+        run: php artisan test
+      - name: Translations
+        run: php artisan lang:check
+
+  tests-webclient:
+    name: Tests, web client
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: upstream/cortendesk/webclient
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+
+  attest:
+    name: Checksums, SBOM and build information
+    needs: [tests-console, tests-webclient]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write # attach the files to the release
+      actions: read # see the other workflow runs of the tagged commit
+      packages: read # pull the image from GitHub Container Registry
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: composer
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Write and verify the release evidence
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/ci/release-attest.sh "$RELEASE_TAG"
