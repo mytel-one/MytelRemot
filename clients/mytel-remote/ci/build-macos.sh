@@ -15,8 +15,9 @@
 # no Apple Silicon runner to many jobs ("The job was not acquired by Runner of type hosted
 # even after multiple attempts"): cargo gets the arm64
 # target, the library and the service go where the Xcode project expects them, and Xcode
-# builds arm64 only. Those are the three commands of build_flutter_dmg in build.py, with the
-# target added. Runs on bash 3.2.
+# builds for arm64 only (ARCHS=arm64 and ONLY_ACTIVE_ARCH=NO, where the native build has YES).
+# Those are the three commands of build_flutter_dmg in build.py, with the target added. Runs
+# on bash 3.2.
 set -euo pipefail
 
 ARCH=; BUILD_ARGS=()
@@ -55,8 +56,16 @@ case $(uname -m) in
     MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-10.14} \
       cargo build --locked --features "$features" --release --target "$rust_target"
     built="target/$rust_target/release"
-    cp "$built/liblibrustdesk.dylib" target/release/librustdesk.dylib
-    (cd flutter && FLUTTER_XCODE_ARCHS=$xcode_arch FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES \
+    # The Xcode project links ../../target/release/liblibrustdesk.dylib, where the native
+    # build leaves it; nothing else of a cross build is under target/release.
+    mkdir -p target/release
+    cp "$built/liblibrustdesk.dylib" target/release/liblibrustdesk.dylib
+    # ONLY_ACTIVE_ARCH is NO here, where the native build passes YES. With YES, Xcode keeps
+    # the active architecture only, that of the machine it runs on, whatever ARCHS says
+    # (Flutter's macos_assemble.sh says so too: Xcode filters the ARCHS build setting to the
+    # active arch). On an Intel runner ARCHS=arm64 would then leave no architecture to build,
+    # or the wrong one. With NO, Xcode builds the architectures of ARCHS, arm64 only.
+    (cd flutter && FLUTTER_XCODE_ARCHS=$xcode_arch FLUTTER_XCODE_ONLY_ACTIVE_ARCH=NO \
       flutter build macos --release)
     cp -R "$built/service" "$app/Contents/MacOS/"
     ;;
