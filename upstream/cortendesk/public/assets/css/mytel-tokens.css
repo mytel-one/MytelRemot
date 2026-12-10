@@ -1,0 +1,376 @@
+/* =========================================================================
+   MyTel Remote — design tokens
+   -------------------------------------------------------------------------
+   Source of truth for the console's look. The console loads a verbatim copy
+   of this file as public/assets/css/mytel-tokens.css; a test fails when the
+   two differ. public/assets/css/mytel.css maps these tokens onto Bootstrap
+   and onto the console's own components.
+
+   Layers, top to bottom:
+     1. BRAND      the MyTel.one palette and metrics, verbatim. Never edited
+                   here; change only when the brand changes.
+     2. SEMANTIC   what each colour, size and duration means. These flip with
+                   the theme: dark (the brand's own look) is the default,
+                   light is derived from the same hues.
+     3. PRIMITIVES spacing, type scale, radii, elevation, motion, z-index.
+                   Theme-independent.
+
+   Rules for semantic colours: every text token reaches WCAG 2.2 AA (4.5:1)
+   against the surfaces it is used on, in both themes; UI boundaries and
+   focus rings reach 3:1. The measured table is in DESIGN_SYSTEM.md, produced
+   by design-system/tools/contrast.py from this file.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. BRAND — mytel.one tokens (verbatim) and the two action gradients
+   ------------------------------------------------------------------------- */
+:root {
+    --mytel-background: #020914;
+    --mytel-surface: #0b1d31;
+    --mytel-surface-alt: #10253c;
+    --mytel-line: #29445e;
+    --mytel-ink: #edf5ff;
+    --mytel-copy: #c0d1e4;
+    --mytel-blue: #83c7ff;
+    --mytel-orange: #ff9f22;
+    --mytel-motion-duration: 180ms;
+    --mytel-motion-ease: cubic-bezier(.2, .7, .3, 1);
+
+    --mytel-gradient-blue-a: #0a67ff;
+    --mytel-gradient-blue-b: #168bff;
+    --mytel-gradient-orange-a: #ff8a00;
+    --mytel-gradient-orange-b: #ff9f22;
+}
+
+/* -------------------------------------------------------------------------
+   3. PRIMITIVES
+   ------------------------------------------------------------------------- */
+:root {
+    /* Type */
+    --mytel-font-head: "Estedad", "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    --mytel-font-body: "Roboto", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    --mytel-font-persian: "Vazirmatn", "Roboto", Tahoma, "Segoe UI", sans-serif;
+    --mytel-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --mytel-text-2xs: 0.6875rem;   /* 11 px  overlines, table captions       */
+    --mytel-text-xs: 0.75rem;      /* 12 px  labels, helper text            */
+    --mytel-text-sm: 0.8125rem;    /* 13 px  secondary UI text              */
+    --mytel-text-md: 0.875rem;     /* 14 px  body, controls                 */
+    --mytel-text-lg: 1rem;         /* 16 px  card titles, inputs on phones  */
+    --mytel-text-xl: 1.125rem;     /* 18 px  page title                     */
+    --mytel-text-2xl: 1.375rem;    /* 22 px  section titles                 */
+    --mytel-text-3xl: 1.75rem;     /* 28 px  sign-in title, key numbers     */
+    --mytel-text-4xl: 2.25rem;     /* 36 px  hero numbers                   */
+
+    --mytel-leading-none: 1;
+    --mytel-leading-tight: 1.25;   /* Latin headings, buttons               */
+    --mytel-leading-snug: 1.45;    /* Persian headings                      */
+    --mytel-leading-normal: 1.5;   /* Latin body and controls               */
+    --mytel-leading-relaxed: 1.8;  /* Persian body and controls             */
+
+    --mytel-weight-regular: 400;
+    --mytel-weight-medium: 500;
+    --mytel-weight-semibold: 600;
+    --mytel-weight-bold: 700;
+    /* Persian script must never be letter-spaced: it tears the joins. */
+    --mytel-tracking: 0;
+
+    /* Space: 4 px base */
+    --mytel-space-1: 0.25rem;      /*  4 px */
+    --mytel-space-2: 0.5rem;       /*  8 px */
+    --mytel-space-3: 0.75rem;      /* 12 px */
+    --mytel-space-4: 1rem;         /* 16 px */
+    --mytel-space-5: 1.25rem;      /* 20 px */
+    --mytel-space-6: 1.5rem;       /* 24 px */
+    --mytel-space-7: 2rem;         /* 32 px */
+    --mytel-space-8: 2.5rem;       /* 40 px */
+    --mytel-space-9: 3rem;         /* 48 px */
+
+    /* Shape: MyTel.one cards are 20 px, buttons 12–13 px, pills are round */
+    --mytel-radius-xs: 6px;
+    --mytel-radius-sm: 10px;       /* inputs, chips, menu items             */
+    --mytel-radius-md: 12px;       /* buttons (brand)                       */
+    --mytel-radius-lg: 16px;       /* inner panels                          */
+    --mytel-radius-xl: 20px;       /* cards (brand)                         */
+    --mytel-radius-pill: 999px;
+
+    /* Control sizes */
+    --mytel-control-h-sm: 30px;
+    --mytel-control-h: 36px;
+    --mytel-control-h-lg: 44px;    /* phones: the 44 pt touch target        */
+    --mytel-target-min: 24px;      /* WCAG 2.2 2.5.8 minimum                */
+
+    /* Motion */
+    --mytel-duration-fast: 120ms;
+    --mytel-duration: var(--mytel-motion-duration);
+    --mytel-duration-slow: 280ms;
+    --mytel-ease: var(--mytel-motion-ease);
+
+    /* Stacking */
+    --mytel-z-dropdown: 1000;
+    --mytel-z-sticky: 1020;
+    --mytel-z-backdrop: 1040;
+    --mytel-z-offcanvas: 1045;
+    --mytel-z-modal: 1055;
+    --mytel-z-toast: 1090;
+    --mytel-z-tooltip: 1150;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --mytel-duration-fast: 0ms;
+        --mytel-duration: 0ms;
+        --mytel-duration-slow: 0ms;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   2. SEMANTIC — dark (the brand's own look) is the default
+   ------------------------------------------------------------------------- */
+:root,
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --mytel-page: var(--mytel-background);
+    --mytel-page-rgb: 2, 9, 20;
+    --mytel-card: var(--mytel-surface);
+    --mytel-card-rgb: 11, 29, 49;
+    --mytel-card-raised: var(--mytel-surface-alt);
+    --mytel-card-raised-rgb: 16, 37, 60;
+    --mytel-card-hover: #16304d;
+    --mytel-card-gradient: linear-gradient(150deg, #0c1e32, #071423);
+
+    /* Lines */
+    --mytel-rule: var(--mytel-line);
+    --mytel-rule-soft: #1b3350;
+    --mytel-rule-strong: #5c7fa3;
+
+    /* Text */
+    --mytel-text: var(--mytel-ink);
+    --mytel-text-rgb: 237, 245, 255;
+    --mytel-text-2: var(--mytel-copy);
+    --mytel-text-2-rgb: 192, 209, 228;
+    --mytel-text-3: #8fa6bf;
+    --mytel-text-3-rgb: 143, 166, 191;
+    --mytel-text-disabled: #5f7592;
+    --mytel-on-accent: #020914;
+    --mytel-on-brand: #ffffff;
+    --mytel-inverse: var(--mytel-ink);
+
+    /* Accent: MyTel orange is the primary action and the active state */
+    --mytel-accent: #ff9f22;
+    --mytel-accent-rgb: 255, 159, 34;
+    --mytel-accent-ink: #ff9f22;              /* accent as text            */
+    --mytel-accent-soft: rgba(255, 159, 34, 0.14);
+    --mytel-accent-border: rgba(255, 159, 34, 0.42);
+    --mytel-accent-hover-a: #ff9a1f;
+    --mytel-accent-hover-b: #ffb03a;
+    --mytel-accent-active: #ef8600;
+
+    /* Brand blue: links, information, the secondary action */
+    --mytel-brand: #83c7ff;
+    --mytel-brand-rgb: 131, 199, 255;
+    --mytel-link: #83c7ff;
+    --mytel-link-rgb: 131, 199, 255;
+    --mytel-link-hover: #bfe3ff;
+    --mytel-link-visited: #b0a7ff;
+    --mytel-info: #83c7ff;
+    --mytel-info-rgb: 131, 199, 255;
+    --mytel-info-soft: rgba(131, 199, 255, 0.15);
+    --mytel-info-border: rgba(131, 199, 255, 0.38);
+    /* The brand's blue gradient light end (#168bff) gives white text only
+       3.4:1, so a button that carries text uses the same hue one step
+       deeper. The brand gradient itself stays for decoration. */
+    --mytel-action-blue-a: #0857d6;
+    --mytel-action-blue-b: #0a67ff;
+    --mytel-action-blue-hover-a: #1166f0;
+    --mytel-action-blue-hover-b: #1a6cf5;
+
+    /* Status */
+    --mytel-success: #00c2b8;
+    --mytel-success-rgb: 0, 194, 184;
+    --mytel-success-soft: rgba(0, 194, 184, 0.15);
+    --mytel-warning: #ffb020;
+    --mytel-warning-rgb: 255, 176, 32;
+    --mytel-warning-soft: rgba(255, 176, 32, 0.15);
+    --mytel-danger: #ff5c5c;
+    --mytel-danger-rgb: 255, 92, 92;
+    --mytel-danger-soft: rgba(255, 92, 92, 0.15);
+    --mytel-neutral: #8fa6bf;
+    --mytel-neutral-rgb: 143, 166, 191;
+    --mytel-neutral-soft: rgba(143, 166, 191, 0.15);
+
+    /* Feedback surfaces */
+    --mytel-info-bg: rgba(131, 199, 255, 0.10);
+    --mytel-success-bg: rgba(0, 194, 184, 0.10);
+    --mytel-warning-bg: rgba(255, 176, 32, 0.10);
+    --mytel-danger-bg: rgba(255, 92, 92, 0.10);
+
+    /* Field */
+    --mytel-field-bg: #10253c;
+    --mytel-field-bg-disabled: #0b1d31;
+    --mytel-field-border: #5c7fa3;
+    --mytel-field-border-hover: #7d9cbd;
+    --mytel-field-placeholder: #8aa2bd;
+    --mytel-field-invalid: #ff6b6b;
+    --mytel-field-valid: #00c2b8;
+
+    /* Focus: the brand ring is 2 px orange, 3 px away */
+    --mytel-focus: #ff9f22;
+    --mytel-focus-rgb: 255, 159, 34;
+    --mytel-focus-width: 2px;
+    --mytel-focus-offset: 3px;
+
+    /* Charts: blue, orange, teal, purple, pale blue (dark-safe) */
+    --mytel-chart-1: #168bff;
+    --mytel-chart-2: #ff9f22;
+    --mytel-chart-3: #00c2b8;
+    --mytel-chart-4: #a78bfa;
+    --mytel-chart-5: #83c7ff;
+    --mytel-chart-grid: #1b3350;
+    --mytel-chart-track: #16304d;
+
+    /* Elevation */
+    --mytel-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --mytel-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --mytel-shadow-3: 0 25px 80px rgba(0, 0, 0, 0.45);
+    --mytel-shadow-accent: 0 8px 20px rgba(255, 138, 0, 0.22);
+    --mytel-shadow-brand: 0 8px 20px rgba(22, 139, 255, 0.24);
+
+    /* Code and selection */
+    --mytel-code-bg: #0b1d31;
+    --mytel-selection: rgba(22, 139, 255, 0.35);
+    --mytel-scrollbar: #3b5d7c;
+}
+
+/* Light: the same hues, lightened surfaces and darkened inks so every
+   contrast threshold holds. The brand only publishes a dark site; these
+   values are derived and measured, not taken from the brand. */
+[data-bs-theme="light"] {
+    color-scheme: light;
+
+    /* Surfaces */
+    --mytel-page: #f2f6fb;
+    --mytel-page-rgb: 242, 246, 251;
+    --mytel-card: #ffffff;
+    --mytel-card-rgb: 255, 255, 255;
+    --mytel-card-raised: #f4f7fb;
+    --mytel-card-raised-rgb: 244, 247, 251;
+    --mytel-card-hover: #e8eef6;
+    --mytel-card-gradient: linear-gradient(150deg, #ffffff, #f7fafd);
+
+    /* Lines: the brand line lightened for a white card */
+    --mytel-rule: #d3deea;
+    --mytel-rule-soft: #e4ebf3;
+    --mytel-rule-strong: #66819f;
+
+    /* Text: the brand navy becomes the ink */
+    --mytel-text: #0b1d31;
+    --mytel-text-rgb: 11, 29, 49;
+    --mytel-text-2: #33475f;
+    --mytel-text-2-rgb: 51, 71, 95;
+    --mytel-text-3: #5b6f86;
+    --mytel-text-3-rgb: 91, 111, 134;
+    --mytel-text-disabled: #8fa1b5;
+    --mytel-on-accent: #020914;
+    --mytel-on-brand: #ffffff;
+    --mytel-inverse: var(--mytel-ink);
+
+    --mytel-accent: #ff8a00;                  /* fills, bars, icons       */
+    --mytel-accent-rgb: 255, 138, 0;
+    --mytel-accent-ink: #b4530a;              /* text on white: 5.0:1     */
+    --mytel-accent-soft: rgba(255, 138, 0, 0.12);
+    --mytel-accent-border: rgba(255, 138, 0, 0.55);
+    --mytel-accent-hover-a: #f57f00;
+    --mytel-accent-hover-b: #ffad3d;
+    --mytel-accent-active: #e07400;
+
+    --mytel-brand: #0a67ff;
+    --mytel-brand-rgb: 10, 103, 255;
+    --mytel-link: #0857d6;                    /* 6.3:1 on white            */
+    --mytel-link-rgb: 8, 87, 214;
+    --mytel-link-hover: #0646ab;
+    --mytel-link-visited: #6d28d9;
+    --mytel-info: #0857d6;
+    --mytel-info-rgb: 8, 87, 214;
+    --mytel-info-soft: rgba(10, 103, 255, 0.10);
+    --mytel-info-border: rgba(10, 103, 255, 0.38);
+
+    --mytel-success: #0a6a63;
+    --mytel-success-rgb: 10, 106, 99;
+    --mytel-success-soft: rgba(11, 125, 117, 0.12);
+    --mytel-warning: #9a5b00;
+    --mytel-warning-rgb: 154, 91, 0;
+    --mytel-warning-soft: rgba(154, 91, 0, 0.12);
+    --mytel-danger: #c8211a;
+    --mytel-danger-rgb: 200, 33, 26;
+    --mytel-danger-soft: rgba(200, 33, 26, 0.10);
+    --mytel-neutral: #5b6f86;
+    --mytel-neutral-rgb: 91, 111, 134;
+    --mytel-neutral-soft: rgba(91, 111, 134, 0.12);
+
+    --mytel-info-bg: rgba(10, 103, 255, 0.08);
+    --mytel-success-bg: rgba(11, 125, 117, 0.08);
+    --mytel-warning-bg: rgba(154, 91, 0, 0.08);
+    --mytel-danger-bg: rgba(200, 33, 26, 0.07);
+
+    --mytel-field-bg: #f4f7fb;
+    --mytel-field-bg-disabled: #eef2f7;
+    --mytel-field-border: #66819f;
+    --mytel-field-border-hover: #4d6885;
+    --mytel-field-placeholder: #5a6d84;
+    --mytel-field-invalid: #c8211a;
+    --mytel-field-valid: #0b7d75;
+
+    --mytel-focus: #c2560a;
+    --mytel-focus-rgb: 194, 86, 10;
+
+    --mytel-chart-1: #0a67ff;
+    --mytel-chart-2: #d96500;
+    --mytel-chart-3: #0a9a8d;
+    --mytel-chart-4: #7c3aed;
+    --mytel-chart-5: #0857d6;
+    --mytel-chart-grid: #e1e8f0;
+    --mytel-chart-track: #dfe8f2;
+
+    --mytel-shadow-1: 0 1px 2px rgba(11, 29, 49, 0.08);
+    --mytel-shadow-2: 0 8px 24px rgba(11, 29, 49, 0.08);
+    --mytel-shadow-3: 0 18px 42px rgba(11, 29, 49, 0.14);
+    --mytel-shadow-accent: 0 8px 20px rgba(255, 138, 0, 0.18);
+    --mytel-shadow-brand: 0 8px 20px rgba(10, 103, 255, 0.18);
+
+    --mytel-code-bg: #eef3f9;
+    --mytel-selection: rgba(10, 103, 255, 0.22);
+    --mytel-scrollbar: #b9c9da;
+}
+
+/* -------------------------------------------------------------------------
+   Shell — the sidebar keeps the brand navy in both themes (it carries the
+   light wordmark), the top bar follows the theme.
+   ------------------------------------------------------------------------- */
+:root {
+    --mytel-shell-a: #071321;
+    --mytel-shell-b: #020914;
+    --mytel-shell-text: #edf5ff;
+    --mytel-shell-text-2: #a9bdd4;
+    --mytel-shell-text-3: #7d95b1;
+    --mytel-shell-line: rgba(237, 245, 255, 0.10);
+    --mytel-shell-hover: rgba(131, 199, 255, 0.10);
+    --mytel-shell-active-bg: rgba(255, 159, 34, 0.14);
+    --mytel-shell-active-text: #ff9f22;
+    --mytel-shell-indicator: linear-gradient(180deg, #168bff, #ff8a00);
+    --mytel-shell-badge-bg: rgba(131, 199, 255, 0.14);
+}
+
+[data-bs-theme="dark"] {
+    --mytel-topbar: #071321;
+}
+
+[data-bs-theme="light"] {
+    --mytel-topbar: #ffffff;
+}
+
+/* Breakpoints (reference; media queries cannot read variables):
+     sm 576 · md 768 · lg 992 · xl 1200 · xxl 1400
+   The shell changes at md: below it the sidebar becomes an off-canvas drawer. */
