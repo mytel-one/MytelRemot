@@ -17,7 +17,7 @@ and `release`. Two more belong to the test package and run by hand only:
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
 
-Requirements covered (see `docs/acceptance/requirements-c.txt`): CI-001, CI-002
+Requirements covered (see `docs/acceptance/register-c.txt`): CI-001, CI-002
 (unit and integration part; browser tests run against a deployment, see
 `docs/TEST_MATRIX.md`), CI-003, CI-004 (container part; native builds are the
 `clients-*` workflows), CI-005, CI-006, CI-007, CI-008, LOC-010, SCL-001,

@@ -5,7 +5,7 @@ workflow, "Release" the `release` workflow (`docs/CONTINUOUS_INTEGRATION.md`).
 Nothing has run on GitHub yet; the counts are from local container runs on the
 tree of commit `5f31078` plus the continuous integration package.
 
-Requirement identifiers refer to `docs/acceptance/requirements-*.txt`.
+Requirement identifiers refer to `docs/acceptance/register-*.txt`.
 
 ## What runs where
 

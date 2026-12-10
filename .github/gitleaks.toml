@@ -49,3 +49,18 @@ id = "generic-api-key"
   paths = [
     '''^upstream/cortendesk/tests/Feature/MyTel/Security/PasswordPolicyTest\.php$''',
   ]
+
+  # Exception 3: a made-up password of one organization-limits test, present in
+  # the published history of 2026-12-10 (commit 2952dbb) and replaced by the
+  # factory fixture in the tree. History is not rewritten, so the scanner gets
+  # this one line of this one file as an exception; it was never a credential.
+  [[rules.allowlists]]
+  description = "Password fixture of the organization limits test (history)"
+  condition = "AND"
+  regexTarget = "line"
+  regexes = [
+    '''^\s*->set\('password', '[A-Za-z]+-[A-Za-z]+-[0-9]{4}'\)\s*$''',
+  ]
+  paths = [
+    '''^upstream/cortendesk/tests/Feature/MyTel/Tenancy/LimitsTest\.php$''',
+  ]

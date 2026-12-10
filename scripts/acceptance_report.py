@@ -2,7 +2,9 @@
 """Build the MyTel Remote acceptance matrix from the requirement register.
 
 Inputs (docs/acceptance/):
-    requirements-*.txt   one requirement per line:  ID|method|platform|Title
+    register-*.txt      one requirement per line:  ID|method|platform|Title
+                       (named "register", not "requirements": a file called
+                       requirements-*.txt is read as a pip list by GitHub)
     status.txt           one status per line:       ID|STATUS|evidence
 Outputs:
     docs/acceptance/matrix.json
@@ -43,7 +45,7 @@ def load():
     errors = []
     requirements = []
     seen = set()
-    for path in sorted(ACCEPT_DIR.glob("requirements-*.txt")):
+    for path in sorted(ACCEPT_DIR.glob("register-*.txt")):
         for number, line in rows(path):
             parts = line.split("|")
             if len(parts) != 4:
