@@ -5,13 +5,6 @@
 @section('content')
     <div class="card">
 
-        <div class="card-header rd-auth-head py-3 text-center d-flex align-items-center justify-content-center">
-            <a href="{{ url('/') }}" class="rd-auth-brand mb-0">
-                <img src="{{ asset('assets/images/cortendesk-sm.svg') }}" alt="CortenDesk" width="60" height="60" class="rd-auth-brand-logo">
-                <span class="rd-auth-brand-wordmark">Corten<span>Desk</span></span>
-            </a>
-        </div>
-
         <div class="card-body p-4">
             <div class="text-center mb-4">
                 <h4 class="rd-auth-title">{{ __('auth.choose_new_password') }}</h4>

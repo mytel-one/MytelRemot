@@ -4,11 +4,11 @@
 @endphp
 <!DOCTYPE html>
 @php($rdTheme = auth()->user()?->themePreference() ?? 'dark')
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction(app()->getLocale()) }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}CortenDesk {{ __('common.web_client') }}</title>
+    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}{{ config('brand.name') }} {{ __('common.web_client') }}</title>
     {{-- Add to Home Screen: a full-screen app on iPhone (which has no fullscreen API) and Android.
          No start_url in the manifest: the app opens the page it was added from (device id included). --}}
     <link rel="manifest" href="/rdclient/manifest.webmanifest">
@@ -16,9 +16,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="CortenDesk">
-    <link rel="apple-touch-icon" href="/rdclient/logo.png">
-    <link rel="shortcut icon" href="{{ \App\Support\Asset::url('assets/images/cortendesk-sm.svg') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ config('brand.name') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Asset::url('assets/images/brand/apple-touch-icon.png') }}">
+    <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Asset::url('assets/images/brand/icon-192.png') }}">
     <script src="{{ \App\Support\Asset::url('assets/js/theme-init.js') }}"></script>
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
     <link rel="stylesheet" href="/rdclient/app.css?v={{ $rdVer }}">

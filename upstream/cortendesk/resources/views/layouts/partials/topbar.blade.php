@@ -1,12 +1,18 @@
+@php
+    $rdUser = auth()->user();
+    $rdRole = $rdUser?->is_admin ? __('common.administrator') : ($rdUser?->role?->name ?? __('common.user'));
+    // The quick-connect bar opens the built-in client. An installation that
+    // points at an external client page has no ID parameter contract, so it
+    // gets no bar.
+    $mytelQuickConnect = (bool) config('cortendesk.native_webclient');
+@endphp
 <div class="rd-topbar">
     <div class="rd-topbar-inner container-fluid">
         <div class="d-flex align-items-center gap-lg-2 gap-1">
 
             {{-- Only shown while the sidebar is off-canvas (phones). --}}
             <div class="rd-topbar-logo">
-                <a href="{{ route('overview') }}">
-                    <img src="{{ asset('assets/images/cortendesk-sm.svg') }}" alt="CortenDesk" height="28">
-                </a>
+                @include('layouts.partials.brand', ['url' => route('overview'), 'size' => 'sm'])
             </div>
 
             <button type="button" class="rd-menu-toggle" data-rd-toggle="sidebar" aria-label="{{ __('nav.toggle_menu') }}">
@@ -14,16 +20,27 @@
             </button>
         </div>
 
-        @php
-            $rdUser = auth()->user();
-            $rdRole = $rdUser?->is_admin ? __('common.administrator') : ($rdUser?->role?->name ?? __('common.user'));
-        @endphp
+        @if ($mytelQuickConnect)
+            {{-- Quick connect: a device ID and one click. It is a plain GET to
+                 the client route, in the tab the client already uses. --}}
+            <form class="mytel-quick" method="get" action="{{ route('webclient') }}" target="cortendesk-webclient" rel="noopener" role="search">
+                <div class="mytel-quick-field">
+                    <i class="ri-links-line mytel-quick-icon" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="mytel-quick-id">{{ __('mytel_ui.nav_quick_connect') }}</label>
+                    <input type="text" class="form-control" id="mytel-quick-id" name="id" dir="ltr" inputmode="numeric"
+                           autocomplete="off" spellcheck="false" placeholder="{{ __('mytel_ui.nav_quick_connect_placeholder') }}"
+                           title="{{ __('mytel_ui.nav_quick_connect_help') }}">
+                </div>
+                <button type="submit" class="btn btn-primary" title="{{ __('mytel_ui.nav_quick_connect_help') }}">
+                    <i class="ri-links-line" aria-hidden="true"></i><span class="btn-start-label">{{ __('mytel_ui.nav_connect') }}</span>
+                </button>
+            </form>
+        @endif
 
         <ul class="rd-topbar-menu d-flex align-items-center">
 
-            {{-- Reachable at every width. It used to drop below sm, which left the
-                 light palette unreachable on a phone — the one screen size where
-                 someone is most likely to be outdoors and want it. --}}
+            {{-- Reachable at every width: the one screen size where someone is
+                 most likely to be outdoors and want the light palette. --}}
             <li>
                 <div class="nav-link rd-topbar-btn rd-theme-toggle" data-rd-toggle="theme" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ __('nav.theme_mode') }}">
                     <i class="ri-moon-line"></i>

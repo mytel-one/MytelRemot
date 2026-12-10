@@ -1,11 +1,33 @@
+@php
+    // Delegated roles (PLAN D4). consoleAllows() returns true for
+    // is_admin and, for a user with no role, for exactly the areas a
+    // non-admin could always reach — so this sidebar renders
+    // identically on an install with no roles defined.
+    $u = auth()->user();
+    $canDevices = $u?->consoleAllows('device');
+    $canAddressBooks = $u?->consoleAllows('address_book');
+    $canGroups = $u?->consoleAllows('group');
+    $canUsers = $u?->consoleAllows('user');
+    $canStrategies = $u?->consoleAllows('strategy');
+    $canAudit = $u?->consoleAllows('audit');
+    $canAuditManage = $u?->consoleAllows('audit', 'rw');
+    $canSettings = $u?->consoleAllows('setting');
+    $canRoles = $u?->is_admin;
+    // Release notes live wherever the product publishes them.
+    $mytelReleaseUrl = static function (string $version): ?string {
+        $base = (string) config('brand.releases_url');
+
+        return $base === '' ? null : rtrim($base, '/') . '/tag/v' . $version;
+    };
+@endphp
 <div class="rd-sidebar">
 
     <a href="{{ route('overview') }}" class="rd-sidebar-logo">
         <span class="rd-logo-lg">
-            <img src="{{ asset('assets/images/cortendesk-logo-light.svg') }}" alt="CortenDesk" height="24"/>
+            @include('layouts.partials.brand', ['url' => route('overview')])
         </span>
         <span class="rd-logo-sm">
-            <img src="{{ asset('assets/images/cortendesk-sm.svg') }}" alt="CortenDesk" height="52" class="mx-auto d-block"/>
+            @include('layouts.partials.brand', ['url' => route('overview'), 'size' => 'sm', 'class' => 'mytel-brand-icon-only'])
         </span>
     </a>
 
@@ -14,23 +36,6 @@
     </div>
 
     <div class="rd-sidebar-scroll">
-
-        @php
-            // Delegated roles (PLAN D4). consoleAllows() returns true for
-            // is_admin and, for a user with no role, for exactly the areas a
-            // non-admin could always reach — so this sidebar renders
-            // identically on an install with no roles defined.
-            $u = auth()->user();
-            $canDevices = $u?->consoleAllows('device');
-            $canAddressBooks = $u?->consoleAllows('address_book');
-            $canGroups = $u?->consoleAllows('group');
-            $canUsers = $u?->consoleAllows('user');
-            $canStrategies = $u?->consoleAllows('strategy');
-            $canAudit = $u?->consoleAllows('audit');
-            $canAuditManage = $u?->consoleAllows('audit', 'rw');
-            $canSettings = $u?->consoleAllows('setting');
-            $canRoles = $u?->is_admin;
-        @endphp
 
         <ul class="rd-nav">
 
@@ -77,6 +82,12 @@
                         <span> {{ __('common.web_client') }} </span>
                     </a>
                 </li>
+            @endif
+
+            {{-- Destinations that belong to another package (tenancy and the
+                 like) add their entries here, without editing this file. --}}
+            @if (view()->exists('layouts.partials.nav-mytel'))
+                @include('layouts.partials.nav-mytel')
             @endif
 
             @if ($canGroups)
@@ -164,8 +175,10 @@
                     </a>
                 </li>
 
+                {{-- Only when the operator has pointed at an installer builder of
+                     their own. The upstream default service is never linked. --}}
                 @php
-                    $rdgenUrl = \App\Models\Setting::get('rdgen_url', config('cortendesk.rdgen_url'));
+                    $rdgenUrl = \App\Models\Setting::get('rdgen_url', '');
                 @endphp
                 @if ($rdgenUrl)
                     <li class="rd-nav-item">
@@ -180,16 +193,9 @@
 
     </div>
 
-    {{-- Pinned under the scrolling menu: the sponsor link for everyone, then
-         the release status for whoever can act on it. --}}
+    {{-- Pinned under the scrolling menu: the release status for whoever can
+         act on it, then the operator's support links. --}}
     <div class="rd-sidebar-foot">
-        <a href="https://cortendesk.com/sponsor" target="_blank" rel="noopener" class="rd-nav-link rd-sidebar-sponsor"
-           title="{{ __('nav.sponsor_cortendesk_title') }}">
-            <i class="ri-heart-3-line"></i>
-            <span>{{ __('nav.sponsor_cortendesk') }}</span>
-            <i class="ri-arrow-right-up-line rd-sidebar-sponsor-ext"></i>
-        </a>
-
         @if ($canSettings)
             @php
                 $rdUpgrade = \App\Support\UpdateChecker::upgradeAvailable();
@@ -200,13 +206,13 @@
             @endphp
             <div class="rd-sidebar-version">
                 <button type="button" class="rd-sidebar-version-num" data-bs-toggle="modal" data-bs-target="#rd-about"
-                        title="{{ __('nav.about_cortendesk') }}">v{{ config('cortendesk.api_version') }}</button>
+                        title="{{ __('mytel_ui.nav_about', ['product' => config('brand.name')]) }}">v{{ config('cortendesk.api_version') }}</button>
                 {{-- With the update check off there is nothing to report. With an
                      upgrade out, the badge says it. --}}
                 @if (\App\Support\UpdateChecker::enabled() && ! $rdUpgrade)
                     <button type="button" class="rd-sidebar-status {{ $rdChecked ? 'rd-sidebar-status-ok' : 'rd-sidebar-status-unknown' }}"
                             data-bs-toggle="modal" data-bs-target="#rd-about"
-                            title="{{ __('nav.cortendesk_compares_running_version_agai') }}">
+                            title="{{ __('mytel_ui.nav_release_status') }}">
                         @if ($rdChecked)
                             <i class="ri-check-line"></i>{{ __('nav.up_to_date') }}
                         @else
@@ -215,10 +221,25 @@
                     </button>
                 @endif
                 {{-- The one place an upgrade shows, with the link to act on it. --}}
-                @if ($rdUpgrade)
-                    <a href="{{ \App\Support\UpdateChecker::releaseNotesUrl($rdUpgrade) }}" target="_blank" rel="noopener"
+                @if ($rdUpgrade && $mytelReleaseUrl($rdUpgrade))
+                    <a href="{{ $mytelReleaseUrl($rdUpgrade) }}" target="_blank" rel="noopener"
                        class="rd-shell-badge"
                        title="{{ __('nav.version_version_is_available_opens', ['version' => $rdUpgrade]) }}"><i class="ri-download-cloud-2-line"></i>{{ __('nav.update_to_v_version', ['version' => $rdUpgrade]) }}</a>
+                @endif
+            </div>
+        @endif
+
+        @if (config('brand.support_url') || config('brand.docs_url'))
+            <div class="mytel-sidebar-links">
+                @if (config('brand.support_url'))
+                    <a href="{{ config('brand.support_url') }}" target="_blank" rel="noopener">
+                        <i class="ri-customer-service-2-line"></i><span>{{ __('mytel_ui.nav_support') }}</span>
+                    </a>
+                @endif
+                @if (config('brand.docs_url'))
+                    <a href="{{ config('brand.docs_url') }}" target="_blank" rel="noopener">
+                        <i class="ri-book-open-line"></i><span>{{ __('mytel_ui.nav_documentation') }}</span>
+                    </a>
                 @endif
             </div>
         @endif

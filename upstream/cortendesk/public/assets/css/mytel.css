@@ -1318,9 +1318,329 @@ html[lang="fa"] .rd-page-title {
     padding: 0 1.5rem 2.5rem;
 }
 
+/* Sidebar foot: the operator's support and documentation links. */
+.mytel-sidebar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.625rem;
+}
+
+.mytel-sidebar-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--mytel-text-xs);
+    color: var(--mytel-shell-text-3);
+    text-decoration: none;
+    transition: color var(--mytel-duration) var(--mytel-ease);
+}
+
+.mytel-sidebar-links a:hover,
+.mytel-sidebar-links a:focus-visible {
+    color: var(--mytel-shell-active-text);
+}
+
+html[data-rd-sidebar="condensed"] .mytel-sidebar-links {
+    display: none;
+}
+
+/* Lock-up sizes: the condensed rail and the phone bar show the icon alone. */
+.mytel-brand-icon-sm {
+    width: 28px;
+    height: 28px;
+}
+
+.mytel-brand-icon-sm + .mytel-brand-word {
+    font-size: 0.9375rem;
+}
+
+.mytel-brand-icon-lg {
+    width: 52px;
+    height: 52px;
+}
+
+.mytel-brand-icon-lg + .mytel-brand-word {
+    font-size: 1.625rem;
+}
+
+/* Icon only: the name stays in the link for screen readers and tooltips. */
+.mytel-brand-icon-only .mytel-brand-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* About box: version, release status, and the open-source notice. */
+.rd-about-tagline {
+    margin: 0 0 1rem;
+    font-size: var(--mytel-text-sm);
+    line-height: 1.6;
+    color: var(--mytel-text-2);
+}
+
+.rd-about-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+}
+
+.rd-about-links a,
+.rd-about-foot a {
+    color: var(--mytel-link);
+    font-size: var(--mytel-text-xs);
+    font-weight: var(--mytel-weight-medium);
+}
+
+.rd-about-links a:hover,
+.rd-about-links a:focus-visible,
+.rd-about-foot a:hover,
+.rd-about-foot a:focus-visible {
+    color: var(--mytel-link-hover);
+    text-decoration: underline;
+}
+
+.rd-about-license,
+.rd-about-credit {
+    font-size: var(--mytel-text-xs);
+    line-height: 1.6;
+    color: var(--mytel-text-3);
+}
+
 /* -------------------------------------------------------------------------
-   4. Phones and small tablets
+   4. Signed-out pages: the brand's stage beside the form
    ------------------------------------------------------------------------- */
+body.rd-auth-bg {
+    background-color: var(--mytel-page);
+}
+
+/* Upstream lays a photograph under the card; the brand navy replaces it. */
+body.rd-auth-bg::before {
+    content: none;
+}
+
+.mytel-auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.mytel-auth-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    overflow: hidden;
+    padding: 2.5rem 3rem 2rem;
+    border-inline-end: 1px solid var(--mytel-shell-line);
+    background: linear-gradient(165deg, #0c2036 0%, var(--mytel-surface) 42%, var(--mytel-background) 100%);
+    color: var(--mytel-shell-text);
+}
+
+/* Two soft pools of the brand's light, no more. */
+.mytel-auth-hero::before,
+.mytel-auth-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.mytel-auth-hero::before {
+    inset-block-end: -18rem;
+    inset-inline-start: -10rem;
+    width: 46rem;
+    height: 46rem;
+    background: radial-gradient(circle, rgba(var(--mytel-brand-rgb), 0.16), transparent 66%);
+}
+
+.mytel-auth-hero::after {
+    inset-block-start: -14rem;
+    inset-inline-end: -12rem;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(circle, rgba(var(--mytel-accent-rgb), 0.12), transparent 66%);
+}
+
+.mytel-auth-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.mytel-auth-copy h1 {
+    max-width: 15ch;
+    margin: 0;
+    font-family: var(--mytel-font-head);
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+    font-weight: var(--mytel-weight-bold);
+    line-height: var(--mytel-leading-tight);
+    color: var(--mytel-ink);
+}
+
+html[lang="fa"] .mytel-auth-copy h1 {
+    max-width: 22ch;
+    line-height: 1.45;
+}
+
+.mytel-auth-copy p {
+    max-width: 44ch;
+    margin: 1rem 0 0;
+    font-size: var(--mytel-text-md);
+    line-height: 1.7;
+    color: var(--mytel-copy);
+}
+
+html[lang="fa"] .mytel-auth-copy p {
+    line-height: 1.9;
+}
+
+.mytel-auth-points {
+    display: grid;
+    gap: 0.875rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mytel-auth-points li {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: var(--mytel-text-sm);
+    color: var(--mytel-copy);
+}
+
+.mytel-auth-points i {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--mytel-radius-sm);
+    background: rgba(var(--mytel-brand-rgb), 0.10);
+    color: var(--mytel-blue);
+    font-size: 1.125rem;
+}
+
+.mytel-auth-foot {
+    margin: auto 0 0;
+    font-size: var(--mytel-text-xs);
+    color: var(--mytel-shell-text-3);
+}
+
+.mytel-auth-stage {
+    display: grid;
+    place-items: center;
+    padding: 4rem 1rem 2rem;
+}
+
+.mytel-auth-col {
+    width: 100%;
+    max-width: 26.5rem;
+}
+
+.mytel-auth-mobile-brand {
+    display: none;
+    justify-content: center;
+    margin-block-end: 1.5rem;
+}
+
+.mytel-auth-col .card {
+    border-radius: 1.5rem;
+}
+
+.rd-auth-title {
+    margin-bottom: 0.375rem;
+    font-family: var(--mytel-font-head);
+    font-size: var(--mytel-text-2xl);
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1.3;
+    color: var(--mytel-text);
+}
+
+html[lang="fa"] .rd-auth-title {
+    line-height: 1.5;
+}
+
+.rd-auth-sub {
+    margin-bottom: 1.5rem;
+    font-size: var(--mytel-text-sm);
+    line-height: 1.65;
+    color: var(--mytel-text-2);
+}
+
+.rd-auth-quiet {
+    font-size: var(--mytel-text-xs);
+    color: var(--mytel-text-3);
+    text-decoration: none;
+}
+
+.rd-auth-quiet:hover,
+.rd-auth-quiet:focus-visible {
+    color: var(--mytel-link);
+    text-decoration: underline;
+}
+
+.rd-auth-or {
+    margin: 1.25rem 0;
+    color: var(--mytel-text-3);
+}
+
+.rd-auth-or hr {
+    border-top-color: var(--mytel-rule);
+}
+
+.rd-auth-foot {
+    border-top-color: var(--mytel-rule-soft);
+    font-size: var(--mytel-text-xs);
+    color: var(--mytel-text-3);
+}
+
+.rd-auth-foot a,
+.rd-auth-foot .btn-link {
+    color: var(--mytel-link);
+    font-size: inherit;
+}
+
+.rd-auth-foot a:hover,
+.rd-auth-foot .btn-link:hover {
+    color: var(--mytel-link-hover);
+}
+
+.rd-auth-icon {
+    border-radius: var(--mytel-radius-md);
+}
+
+/* -------------------------------------------------------------------------
+   5. Phones and small tablets
+   ------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .mytel-auth {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mytel-auth-hero {
+        display: none;
+    }
+
+    .mytel-auth-mobile-brand {
+        display: flex;
+    }
+
+    .mytel-auth-stage {
+        align-items: start;
+        padding: 4.5rem 1rem 2rem;
+    }
+}
+
 @media (max-width: 767.98px) {
     :root .rd-main {
         padding-inline: 0.875rem;
