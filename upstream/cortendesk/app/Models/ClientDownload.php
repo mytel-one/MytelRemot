@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use App\Support\ClientPlatform;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 ])]
 class ClientDownload extends Model
 {
+    use BelongsToOrganization;
     /** The disk the uploaded bytes live on (rooted in /data in Docker). */
     public const DISK = 'downloads';
 

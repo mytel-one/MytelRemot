@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,8 @@ use Illuminate\Support\Str;
 #[Hidden(['default_password_enc'])]
 class AddressBook extends Model
 {
+    use BelongsToOrganization;
+
     protected static function booted(): void
     {
         static::creating(function (self $ab) {

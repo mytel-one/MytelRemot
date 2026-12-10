@@ -2,6 +2,11 @@
 
 namespace App\Models;
 
+use App\MyTel\Models\Customer;
+use App\MyTel\Models\Department;
+use App\MyTel\Models\Team;
+use App\MyTel\Tenancy\BelongsToOrganization;
+use App\MyTel\Tenancy\OrganizationRegistry;
 use App\Support\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +26,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use BelongsToOrganization, HasFactory, Notifiable;
 
     // Mirror the DB default so a freshly constructed (unsaved/unrefreshed)
     // model doesn't read as disabled (null) — EnsureUserIsActive depends on it.
@@ -184,6 +189,32 @@ class User extends Authenticatable
         return $this->name ?: $this->username;
     }
 
+    /** The customer this account is a contact of; null for staff accounts. */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    /** Support teams this account is a member of. */
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(Team::class, 'team_user')->withTimestamps();
+    }
+
+    /**
+     * A platform administrator (ADR-006): the installation-wide `is_admin` flag, and no
+     * organization. Only this account is held to no organization.
+     */
+    public function isPlatformAdmin(): bool
+    {
+        return (bool) $this->is_admin && $this->organization_id === null;
+    }
+
     /**
      * Was this account created by the identity provider (PLAN D3)?
      *
@@ -234,10 +265,13 @@ class User extends Authenticatable
      * PLAN D4 deliberately does NOT consult the delegated role here. Roles gate
      * console areas and verbs; row visibility stays with the device-group and
      * ownership grants, so a role can never widen the fleet a user can see.
+     *
+     * "Admin" means platform administrator: every other account is held to its
+     * organization on top of the grants (ADR-006).
      */
     public function seesAllDevices(): bool
     {
-        return (bool) $this->is_admin;
+        return $this->isPlatformAdmin();
     }
 
     /** Delegated admin role (PLAN D4); null = the legacy standard-user baseline. */
@@ -259,8 +293,17 @@ class User extends Authenticatable
      */
     public function consoleAllows(string $resource, string $level = 'r'): bool
     {
-        if ($this->is_admin) {
+        if ($this->isPlatformAdmin()) {
             return true;
+        }
+
+        // An installation with several organizations keeps its installation-wide settings
+        // to the platform: an account that belongs to an organization cannot reach them,
+        // whatever role it holds. A single-organization installation is one tenant and
+        // answers by the role matrix, as it always has (ADR-006).
+        if ($this->organization_id !== null && $resource === 'setting'
+            && OrganizationRegistry::current()->singleId() === null) {
+            return false;
         }
 
         return $this->role

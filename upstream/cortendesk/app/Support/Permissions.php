@@ -28,6 +28,7 @@ final class Permissions
     /** Console areas a role can grant. Superset of ApiToken::RESOURCES. */
     public const CONSOLE_RESOURCES = [
         'device', 'user', 'group', 'address_book', 'audit', 'strategy', 'setting', 'token',
+        'organization', 'customer', 'support_case', 'team', 'webhook',
     ];
 
     /** @return array<string,string> level => translated label */
@@ -68,6 +69,11 @@ final class Permissions
         'strategy' => 'Strategies',
         'setting' => 'Settings',
         'token' => 'API tokens',
+        'organization' => 'Organization',
+        'customer' => 'Customers',
+        'support_case' => 'Support cases',
+        'team' => 'Teams',
+        'webhook' => 'Webhooks',
     ];
 
     /** One-line explanation of what each area actually unlocks, for the editor. */
@@ -80,6 +86,11 @@ final class Permissions
         'strategy' => 'Client strategies pushed to devices over the heartbeat.',
         'setting' => 'Server settings, SSO, SMTP, retention and the sidebar version banner.',
         'token' => 'Tokens for the automation REST API. A new token can never be granted more than its creator already has.',
+        'organization' => 'The organization and its departments.',
+        'customer' => 'Customers of the organization with their devices, technicians, support cases and notes.',
+        'support_case' => 'Support cases of the organization.',
+        'team' => 'Support teams: technicians, team membership and customer assignments.',
+        'webhook' => 'Outbound webhooks of the organization.',
     ];
 
     /**
@@ -97,6 +108,11 @@ final class Permissions
         'strategy' => 'none',
         'setting' => 'none',
         'token' => 'none',
+        'organization' => 'none',
+        'customer' => 'none',
+        'support_case' => 'none',
+        'team' => 'none',
+        'webhook' => 'none',
     ];
 
     public static function rank(string $level): int
