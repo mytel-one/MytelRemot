@@ -23,8 +23,19 @@ use Illuminate\Validation\ValidationException;
  * end up outside its own organization, and in a single-organization installation the
  * upstream screens — which know nothing of organizations — keep working unchanged.
  *
+ * An account is the one row that always has one (DEF-009). The Users screen, an accepted
+ * invitation and single sign-on name no organization, so an account that is not a platform
+ * administrator goes to the default organization when nobody else can be named. Whatever
+ * path creates it, the account limit of the organization it lands in applies.
+ *
  * Updating. An organization-bound account may only change rows of its own organization,
- * whatever id a request carries.
+ * whatever id a request carries, and never moves a row out of it or into another one.
+ *
+ * Devices. A device that is approved while filed in no organization takes one (DEF-011):
+ * the approver's, else the only organization of a single-organization installation. An
+ * approval that comes from a client sign-in is held to the organization of the account
+ * that signed in, and a client bearer of one organization never moves a device of another
+ * (DEF-010).
  */
 final class OrganizationAssignment
 {
@@ -54,14 +65,18 @@ final class OrganizationAssignment
 
         if ($model->organization_id === null) {
             $model->organization_id = $unrestricted
-                ? (self::inheritedOrganizationId($model) ?? OrganizationRegistry::current()->singleId())
-                : $actorOrganization;
+                ? (self::inheritedOrganizationId($model) ?? OrganizationRegistry::current()->singleId() ?? self::lastResortOrganizationId($model))
+                : ($actorOrganization ?? self::lastResortOrganizationId($model));
         }
 
         if ($unrestricted && $model instanceof Device && $model->organization_id === null) {
             // A device may register before the client that signed in from it ever sends a
-            // bearer: the most recent valid client token issued from it names the organization.
-            $model->organization_id = ClientTokenUser::organizationForDevice((string) $model->rustdesk_id);
+            // bearer: the most recent valid client token issued to that machine names the
+            // organization. One issued to another machine for the same id does not.
+            $model->organization_id = ClientTokenUser::organizationForDevice(
+                (string) $model->rustdesk_id,
+                (string) ($model->uuid ?? ''),
+            );
         }
 
         $target = $model->organization_id === null ? null : (int) $model->organization_id;
@@ -91,27 +106,104 @@ final class OrganizationAssignment
     {
         // Promoting an account to full administrator makes it installation-wide: it stops
         // belonging to an organization, the same as on creation.
-        if ($model instanceof User && $model->is_admin && $model->isDirty('is_admin')) {
+        $becomesAdministrator = $model instanceof User && $model->is_admin && $model->isDirty('is_admin');
+
+        if ($becomesAdministrator) {
             $model->forceFill(['organization_id' => null, 'customer_id' => null, 'department_id' => null]);
         }
 
         $tenant = Tenant::current();
 
-        if (! $tenant->isUnrestricted()) {
+        if (! $tenant->isUnrestricted() && ! $becomesAdministrator) {
             $target = $model->organization_id === null ? null : (int) $model->organization_id;
 
             if ($target !== null && $target !== $tenant->organizationId()) {
                 throw new AuthorizationException('This row belongs to another organization.');
             }
+
+            // Filing a row is the platform's decision. An organization-bound account may
+            // not move one out of its organization either, whatever id a request carries.
+            if ($model->isDirty('organization_id')) {
+                throw new AuthorizationException('The organization of this row is not yours to change.');
+            }
         }
 
-        if ($model instanceof Device && $model->isDirty('user_id')) {
-            self::assertDeviceOwner($model);
+        if ($model instanceof Device) {
+            if ($model->isDirty('user_id')) {
+                self::assertDeviceOwner($model);
+            }
+
+            self::placeApprovedDevice($model);
+        }
+
+        // A row that is filed into an organization now meets that organization's terms:
+        // it must be active, and a device must find a place there.
+        if ($model->isDirty('organization_id') && $model->organization_id !== null) {
+            $target = (int) $model->organization_id;
+
+            OrganizationGate::assertActive($target);
+
+            if ($model instanceof Device) {
+                OrganizationLimits::assertDevices($target);
+            }
         }
 
         if ($model instanceof User) {
             self::assertRoleUsable($model);
         }
+    }
+
+    /**
+     * An approved device belongs to an organization. One approved while filed in no
+     * organization takes the approver's, else the only organization of a single-organization
+     * installation; with several organizations and a platform administrator approving, it
+     * stays where the approver put it — the upstream Devices screen makes the choice, and
+     * nothing is filed into a tenant by accident.
+     *
+     * A console session or an API token always names its account. An approval with nobody
+     * signed in comes from a client sign-in (DeviceEnrollment::approveIfSignedIn): the
+     * account is the one that holds the most recent client token issued from this device,
+     * and the device must be in that account's organization — a client that names the id of
+     * another organization's pending device approves nothing, and becomes the owner of
+     * nothing.
+     */
+    protected static function placeApprovedDevice(Device $device): void
+    {
+        if (! self::isBeingApproved($device)) {
+            return;
+        }
+
+        $tenant = Tenant::current();
+
+        if ($device->organization_id === null) {
+            $device->organization_id = $tenant->isUnrestricted()
+                ? OrganizationRegistry::current()->singleId()
+                : $tenant->organizationId();
+        }
+
+        if ($tenant->user() !== null) {
+            return;
+        }
+
+        $account = ClientTokenUser::signedInAccount((string) $device->rustdesk_id);
+
+        if ($account === null || $account->organization_id === null) {
+            return;
+        }
+
+        if ($device->organization_id === null) {
+            $device->organization_id = (int) $account->organization_id;
+        } elseif ((int) $device->organization_id !== (int) $account->organization_id) {
+            throw new AuthorizationException('This device belongs to another organization.');
+        }
+    }
+
+    /** True when this save takes a pending device out of quarantine. */
+    protected static function isBeingApproved(Device $device): bool
+    {
+        return $device->isDirty('status')
+            && $device->status === Device::STATUS_ACTIVE
+            && $device->getOriginal('status') === Device::STATUS_PENDING;
     }
 
     /**
@@ -150,6 +242,16 @@ final class OrganizationAssignment
         }
 
         return null;
+    }
+
+    /**
+     * Where a row goes when no organization could be derived for it. An account that is
+     * not a platform administrator always has one: the default organization (DEF-009).
+     * Every other row stays the platform's until a platform administrator assigns it.
+     */
+    protected static function lastResortOrganizationId(Model $model): ?int
+    {
+        return $model instanceof User ? OrganizationRegistry::current()->defaultId() : null;
     }
 
     /**

@@ -71,7 +71,11 @@ class InvitationController extends Controller
                 abort(410, __('messages.invite_used'));
             }
 
-            $user = User::create([
+            // The account joins the organization of the account that invited it (ADR-006).
+            // From the invitation row, like every privilege here — never from the request;
+            // the tenant hook refuses the account when that organization is full or disabled,
+            // and the rollback below leaves the invitation unclaimed.
+            $user = User::forceCreate([
                 'username' => $invitation->username,
                 'name' => ($validated['name'] ?? '') !== '' ? $validated['name'] : $invitation->name,
                 'email' => $invitation->email,
@@ -79,6 +83,7 @@ class InvitationController extends Controller
                 // From the invitation row — never from the request.
                 'is_admin' => $invitation->is_admin,
                 'is_active' => true,
+                'organization_id' => $invitation->organization_id ?? $invitation->inviter?->organization_id,
             ]);
 
             // Re-intersect with what still exists: a group deleted since the

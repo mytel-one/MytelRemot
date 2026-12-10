@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Console single sign-on endpoints (PLAN D3).
@@ -62,7 +63,23 @@ class OidcController extends Controller
         }
 
         $claims = $result['claims'];
-        $outcome = $this->resolver->resolve($claims);
+
+        try {
+            $outcome = $this->resolver->resolve($claims);
+        } catch (ValidationException $e) {
+            // The account the provider vouches for could not be filed into an organization
+            // (ADR-006): it is disabled or has reached its account limit. Nothing was
+            // created, and the sign-in says why instead of failing on the callback address.
+            Log::warning('OIDC: account could not be placed in an organization', [
+                'error' => implode(' ', $e->validator->errors()->all()),
+            ]);
+
+            $this->logFailure($request, (string) ($claims['preferred_username'] ?? $claims['email'] ?? 'sso'));
+
+            return redirect()->route('login')->withErrors([
+                'username' => $e->validator->errors()->first(),
+            ]);
+        }
 
         if ($outcome['status'] !== 'ok' || ! $outcome['user']) {
             $this->logFailure($request, (string) ($claims['preferred_username'] ?? $claims['email'] ?? 'sso'));

@@ -49,5 +49,10 @@ class DatabaseSeeder extends Seeder
                 'last_online_ip' => fake()->ipv4(),
             ]);
         }
+
+        // Last, and after the sample rows: this seeder runs with the model events off, so
+        // the sample rows take no organization on the way in. The baseline seeder files
+        // them where the installation has the one organization.
+        $this->call(OrganizationSeeder::class);
     }
 }
