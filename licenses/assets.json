@@ -218,7 +218,7 @@
       "license_source": "branding/LICENSES.md, section 1",
       "homepage": "https://mytel.one",
       "source": "https://github.com/mytel-one/MytelRemot/blob/main/branding/LICENSES.md",
-      "files_glob": ["branding/svg/*.svg", "branding/png/*", "branding/product-icon.svg", "branding/tray-icon-mono.svg"],
+      "files_glob": ["branding/svg/*.svg", "branding/png/*", "branding/product-icon*.svg", "branding/tray-icon-mono.svg"],
       "note": "Masters in SVG and rasters of them. The product name in the lock-ups is stored as outlines made with the Estedad font; under the SIL OFL an image made with a font is not subject to the font licence. Not under the AGPL."
     },
     {
