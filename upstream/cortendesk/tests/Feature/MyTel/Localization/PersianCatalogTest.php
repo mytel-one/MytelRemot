@@ -1,7 +1,9 @@
 <?php
 
 use App\Console\Commands\LangCheck;
+use App\Support\Permissions;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
 
 /*
  * lang/fa mirrors lang/en: the same files, the same keys in the same order,
@@ -107,4 +109,20 @@ it('writes numbers in Persian digits except for technical values', function () {
         'settings.servers_ed25519_public_key_clients', 'settings.starttls_usually_port_587', 'settings.webclient_webrtc_help',
         'validation.ipv4', 'validation.ipv6', 'webclient.no_decoder_error', 'webclient.terminal_not_supported',
     ]);
+});
+
+it('names every area a role can grant in both complete languages', function () {
+    // The role editor looks each area up as labels.resource_<code> and falls back to English.
+    $missing = [];
+    foreach (LangCheck::REQUIRED as $locale) {
+        foreach (Permissions::CONSOLE_RESOURCES as $code) {
+            foreach (['resource_'.$code, 'resource_hint_'.$code] as $key) {
+                if (! Lang::has('labels.'.$key, $locale, false)) {
+                    $missing[] = "$locale: labels.$key";
+                }
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
 });
