@@ -124,7 +124,32 @@ runs:
         # A cross build needs the libraries of the target: without a triplet vcpkg builds for
         # the host. The Rust build looks them up by the architecture it compiles for.
         triplet=()
-        if [ "$ARCH" = aarch64 ] && [ "$(uname -m)" != arm64 ]; then triplet=(--triplet arm64-osx); fi
+        if [ "$ARCH" = aarch64 ] && [ "$(uname -m)" != arm64 ]; then
+          triplet=(--triplet arm64-osx)
+          # The manifest of the upstream tree has ffmpeg for the host triplet only, which is
+          # the target triplet in a native build. On an Intel runner the host triplet is
+          # x64-osx, so the arm64 build of hwcodec found no ffmpeg header (run 48616422092,
+          # job 149406901929: "fatal error: 'libavutil/attributes.h' file not found"). ffmpeg
+          # goes into the manifest for the target too, as the entry for the host has it. The
+          # here-document is written without indentation on purpose: its last line must be
+          # PY alone.
+          python3 - <<'PY'
+import json
+
+path = "vcpkg.json"
+with open(path, encoding="utf-8") as handle:
+    manifest = json.load(handle)
+host = [d for d in manifest["dependencies"] if d["name"] == "ffmpeg" and d.get("host")]
+assert len(host) == 1, "expected one ffmpeg entry for the host in vcpkg.json"
+target = dict(host[0])
+target["host"] = False
+target["platform"] = "osx & arm64"
+manifest["dependencies"].append(target)
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(manifest, handle, indent=2)
+    handle.write("\n")
+PY
+        fi
         if ! "$VCPKG_ROOT/vcpkg" install ${triplet[@]+"${triplet[@]}"} --x-install-root="$VCPKG_ROOT/installed"; then
           find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
           exit 1
