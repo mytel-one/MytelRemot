@@ -62,11 +62,17 @@ t_nonempty() {
 env_value() { sed -n "s/^$1=//p" "$INSTALL_DIR/.env" | head -n 1 | sed -e "s/^'//" -e "s/'\$//"; }
 compose_ps() { docker ps -a --filter 'label=com.docker.compose.project=mytel-remote' --format '{{.Names}} {{.Status}}' | sort; }
 app_state() { docker container inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' mytel-remote-app 2>/dev/null || echo missing; }
-http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1"; }
+# Prints the status code of a request (more curl options may come before the address).
+http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
 console() { printf 'http://%s:8080%s' "$E2E_CONSOLE_HOST" "$1"; }
 # The uninstall removes the image of the installation; the test keeps a second
 # name for it and puts the first back before every installation.
 ensure_image() { docker image inspect "$E2E_IMAGE" >/dev/null 2>&1 || docker tag "$KEEP" "$E2E_IMAGE"; }
+# A WebSocket upgrade request to the console's bridge: 101 when it is taken.
+# The handshake needs a key: sixteen random bytes, base64. It is made when due;
+# no key stands written in this file.
+ws_key() { head -c 16 /dev/urandom | base64 | tr -d '\n'; }
+ws_code() { http_code --http1.1 --max-time 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(ws_key)" "$@"; }
 
 # 0 when the console lets the account in, 1 when it does not, 2 when it could
 # not be asked. A wrong password is counted by the console's own throttle,
@@ -86,9 +92,9 @@ login_ok() {
 # t_signs_in "what" PASSWORD
 t_signs_in() { t_eq "$1" "$(login_ok admin "$2"; echo $?)" 0; }
 
-# The host ports the console container publishes ("8080", "21116/udp").
+# The host ports a container publishes ("8080", "21116/udp"); default: the console.
 published_ports() {
-    docker port mytel-remote-app 2>/dev/null | awk -F' -> ' '{ n = split($2, a, ":"); print a[n], $1 }' \
+    docker port "${1:-mytel-remote-app}" 2>/dev/null | awk -F' -> ' '{ n = split($2, a, ":"); print a[n], $1 }' \
         | awk '{ print ($2 ~ /udp/ ? $1 "/udp" : $1) }' | sort -u | tr '\n' ' '
 }
 
@@ -170,6 +176,17 @@ t_eq "ready" "$(http_code "$(console /health/ready)")" 200
 t_eq "live" "$(http_code "$(console /health/live)")" 200
 t_eq "hidden files are not served" "$(http_code "$(console /.env)")" 404
 t_eq "no version of the web server in the headers" "$(curl -s -I --max-time 20 "$(console /login)" | grep -i -E '^server:' | tr -d '\r')" "Server: nginx"
+t_eq "the WebSocket bridge to the ID server takes an upgrade request (101)" "$(ws_code "$(console /ws/id)")" 101
+t_group "1b. the Compose files the image installed parse, in every combination"
+# A file that is not valid where it is used stopped the TLS deployment once,
+# so every combination is handed to Compose, with what it requires.
+: > "$T_WORK/.env"
+for files in "compose.yml" "compose.yml compose.mariadb.yml" "compose.yml compose.tls.yml" "compose.yml compose.external-server.yml" "compose.yml compose.mariadb.yml compose.tls.yml"; do
+    args=()
+    for f in $files; do args+=(-f "$INSTALL_DIR/$f"); done
+    t_rc "$files" 0 try env MYTEL_REMOTE_ADMIN_USERNAME=check MYTEL_REMOTE_ADMIN_PASSWORD=Check-Password-1 DB_DATABASE=check DB_USERNAME=check DB_PASSWORD=check MYTEL_REMOTE_DB_ROOT_PASSWORD=check MYTEL_REMOTE_DOMAIN=remote.example.com \
+        docker compose --project-name mytel-remote-check --project-directory "$T_WORK" "${args[@]}" config --quiet
+done
 t_signs_in "the administrator can sign in with the generated password" "$password"
 # The numeric user of every process, read from /proc (busybox ps has no uid column).
 u="$(docker exec -u 82:82 mytel-remote-app sh -c 'for p in /proc/[0-9]*; do stat -c %u "$p"; done | sort -u' | tr '\n' ' ')"
@@ -402,6 +419,46 @@ t_eq "and reached from another machine" "$(http_code "$(console /login)")" 200
 t_others "proxy mode"
 out="$(printf 'mytel-remote\n' | "$MR" uninstall --purge 2>&1)"
 t_eq "purged" "$?" 0
+
+t_group "12b. built-in TLS: the installer, then Caddy with a certificate of its own authority"
+ensure_image
+out="$(installer --yes --image "$E2E_IMAGE" --tls builtin --domain remote.example.com </dev/null 2>&1)"
+t_eq "exit code" "$?" 0
+t_eq "healthy" "$(app_state)" "running healthy"
+t_eq "two containers: the console and Caddy" "$(compose_ps | wc -l | tr -d ' ')" 2
+t_eq "compose.files names the TLS file" "$(tr '\n' ' ' < "$INSTALL_DIR/compose.files")" "compose.yml compose.tls.yml "
+t_eq "the console port is on the engine host's loopback interface only" "$(docker port mytel-remote-app 8080/tcp | sort | tr '\n' ' ')" "127.0.0.1:8080 "
+t_eq "Caddy publishes 80 and 443" "$(published_ports mytel-remote-caddy)" "443 80 "
+# A public certificate cannot be obtained for the name of a test: the Caddyfile
+# the image installed gets one line, as the smoke test does, and Caddy is made again.
+awk '{ print } /^\{\$MYTEL_REMOTE_DOMAIN\} \{$/ { print "\ttls internal" }' "$INSTALL_DIR/Caddyfile" > "$T_WORK/Caddyfile"
+cat "$T_WORK/Caddyfile" > "$INSTALL_DIR/Caddyfile"
+docker compose --project-name mytel-remote --project-directory "$INSTALL_DIR" \
+    -f "$INSTALL_DIR/compose.yml" -f "$INSTALL_DIR/compose.tls.yml" up -d --force-recreate caddy >/dev/null 2>&1
+tls=(--cacert "$T_WORK/root.crt" --resolve "remote.example.com:443:$E2E_CONSOLE_HOST")
+for i in $(seq 1 30); do
+    docker cp mytel-remote-caddy:/data/caddy/pki/authorities/local/root.crt "$T_WORK/root.crt" >/dev/null 2>&1 \
+        && [ "$(http_code "${tls[@]}" https://remote.example.com/login)" = 200 ] && break
+    sleep 2
+done
+t_eq "HTTPS: the login page, the certificate verified against the authority Caddy made" "$(http_code "${tls[@]}" https://remote.example.com/login)" 200
+t_eq "HTTPS: readiness" "$(http_code "${tls[@]}" https://remote.example.com/health/ready)" 200
+t_eq "HTTP redirects to HTTPS (308)" "$(http_code --resolve "remote.example.com:80:$E2E_CONSOLE_HOST" http://remote.example.com/login)" 308
+t_lacks "no HSTS until it is switched on" "$(curl -sI "${tls[@]}" https://remote.example.com/login | grep -i -E '^strict-transport')" "max-age"
+t_eq "the WebSocket bridge takes an upgrade request through Caddy (101)" "$(ws_code "${tls[@]}" https://remote.example.com/ws/id)" 101
+t_rc "backup" 0 try "$MR" backup
+file="$(printf '%s\n' "$T_OUT" | sed -n 's/^Backup written: //p' | tail -n 1)"
+t_has "the certificates are in the backup" "$(tar -tzf "$file" | sort | tr '\n' ' ')" "backup/tls/"
+# The name of the test resolves here only; doctor looks it up.
+printf '%s remote.example.com\n' "$E2E_CONSOLE_HOST" >> /etc/hosts
+t_rc "doctor" 0 try "$MR" doctor
+printf '%s\n' "$T_OUT" | sed -E 's/^/      /'
+# (Not sed -i: /etc/hosts cannot be renamed in a container.)
+grep -v -E 'remote\.example\.com$' /etc/hosts > "$T_WORK/hosts" && cat "$T_WORK/hosts" > /etc/hosts
+t_others "built-in TLS"
+out="$(printf 'mytel-remote\n' | "$MR" uninstall --purge 2>&1)"
+t_eq "purged" "$?" 0
+t_eq "no container is left" "$(compose_ps | wc -l | tr -d ' ')" 0
 
 t_group "13. a port that is taken"
 docker rm -f other-project-web >/dev/null 2>&1

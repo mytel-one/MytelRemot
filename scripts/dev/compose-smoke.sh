@@ -76,15 +76,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Random printable value of N characters (letters and digits).
-random() { od -An -v -N "$(( $1 * 3 ))" -tx1 /dev/urandom | tr -d ' \n' | tr -d '0123456789' | cut -c1-"$1"; }
-# A password for the product's policy.
+# A password for the product's policy: 20 characters, upper-case and lower-case
+# letters and a number (characters that read alike are left out).
+ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
 new_password() {
-    local pw
+    local pw='' i byte
     while :; do
-        pw="$(random 20)"
+        pw=''
+        for i in $(seq 1 20); do
+            byte="$(od -An -N1 -tu1 /dev/urandom | tr -d ' ')"
+            pw="$pw${ALPHABET:$((byte % ${#ALPHABET})):1}"
+        done
         if printf '%s' "$pw" | grep -q '[A-Z]' && printf '%s' "$pw" | grep -q '[a-z]' && printf '%s' "$pw" | grep -q '[0-9]'; then
-            [ "${#pw}" = 20 ] && { printf '%s' "$pw"; return; }
+            printf '%s' "$pw"
+            return 0
         fi
     done
 }
@@ -122,6 +127,10 @@ hsh() { docker run --rm --network host --entrypoint sh "$IMAGE" -c "$1"; }
 # when due; no key stands written in this file.
 ws_key() { head -c 16 /dev/urandom | base64 | tr -d '\n'; }
 inside() { docker exec mytel-remote-app sh -c "$1"; }
+# The status of a WebSocket upgrade request: 101 when the bridge takes it. It
+# is read from the status line, because the upgraded connection does not end
+# the way an ordinary transfer does.
+ws_code() { hc -i --http1.1 --max-time 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(ws_key)" "$@" 2>/dev/null | awk 'NR == 1 { print $2 }'; }
 app_state() { docker container inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' mytel-remote-app 2>/dev/null || echo missing; }
 state_of() { docker container inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$1" 2>/dev/null || echo missing; }
 ready_body() { inside "curl -s --noproxy '*' --max-time 10 http://127.0.0.1:8080/health/ready"; }
@@ -180,10 +189,13 @@ common_checks() {
     check "liveness over the published port" "$(hcode "http://127.0.0.1:$port/health/live")" 200
     check "a hidden file is not served" "$(hcode "http://127.0.0.1:$port/.env")" 404
     lacks "no version of the web server is given" "$(hc -sI "http://127.0.0.1:$port/login" | grep -i -E '^server:')" "/"
-    # The numeric user of every process, read from /proc (busybox ps has no uid column).
-    out="$(inside 'for p in /proc/[0-9]*; do stat -c %u "$p"; done | sort -u | tr "\n" " "')"
+    # The numeric user of every process, read from /proc by the service user
+    # itself (busybox ps has no uid column; root would count its own shell).
+    out="$(docker exec -u 82:82 mytel-remote-app sh -c 'for p in /proc/[0-9]*; do stat -c %u "$p"; done | sort -u | tr "\n" " "')"
     check "every process in the console container runs as the service user" "$out" "82 "
-    check "the secrets in the data directory are for that user only" "$(inside 'stat -c %a /data/.app_key /data/.server_secret /data/rustdesk/id_ed25519' | tr '\n' ' ')" "600 600 600 "
+    # Without the embedded servers there is no key pair, and no secret shared with them.
+    if [ "$kind" = external ]; then expected="600 "; else expected="600 600 600 "; fi
+    check "the secrets in the data directory are for that user only" "$(inside 'for f in /data/.app_key /data/.server_secret /data/rustdesk/id_ed25519; do [ -e "$f" ] && stat -c %a "$f"; done | tr "\n" " "')" "$expected"
     check "the log of the console container is rotated" "$(docker container inspect --format '{{json .HostConfig.LogConfig.Config}}' mytel-remote-app)" '{"max-file":"5","max-size":"10m"}'
     check "the console container gets no new privileges" "$(docker container inspect --format '{{.HostConfig.SecurityOpt}}' mytel-remote-app)" "[no-new-privileges:true]"
     check "and starts again after a reboot or a crash" "$(docker container inspect --format '{{.HostConfig.RestartPolicy.Name}}' mytel-remote-app)" "unless-stopped"
@@ -222,15 +234,11 @@ variant_sqlite() {
     UP_T0=$(date +%s)
     dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
     common_checks sqlite 8080
-    check "the published ports" "$(published mytel-remote-app)" "21115 21116 21117 21118 21119 21116/udp 8080 "
+    check "the published ports" "$(published mytel-remote-app)" "21115 21116 21116/udp 21117 21118 21119 8080 "
     check "the ports of the protocol are open on the host" "$(hsh 'for p in 21115 21116 21117 21118 21119; do nc -z -w 3 127.0.0.1 $p && printf "%s open; " $p || printf "%s CLOSED; " $p; done')" "21115 open; 21116 open; 21117 open; 21118 open; 21119 open; "
     check "21116 is bound on UDP on the host" "$(hsh 'netstat -lun 2>/dev/null | grep -c -E ":21116 "' | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
-    local code
-    code="$(hcode "http://127.0.0.1:8080/ws/id")"
-    case "$code" in
-        502 | 503 | 504 | 404) fail "the WebSocket bridge to the ID server is in place" "HTTP $code" ;;
-        *) pass "the WebSocket bridge to the ID server answers (HTTP $code without an upgrade request)" ;;
-    esac
+    # A WebSocket handshake on /ws/id: the console's web server bridges it to the ID server.
+    check "the WebSocket bridge to the ID server takes an upgrade request (101)" "$(ws_code "http://127.0.0.1:8080/ws/id")" 101
     say "   containers: $(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}}' | tr '\n' ' ')"
 }
 
@@ -297,6 +305,7 @@ variant_tls() {
     check "the Caddyfile of the product is used, with exactly one line added" "$(diff "$ROOT/docker/Caddyfile" "$WORK/Caddyfile" | grep -c '^>')" 1
     out="$(docker run --rm -v "$WORK/Caddyfile:/etc/caddy/Caddyfile:ro" -e MYTEL_REMOTE_DOMAIN=remote.example.com caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1)"
     has "Caddy accepts the Caddyfile" "$out" "Valid configuration"
+    check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
     dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
     if wait_healthy mytel-remote-app 45; then pass "the console is running and healthy"; else fail "the console is running and healthy" "$(app_state)"; fi
@@ -320,14 +329,9 @@ variant_tls() {
     check "HTTP redirects to HTTPS (308)" "$(hcode --resolve remote.example.com:80:127.0.0.1 http://remote.example.com/login)" 308
     check "and says where" "$(hc -sI --resolve remote.example.com:80:127.0.0.1 http://remote.example.com/login | grep -i -E '^location:' | tr -d '\r' | awk '{ print $2 }')" "https://remote.example.com/login"
     lacks "no HSTS until it is switched on" "$(hc -sI "${https[@]}" https://remote.example.com/login | grep -i -E '^strict-transport')" "max-age"
-    check "the plain-HTTP port of the console is on the host's loopback interface only" "$(docker port mytel-remote-app 8080/tcp | awk -F': ' '{ print $2 }' | sort -u | tr '\n' ' ')" "127.0.0.1:8080 "
-    check "the ports of the protocol are published all the same" "$(published mytel-remote-app)" "21115 21116 21117 21118 21119 21116/udp 8080 "
-    local code
-    code="$(hcode --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(ws_key)" "${https[@]}" https://remote.example.com/ws/id)"
-    case "$code" in
-        101 | 400 | 401 | 403 | 426) pass "the WebSocket path goes through Caddy (HTTP $code)" ;;
-        *) fail "the WebSocket path goes through Caddy" "HTTP $code" ;;
-    esac
+    check "the plain-HTTP port of the console is on the host's loopback interface only" "$(docker port mytel-remote-app 8080/tcp | sort -u | tr '\n' ' ')" "127.0.0.1:8080 "
+    check "the ports of the protocol are published all the same" "$(published mytel-remote-app)" "21115 21116 21116/udp 21117 21118 21119 8080 "
+    check "the WebSocket bridge to the ID server takes an upgrade request through Caddy (101)" "$(ws_code "${https[@]}" https://remote.example.com/ws/id)" 101
     # HSTS, switched on: only Caddy is made again.
     sed -i 's/^MYTEL_REMOTE_HSTS=off$/MYTEL_REMOTE_HSTS=on/' "$WORK/.env"
     dc up -d caddy >/dev/null 2>&1
@@ -338,13 +342,15 @@ variant_tls() {
     for c in $(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}}' | sort); do
         say "      $c: $(docker container stats --no-stream --format '{{.MemUsage}}' "$c" 2>/dev/null)"
     done
-    local fp t0 t1
+    local fp t0 t1 cert
+    cert_fingerprint() { docker exec mytel-remote-caddy sha256sum /data/caddy/certificates/local/remote.example.com/cert.crt 2>/dev/null | cut -c1-16; }
+    cert="$(cert_fingerprint)"
     fp="$(secrets_fingerprint)"
     dc up -d --force-recreate app >/dev/null 2>&1
     if wait_healthy mytel-remote-app 45; then pass "the console is healthy again after its container was made again"; else fail "the console is healthy again after its container was made again" "$(app_state)"; fi
     check "the application key and the server key pair survived it" "$(secrets_fingerprint)" "$fp"
     check "HTTPS still works after it" "$(hcode "${https[@]}" https://remote.example.com/login)" 200
-    check "and the certificate is kept" "$(docker exec mytel-remote-caddy ls /data/caddy/certificates/local/remote.example.com 2>/dev/null | wc -l | tr -d ' ')" 2
+    check "and the certificate is kept" "$(cert_fingerprint)" "$cert"
     t0=$(date +%s)
     dc stop >/dev/null 2>&1
     t1=$(date +%s)
