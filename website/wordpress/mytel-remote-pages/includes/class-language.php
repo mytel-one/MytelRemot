@@ -10,9 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * core language pack is not installed, which would turn the Persian pages
  * English on a site that is not Persian, and it rebuilds every loaded domain.
  * Only this plugin's own text domain is exchanged here, with the core
- * load_textdomain() under the page language's own locale; the core registry
- * resolves the file, so a catalog edited in WordPress
- * (wp-content/languages/plugins/) still wins over the bundled one.
+ * load_textdomain() under the page language's own locale. A catalog edited
+ * in WordPress (wp-content/languages/plugins/) wins over the bundled one.
  */
 final class Language {
 	public static function locale( string $language ): string {
@@ -27,7 +26,7 @@ final class Language {
 	 * @param callable():string $render Prints nothing; returns the HTML.
 	 */
 	public static function render( string $language, callable $render ): string {
-		global $l10n, $wp_textdomain_registry;
+		global $l10n;
 
 		$domain     = Plugin::TEXT_DOMAIN;
 		$locale     = self::locale( $language );
@@ -38,11 +37,15 @@ final class Language {
 			return $render();
 		}
 
-		load_plugin_textdomain( $domain, false, dirname( plugin_basename( MYTEL_REMOTE_PAGES_FILE ) ) . '/languages' );
+		// The two files are named here; the registry of WordPress is not asked
+		// for them. On WordPress 6.5 and 6.6 load_plugin_textdomain() returns
+		// before it registers the folder of the plugin as soon as a catalog for
+		// the language of the site is found, and the registry then knows
+		// nothing about the other language.
 		$previous = $l10n[ $domain ] ?? null;
-		$path     = $wp_textdomain_registry->get( $domain, $locale );
-		$loaded   = is_string( $path ) && '' !== $path
-			&& load_textdomain( $domain, $path . $domain . '-' . $locale . '.mo', $locale );
+		$mofile   = $domain . '-' . $locale . '.mo';
+		$loaded   = load_textdomain( $domain, WP_LANG_DIR . '/plugins/' . $mofile, $locale )
+			|| load_textdomain( $domain, MYTEL_REMOTE_PAGES_DIR . 'languages/' . $mofile, $locale );
 		if ( ! $loaded ) {
 			// Without a catalog, the source strings (English) are the better fallback
 			// than the site's language.
