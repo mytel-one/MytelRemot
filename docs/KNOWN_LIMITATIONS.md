@@ -93,8 +93,9 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
 - The third-party notices cover every component (`THIRD_PARTY_NOTICES.md`,
   `licenses/INVENTORY.md`, `docs/LICENSING.md`), and the `Licence inventory` job of the
   `security` workflow checks them (LIC-001). **That job fails on every revision** until the
-  owner settles two crates of the servers that state no licence (`hbb_common`,
-  `default_net`). Still open: the copyright lines of the crates of the servers, the notices
+  owner settles one crate of the servers that states no licence (`hbb_common`); the second,
+  `default_net`, was removed on 2026-12-10. Still open: the copyright lines of the crates of the
+  servers, the notices
   inside the product image, the source offer for console users without settings access, the
   dependency lists of the native clients (`docs/LICENSING.md`, section 6).
 - The website integration package is in preparation; the live website is not

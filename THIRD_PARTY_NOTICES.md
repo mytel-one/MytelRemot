@@ -99,7 +99,7 @@ MyTel Remote contributors changed five files after the import: `src/relay_server
 "Unreleased" part of `CHANGES.md`, which says what and when. The diff is
 `git diff upstream/cortendesk-server-v1.5.1 <release tag> -- upstream/cortendesk-server`.
 
-Packages (Cargo). `Cargo.lock` holds 528 crates besides the tree itself, all compiled into the
+Packages (Cargo). `Cargo.lock` holds 527 crates besides the tree itself, all compiled into the
 servers:
 
 - 519 from crates.io: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense (alone or
@@ -109,17 +109,25 @@ servers:
 - 7 from git repositories of the RustDesk organisation (forks): async-speed-limit, confy,
   machine-uid, reqwest, sysinfo, tokio-socks and tokio-tungstenite, each under MIT or Apache-2.0,
   read from the `license` field of its `Cargo.toml` at the pinned commit.
-- 2 without a licence statement. **Open finding.**
+- 1 without a licence statement. **Open finding.**
+
+  `default_net` (`rustdesk-org/default_net` at commit `78f8f70cd85151a3a2c4a3230d80d5272703c02e`)
+  was the second. It is gone since 2026-12-10: the patch `docker/patches/hbb_common/0001` drops
+  the dependency, and `mac_address` (MIT), which was already the fallback, reads the hardware
+  address. No server calls that function. The native client is to receive the same patch before
+  its first release (`docs/CLIENTS.md`).
 
   | Crate | Where | What was found |
   | --- | --- | --- |
   | `hbb_common` (submodule `libs/hbb_common`) | `rustdesk/hbb_common` at commit `229b904508364c8997aad0fb5af57effac859f60` | No file named like a licence anywhere in the tree, no `license` or `license-file` field in `Cargo.toml` (authors "open-trade <info@opentradesolutions.com>"), and the GitHub API reports no licence for the repository (read 2026-12-10). crates.io hosts no crate of that name (asked the same day), so that tree is the only source |
-  | `default_net` | `rustdesk-org/default_net` at commit `78f8f70cd85151a3a2c4a3230d80d5272703c02e` | The same: no licence file, no `license` field, no licence detected (read 2026-12-10). It is not a fork of the crate of the same name on crates.io (`shellrow/netdev`, MIT): the repository was created on 2025-01-16 with five source files of its own, for another purpose (the hardware address of the default interface), and the two files comparable by name share nothing with that crate (compared with its version 0.22.0). No licence of a third party covers it |
 
-  Both are compiled into the servers and are distributed only as part of the AGPL-3.0 work; the
-  upstream `NOTICE` says of `hbb_common` that it "is used unmodified". **That is a risk to confirm
+  It is compiled into the servers and is distributed only as part of the AGPL-3.0 work; the
+  upstream `NOTICE` says of `hbb_common` that it "is used unmodified". MyTel Remote changed it
+  on 2026-12-10, with the patch `docker/patches/hbb_common/0001`: the dependency `default_net`
+  is dropped and `src/fingerprint.rs` reads the hardware address with `mac_address` only.
+  **The missing licence is a risk to confirm
   with the owner before anything is distributed, not a pass.** The licence check fails until the
-  owner acknowledges it in `licenses/acknowledgements.json` or the crates are replaced.
+  owner acknowledges it in `licenses/acknowledgements.json` or the crate is replaced.
 
 Not available yet: the copyright line of each crate. Neither the lock file nor a registry states
 one; it is in each crate's own licence file. The list has to be generated from the crate sources

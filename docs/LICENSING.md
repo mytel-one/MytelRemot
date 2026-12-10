@@ -14,7 +14,7 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
 | MyTel Remote: the repository, the product image, the installer | AGPL-3.0-only (`LICENSE`) | A modified build on three AGPL projects: CortenDesk (console and browser client), CortenDesk Server (ID and relay servers, a fork of rustdesk-server), RustDesk (native clients) |
 | Console: 83 Composer packages | MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0; `nette/schema` and `nette/utils` as a choice, of which BSD-3-Clause is taken | Composer installs each with its own licence file under `vendor/` |
 | Browser client: 7 npm packages bundled | MIT, ISC, Unlicense, MIT AND BSD-3-Clause | Their copyright lines are in `THIRD_PARTY_NOTICES.md` and `licenses/packages.json` |
-| ID and relay servers: 528 crates | MIT, Apache-2.0 (7 with the LLVM exception), BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense, Unicode-3.0, CDLA-Permissive-2.0 | Two crates state no licence at all: `hbb_common` and `default_net` (section 6) |
+| ID and relay servers: 527 crates | MIT, Apache-2.0 (7 with the LLVM exception), BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense, Unicode-3.0, CDLA-Permissive-2.0 | One crate states no licence at all: `hbb_common` (section 6). A second, `default_net`, was removed on 2026-12-10 |
 | Product image | Its own code AGPL-3.0-only; on PHP 8.5 (PHP-3.01) and Alpine Linux | The Alpine packages keep their own licences, GPL-licensed tools among them; the release SBOM lists them |
 | Optional services: `mariadb:11.4`, `caddy:2.11-alpine` | GPL-2.0-only; Apache-2.0 | Pulled unmodified by the customer's engine, never modified or redistributed by MyTel Remote |
 | Fonts: Figtree, Estedad, Roboto, Vazirmatn | OFL-1.1 | Licence file beside each font; no Reserved Font Name declared |
@@ -75,8 +75,10 @@ Rules of the policy, all in `license_inventory.py`:
   it in `licenses/acknowledgements.json`: name, version, reason, approver, date, expiry. The file
   is empty. Nobody but the owner writes an entry.
 
-**State on 2026-12-10: the check fails**, for the two crates of section 6. That is the intended
-finding. The `security` workflow stays red on every revision that contains them.
+**State on 2026-12-10: the check fails**, for `hbb_common` of section 6. That is the intended
+finding. The `security` workflow stays red on every revision that contains it. (`default_net`,
+the second crate, no longer belongs to the tree: the patch `docker/patches/hbb_common/0001`
+removes it, and `Cargo.lock` is regenerated with that patch applied.)
 
 ## 4. What the check does not cover
 
@@ -114,7 +116,7 @@ finding. The `security` workflow stays red on every revision that contains them.
 | Point | Evidence | Owner |
 | --- | --- | --- |
 | `hbb_common` (submodule of the server tree, commit `229b9045`) states no licence: no licence file, no `license` field, none detected by GitHub | `licenses/packages.json`; read 2026-12-10 | Owner: confirm with the RustDesk project or counsel, acknowledge in `licenses/acknowledgements.json`, or replace the crate |
-| `default_net` (git dependency at `78f8f70c`) states no licence, the same way. It is not a fork of the MIT-licensed crate of the same name on crates.io, so no licence of a third party covers it | `licenses/cache/git-sources.json`; files compared 2026-12-10 | The same |
+| `default_net` (git dependency at `78f8f70c`) stated no licence. **Closed 2026-12-10:** the patch `docker/patches/hbb_common/0001` removes it from the servers; `mac_address` (MIT) reads the hardware address instead. The same patch is still to be made in the native client's series before the client's first release | `THIRD_PARTY_NOTICES.md`, "Packages (Cargo)" | Native client workstream |
 | Copyright lines of the 528 crates of the servers are not collected | the lock file and the registries state none | Release: generate them from the crate sources at release time (for example with `cargo about`) and ship them |
 | The product image contains the AGPL text (`/app/LICENSE` of the console, the same bytes as the `LICENSE` of the repository) but not `THIRD_PARTY_NOTICES.md`, `licenses/` or the notices of the crates | `docker/Dockerfile` on the operations branch copies the console tree only; read in an image built locally on 2026-12-10 | Operations package: copy them into the image |
 | Users of the console without settings access, and the guest pages, show no licence notice and no source link (AGPL section 13 says all users) | The About box is rendered for `consoleAllows('setting')` only | Owner and design: decide where the offer appears for them |

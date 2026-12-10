@@ -50,6 +50,12 @@ ARG HBB_COMMON_COMMIT=229b904508364c8997aad0fb5af57effac859f60
 # pure Rust (protobuf-codegen) and no dependency uses cmake.
 RUN apk add --no-cache git gcc musl-dev make perl
 
+# MyTel Remote's own changes to that library, each a patch of the pinned commit,
+# applied in file name order. The first drops `default_net`, whose repository
+# states no licence. Override the commit only together with these patches and
+# a matching Cargo.lock.
+COPY docker/patches/hbb_common/ /build/patches/hbb_common/
+
 WORKDIR /build/cortendesk-server
 COPY upstream/cortendesk-server/ ./
 
@@ -59,6 +65,7 @@ RUN rm -rf libs/hbb_common \
     && git -C libs/hbb_common fetch -q --depth 1 origin "$HBB_COMMON_COMMIT" \
     && git -C libs/hbb_common checkout -q --detach FETCH_HEAD \
     && [ "$(git -C libs/hbb_common rev-parse HEAD)" = "$HBB_COMMON_COMMIT" ] \
+    && git -C libs/hbb_common apply --ignore-whitespace --whitespace=nowarn /build/patches/hbb_common/*.patch \
     && rm -rf libs/hbb_common/.git
 
 # The sqlx macros check their SQL against a database at compile time; the
@@ -141,6 +148,11 @@ COPY --from=deps /app /app
 RUN rm -rf /app/public/rdclient
 COPY --from=webclient /build/public/rdclient /app/public/rdclient
 COPY --from=server /build/out/hbbs /build/out/hbbr /build/out/cortendesk-utils /usr/local/bin/
+
+# The notices of everything this image is built from, beside the licence text
+# of the console (/app/LICENSE): AGPL-3.0, section 4.
+COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
+COPY licenses/ /app/licenses/
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-mytel-remote.ini
 COPY docker/nginx.conf.template /etc/mytel-remote/nginx.conf.template
