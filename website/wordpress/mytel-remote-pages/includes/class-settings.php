@@ -22,10 +22,12 @@ final class Settings {
 		'packages_signed'        => 0,
 		'official_service_url'   => 'https://remot.mytel.one',
 		'documentation_url'      => 'https://github.com/mytel-one/MytelRemot',
+		// Every address is one that exists on the public default branch (read on
+		// 2026-12-10); see website/README.md for the day they are read again.
 		'installation_guide_url' => 'https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md',
 		'security_policy_url'    => 'https://github.com/mytel-one/MytelRemot/blob/main/SECURITY.md',
 		'known_limitations_url'  => 'https://github.com/mytel-one/MytelRemot/blob/main/docs/KNOWN_LIMITATIONS.md',
-		'license_url'            => 'https://github.com/mytel-one/MytelRemot#license',
+		'license_url'            => 'https://github.com/mytel-one/MytelRemot/blob/main/LICENSE',
 		'support_url'            => 'https://mytel.one',
 		'font_stylesheet_url'    => 'https://mytel.one/wp-content/uploads/mytel-fonts/vazirmatn-v33.003/Vazirmatn-local.css?ver=33.003',
 		'social_image_url'       => '',

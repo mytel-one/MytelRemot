@@ -52,7 +52,9 @@ final class Html {
 	 *
 	 * A decorative mark (the second argument) is hidden from assistive
 	 * technology and loses the name and the title the file gives it: the text
-	 * around it says what it stands for. The file itself is not touched.
+	 * around it says what it stands for. Any other mark keeps the name the file
+	 * gives it. Only the title inside the mark always goes, so that the page
+	 * has exactly one title element, its own. The file itself is not touched.
 	 */
 	public static function svg( string $file, bool $decorative ): string {
 		$path = MYTEL_REMOTE_PAGES_DIR . 'assets/brand/' . $file;
@@ -68,21 +70,33 @@ final class Html {
 		if ( ! is_string( $svg ) || 1 !== substr_count( $svg, '<svg' ) || ! str_contains( $svg, '</svg>' ) ) {
 			return '';
 		}
+		$svg = preg_replace( '/<title>.*?<\/title>\s*/s', '', $svg );
+		if ( ! is_string( $svg ) ) {
+			return '';
+		}
 		if ( $decorative ) {
-			$svg = preg_replace( '/<title>.*?<\/title>\s*/s', '', $svg );
-			$svg = is_string( $svg ) ? preg_replace( '/\s(?:role|aria-label|aria-labelledby)="[^"]*"/', '', $svg ) : null;
+			$svg = preg_replace( '/\s(?:role|aria-label|aria-labelledby)="[^"]*"/', '', $svg );
 			$svg = is_string( $svg ) ? preg_replace( '/<svg\b/', '<svg aria-hidden="true" focusable="false"', $svg, 1 ) : null;
+		} else {
+			$svg = preg_replace( '/<svg\b/', '<svg focusable="false"', $svg, 1 );
 		}
 		return is_string( $svg ) ? $svg : '';
 	}
 
-	/** The outward arrow for a link that leaves this site; the stylesheet mirrors it in right-to-left pages. */
+	/**
+	 * The outward arrow for a link that leaves this site. It holds the arrow
+	 * twice, once for each direction of writing; the stylesheet shows one of
+	 * them. It is not mirrored with a CSS transform: nothing inside a link is
+	 * transformed, so the painting of a link never depends on a stacking
+	 * context. What a transform does to the underline of its link was not
+	 * measured here, so nothing in this package relies on it.
+	 */
 	private static function mark_if_external( string $url ): string {
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		$site = wp_parse_url( home_url(), PHP_URL_HOST );
 		if ( ! is_string( $host ) || ! is_string( $site ) || strtolower( $host ) === strtolower( $site ) ) {
 			return '';
 		}
-		return '<span class="mr-ext" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg></span>';
+		return '<span class="mr-ext" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 12 12 4M6 4h6v6"/><path d="M12 12 4 4M10 4H4v6"/></svg></span>';
 	}
 }

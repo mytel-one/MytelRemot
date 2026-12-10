@@ -241,6 +241,9 @@ msgstr "Links shown on the pages"
 msgid "MB"
 msgstr "MB"
 
+msgid "Made for the official MyTel service: MyTel provides the servers and the key, and nothing is entered by hand."
+msgstr "Made for the official MyTel service: MyTel provides the servers and the key, and nothing is entered by hand."
+
 msgid "MyTel Remote"
 msgstr "MyTel Remote"
 
@@ -255,6 +258,9 @@ msgstr "MyTel Remote is being prepared for its first stable release, so there is
 
 msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
 msgstr "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production."
+msgstr "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production."
 
 msgid "MyTel Remote pages"
 msgstr "MyTel Remote pages"
@@ -411,8 +417,8 @@ msgstr "Root access. Docker is installed by the installer when it is missing."
 msgid "Run the installer. It writes the settings to %s and creates the first administrator. The generated password is shown once."
 msgstr "Run the installer. It writes the settings to %s and creates the first administrator. The generated password is shown once."
 
-msgid "Secrets are scanned over the whole history, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
-msgstr "Secrets are scanned over the whole history, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
+msgid "Secrets are scanned over the history of the branch, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
+msgstr "Secrets are scanned over the history of the branch, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
 
 msgid "Security"
 msgstr "Security"
@@ -459,20 +465,17 @@ msgstr "Support"
 msgid "The API server, to sign in and to read the address book and the device list."
 msgstr "The API server, to sign in and to read the address book and the device list."
 
-msgid "The Content-Security-Policy is sent as report-only by default; it is not enforced."
-msgstr "The Content-Security-Policy is sent as report-only by default; it is not enforced."
+msgid "The Content-Security-Policy is sent as report-only by default and is not enforced, apart from the directives against framing, form targets and embedded content."
+msgstr "The Content-Security-Policy is sent as report-only by default and is not enforced, apart from the directives against framing, form targets and embedded content."
 
 msgid "The ID and relay servers"
 msgstr "The ID and relay servers"
 
-msgid "The ID and relay servers: the built-in ones (Official edition) or those entered in the settings."
-msgstr "The ID and relay servers: the built-in ones (Official edition) or those entered in the settings."
+msgid "The ID and relay servers: those entered in the settings (Universal edition) or those of the official service (Official edition)."
+msgstr "The ID and relay servers: those entered in the settings (Universal edition) or those of the official service (Official edition)."
 
 msgid "The MyTel Remote client does not connect to the public servers of RustDesk."
 msgstr "The MyTel Remote client does not connect to the public servers of RustDesk."
-
-msgid "The MyTel servers and key are built into the client. It is made for the official MyTel service."
-msgstr "The MyTel servers and key are built into the client. It is made for the official MyTel service."
 
 msgid "The MyTel service"
 msgstr "The MyTel service"
@@ -483,8 +486,8 @@ msgstr "The Official edition connects to the official MyTel service instead."
 msgid "The Persian interface of the client is translated, but it has not been checked on devices yet."
 msgstr "The Persian interface of the client is translated, but it has not been checked on devices yet."
 
-msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition has the MyTel servers and key built in, and is made for the official MyTel service."
-msgstr "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition has the MyTel servers and key built in, and is made for the official MyTel service."
+msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition is made for the official MyTel service: MyTel provides its servers and key, and nothing is entered by hand."
+msgstr "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition is made for the official MyTel service: MyTel provides its servers and key, and nothing is entered by hand."
 
 msgid "The address of the official MyTel Remote service."
 msgstr "The address of the official MyTel Remote service."
@@ -498,11 +501,11 @@ msgstr "The client does not update itself"
 msgid "The client has no automatic update. “Check for updates” in the About box opens the releases page in the browser; it downloads and runs nothing."
 msgstr "The client has no automatic update. “Check for updates” in the About box opens the releases page in the browser; it downloads and runs nothing."
 
-msgid "The client is built for Windows, macOS, Linux, Android and iOS."
-msgstr "The client is built for Windows, macOS, Linux, Android and iOS."
-
 msgid "The client sends no telemetry and does not update itself. “Check for updates” only opens the releases page in the browser."
 msgstr "The client sends no telemetry and does not update itself. “Check for updates” only opens the releases page in the browser."
+
+msgid "The client targets Windows, macOS, Linux, Android and iOS."
+msgstr "The client targets Windows, macOS, Linux, Android and iOS."
 
 #. translators: %s: Link to the known limitations.
 #, php-format
@@ -531,8 +534,8 @@ msgstr "The known limitations are listed, with their date, in the repository: %s
 
 #. translators: %s: Link to the repository.
 #, php-format
-msgid "The license requires the source of every build to be published. It is %s, at the tagged commit."
-msgstr "The license requires the source of every build to be published. It is %s, at the tagged commit."
+msgid "The license requires the source of every build to be published. It is %s at the tagged commit, together with the pinned revisions of the upstream projects."
+msgstr "The license requires the source of every build to be published. It is %s at the tagged commit, together with the pinned revisions of the upstream projects."
 
 msgid "The list of releases could not be loaded"
 msgstr "The list of releases could not be loaded"

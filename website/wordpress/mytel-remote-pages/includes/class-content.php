@@ -89,7 +89,7 @@ final class Content {
 			),
 			array(
 				esc_html__( 'What is the difference between the Universal and the Official edition?', 'mytel-remote-pages' ),
-				esc_html__( 'The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition has the MyTel servers and key built in, and is made for the official MyTel service.', 'mytel-remote-pages' ),
+				esc_html__( 'The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition is made for the official MyTel service: MyTel provides its servers and key, and nothing is entered by hand.', 'mytel-remote-pages' ),
 			),
 			array(
 				esc_html__( 'Does the client update itself?', 'mytel-remote-pages' ),
@@ -195,8 +195,7 @@ final class Content {
 		. $this->section(
 			'mr-not-yet',
 			esc_html__( 'What it is not yet', 'mytel-remote-pages' ),
-			// Said only while GitHub reports no release at all.
-			( $this->nothing_published() ? '<p>' . esc_html__( 'MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production.', 'mytel-remote-pages' ) . '</p>' : '' )
+			$this->progress_paragraph()
 			. '<p>' . Html::safe( sprintf(
 				/* translators: %s: Link to the list of known limitations. */
 				esc_html__( 'The known limitations are listed, with their date, in the repository: %s.', 'mytel-remote-pages' ),
@@ -246,7 +245,7 @@ final class Content {
 			esc_html__( 'Source code', 'mytel-remote-pages' ),
 			'<p>' . Html::safe( sprintf(
 				/* translators: %s: Link to the repository. */
-				esc_html__( 'The license requires the source of every build to be published. It is %s, at the tagged commit.', 'mytel-remote-pages' ),
+				esc_html__( 'The license requires the source of every build to be published. It is %s at the tagged commit, together with the pinned revisions of the upstream projects.', 'mytel-remote-pages' ),
 				Html::link( Releases::repository_url(), esc_html__( 'this repository', 'mytel-remote-pages' ) )
 			) ) . '</p>'
 		);
@@ -283,7 +282,8 @@ final class Content {
 						esc_html__( '%s: where the documentation of the product starts.', 'mytel-remote-pages' ),
 						Html::link( Settings::url( 'documentation_url' ), esc_html__( 'Documentation', 'mytel-remote-pages' ) )
 					) ),
-					Html::safe( sprintf(
+					// The guide is only pointed at once there is something to install.
+					$nothing_published ? '' : Html::safe( sprintf(
 						/* translators: %s: Link to the installation guide. */
 						esc_html__( '%s: what the server needs and what the installer does, step by step.', 'mytel-remote-pages' ),
 						Html::link( Settings::url( 'installation_guide_url' ), esc_html__( 'Installation guide', 'mytel-remote-pages' ) )
@@ -351,7 +351,7 @@ final class Content {
 			esc_html__( 'Compatibility', 'mytel-remote-pages' ),
 			$this->bullets(
 				array(
-					esc_html__( 'The client is built for Windows, macOS, Linux, Android and iOS.', 'mytel-remote-pages' ),
+					esc_html__( 'The client targets Windows, macOS, Linux, Android and iOS.', 'mytel-remote-pages' ),
 					$nothing_published ? esc_html__( 'No client package has been published yet, so support for each platform is not confirmed.', 'mytel-remote-pages' ) : '',
 					esc_html__( 'Official RustDesk clients can connect to a MyTel Remote server.', 'mytel-remote-pages' ),
 					esc_html__( 'The MyTel Remote client does not connect to the public servers of RustDesk.', 'mytel-remote-pages' ),
@@ -421,7 +421,7 @@ final class Content {
 			esc_html__( 'What the client connects to', 'mytel-remote-pages' ),
 			$this->bullets(
 				array(
-					esc_html__( 'The ID and relay servers: the built-in ones (Official edition) or those entered in the settings.', 'mytel-remote-pages' ),
+					esc_html__( 'The ID and relay servers: those entered in the settings (Universal edition) or those of the official service (Official edition).', 'mytel-remote-pages' ),
 					esc_html__( 'The API server, to sign in and to read the address book and the device list.', 'mytel-remote-pages' ),
 					esc_html__( 'Public STUN servers, but only when IPv6 hole punching is enabled and a connection is attempted, to find the device’s own IPv6 address.', 'mytel-remote-pages' ),
 					esc_html__( 'The computers it connects to.', 'mytel-remote-pages' ),
@@ -457,7 +457,7 @@ final class Content {
 			$this->bullets(
 				array(
 					esc_html__( 'Automated tests, formatting and static analysis run on every change.', 'mytel-remote-pages' ),
-					esc_html__( 'Secrets are scanned over the whole history, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run.', 'mytel-remote-pages' ),
+					esc_html__( 'Secrets are scanned over the history of the branch, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run.', 'mytel-remote-pages' ),
 					Html::safe( sprintf(
 						/* translators: %s: SHA256SUMS */
 						esc_html__( 'A release gets %s, a software bill of materials and a description of the build attached to it.', 'mytel-remote-pages' ),
@@ -471,7 +471,7 @@ final class Content {
 			esc_html__( 'What is open', 'mytel-remote-pages' ),
 			$this->bullets(
 				array(
-					esc_html__( 'The Content-Security-Policy is sent as report-only by default; it is not enforced.', 'mytel-remote-pages' ),
+					esc_html__( 'The Content-Security-Policy is sent as report-only by default and is not enforced, apart from the directives against framing, form targets and embedded content.', 'mytel-remote-pages' ),
 					esc_html__( 'The structured security review has not been carried out yet.', 'mytel-remote-pages' ),
 					esc_html__( 'No real-world acceptance scenario has been run against the product, and there are no performance test results.', 'mytel-remote-pages' ),
 					esc_html__( 'The console, the protocol servers and the client come from the upstream projects and keep their security properties.', 'mytel-remote-pages' ),
@@ -509,6 +509,22 @@ final class Content {
 	private function nothing_published(): bool {
 		$cached = Releases::cached();
 		return null !== $cached && 'empty' === $cached['state'];
+	}
+
+	/**
+	 * The first paragraph of "What it is not yet", as far as the cached answer of GitHub allows:
+	 * "there is nothing to install" only while GitHub reports no release; the caution for
+	 * production also while nothing is known (no answer yet, or GitHub did not answer), so that
+	 * a failure of GitHub never removes a warning from the page. Nothing once a release exists.
+	 */
+	private function progress_paragraph(): string {
+		if ( $this->release_published() ) {
+			return '';
+		}
+		if ( $this->nothing_published() ) {
+			return '<p>' . esc_html__( 'MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production.', 'mytel-remote-pages' ) . '</p>';
+		}
+		return '<p>' . esc_html__( 'MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production.', 'mytel-remote-pages' ) . '</p>';
 	}
 
 	/** True when the cached answer of GitHub holds a release. Reads the cache only. */
@@ -677,7 +693,7 @@ final class Content {
 				array(
 					'label' => esc_html__( 'Official edition', 'mytel-remote-pages' ),
 					'title' => esc_html__( 'The MyTel service', 'mytel-remote-pages' ),
-					'body'  => esc_html__( 'The MyTel servers and key are built into the client. It is made for the official MyTel service.', 'mytel-remote-pages' ),
+					'body'  => esc_html__( 'Made for the official MyTel service: MyTel provides the servers and the key, and nothing is entered by hand.', 'mytel-remote-pages' ),
 				),
 			)
 		);
@@ -692,7 +708,7 @@ final class Content {
 
 	/** @param string $title Already-safe HTML. */
 	private function hero( string $title, string $lede, string $extra = '' ): string {
-		$mark = 'overview' === $this->page ? '<div class="mr-hero__mark">' . Html::svg( 'mytel-remote-emblem.svg', true ) . '</div>' : '';
+		$mark = 'overview' === $this->page ? '<div class="mr-hero__mark">' . Html::svg( 'mytel-remote-mark.svg', true ) . '</div>' : '';
 		return '<div class="mr-hero"><div class="mr-container mr-hero__inner"><div class="mr-hero__body">'
 			. $this->heading( 1, $title ) . '<p class="mr-lede">' . $lede . '</p>' . $extra
 			. '</div>' . $mark . '</div></div>';

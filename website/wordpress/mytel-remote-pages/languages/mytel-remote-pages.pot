@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MyTel Remote Pages 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/mytel-one/MytelRemot\n"
-"POT-Creation-Date: 2026-12-10 20:21+0330\n"
+"POT-Creation-Date: 2026-12-10 19:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -62,7 +62,7 @@ msgstr ""
 msgid "What is the difference between the Universal and the Official edition?"
 msgstr ""
 
-msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition has the MyTel servers and key built in, and is made for the official MyTel service."
+msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition is made for the official MyTel service: MyTel provides its servers and key, and nothing is entered by hand."
 msgstr ""
 
 msgid "Does the client update itself?"
@@ -182,9 +182,6 @@ msgstr ""
 msgid "What it is not yet"
 msgstr ""
 
-msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
-msgstr ""
-
 #. translators: %s: Link to the list of known limitations.
 #, php-format
 msgid "The known limitations are listed, with their date, in the repository: %s."
@@ -230,7 +227,7 @@ msgstr ""
 
 #. translators: %s: Link to the repository.
 #, php-format
-msgid "The license requires the source of every build to be published. It is %s, at the tagged commit."
+msgid "The license requires the source of every build to be published. It is %s at the tagged commit, together with the pinned revisions of the upstream projects."
 msgstr ""
 
 msgid "this repository"
@@ -340,7 +337,7 @@ msgstr ""
 msgid "Compatibility"
 msgstr ""
 
-msgid "The client is built for Windows, macOS, Linux, Android and iOS."
+msgid "The client targets Windows, macOS, Linux, Android and iOS."
 msgstr ""
 
 msgid "No client package has been published yet, so support for each platform is not confirmed."
@@ -401,7 +398,7 @@ msgstr ""
 msgid "What the client connects to"
 msgstr ""
 
-msgid "The ID and relay servers: the built-in ones (Official edition) or those entered in the settings."
+msgid "The ID and relay servers: those entered in the settings (Universal edition) or those of the official service (Official edition)."
 msgstr ""
 
 msgid "The API server, to sign in and to read the address book and the device list."
@@ -446,7 +443,7 @@ msgstr ""
 msgid "Automated tests, formatting and static analysis run on every change."
 msgstr ""
 
-msgid "Secrets are scanned over the whole history, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
+msgid "Secrets are scanned over the history of the branch, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
 msgstr ""
 
 #. translators: %s: SHA256SUMS
@@ -457,7 +454,7 @@ msgstr ""
 msgid "What is open"
 msgstr ""
 
-msgid "The Content-Security-Policy is sent as report-only by default; it is not enforced."
+msgid "The Content-Security-Policy is sent as report-only by default and is not enforced, apart from the directives against framing, form targets and embedded content."
 msgstr ""
 
 msgid "The structured security review has not been carried out yet."
@@ -489,6 +486,12 @@ msgid "Read %s for the private reporting channel."
 msgstr ""
 
 msgid "the security policy of the repository"
+msgstr ""
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
+msgstr ""
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production."
 msgstr ""
 
 #. translators: %s: Link to the download page with the version tag.
@@ -594,7 +597,7 @@ msgstr ""
 msgid "The MyTel service"
 msgstr ""
 
-msgid "The MyTel servers and key are built into the client. It is made for the official MyTel service."
+msgid "Made for the official MyTel service: MyTel provides the servers and the key, and nothing is entered by hand."
 msgstr ""
 
 msgid "Skip to content"

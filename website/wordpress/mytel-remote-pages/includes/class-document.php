@@ -171,9 +171,11 @@ final class Document {
 				. ( $page === $this->page ? ' aria-current="page"' : '' ) . '>' . esc_html( Content::page_name( $page ) ) . '</a></li>';
 		}
 
-		$other  = Routes::other( $this->language );
-		// The name of the brand link is its visible wordmark, which is drawn, not written.
-		$home   = '<a class="mr-brand" href="' . esc_url( home_url( '/' ) ) . '" aria-label="MyTel Remote">' . Html::svg( 'mytel-remote-lockup-dark.svg', true ) . '</a>';
+		$other = Routes::other( $this->language );
+		// Each language has its own lock-up, and each carries its name in that
+		// language (aria-label in the file), which names the link to the home page.
+		$lockup = 'fa' === $this->language ? 'mytel-remote-lockup-fa-dark.svg' : 'mytel-remote-lockup-dark.svg';
+		$home   = '<a class="mr-brand" href="' . esc_url( home_url( '/' ) ) . '">' . Html::svg( $lockup, false ) . '</a>';
 		$switch = '<div class="mr-header__lang"><a href="' . esc_url( Routes::link( $this->page, $other ) ) . '" hreflang="'
 			. esc_attr( Routes::LANGUAGES[ $other ] ) . '" lang="' . esc_attr( Routes::LANGUAGES[ $other ] ) . '" dir="'
 			. ( 'fa' === $other ? 'rtl' : 'ltr' ) . '">' . esc_html( Routes::NAMES[ $other ] ) . '</a></div>';
