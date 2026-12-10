@@ -477,7 +477,12 @@ smoke() {
     step "the live GitHub API, whatever it answers now"
     forget
     page '/remote/en/download/'
-    say "   repository of the product: $(state_text)"
+    # Whatever GitHub answers, the page has to answer and to say which state it is in.
+    status_is 200 'the repository of the product, whatever GitHub answers'
+    live_state="$(state_text)"
+    [ -n "$live_state" ] || fail "the repository of the product: the page names no state (HTTP $HTTP)"
+    ok
+    say "   repository of the product: $live_state"
     setting github_repository mytel-one/this-repository-does-not-exist
     forget
     page '/remote/en/download/'
