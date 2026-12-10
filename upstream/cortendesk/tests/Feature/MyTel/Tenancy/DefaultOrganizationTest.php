@@ -11,11 +11,13 @@
 */
 
 use App\Models\AddressBook;
+use App\Models\AuditConnection;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Role;
 use App\Models\User;
-use App\MyTel\Models\Customer;
+use App\Models\Customer;
+use App\MyTel\Models\Organization;
 use App\MyTel\Tenancy\DefaultOrganization;
 use App\MyTel\Tenancy\SystemRoles;
 use Database\Seeders\OrganizationSeeder;
@@ -100,14 +102,33 @@ it('keeps a single-organization installation working for an account filed in no 
         ->and(User::pluck('id'))->toContain($platform->id, $user->id);
 });
 
+it('keeps a log row whose device is gone, never registered or never filed with the only organization', function () {
+    $technician = Tenancy::user(Organization::query()->sole(), SystemRoles::TECHNICIAN);
+
+    // Filed in no organization, the way a row written past the model would be.
+    $unfiled = Tenancy::device();
+
+    DB::table('devices')->where('id', $unfiled->id)->update(['organization_id' => null]);
+
+    foreach (['719000777', $unfiled->rustdesk_id, '719000888'] as $n => $id) {
+        AuditConnection::create(['action' => 'new', 'conn_id' => $n + 1, 'rustdesk_id' => $id, 'uuid' => 'u'.$n]);
+    }
+
+    $this->actingAs($technician, 'web');
+
+    // With one organization installed there is nobody else's such a row could be.
+    expect(AuditConnection::pluck('rustdesk_id')->all())->toBe(['719000777', $unfiled->rustdesk_id, '719000888']);
+});
+
 it('keeps a single-organization installation working for a role that manages settings', function () {
     $role = Role::create(['name' => 'Settings managers', 'permissions' => ['setting' => 'rw', 'audit' => 'rw'], 'require_two_factor' => false]);
     $user = User::factory()->create(['role_id' => $role->id]);
 
-    $this->actingAs($user, 'web')
-        ->get('/settings')->assertOk()
-        ->get('/logs/logins')->assertOk()
-        ->get('/logs/console')->assertOk();
+    $this->actingAs($user, 'web');
+
+    $this->get('/settings')->assertOk();
+    $this->get('/logs/logins')->assertOk();
+    $this->get('/logs/console')->assertOk();
 });
 
 it('keeps the rows that belong to no organization in a multi-organization installation to the platform', function () {

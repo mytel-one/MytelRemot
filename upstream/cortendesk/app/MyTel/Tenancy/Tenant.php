@@ -177,7 +177,13 @@ class Tenant
         $query->where($column, $organizationId);
     }
 
-    /** Logs that name a device follow the organization of that device, deleted ones included. */
+    /**
+     * Logs that name a device follow the organization of that device, deleted ones
+     * included. A row whose device was never registered, is gone, or was filed in no
+     * organization belongs to nobody: with one organization installed it is that
+     * organization's, since there is nobody else's it could be; with several it is the
+     * platform's.
+     */
     public function constrainToDevices(Builder $query): void
     {
         if ($this->isUnrestricted()) {
@@ -192,13 +198,24 @@ class Tenant
             return;
         }
 
-        $query->whereIn(
-            $query->getModel()->qualifyColumn('rustdesk_id'),
-            Device::withTrashed()->where('devices.organization_id', $organizationId)->select('devices.rustdesk_id'),
-        );
+        $column = $query->getModel()->qualifyColumn('rustdesk_id');
+        // Read past every scope: the question is where the device is filed, not who may open it.
+        $devices = Device::withTrashed();
+        $filed = (clone $devices)->where('devices.organization_id', $organizationId);
+
+        if ($organizationId !== OrganizationRegistry::current()->singleId()) {
+            $query->whereIn($column, $filed->select('devices.rustdesk_id'));
+
+            return;
+        }
+
+        $query->where(function (Builder $rows) use ($column, $filed, $devices): void {
+            $rows->whereIn($column, $filed->orWhereNull('devices.organization_id')->select('devices.rustdesk_id'))
+                ->orWhereNotIn($column, $devices->select('devices.rustdesk_id'));
+        });
     }
 
-    /** Logs that name an account follow the organization of that account. */
+    /** Logs that name an account follow the organization of that account, by the same rule. */
     public function constrainToUsers(Builder $query): void
     {
         if ($this->isUnrestricted()) {
@@ -213,20 +230,22 @@ class Tenant
             return;
         }
 
-        $users = User::query();
+        $column = $query->getModel()->qualifyColumn('user_id');
+        $users = User::withoutGlobalScopes();
+        $filed = (clone $users)->where('users.organization_id', $organizationId);
 
-        // One tenant in the installation: every account is in it, as in the account list.
-        if ($organizationId === OrganizationRegistry::current()->singleId()) {
-            $users->where(function (Builder $rows) use ($organizationId): void {
-                $rows->where('users.organization_id', $organizationId)->orWhereNull('users.organization_id');
-            });
-        } else {
-            $users->where('users.organization_id', $organizationId);
+        if ($organizationId !== OrganizationRegistry::current()->singleId()) {
+            $query->whereIn($column, $filed->select('users.id'));
+
+            return;
         }
 
-        $query->whereIn(
-            $query->getModel()->qualifyColumn('user_id'),
-            $users->select('users.id'),
-        );
+        // One tenant in the installation: its accounts are the whole installation's, and
+        // a row that names none at all (a failed sign-in) is no one else's either.
+        $query->where(function (Builder $rows) use ($column, $filed, $users): void {
+            $rows->whereIn($column, $filed->orWhereNull('users.organization_id')->select('users.id'))
+                ->orWhereNotIn($column, $users->select('users.id'))
+                ->orWhereNull($column);
+        });
     }
 }

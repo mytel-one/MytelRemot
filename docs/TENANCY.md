@@ -61,8 +61,15 @@ Two deliberate exceptions:
 
 Log tables carry no organization column. `OrganizationAuditScope` adds one by proxy:
 connection, file-transfer and alarm rows follow the organization of their device; login and
-console-audit rows follow the organization of their account. It is registered the first time
-any tenant-owned model is used, which is always before an actor can exist.
+console-audit rows follow the organization of their account. It is registered whenever a
+tenant-owned model boots, which is always before an actor can exist. The framework clears
+the registry of global scopes each time an application boots, so the registration follows
+every boot and sits under one fixed key per model; a flag that remembers it per process
+would leave every application after the first without the scopes.
+
+A log row whose device or account is gone, was never registered or was never filed belongs
+to nobody: with one organization installed it is that organization's, since there is no
+other it could be; with several, it is the platform's.
 
 ## 3. Where a new row goes
 
@@ -153,6 +160,8 @@ hash_equals($expected, $signature) || http_response_code(401);
 ```
 
 - The secret is generated on creation, encrypted at rest, shown once, and can be rotated.
+- `User-Agent` carries the configured product name (`config('brand.name')`), slugified;
+  nothing here writes a product name into a string.
 - Time-out: 5 seconds (configuration `mytel.webhooks.timeout`, capped at 10). Redirects
   are not followed.
 - Deliveries go through the queue: inline with `QUEUE_CONNECTION=sync`, asynchronous on a
@@ -178,9 +187,22 @@ hash_equals($expected, $signature) || http_response_code(401);
 
 Routes: `routes/mytel.php`, included from `bootstrap/app.php`. Components:
 `app/MyTel/Livewire`, views `resources/views/livewire/mytel`, strings
-`lang/en/mytel.php`. Each page is gated by its area at the route and re-checked inside every
-mutating method. Navigation entries: `resources/views/layouts/partials/nav-mytel.blade.php`,
-to be included by the sidebar inside its list.
+`lang/en/mytel.php` and nowhere else. Each page is gated by its area at the route and
+re-checked inside every mutating method.
+
+The pages touch the app shell in one file only: each extends
+`resources/views/mytel/partials/page.blade.php`, which extends the app layout and hands it
+`page.title`, `page.subtitle` and `page.content`. The Livewire views include nothing but
+their own partials under `resources/views/livewire/mytel/partials`. A changed shell is
+therefore followed in that one file.
+
+Navigation entries: `resources/views/layouts/partials/nav-mytel.blade.php`, list items
+only, each shown when the account may open its page. The sidebar needs this one line
+inside its list, and nothing else of this package:
+
+```blade
+@include('layouts.partials.nav-mytel')
+```
 
 An account that is a contact of a customer (`users.customer_id`) and does not manage
 customers sees only its own customer, its devices and its cases.
@@ -191,8 +213,13 @@ customers sees only its own customer, its devices and its cases.
   records (`customer.*`, `support_case.*`, `team.*`, `department.*`, `organization.*`,
   `webhook.*`). Until they do, `ConsoleAuditTest > it lists every action the code records in
   the filter` fails and the audit screen cannot filter by them.
-- `lang:check` reports `mytel.*` as missing in every language but English until the other
-  catalogs catch up or the check enforces `en` and `fa` only (ADR-005).
+- Every string of this package is in the one catalog `lang/en/mytel.php` (English only, by
+  design). `lang:check` requires each English key to have a Persian twin, so on a branch
+  that has this catalog and no `lang/fa/mytel.php` it fails, and
+  `LocaleTest > it keeps every catalog in step with English` with it. The Persian catalog
+  is produced centrally after the merge; this package creates nothing under `lang/fa`.
+  On this branch alone the older check also reports the keys as missing from the other
+  catalogs.
 - Upstream screens that create accounts (Users, invitations, OIDC provisioning) do not choose
   an organization. In an installation with several, an account made there belongs to none
   until a platform administrator files it on `/organizations`. Invitation acceptance should
@@ -208,7 +235,7 @@ customers sees only its own customer, its devices and its cases.
   `webhooks.allow_private_networks`; both work without the file.
 - `App\MyTel\Rules\StrongPassword` repeats the ADR-007 policy for accounts created on the
   MyTel pages. It should be replaced by the policy rule of the security package.
-- The sidebar should include `layouts.partials.nav-mytel`.
+- The sidebar should include `layouts.partials.nav-mytel` (one line, section 8).
 - Device approval in the upstream Devices screen does not choose an organization; approving
   there keeps the device where it is. Unassigned devices are approved on `/organizations`.
 

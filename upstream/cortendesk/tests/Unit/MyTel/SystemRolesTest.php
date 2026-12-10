@@ -42,7 +42,7 @@ it('marks one role as platform-only', function () {
 it('signs the timestamp and the body together, so neither can be swapped on its own', function () {
     [$timestamp, $signature] = WebhookDelivery::signature('whsec_x', '{"a":1}');
 
-    expect($signature)->toBe('sha256='.hash_hmac('sha256', $timestamp.'{"a":1}', 'whsec_x'))
-        ->and($signature)->not->toBe('sha256='.hash_hmac('sha256', $timestamp.'{"a":2}', 'whsec_x'))
-        ->and($signature)->not->toBe('sha256='.hash_hmac('sha256', $timestamp.'{"a":1}', 'whsec_y'));
+    expect($signature)->toBe('sha256='.hash_hmac('sha256', $timestamp.'.'.'{"a":1}', 'whsec_x'))
+        ->and($signature)->not->toBe('sha256='.hash_hmac('sha256', $timestamp.'.'.'{"a":2}', 'whsec_x'))
+        ->and($signature)->not->toBe('sha256='.hash_hmac('sha256', $timestamp.'.'.'{"a":1}', 'whsec_y'));
 });

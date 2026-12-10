@@ -68,7 +68,7 @@ it('lets an organization administrator run its organization from the MyTel pages
         ->call('save')
         ->assertHasNoErrors();
 
-    $customer = Customer::first();
+    $customer = Customer::where('company', 'Acme Press')->firstOrFail();
 
     Livewire::test(Customers::class)
         ->call('select', $customer->id)
@@ -267,7 +267,8 @@ it('lets a platform administrator file an unassigned account, create members, an
 
     expect($unassigned->fresh()->organization_id)->toBe($world['acme']->id)
         ->and(User::withoutGlobalScopes()->where('username', 'member-one')->value('organization_id'))->toBe($world['acme']->id)
-        ->and(DB::table('organizations')->count())->toBe(3);
+        // Acme, Globex, the default organization and Initech.
+        ->and(DB::table('organizations')->count())->toBe(4);
 
     $initech = Organization::where('name', 'Initech')->first();
     expect($initech->slug)->toBe('initech')->and($initech->labels)->toBe(['pilot', 'eu']);
@@ -279,6 +280,6 @@ it('lets a platform administrator file an unassigned account, create members, an
     // An organization that owns nothing goes.
     Livewire::test(Organizations::class)->call('delete', $initech->id)->assertOk();
 
-    expect(DB::table('organizations')->count())->toBe(2)
+    expect(DB::table('organizations')->count())->toBe(3)
         ->and(DB::table('organizations')->where('id', $defaultId)->exists())->toBeTrue();
 });

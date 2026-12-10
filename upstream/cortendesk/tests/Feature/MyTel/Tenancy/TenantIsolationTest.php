@@ -14,7 +14,9 @@
 
 use App\Livewire\ConnectionLog;
 use App\Models\AuditConnection;
+use App\Models\ConsoleAudit;
 use App\Models\Device;
+use App\Models\LoginLog;
 use App\Models\Role;
 use App\Models\User;
 use App\MyTel\Livewire\Customers;
@@ -85,8 +87,21 @@ it('rejects a Livewire call that names a row of another organization', function 
     expect($world['globexCustomer']->fresh()->is_active)->toBeTrue()
         ->and($world['globexCustomer']->fresh()->devices()->count())->toBe(0);
 
-    // The Organizations screen is the platform's, however the call is made.
-    Livewire::test(Organizations::class)->call('create')->assertForbidden();
+    // The Organizations screen is the platform's: an organization account cannot open it.
+    Livewire::test(Organizations::class)->assertForbidden();
+
+    // A page state got legitimately by a platform administrator does not let one drive it:
+    // the method itself asks who is calling.
+    $this->actingAs(Tenancy::admin(), 'web');
+
+    $page = Livewire::test(Organizations::class)->assertOk();
+
+    app('auth')->forgetGuards();
+    $this->actingAs($manager, 'web');
+
+    $page->call('create')->assertForbidden();
+
+    expect($world['acme']->fresh()->name)->toBe('Acme');
 });
 
 it('ignores the organization an organization-bound account posts, and files into its own', function () {
@@ -121,7 +136,7 @@ it('answers the RustDesk client API with the rows of the organization alone', fu
     $this->withHeaders(Tenancy::clientHeaders($world['acmeTech']))
         ->getJson('/api/users')->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.username', $world['acmeTech']->username);
+        ->assertJsonPath('data.0.name', $world['acmeTech']->username);
 
     // The shared books on offer, and the books reachable by their guid.
     $this->withHeaders(Tenancy::clientHeaders($world['acmeTech']))
@@ -185,9 +200,18 @@ it('shows a platform administrator every organization on every surface', functio
 
 it('keeps the audit logs of an organization to the devices and accounts of that organization', function () {
     $world = Tenancy::world();
+    $platform = Tenancy::admin();
 
     foreach (['710000001', '710000002'] as $n => $id) {
         AuditConnection::create(['action' => 'new', 'conn_id' => $n + 1, 'rustdesk_id' => $id, 'uuid' => 'u'.$n]);
+    }
+
+    // A row whose device was never registered belongs to nobody: the platform's here.
+    AuditConnection::create(['action' => 'new', 'conn_id' => 3, 'rustdesk_id' => '719099999', 'uuid' => 'u9']);
+
+    foreach ([$world['acmeTech'], $world['globexTech'], $platform] as $user) {
+        LoginLog::forceCreate(['user_id' => $user->id, 'username' => $user->username, 'successful' => true]);
+        ConsoleAudit::forceCreate(['user_id' => $user->id, 'username' => $user->username, 'action' => 'user.update']);
     }
 
     $manager = Tenancy::user($world['acme'], SystemRoles::ORGANIZATION_ADMINISTRATOR);
@@ -195,15 +219,31 @@ it('keeps the audit logs of an organization to the devices and accounts of that 
 
     $this->actingAs($manager, 'web');
 
-    expect(AuditConnection::pluck('rustdesk_id')->all())->toBe(['710000001']);
+    // The scope registry is cleared each time an application boots, so it only holds here
+    // because the registration follows every boot of a tenant-owned model.
+    expect(AuditConnection::pluck('rustdesk_id')->all())->toBe(['710000001'])
+        ->and(LoginLog::pluck('user_id')->all())->toBe([$world['acmeTech']->id])
+        ->and(ConsoleAudit::pluck('user_id')->all())->toBe([$world['acmeTech']->id]);
+
+    // The log screen adds a rule of its own, the devices the account may open, so the Acme
+    // technician stands in: both device groups are granted to them, and only the tenant
+    // filter can keep the row of Globex away.
+    $this->actingAs($world['acmeTech'], 'web');
 
     Livewire::test(ConnectionLog::class)->assertOk()->assertSee('710000001')->assertDontSee('710000002');
 
+    // The admin API answers the token of an organization the same way.
     app('auth')->forgetGuards();
 
     $this->withHeaders(Tenancy::bearer($token))->getJson('/api/v1/audits/conn')->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.rustdesk_id', '710000001');
+
+    // A platform administrator gets the whole installation's, the row that belongs to nobody included.
+    app('auth')->forgetGuards();
+
+    $this->withHeaders(Tenancy::bearer(Tenancy::apiToken($platform)))->getJson('/api/v1/audits/conn')->assertOk()
+        ->assertJsonCount(3, 'data');
 });
 
 it('opens every MyTel page only to an account that holds its area', function (string $uri, string $role) {

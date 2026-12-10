@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('mytel.partials.page')
 
-@section('title', __('mytel.customers'))
-@section('subtitle', __('common.manage'))
+@section('page.title', __('mytel.customers'))
+@section('page.subtitle', __('common.manage'))
 
-@section('content')
+@section('page.content')
     @livewire(App\MyTel\Livewire\Customers::class)
 @endsection

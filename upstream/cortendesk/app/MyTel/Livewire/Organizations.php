@@ -123,7 +123,10 @@ class Organizations extends Component
                     ->when($table !== 'users', fn ($rows) => $rows->whereNull('deleted_at'))
                     ->count();
 
-                if (($validated[$field] ?? null) !== null && (int) $validated[$field] < $used) {
+                $limit = $validated[$field] ?? null;
+
+                // A field left empty lifts the limit; it is not a limit of zero.
+                if ($limit !== null && $limit !== '' && (int) $limit < $used) {
                     throw ValidationException::withMessages([$field => __('mytel.error_limit_below_usage', ['count' => $used])]);
                 }
             }

@@ -61,8 +61,8 @@ it('joins a device that registered without a bearer to the organization of the a
 it('files a device of a single-organization installation into the default organization', function () {
     $organizationId = (int) DB::table('organizations')->value('id');
 
-    $this->postJson('/api/sysinfo', sysinfoPayload('730000003'))->assertOk()
-        ->postJson('/api/heartbeat', ['id' => '730000003', 'uuid' => 'uuid-730000003'])->assertOk();
+    $this->postJson('/api/sysinfo', sysinfoPayload('730000003'))->assertOk();
+    $this->postJson('/api/heartbeat', ['id' => '730000003', 'uuid' => 'uuid-730000003'])->assertOk();
 
     expect(DB::table('organizations')->count())->toBe(1)
         ->and(Device::withTrashed()->where('rustdesk_id', '730000003')->value('organization_id'))->toBe($organizationId);
@@ -114,10 +114,14 @@ it('refuses the client bearer of one organization for a device of another', func
         ->assertOk()
         ->assertExactJson(['sysinfo' => 1]);
 
-    expect(Device::withTrashed()->where('rustdesk_id', '710000002')->count())->toBe(1)
-        ->and($world['globexDevice']->fresh()->hostname)->toBe('host-710000002')
-        ->and($world['globexDevice']->fresh()->version)->toBeNull()
-        ->and($world['globexDevice']->fresh()->last_online_at)->toBeNull();
+    // The client bearer of the last request still stands, so the test reads past the scope.
+    expect(Device::withoutGlobalScopes()->withTrashed()->where('rustdesk_id', '710000002')->count())->toBe(1);
+
+    $globexDevice = Device::withoutGlobalScopes()->withTrashed()->find($world['globexDevice']->id);
+
+    expect($globexDevice->hostname)->toBe('host-710000002')
+        ->and($globexDevice->version)->toBeNull()
+        ->and($globexDevice->last_online_at)->toBeNull();
 });
 
 it('files a device into the organization of the account it is created for', function () {
@@ -226,7 +230,7 @@ it('refuses a device beyond the device limit of its organization, with a message
         ->assertJsonValidationErrors('organization');
 
     expect(Device::withTrashed()->where('rustdesk_id', '730000010')->exists())->toBeFalse()
-        ->and(Device::count())->toBe(3);
+        ->and(Device::withoutGlobalScopes()->count())->toBe(3);
 
     app('auth')->forgetGuards();
 

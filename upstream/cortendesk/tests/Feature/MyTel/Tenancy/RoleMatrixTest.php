@@ -28,7 +28,7 @@ it('seeds the system roles as platform rows with their matrices', function () {
         $role = Role::where('name', $name)->first();
 
         expect($role)->not->toBeNull()
-            ->and($role->is_system)->toBeTrue()
+            ->and((bool) $role->is_system)->toBeTrue()
             ->and($role->organization_id)->toBeNull()
             ->and($role->permissions)->toBe(SystemRoles::permissions($name));
     }
@@ -135,7 +135,7 @@ it('never leaves a row an organization account files outside its own organizatio
 
     expect(fn () => $foreign->forceFill(['note' => 'edited'])->save())->toThrow(AuthorizationException::class);
 
-    expect(Customer::count())->toBe(1)
+    expect(Customer::count())->toBe(2) // The customer the world gave Acme, and Ann.
         ->and($world['globexCustomer']->fresh()->note)->toBeNull();
 });
 

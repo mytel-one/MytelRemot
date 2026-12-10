@@ -46,7 +46,8 @@ final class Tenancy
 
     public static function device(?Organization $organization = null, ?string $id = null, array $attributes = []): Device
     {
-        $id ??= (string) (710000000 + ++self::$sequence);
+        // A range of its own: the world below uses 710000001 and 710000002.
+        $id ??= (string) (719000000 + ++self::$sequence);
 
         return Device::forceCreate([
             'rustdesk_id' => $id,

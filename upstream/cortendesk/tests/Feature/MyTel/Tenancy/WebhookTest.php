@@ -21,6 +21,7 @@ use App\MyTel\Support\WebhookDelivery;
 use App\MyTel\Tenancy\SystemRoles;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
@@ -41,22 +42,32 @@ it('signs every delivery with HMAC-SHA256 over the timestamp and the body', func
         'is_active' => true,
     ]);
 
-    SupportCase::forceCreate([
+    $case = SupportCase::forceCreate([
         'organization_id' => $world['acme']->id,
         'customer_id' => $world['acmeCustomer']->id,
         'subject' => 'Printer will not print',
     ]);
 
-    Http::assertSent(function (Request $request) {
-        $timestamp = $request->header('X-MyTel-Timestamp');
+    // A case that names no status is open from the moment it exists.
+    expect($case->status)->toBe(SupportCase::OPEN)
+        ->and($case->fresh()->status)->toBe(SupportCase::OPEN);
+
+    // A header arrives as the list of its values.
+    $header = fn (Request $request, string $name): string => (string) Arr::first((array) $request->header($name));
+
+    Http::assertSent(function (Request $request) use ($world, $header): bool {
+        $body = $request->body();
 
         return $request->url() === 'http://127.0.0.1:9999/hook'
-            && $request->hasHeader('X-MyTel-Delivery')
-            && $request->header('X-MyTel-Event') === 'support_case.created'
-            && $request->header('X-MyTel-Signature') === 'sha256='.hash_hmac('sha256', $timestamp.'.'.$request->body(), 'whsec_test_secret')
+            && $header($request, 'X-MyTel-Delivery') !== ''
+            && $header($request, 'X-MyTel-Event') === 'support_case.created'
+            // Signed over the timestamp and the body together, with the secret at rest.
+            && $header($request, 'X-MyTel-Signature') === 'sha256='.hash_hmac('sha256', $header($request, 'X-MyTel-Timestamp').'.'.$body, 'whsec_test_secret')
+            && $header($request, 'User-Agent') === 'mytel-remote-webhook/1.0'
             && $request['event'] === 'support_case.created'
-            && $request['organization']['id'] !== null
-            && $request['data']['subject'] === 'Printer will not print';
+            && $request['organization'] === ['id' => $world['acme']->id, 'slug' => 'acme']
+            && $request['data']['subject'] === 'Printer will not print'
+            && $request['data']['status'] === SupportCase::OPEN;
     });
 
     // The secret is encrypted at rest and never part of a payload.
@@ -212,7 +223,7 @@ it('creates a webhook from the page, shows its secret once and disables it on re
         ->set('events', ['support_case.created'])
         ->call('save')
         ->assertHasNoErrors()
-        ->then(fn ($component) => $component->assertSet('plainSecret', fn (?string $secret) => is_string($secret) && str_starts_with($secret, 'whsec_')));
+        ->assertSet('plainSecret', fn (?string $secret) => is_string($secret) && str_starts_with($secret, 'whsec_'));
 
     $webhook = Webhook::findOrFail(Webhook::value('id'));
 
@@ -231,9 +242,9 @@ it('creates a webhook from the page, shows its secret once and disables it on re
     // Rotating the secret issues a new one and shows it once.
     Livewire::test(Webhooks::class)
         ->call('rotateSecret', $webhook->id)
-        ->then(fn ($component) => $component->assertSet('plainSecret', fn (?string $secret) => is_string($secret)
+        ->assertSet('plainSecret', fn (?string $secret) => is_string($secret)
             && str_starts_with($secret, 'whsec_')
-            && $secret !== $firstSecret));
+            && $secret !== $firstSecret);
 
     expect($webhook->fresh()->secret)->not->toBe($firstSecret);
 
@@ -278,6 +289,6 @@ it('bounds the delivery timeout', function () {
 
     [$timestamp, $signature] = WebhookDelivery::signature('whsec_x', '{}');
 
-    expect($signature)->toBe('sha256='.hash_hmac('sha256', $timestamp.'.', 'whsec_x'))
+    expect($signature)->toBe('sha256='.hash_hmac('sha256', $timestamp.'.'.'{}', 'whsec_x'))
         ->and($signature)->not->toBe('sha256='.hash_hmac('sha256', '{}', 'whsec_x'));
 });

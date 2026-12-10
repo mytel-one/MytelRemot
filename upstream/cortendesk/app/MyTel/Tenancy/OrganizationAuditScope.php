@@ -15,22 +15,17 @@ use Illuminate\Database\Eloquent\Builder;
  * the log screens and the audit endpoints of the admin API answer an organization-bound
  * account with its own history and nothing else.
  *
- * Registered once per process, the first time any tenant-owned model is used. That is
- * always before an actor can be at hand: an actor is a User row, and loading one boots
- * the tenant models. The scopes themselves do nothing until an actor is bound.
+ * Registered whenever a tenant-owned model boots. That is always before an actor can be
+ * at hand: an actor is a User row, and loading one boots the tenant models. The registry
+ * of global scopes lives only as long as the application, which clears it each time one
+ * boots and boots every model again, so this must not be done once per process. The scope
+ * sits under a fixed key on each model, which makes a repeated registration harmless.
+ * The scopes themselves do nothing until an actor is bound.
  */
 final class OrganizationAuditScope
 {
-    private static bool $registered = false;
-
     public static function register(): void
     {
-        if (self::$registered) {
-            return;
-        }
-
-        self::$registered = true;
-
         foreach ([AuditConnection::class, AuditFileTransfer::class, AlarmLog::class] as $model) {
             $model::addGlobalScope('organization', function (Builder $query): void {
                 Tenant::current()->constrainToDevices($query);

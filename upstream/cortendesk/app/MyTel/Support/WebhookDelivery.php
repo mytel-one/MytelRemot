@@ -66,9 +66,12 @@ class WebhookDelivery
 
             [$timestamp, $signature] = self::signature((string) $webhook->secret, $body);
 
+            // The configured product name, so a receiver can tell the installation apart.
+            $product = Str::slug((string) config('brand.name', 'MyTel Remote')) ?: 'mytel-remote';
+
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
-                'User-Agent' => 'MyTelRemote-Webhook/1.0',
+                'User-Agent' => $product.'-webhook/1.0',
                 'X-MyTel-Event' => $event,
                 'X-MyTel-Delivery' => $result['delivery'],
                 'X-MyTel-Timestamp' => $timestamp,

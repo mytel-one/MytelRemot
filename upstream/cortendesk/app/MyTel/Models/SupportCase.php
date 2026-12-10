@@ -37,6 +37,9 @@ class SupportCase extends Model
     /** Statuses a single filter selects directly. */
     public const FILTERABLE_STATUSES = [self::IN_PROGRESS, self::ON_HOLD, self::RESOLVED, self::CLOSED];
 
+    /** A case opens open, from the moment it exists: before the table's default is read back. */
+    protected $attributes = ['status' => self::OPEN];
+
     protected static function booted(): void
     {
         static::created(function (SupportCase $supportCase): void {

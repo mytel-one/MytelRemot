@@ -124,5 +124,6 @@ it('refuses a limit below what the organization already has', function () {
     expect($world['acme']->fresh()->limit('max_users'))->toBe(5)
         ->and($world['acme']->fresh()->plan())->toBe('Business')
         ->and($world['acme']->fresh()->limit('max_devices'))->toBeNull()
-        ->and(DB::table('organizations')->count())->toBe(2);
+        // Acme, Globex, and the default organization the migration makes.
+        ->and(DB::table('organizations')->count())->toBe(3);
 });
