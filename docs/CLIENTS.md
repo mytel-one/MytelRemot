@@ -211,7 +211,9 @@ The notices to ship are drafted in `THIRD_PARTY_NOTICES.md`.
   is used only to name the project the client is based on; the product is never presented as
   RustDesk.
 - No upstream logo, icon, splash or screenshot is shipped: the patch series deletes all of it
-  and the icon pipeline writes the MyTel Remote artwork. The masters are a placeholder.
+  and the icon pipeline writes the MyTel Remote artwork, built by `branding/tools/build.py`
+  from the official MyTel emblem (ring, bars and colours unchanged; a display with a pointer
+  replaces the handset).
 - "Powered by RustDesk" is a string of the upstream interface shown only to "custom clients".
   MyTel Remote is not a custom client in that sense (it has no `custom.txt`), so the string is
   never shown. The attribution is carried by the About box and the package metadata instead.
@@ -362,5 +364,6 @@ Not verified:
 6. The custom-client mechanism of upstream (`custom.txt`, configuration encoded in the
    executable name): it needs a RustDesk signature to activate, so it is inert here. Remove it,
    or leave it.
-7. Real artwork to replace the placeholder.
+7. The artwork is final artwork now (section 8); what remains is to see it on every platform
+   once a build of each exists.
 8. Code-signing certificates, without which no build is distributable as a normal installer.
