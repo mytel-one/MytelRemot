@@ -1,0 +1,3 @@
+[submodule "upstream/cortendesk-server/libs/hbb_common"]
+	path = upstream/cortendesk-server/libs/hbb_common
+	url = https://github.com/rustdesk/hbb_common
