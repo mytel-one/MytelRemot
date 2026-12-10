@@ -6,10 +6,11 @@ name: Clients / iOS
 # pinned exactly as there. The steps are in clients/mytel-remote/actions/build-ios.
 #
 # EVERY ARTEFACT IS UNSIGNED: there is no Apple developer account, no certificate and no
-# provisioning profile, so the build is "flutter build ipa --release --no-codesign". The IPA
-# cannot be installed on a device as it is; it has to be signed (ad hoc, or with an enterprise
-# or App Store profile) before use. The name says "unsigned". The bundle identifier is
-# one.mytel.remote.ios.
+# provisioning profile, so the build is "flutter build ipa --release --no-codesign". Flutter
+# 3.24.5 then archives the application and makes no IPA of its own; the action puts the
+# application of the archive into the IPA. The IPA cannot be installed on a device as it is;
+# it has to be signed (ad hoc, or with an enterprise or App Store profile) before use. The
+# name says "unsigned". The bundle identifier is one.mytel.remote.ios.
 #
 # GitHub gives no Apple Silicon runner to many jobs: they are cancelled after fifteen minutes
 # with "The job was not acquired by Runner of type hosted even after multiple attempts" (every

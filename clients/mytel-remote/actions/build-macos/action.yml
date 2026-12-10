@@ -182,18 +182,23 @@ runs:
           got="$(lipo -archs "$binary")"
           [ "$got" = "$want" ] || { echo "::error::$binary is built for [$got], expected $want"; exit 1; }
         done < <(find "$app" -type f \( -name 'MyTel-Remote' -o -name 'librustdesk.dylib' -o -name 'liblibrustdesk.dylib' -o -name 'service' \))
-        # The property list and the Rust library carry the identity strings. The launcher, the
-        # Dart snapshot and the compressed disk image are only checked for forbidden ones: a
-        # check that is not certain must not cost the build. It runs here, after the build.
+        # The property list carries the identity strings: the product name, the bundle
+        # identifier, the version. The Rust library of the Flutter build does not embed the
+        # display name on macOS (run 48598285161, job 149341823554: "FAIL (product name not
+        # embedded)" for the library, while the property list passed), so the library, the
+        # launcher, the Dart snapshot and the compressed disk image are only checked for
+        # forbidden identifiers: a check that is not certain must not cost the build. It runs
+        # here, after the build.
         plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist"
-        files=("$app/Contents/Info.plist")
-        while IFS= read -r lib; do files+=("$lib"); done < <(find "$app" -name 'liblibrustdesk.dylib' -o -name 'librustdesk.dylib')
-        [ "${#files[@]}" -gt 1 ] || { echo "::error::no Rust library found in the application bundle"; exit 1; }
-        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${files[@]}"
-        others=("$app/Contents/MacOS/MyTel-Remote")
+        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" \
+          --out "$out/INSPECTION.txt" "$app/Contents/Info.plist"
+        libs=()
+        while IFS= read -r lib; do libs+=("$lib"); done < <(find "$app" -name 'liblibrustdesk.dylib' -o -name 'librustdesk.dylib')
+        [ "${#libs[@]}" -gt 0 ] || { echo "::error::no Rust library found in the application bundle"; exit 1; }
+        others=("$app/Contents/MacOS/MyTel-Remote" "${libs[@]}")
         if [ -f "$app/Contents/Frameworks/App.framework/App" ]; then others+=("$app/Contents/Frameworks/App.framework/App"); fi
-        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (launcher, Dart code and disk image)" --name-optional \
-          --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${others[@]}" "$out"/*.dmg
+        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (launcher, Rust library, Dart code and disk image)" \
+          --name-optional --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${others[@]}" "$out"/*.dmg
         # What the artefact is and what produced it; it is checksummed with the files.
         bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform macos --arch "${{ inputs.arch }}" --artefact "$ARTEFACT" \
           --tree . --tool "flutter=$FLUTTER_TOOL" --tool "rust=$RUST_TOOL" --tool "vcpkg=$VCPKG_TOOL" \

@@ -2,13 +2,14 @@ name: Build the MyTel Remote iOS application
 description: >-
   Builds the unsigned IPA of MyTel Remote for iOS arm64 from a prepared source tree and
   collects it with its inspection, build info and checksums: dependencies, Flutter, the vcpkg
-  libraries, the Rust toolchain, the bridge files, the Rust library, the application and the
-  checks. The RustDesk tree must already be prepared in the directory rustdesk of the job
-  workspace (actions/prepare) and ARTEFACT set in the environment of the job. The iOS arm64
-  library is a cross build on every Mac, so the steps are the same on an Apple Silicon and on
-  an Intel runner. Adapted from the build-rustdesk-ios job of rustdesk/rustdesk
-  .github/workflows/flutter-build.yml at tag 1.5.5, with the toolchains pinned exactly as
-  there. Used by clients-ios.yml.
+  libraries, the Rust toolchain, the bridge files, the Rust library, the archive and the
+  checks. Flutter 3.24.5 archives the application without code signing and makes no IPA; the
+  IPA here is the application of that archive in a zip archive of Payload. The RustDesk tree
+  must already be prepared in the directory rustdesk of the job workspace (actions/prepare)
+  and ARTEFACT set in the environment of the job. The iOS arm64 library is a cross build on
+  every Mac, so the steps are the same on an Apple Silicon and on an Intel runner. Adapted
+  from the build-rustdesk-ios job of rustdesk/rustdesk .github/workflows/flutter-build.yml at
+  tag 1.5.5, with the toolchains pinned exactly as there. Used by clients-ios.yml.
 inputs:
   flutter:
     description: Flutter version
@@ -82,11 +83,11 @@ runs:
       shell: bash
       working-directory: ${{ github.workspace }}/rustdesk/flutter
       run: flutter pub get --enforce-lockfile
-    - name: Build the IPA (no code signing)
+    - name: Archive the application (no code signing)
       shell: bash
       working-directory: ${{ github.workspace }}/rustdesk/flutter
       run: flutter build ipa --release --no-codesign
-    - name: Collect, inspect and checksum the artefacts
+    - name: Make the IPA, inspect and checksum the artefacts
       shell: bash
       working-directory: ${{ github.workspace }}/rustdesk
       env:
@@ -98,11 +99,24 @@ runs:
       run: |
         set -euo pipefail
         shopt -s nullglob
-        ipas=(flutter/build/ios/ipa/*.ipa)
-        [ "${#ipas[@]}" -eq 1 ] || { echo "::error::expected one IPA, found ${#ipas[@]}"; exit 1; }
         out="$RUNNER_TEMP/$ARTEFACT"
         mkdir -p "$out"
-        cp "${ipas[0]}" "$out/$ARTEFACT.ipa"
+        # Flutter 3.24.5 makes no IPA without code signing: "Codesigning disabled with
+        # --no-codesign, skipping IPA." It archives only (run 48602084661, job 149356632573).
+        # An IPA is a zip archive of Payload/<application>.app, so the IPA is the application
+        # of that archive. The IPA of a Flutter that makes one itself is used as it is.
+        ipas=(flutter/build/ios/ipa/*.ipa)
+        if [ "${#ipas[@]}" -eq 1 ]; then
+          cp "${ipas[0]}" "$out/$ARTEFACT.ipa"
+        else
+          archive=flutter/build/ios/archive/Runner.xcarchive
+          apps=("$archive"/Products/Applications/*.app)
+          [ "${#apps[@]}" -eq 1 ] || { echo "::error::expected one application in $archive, found ${#apps[@]}"; exit 1; }
+          staging="$RUNNER_TEMP/ipa-staging"
+          rm -rf "$staging" && mkdir -p "$staging/Payload"
+          cp -R "${apps[0]}" "$staging/Payload/"
+          (cd "$staging" && zip -q -r -y "$out/$ARTEFACT.ipa" Payload)
+        fi
         # The application in the archive is for arm64, and only for it.
         unpacked="$RUNNER_TEMP/ipa-unpacked"
         rm -rf "$unpacked" && mkdir -p "$unpacked"
