@@ -1,7 +1,9 @@
 <?php
 
 use App\Console\Commands\LangCheck;
+use App\Support\Permissions;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
 
 /*
  * lang/fa mirrors lang/en: the same files, the same keys in the same order,
@@ -96,15 +98,31 @@ it('writes numbers in Persian digits except for technical values', function () {
         }
     }
 
-    // Version numbers, ports, HTTP status codes, key names and example addresses.
+    // Version numbers, ports, HTTP status codes, key and algorithm names and example addresses.
     expect($latin)->toBe([
         'account.scan_this_qr_code_with', 'backups.leave_empty_for_aws_minio', 'backups.plain_ftp_sends_password_in',
         'common.2fa', 'devices.release_id_unavailable', 'downloads.e_g_1_4_0', 'downloads.e_g_windows_64_bit',
         'labels.alarm_type_6', 'labels.backup_target_s3', 'labels.strategy_help_ice_servers', 'labels.strategy_help_id_whitelist',
-        'logs.path_unknown_hint', 'nav.about_license', 'settings.approved_devices_only_lets_signed',
+        'logs.path_unknown_hint', 'mytel.webhooks_hint', 'nav.about_license', 'settings.approved_devices_only_lets_signed',
         'settings.contents_of_id_ed25519_pub', 'settings.e_g_hbbs_example_com', 'settings.e_g_hbbs_example_com_2',
         'settings.implicit_tls_ssl_usually_port', 'settings.needs_cortendesk_server_1_1', 'settings.send_that_times_out_cannot',
         'settings.servers_ed25519_public_key_clients', 'settings.starttls_usually_port_587', 'settings.webclient_webrtc_help',
         'validation.ipv4', 'validation.ipv6', 'webclient.no_decoder_error', 'webclient.terminal_not_supported',
     ]);
+});
+
+it('names every area a role can grant in both complete languages', function () {
+    // The role editor looks each area up as labels.resource_<code> and falls back to English.
+    $missing = [];
+    foreach (LangCheck::REQUIRED as $locale) {
+        foreach (Permissions::CONSOLE_RESOURCES as $code) {
+            foreach (['resource_'.$code, 'resource_hint_'.$code] as $key) {
+                if (! Lang::has('labels.'.$key, $locale, false)) {
+                    $missing[] = "$locale: labels.$key";
+                }
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
 });
