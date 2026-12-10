@@ -112,7 +112,7 @@ import { VoiceCaptureController, browserVoiceCaptureDeps } from '../media/voice-
 import { voiceCallUiModel } from './voice-call-ui';
 import { VoiceCallAttemptOwner } from './voice-call-attempt';
 import { remoteInputAllowed, type RemoteInputChannel } from './view-only-policy';
-import { htl, tl, tn, lowerLabel } from '../i18n';
+import { countText, htl, lowerLabel, numberText, percentText, tl, tn } from '../i18n';
 import {
   loadPrefs,
   resetCommands,
@@ -1298,7 +1298,7 @@ export class RdApp {
   private renderChatList(): void {
     const fmt = (at: number): string => {
       const d = new Date(at);
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return numberText(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
     };
     this.el.chatList.innerHTML = this.chatLog.length
       ? this.chatLog
@@ -1320,7 +1320,7 @@ export class RdApp {
       b.hidden = true;
       this.el.dock.querySelector('#rd-btn-chat')?.appendChild(b);
     }
-    const label = this.chatUnread > 9 ? '9+' : String(this.chatUnread);
+    const label = numberText(this.chatUnread > 9 ? '9+' : this.chatUnread);
     for (const b of this.el.root.querySelectorAll<HTMLElement>('.rd-badge')) {
       b.hidden = this.chatUnread === 0;
       b.textContent = label;
@@ -1529,7 +1529,7 @@ export class RdApp {
               ? this.menuItem(null, this.audioStarted ? tl('remote_audio_ready') : tl('start_remote_audio'), this.audioStarted, 'audioResume') +
                 this.menuItem(null, tl('receive_remote_audio'), this.remoteAudioEnabled, 'audioToggle') +
                 this.menuItem(null, tl('mute_playback'), this.audioMuted, 'audioMute') +
-                `<label class="rd-media-volume"><span>${htl('volume')}</span><input data-action="audioVolume" type="range" min="0" max="100" value="${volumePercent}"><output>${volumePercent}%</output></label>`
+                `<label class="rd-media-volume"><span>${htl('volume')}</span><input data-action="audioVolume" type="range" min="0" max="100" value="${volumePercent}"><output>${percentText(volumePercent)}</output></label>`
               : '') +
             (canClipboard
               ? this.menuItem(null, tl('text_clipboard'), this.clipboardEnabled, 'clipboardToggle') +
@@ -1725,7 +1725,7 @@ export class RdApp {
         this.audioVolume = Number(volume.value) / 100;
         this.audioPlayback?.setVolume(this.audioVolume);
         const output = volume.parentElement?.querySelector('output');
-        if (output) output.textContent = `${volume.value}%`;
+        if (output) output.textContent = percentText(volume.value);
       });
       volume?.addEventListener('change', () => this.rememberPrefs({ audioVolume: this.audioVolume }));
       pop.querySelector<HTMLButtonElement>('[data-action="clipboardToggle"]')?.addEventListener('click', () => {
@@ -1891,7 +1891,7 @@ export class RdApp {
       this.applyScaleSize();
     }
     q(this.el.toolbar, '#rd-fit-label').textContent =
-      mode === 'fit' ? tl('fit_screen') : mode === 'actual' ? tl('actual_size') : `${this.scalePercent}%`;
+      mode === 'fit' ? tl('fit_screen') : mode === 'actual' ? tl('actual_size') : percentText(this.scalePercent);
   }
 
   /**
@@ -3433,10 +3433,10 @@ export class RdApp {
   private onStats(s: SessionStats): void {
     this.stats = s;
     this.el.statCodec.textContent = s.codec || '—';
-    this.el.statRes.textContent = s.width && s.height ? `${s.width}×${s.height}` : '—';
-    this.el.statFps.textContent = String(Math.round(s.fps));
+    this.el.statRes.textContent = s.width && s.height ? `${numberText(s.width)}×${numberText(s.height)}` : '—';
+    this.el.statFps.textContent = numberText(Math.round(s.fps));
     this.el.statBitrate.textContent = formatMbps(s.mbps);
-    this.el.statDropped.textContent = String(s.framesDropped);
+    this.el.statDropped.textContent = countText(s.framesDropped);
     if (this.adaptiveFps) {
       const next = adaptFps({
         target: this.adaptiveFpsTarget,

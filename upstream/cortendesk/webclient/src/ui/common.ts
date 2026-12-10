@@ -3,7 +3,7 @@
 // config plumbing. app.ts re-exports everything here for back-compat.
 import type { DisplayInfo, SessionConfig, SessionState, UiCommand } from '../core/contracts';
 import type { DisplayRect } from '../input/mouse-keyboard';
-import { tl } from '../i18n';
+import { numberText, tl } from '../i18n';
 import { DEFAULT_ICE_SERVERS, parseIceServers } from '../core/webrtc';
 
 export type RdGlobalConfig = {
@@ -87,13 +87,13 @@ export function formatDuration(ms: number): string {
   const s = total % 60;
   const mm = String(m).padStart(2, '0');
   const ss = String(s).padStart(2, '0');
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  return numberText(h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`);
 }
 
 export function formatMbps(mbps: number): string {
-  if (!Number.isFinite(mbps) || mbps < 0) return '0.00 Mbps';
+  if (!Number.isFinite(mbps) || mbps < 0) return `${numberText('0.00')} Mbps`;
   const n = mbps >= 100 ? mbps.toFixed(0) : mbps >= 10 ? mbps.toFixed(1) : mbps.toFixed(2);
-  return `${n} Mbps`;
+  return `${numberText(n)} Mbps`;
 }
 
 /**
