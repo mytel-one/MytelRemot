@@ -78,14 +78,16 @@ it('restores the baseline at every start and changes nothing the administrator d
 
     $default = DB::table('organizations')->where('slug', 'default')->first();
 
+    // The JSON columns are compared decoded: MySQL stores a JSON column in its own spelling
+    // (a space after the colon) and MariaDB keeps the text as it was written.
     expect($default->name)->toBe('Our company')
-        ->and($default->limits)->toBe(json_encode(['max_users' => 7]))
-        ->and($default->labels)->toBe(json_encode(['pilot']))
+        ->and(json_decode((string) $default->limits, true))->toBe(['max_users' => 7])
+        ->and(json_decode((string) $default->labels, true))->toBe(['pilot'])
         ->and(DB::table('organizations')->count())->toBe(1)
         // The system role that was deleted is back; the one that was tuned is as it was left.
         ->and(DB::table('roles')->where('is_system', true)->count())->toBe(count(SystemRoles::names()))
         ->and(DB::table('roles')->where('name', SystemRoles::TECHNICIAN)->value('description'))->toBe('Tuned by hand')
-        ->and(DB::table('roles')->where('name', SystemRoles::TECHNICIAN)->value('permissions'))->toBe(json_encode(['device' => 'r']))
+        ->and(json_decode((string) DB::table('roles')->where('name', SystemRoles::TECHNICIAN)->value('permissions'), true))->toBe(['device' => 'r'])
         // Rows that belonged to no organization are filed into the only one there is.
         ->and(DB::table('users')->where('id', $rows['account'])->value('organization_id'))->toBe($default->id)
         ->and(DB::table('devices')->where('id', $rows['device'])->value('organization_id'))->toBe($default->id)
@@ -138,7 +140,7 @@ it('moves nothing in an installation with several organizations', function () {
         ->and(DB::table('roles')->where('id', $customRoleId)->value('organization_id'))->toBe($world['acme']->id)
         // And the system roles are still the platform's, tuned as left, the missing one back.
         ->and(DB::table('roles')->where('is_system', true)->whereNotNull('organization_id')->count())->toBe(0)
-        ->and(DB::table('roles')->where('name', SystemRoles::TECHNICIAN)->value('permissions'))->toBe(json_encode(['device' => 'r']))
+        ->and(json_decode((string) DB::table('roles')->where('name', SystemRoles::TECHNICIAN)->value('permissions'), true))->toBe(['device' => 'r'])
         ->and(DB::table('roles')->where('name', SystemRoles::READ_ONLY_AUDITOR)->exists())->toBeTrue();
 });
 
