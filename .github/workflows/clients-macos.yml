@@ -15,8 +15,10 @@ name: Clients / macOS
 # GitHub gives no Apple Silicon runner to many jobs: they are cancelled after fifteen minutes
 # with "The job was not acquired by Runner of type hosted even after multiple attempts" (every
 # macOS arm64 and iOS job of this repository on 2026-12-10, seven in a row between 14:45 and
-# 16:33 UTC). The arm64_host input says what to do about it; the default builds natively when
-# a runner comes and cross-builds on an Intel runner otherwise.
+# 16:33 UTC), and a cancelled job makes the run a failure. The arm64_host input says where the
+# aarch64 build runs: natively on an Apple Silicon runner (the default, the upstream way), or
+# cross-built on an Intel runner. When the native job got no runner, dispatch again with
+# arm64_host=cross; that run can be green.
 
 on:
   workflow_dispatch:
@@ -40,13 +42,13 @@ on:
         type: string
       arm64_host:
         description: >-
-          auto: the aarch64 build runs on an Apple Silicon runner, and is cross-built on an
-          Intel runner when GitHub gives none. native: only the Apple Silicon runner. cross:
-          only the Intel runner
+          native: the aarch64 build runs on an Apple Silicon runner (macos-26), as upstream
+          builds it. cross: cross-built on an Intel runner (macos-26-intel), for when GitHub
+          gives no Apple Silicon runner
         required: true
-        default: auto
+        default: native
         type: choice
-        options: [auto, native, cross]
+        options: [native, cross]
       id_server:
         description: "Official edition: ID server host[:port]; replaces editions.conf when set"
         type: string
@@ -76,9 +78,8 @@ jobs:
       build_number: ${{ inputs.build_number }}
       patch_set_ref: ${{ inputs.patch_set_ref }}
 
-  # The three jobs share their steps (the build action); they are three because the cross build
-  # has to wait for the result of the native arm64 job alone, and a job cannot wait for one
-  # leg of the matrix of another.
+  # The three jobs share their steps (the build action); they are three jobs because exactly one
+  # of the two aarch64 jobs runs, by the arm64_host input.
 
   macos-x86_64:
     name: macOS x86_64 (unsigned)
@@ -131,7 +132,7 @@ jobs:
   macos-aarch64:
     name: macOS aarch64 (unsigned)
     needs: bridge
-    if: inputs.arm64_host != 'cross'
+    if: inputs.arm64_host == 'native'
     runs-on: macos-26
     timeout-minutes: 240
     steps:
@@ -178,13 +179,13 @@ jobs:
           rust: ${{ env.RUST_VERSION }}
           vcpkg_commit: ${{ env.VCPKG_COMMIT_ID }}
 
-  # Starts when the native arm64 job was cancelled without running a step, which is what a job
-  # looks like that GitHub gave no runner to; a job that ran a step failed for a reason that a
-  # cross build does not remove.
+  # The same build on an Intel runner: cargo, vcpkg and Xcode build for arm64 there (see
+  # clients/mytel-remote/ci/build-macos.sh). It is not a retry of the native job, it replaces
+  # it when GitHub gives that one no runner.
   macos-aarch64-cross:
     name: macOS aarch64 (unsigned, cross-built on an Intel runner)
-    needs: [bridge, macos-aarch64]
-    if: always() && inputs.arm64_host != 'native' && (inputs.arm64_host == 'cross' || needs.macos-aarch64.result == 'cancelled')
+    needs: bridge
+    if: inputs.arm64_host == 'cross'
     runs-on: macos-26-intel
     timeout-minutes: 240
     steps:

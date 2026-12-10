@@ -14,8 +14,10 @@ name: Clients / iOS
 # GitHub gives no Apple Silicon runner to many jobs: they are cancelled after fifteen minutes
 # with "The job was not acquired by Runner of type hosted even after multiple attempts" (every
 # macOS arm64 and iOS job of this repository on 2026-12-10, seven in a row between 14:45 and
-# 16:33 UTC). The iOS arm64 library is a cross build on every Mac, so the same steps also run
-# on an Intel runner; the runner input says when.
+# 16:33 UTC), and a cancelled job makes the run a failure. The iOS arm64 library is a cross
+# build on every Mac, so the same steps also run on an Intel runner; the runner input says
+# which. When the native job got no runner, dispatch again with runner=cross; that run can be
+# green.
 
 on:
   workflow_dispatch:
@@ -39,13 +41,13 @@ on:
         type: string
       runner:
         description: >-
-          auto: the build runs on an Apple Silicon runner (macos-latest), and on an Intel runner
-          when GitHub gives none. native: only the Apple Silicon runner. cross: only the Intel
-          runner
+          native: the build runs on an Apple Silicon runner (macos-latest), as upstream builds
+          it. cross: on an Intel runner (macos-26-intel), for when GitHub gives no Apple
+          Silicon runner
         required: true
-        default: auto
+        default: native
         type: choice
-        options: [auto, native, cross]
+        options: [native, cross]
       id_server:
         description: "Official edition: ID server host[:port]; replaces editions.conf when set"
         type: string
@@ -79,7 +81,7 @@ jobs:
   ios:
     name: iOS arm64 (unsigned)
     needs: bridge
-    if: inputs.runner != 'cross'
+    if: inputs.runner == 'native'
     runs-on: macos-latest
     timeout-minutes: 240
     steps:
@@ -123,13 +125,12 @@ jobs:
           vcpkg_commit: ${{ env.VCPKG_COMMIT_ID }}
           host: ${{ runner.arch }}
 
-  # Starts when the job above was cancelled without running a step, which is what a job looks
-  # like that GitHub gave no runner to; a job that ran a step failed for a reason that another
-  # runner does not remove.
+  # The same build on an Intel runner. It is not a retry of the job above, it replaces it when
+  # GitHub gives that one no runner.
   ios-cross:
     name: iOS arm64 (unsigned, built on an Intel runner)
-    needs: [bridge, ios]
-    if: always() && inputs.runner != 'native' && (inputs.runner == 'cross' || needs.ios.result == 'cancelled')
+    needs: bridge
+    if: inputs.runner == 'cross'
     runs-on: macos-26-intel
     timeout-minutes: 240
     steps:
