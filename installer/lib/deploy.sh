@@ -2,6 +2,8 @@
 # Installing and changing the deployment. Used by the quick installer and by
 # `mytel-remote update` and `mytel-remote rollback`.
 
+# Read by the other libraries that are sourced with this one (backup, doctor).
+# shellcheck disable=SC2034
 APP_TOOL_IN_IMAGE=/opt/mytel-remote/cli/lib/app-tool.php
 # Paths inside the image (under /opt/mytel-remote) that are taken out of it.
 STAGE_PATHS="cli/mytel-remote cli/lib/app-tool.php cli/lib/common.sh"
@@ -25,7 +27,7 @@ compose_files_for() {
 # Refuses settings that cannot work, with the reason. Also used by doctor and
 # by the installer, before the installation is complete (so it needs only .env).
 validate_settings() {
-    local tls db domain ext=0 v problem
+    local tls db domain v problem
     [ -f "$(env_file)" ] || die "$EXIT_CONFIG" "$(env_file) does not exist."
     tls="$(env_get MYTEL_REMOTE_TLS)"; [ -n "$tls" ] || tls=none
     db="$(env_get MYTEL_REMOTE_DB)"; [ -n "$db" ] || db=sqlite
@@ -36,7 +38,6 @@ validate_settings() {
         die "$EXIT_CONFIG" "MYTEL_REMOTE_TLS=builtin needs MYTEL_REMOTE_DOMAIN: a certificate cannot be issued for a bare address."
     fi
     if external_servers; then
-        ext=1
         [ -n "$(env_get MYTEL_REMOTE_ID_SERVER)" ] && [ -n "$(env_get MYTEL_REMOTE_RELAY_SERVER)" ] ||
             die "$EXIT_CONFIG" "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER to use your own servers, or neither."
         [ -n "$(env_get CORTENDESK_PUBLIC_KEY)" ] ||
@@ -106,8 +107,9 @@ pull_image() {
 install_file() {
     local src="$1" dest="$2" mode="${3:-0644}"
     mkdir -p "$(dirname "$dest")"
-    cp "$src" "$dest.new" && chmod "$mode" "$dest.new" && mv -f "$dest.new" "$dest" \
-        || die "$EXIT_ERROR" "could not write $dest."
+    if ! { cp "$src" "$dest.new" && chmod "$mode" "$dest.new" && mv -f "$dest.new" "$dest"; }; then
+        die "$EXIT_ERROR" "could not write $dest."
+    fi
 }
 
 # Prints what replacing the installed deployment files would change.
@@ -238,7 +240,7 @@ mr_deploy() {
             say "Dry run: installing MyTel Remote $version in $INSTALL_DIR."
         fi
         say "   database:  $db"
-        say "   TLS:       $tls${PLAN_DOMAIN:+, name $(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')}"
+        say "   TLS:       $tls${PLAN_DOMAIN:+, name $(lower_ascii "$PLAN_DOMAIN")}"
         say "   data:      $PLAN_DATA_DIR"
         say "   web port:  $PLAN_HTTP_PORT"
         say
@@ -273,7 +275,7 @@ mr_deploy() {
         say "Installing MyTel Remote $version in $INSTALL_DIR."
     fi
     say "   database:  $db"
-    say "   TLS:       $tls${PLAN_DOMAIN:+, name $(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')}"
+    say "   TLS:       $tls${PLAN_DOMAIN:+, name $(lower_ascii "$PLAN_DOMAIN")}"
     say "   data:      $PLAN_DATA_DIR"
     say "   web port:  $PLAN_HTTP_PORT"
 
@@ -307,7 +309,7 @@ mr_deploy() {
     env_set MYTEL_REMOTE_VERSION "$version"
     env_set MYTEL_REMOTE_IMAGE "$image"
     if [ "$existing" = 0 ]; then
-        env_set MYTEL_REMOTE_DOMAIN "$(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')"
+        env_set MYTEL_REMOTE_DOMAIN "$(lower_ascii "$PLAN_DOMAIN")"
         env_set MYTEL_REMOTE_DB "$db"
         env_set MYTEL_REMOTE_TLS "$tls"
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
@@ -327,7 +329,7 @@ mr_deploy() {
     elif [ "$PLAN_TLS_GIVEN" = 1 ] || [ "$PLAN_PORT_GIVEN" = 1 ] || [ "$PLAN_DOMAIN_GIVEN" = 1 ]; then
         env_set MYTEL_REMOTE_TLS "$tls"
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
-        env_set MYTEL_REMOTE_DOMAIN "$(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')"
+        env_set MYTEL_REMOTE_DOMAIN "$(lower_ascii "$PLAN_DOMAIN")"
     fi
     if [ -n "$password" ]; then
         env_set MYTEL_REMOTE_ADMIN_USERNAME "$PLAN_ADMIN_USER"

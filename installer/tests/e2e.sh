@@ -98,6 +98,22 @@ published_ports() {
         | awk '{ print ($2 ~ /udp/ ? $1 "/udp" : $1) }' | sort -u | tr '\n' ' '
 }
 
+# How many of the paths exist (a glob that matches nothing is none).
+count_existing() {
+    local n=0 p
+    for p in "$@"; do [ -e "$p" ] && n=$((n + 1)); done
+    echo "$n"
+}
+# How many entries a directory has, hidden ones included (0 when it is not there).
+count_entries() {
+    local n=0 f
+    for f in "$1"/* "$1"/.[!.]* "$1"/..?*; do [ -e "$f" ] && n=$((n + 1)); done
+    echo "$n"
+}
+# The backups in a directory: the archives, plain or encrypted, without their
+# checksum files.
+count_backups() { count_existing "$1"/*.tar.gz "$1"/*.tar.gz.age; }
+
 # Things of other projects, and one that merely looks like this one. Nothing
 # the tool does may change them.
 UNRELATED="$T_WORK/unrelated"
@@ -238,7 +254,7 @@ for part in backup/database/console.sqlite backup/secrets/.app_key backup/secret
     t_has "the archive holds $part" "$listing" "$part"
 done
 t_lacks "but no log of the application" "$listing" "laravel.log"
-t_eq "no work directory of the backup is left" "$(ls -d "$TMPDIR"/mytel-remote-backup.* 2>/dev/null | wc -l | tr -d ' ')" 0
+t_eq "no work directory of the backup is left" "$(count_existing "$TMPDIR"/mytel-remote-backup.*)" 0
 t_rc "backup --list" 0 try "$MR" backup --list
 t_has "lists it" "$T_OUT" "$(basename "$file")"
 t_rc "restore --verify-only" 0 try "$MR" restore "$file" --verify-only
@@ -254,7 +270,7 @@ t_rc "restore without --yes and without a terminal: cancelled" 0 try "$MR" resto
 t_has "and says so" "$T_OUT" "Cancelled"
 t_rc "restore" 0 try "$MR" restore "$file" --yes
 t_eq "healthy after the restore" "$(app_state)" "running healthy"
-t_matches "the data that was replaced is kept aside" "$(ls -d "$DATA"/.before-restore-* 2>/dev/null | wc -l)" '^[1-9][0-9]*$'
+t_matches "the data that was replaced is kept aside" "$(count_existing "$DATA"/.before-restore-*)" '^[1-9][0-9]*$'
 t_signs_in "the administrator still signs in" "$password"
 t_others "backup and restore"
 
@@ -270,9 +286,9 @@ t_rc "restore --verify-only with a wrong key: exit code 11" 11 bash -c 'age-keyg
 t_rc "restore, encrypted, with the key" 0 try "$MR" restore "$enc" --yes --identity "$keydir/identity.txt"
 t_eq "healthy again" "$(app_state)" "running healthy"
 t_rc "backup with a passphrase needs a terminal: exit code 2" 2 try "$MR" backup --encrypt
-for i in 1 2 3; do "$MR" backup --scheduled >/dev/null 2>&1; done
+for _ in 1 2 3; do "$MR" backup --scheduled >/dev/null 2>&1; done
 t_rc "backup with a retention" 0 try "$MR" backup --keep 2
-t_eq "two backups are left" "$(ls -1 "$BACKUPS" | grep -c -E '\.tar\.gz(\.age)?$')" 2
+t_eq "two backups are left" "$(count_backups "$BACKUPS")" 2
 t_others "encrypted backups"
 
 t_group "5. update and rollback"
@@ -285,7 +301,7 @@ t_same "the image before it is recorded" "$(sed -n 's/^MYTEL_REMOTE_PREVIOUS_IMA
 t_rc "rollback" 0 try "$MR" rollback --yes
 t_same "back on the image before" "$(env_value MYTEL_REMOTE_IMAGE)" "$current"
 t_eq "healthy again" "$(app_state)" "running healthy"
-t_eq "update and rollback made backups first" "$(ls -1 "$BACKUPS" | grep -c -E '\.tar\.gz(\.age)?$' | awk '{ print ($1 >= 4) ? "yes" : "no" }')" yes
+t_eq "update and rollback made backups first" "$(count_backups "$BACKUPS" | awk '{ print ($1 >= 4) ? "yes" : "no" }')" yes
 t_rc "update to a version that does not exist: exit code 10" 10 try "$MR" update --version 0.0.1-e2e --yes
 t_same "nothing was changed by it" "$(env_value MYTEL_REMOTE_IMAGE)" "$current"
 t_others "update and rollback"
@@ -332,7 +348,7 @@ t_eq "no container of the installation is left" "$(compose_ps | wc -l | tr -d ' 
 t_eq "no network of the installation is left" "$(docker network ls --format '{{.Name}}' | grep -c '^mytel-remote_')" 0
 t_eq "the settings are kept" "$(test -f "$INSTALL_DIR/.env" && echo yes)" yes
 t_eq "the data is kept" "$(test -f "$DATA/console.sqlite" && test -f "$DATA/.app_key" && echo yes)" yes
-t_eq "the backups are kept" "$(ls -1 "$BACKUPS" | grep -c -E '\.tar\.gz(\.age)?$' | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
+t_eq "the backups are kept" "$(count_backups "$BACKUPS" | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
 t_eq "the tool is gone" "$(test -e "$MR" && echo yes || echo no)" no
 t_others "uninstall"
 
@@ -354,10 +370,10 @@ t_eq "the installation still runs" "$(app_state)" "running healthy"
 out="$(printf 'mytel-remote\n' | "$MR" uninstall --purge 2>&1)"
 t_eq "the project name, typed: exit code 0" "$?" 0
 t_eq "no container of the installation is left" "$(compose_ps | wc -l | tr -d ' ')" 0
-t_eq "the settings are gone, or their directory is empty (a mount point stays)" "$(ls -A "$INSTALL_DIR" 2>/dev/null | wc -l | tr -d ' ')" 0
-t_eq "the data is gone" "$(ls -A "$DATA" 2>/dev/null | wc -l | tr -d ' ')" 0
+t_eq "the settings are gone, or their directory is empty (a mount point stays)" "$(count_entries "$INSTALL_DIR")" 0
+t_eq "the data is gone" "$(count_entries "$DATA")" 0
 t_eq "no volume of the installation is left" "$(docker volume ls --format '{{.Name}}' | grep -c '^mytel-remote_')" 0
-t_eq "the backups are kept" "$(ls -1 "$BACKUPS" | grep -c -E '\.tar\.gz(\.age)?$' | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
+t_eq "the backups are kept" "$(count_backups "$BACKUPS" | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
 t_eq "the tool is gone" "$(test -e "$MR" && echo yes || echo no)" no
 t_others "purge"
 
@@ -436,7 +452,7 @@ cat "$T_WORK/Caddyfile" > "$INSTALL_DIR/Caddyfile"
 docker compose --project-name mytel-remote --project-directory "$INSTALL_DIR" \
     -f "$INSTALL_DIR/compose.yml" -f "$INSTALL_DIR/compose.tls.yml" up -d --force-recreate caddy >/dev/null 2>&1
 tls=(--cacert "$T_WORK/root.crt" --resolve "remote.example.com:443:$E2E_CONSOLE_HOST")
-for i in $(seq 1 30); do
+for ((attempt = 1; attempt <= 30; attempt++)); do
     docker cp mytel-remote-caddy:/data/caddy/pki/authorities/local/root.crt "$T_WORK/root.crt" >/dev/null 2>&1 \
         && [ "$(http_code "${tls[@]}" https://remote.example.com/login)" = 200 ] && break
     sleep 2

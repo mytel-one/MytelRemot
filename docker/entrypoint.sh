@@ -34,6 +34,10 @@ say() { echo "$TAG $*"; }
 warn() { echo "$TAG WARNING: $*" >&2; }
 die() { echo "$TAG ERROR: $*" >&2; exit 1; }
 is_uint() { case "$1" in ''|*[!0-9]*) return 1 ;; *) return 0 ;; esac; }
+# Lower-case of a value, ASCII letters only. The values compared after it are
+# ASCII keywords (on, off, sqlite, builtin, proxy) and names are ASCII: a letter
+# outside A-Z stays as it is and keeps the value recognisable as invalid.
+# shellcheck disable=SC2018,SC2019
 lower() { printf '%s\n' "$1" | tr 'A-Z' 'a-z'; }
 # A setting that came from an edited .env may carry a trailing carriage return
 # or padding spaces. Passwords are never cleaned: they are passed on untouched.
@@ -261,7 +265,10 @@ else
     # No credentials: never fall back to a built-in password. The upstream
     # seeder would create its default account with this throwaway value, which
     # is not recorded anywhere; `mytel-remote reset-password` sets a new one.
-    export CORTENDESK_ADMIN_PASSWORD="$(php -r 'echo bin2hex(random_bytes(32));')"
+    # Made before it is exported: a generation that fails must stop the start,
+    # and in one line the exit code of export would hide it.
+    _password="$(php -r 'echo bin2hex(random_bytes(32));')"
+    export CORTENDESK_ADMIN_PASSWORD="$_password"
     warn "MYTEL_REMOTE_ADMIN_PASSWORD is not set. No administrator can be created from
     installer-provided credentials, and an account created now gets a password nobody
     knows. Set MYTEL_REMOTE_ADMIN_PASSWORD in .env before the first start, or run
@@ -501,7 +508,7 @@ export CORTENDESK_DOWNLOADS_ACCEL=/_cortendesk_downloads
 # through: the app's own limit, PHP and nginx.
 if [ -n "${CORTENDESK_DOWNLOADS_MAX_MB:-}" ]; then
     _max_mb="$(clean "$CORTENDESK_DOWNLOADS_MAX_MB")"
-elif is_uint "${CORTENDESK_DOWNLOADS_MAX_KB:-}" ]; then
+elif is_uint "${CORTENDESK_DOWNLOADS_MAX_KB:-}"; then
     _max_mb=$(( (CORTENDESK_DOWNLOADS_MAX_KB + 1023) / 1024 ))
 else
     _max_mb=512
@@ -646,8 +653,12 @@ IFS="$_oifs"; set +f
 
 # envsubst only replaces exported variables.
 export RUNTIME_DIR
+# Each list names the variables envsubst may replace. It is on purpose in
+# single quotes, where this shell expands nothing.
+# shellcheck disable=SC2016
 envsubst '${RUNTIME_DIR} ${RUSTDESK_WS_HOST} ${NGINX_RESOLVER} ${NGINX_WORKER_CONNECTIONS} ${NGINX_WORKER_RLIMIT_NOFILE} ${CORTENDESK_UPLOAD_BODY_MB} ${CORTENDESK_UPLOAD_TMP} ${CORTENDESK_DOWNLOADS_PATH}' \
     < /etc/mytel-remote/nginx.conf.template > "$RUNTIME_DIR/nginx.conf"
+# shellcheck disable=SC2016
 envsubst '${RUNTIME_DIR}' < /etc/mytel-remote/supervisord.conf.template > "$RUNTIME_DIR/supervisord.conf"
 # Test both configurations before anything is started. -e: where nginx reports
 # startup problems before it has read its configuration (Alpine's compiled-in

@@ -9,6 +9,9 @@
 #   - .env is edited key by key and never replaced on an existing installation.
 #   - Passwords are shown once, on the terminal, and never written to a log.
 
+# The constants and flags defined below are read by the scripts and libraries
+# that source this file. Checked on its own, this file cannot show those reads.
+# shellcheck disable=SC2034
 MYTEL_PROJECT="mytel-remote"
 # Version of the installer and of this tool: the version of the image they
 # belong to (docker/Dockerfile writes it to the image label).
@@ -24,7 +27,6 @@ INSTALL_DIR="$MYTEL_REMOTE_CLI_INSTALL_DIR"
 LIB_DIR="$MYTEL_REMOTE_CLI_LIB_DIR"
 BACKUP_DIR="$MYTEL_REMOTE_CLI_BACKUP_DIR"
 BIN_PATH="$MYTEL_REMOTE_CLI_BIN"
-DATA_DIR_DEFAULT="/var/lib/mytel-remote"
 # Where the kernel's socket tables are read from (tests provide their own).
 : "${MYTEL_REMOTE_CLI_PROC_NET:=/proc/net}"
 
@@ -63,7 +65,14 @@ warn() { printf 'WARNING: %s\n' "$*" >&2; }
 die() { local code="$1"; shift; ERROR_REPORTED=1; printf 'ERROR: %s\n' "$*" >&2; exit "$code"; }
 usage_error() { ERROR_REPORTED=1; printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit "$EXIT_USAGE"; }
 
-is_yes() { case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in 1|true|yes|on|y) return 0 ;; esac; return 1; }
+# Lower-case of a value, ASCII letters only. Values compared here are ASCII
+# keywords (yes, on, builtin, proxy) and hostnames are ASCII by definition, so
+# a letter outside A-Z stays as it is and keeps the value recognisable as
+# invalid: folding other alphabets is not meant.
+# shellcheck disable=SC2018,SC2019
+lower_ascii() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
+
+is_yes() { case "$(lower_ascii "$1")" in 1|true|yes|on|y) return 0 ;; esac; return 1; }
 
 # Prints its argument once, on the terminal only: standard output when that is
 # a terminal, otherwise the controlling terminal. Returns 1 when there is none
@@ -118,7 +127,7 @@ new_password() {
     chars+=("$(pick_char "$upper")" "$(pick_char "$lower")" "$(pick_char "$digits")")
     while [ "${#chars[@]}" -lt "$length" ]; do chars+=("$(pick_char "$all")"); done
     n=${#chars[@]}
-    mapfile -t r < <(od -An -v -N "$n" -tu1 /dev/urandom | tr -s ' \n' '\n\n' | grep -v '^$')
+    mapfile -t r < <(od -An -v -N "$n" -tu1 /dev/urandom | tr -s '[:space:]' '\n' | grep -v '^$')
     [ "${#r[@]}" -eq "$n" ] || { new_password "$length"; return; }
     # Fisher-Yates shuffle, driven by /dev/urandom.
     for ((i = n - 1; i > 0; i--)); do
@@ -137,11 +146,11 @@ password_problem() {
     local pw="$1"
     if [ "${#pw}" -lt 12 ]; then
         say 'it is shorter than 12 characters'
-    elif ! printf '%s' "$pw" | grep -q '[A-Z]' || ! printf '%s' "$pw" | grep -q '[a-z]'; then
+    elif ! grep -q '[A-Z]' <<<"$pw" || ! grep -q '[a-z]' <<<"$pw"; then
         say 'it needs upper-case and lower-case letters'
-    elif ! printf '%s' "$pw" | grep -q '[0-9]'; then
+    elif ! grep -q '[0-9]' <<<"$pw"; then
         say 'it needs a number'
-    elif printf '%s' "$pw" | LC_ALL=C grep -q '[^ -~]' || printf '%s' "$pw" | grep -q "[[:space:]\"'\`]"; then
+    elif LC_ALL=C grep -q '[^ -~]' <<<"$pw" || grep -q "[[:space:]\"'\`]" <<<"$pw"; then
         say 'it may only contain printable characters without accents, and no whitespace or quotes'
     fi
 }
@@ -327,7 +336,9 @@ dk() {
         # in it or an argument of the call.
         container/exec | container/logs | container/attach | container/port | container/top | container/wait)
             a="$(dk_container_args "$(dk_value_options "$verb")" "$@" | head -n 1)"
-            [ -n "$a" ] && is_project_container "$a" || die "$EXIT_ERROR" "refused: this tool names only containers of this project."
+            if [ -z "$a" ] || ! is_project_container "$a"; then
+                die "$EXIT_ERROR" "refused: this tool names only containers of this project."
+            fi
             ;;
         # One or more containers, and nothing else.
         container/stop | container/rm | container/kill | container/restart | container/start | container/pause | container/unpause | container/inspect | container/stats)

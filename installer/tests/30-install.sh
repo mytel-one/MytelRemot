@@ -17,6 +17,8 @@ MYTEL_INSTALL_SOURCED=1
 # repository, which is mounted read-only). The installer loads the libraries a
 # second time out of the image, so it is given as an environment variable.
 export MYTEL_REMOTE_CLI_LIB_DIR="$T_WORK/lib"
+# Read by the libraries that were loaded above (install_cli of deploy.sh).
+# shellcheck disable=SC2034
 LIB_DIR="$T_WORK/lib"
 INSTALLER="$TESTS_DIR/../install.sh"
 
@@ -25,7 +27,26 @@ t_installer() { local what="$1" code="$2"; shift 2; t_rc "$what" "$code" try ins
 # t_installerf "what" CODE FUNCTION arguments...   (a FUNCTION of this file
 # that sets an environment and calls installer_main with its arguments)
 t_installerf() { local what="$1" code="$2"; shift 2; t_rc "$what" "$code" try "$@"; }
+# t_refused ARGUMENTS...: the installer refuses these arguments (exit code 2).
+t_refused() {
+    local what
+    what="$(printf "'%s' " "$@")"
+    t_installer "${what% }" 2 --yes "$@"
+}
 fresh_install_dir() { rm -rf "$T_WORK/install"; }
+# 1 when the installation directory of these tests exists, else 0.
+install_dir_there() { [ -e "$T_WORK/install" ] && echo 1 || echo 0; }
+# How many of the paths exist (a glob that matches nothing is none).
+count_existing() {
+    local n=0 p
+    for p in "$@"; do [ -e "$p" ] && n=$((n + 1)); done
+    echo "$n"
+}
+# The names of the entries of a directory, sorted, each followed by a space.
+entry_names() {
+    local f
+    for f in "$1"/*; do [ -e "$f" ] && printf '%s ' "$(basename "$f")"; done
+}
 
 # What the image carries, for the stand-in: the libraries and the deployment
 # files, as the real image has them under /opt/mytel-remote.
@@ -120,12 +141,26 @@ t_rc "piped into a shell, with a checksum given: refused, exit code 11" 11 try c
 t_group "refused before anything happens: exit code 2"
 fresh_install_dir
 rm -f "$SHIM_DIR/docker-up"
-for args in "--db oracle" "--db ''" "--tls maybe" "--tls ''" "--http-port 21116" "--http-port 21118" "--http-port 0" "--http-port 70000" "--http-port abc" \
-    "--domain https://remote.example.com" "--domain remote.example.com:8443" "--domain remote..example.com" \
-    "--data-dir var/lib/mytel-remote" "--admin-username 'bad name'" "--no-such-option" "--image" "--domain" "--db external"; do
-    # shellcheck disable=SC2086
-    t_installer "'$args'" 2 --yes $args
-done
+# Every argument is given as it is, an empty value too: an option that is
+# refused for its value is refused for that value, not for a way of writing it.
+t_refused --db oracle
+t_refused --db ''
+t_refused --tls maybe
+t_refused --tls ''
+t_refused --http-port 21116
+t_refused --http-port 21118
+t_refused --http-port 0
+t_refused --http-port 70000
+t_refused --http-port abc
+t_refused --domain https://remote.example.com
+t_refused --domain remote.example.com:8443
+t_refused --domain remote..example.com
+t_refused --data-dir var/lib/mytel-remote
+t_refused --admin-username 'bad name'
+t_refused --no-such-option
+t_refused --image
+t_refused --domain
+t_refused --db external
 t_installer "built-in TLS without a name" 2 --yes --tls builtin
 t_installer "no terminal and no --yes" 2 --domain remote.example.com
 t_has "says what is missing" "$T_OUT" "--yes"
@@ -142,7 +177,7 @@ try bash "$INSTALLER" --help
 t_eq "--help: exit code" "$T_RC" 0
 t_has "shows the options" "$T_OUT" "--admin-password-file"
 t_lacks "the first line of the file is not part of the help" "$T_OUT" "#!/usr/bin/env bash"
-t_eq "nothing was written by any of these" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
+t_eq "nothing was written by any of these" "$(install_dir_there)" 0
 docker_log_reset
 t_eq "and Docker was not asked anything" "$(docker_calls)" 0
 
@@ -173,7 +208,7 @@ t_has "the plan: image" "$T_OUT" "dashsaman/mytel-remote:1.0.0"
 t_has "the plan: database" "$T_OUT" "sqlite"
 t_has "the plan: data directory" "$T_OUT" "/var/lib/mytel-remote"
 t_has "the plan: password" "$T_OUT" "generated, shown once"
-t_eq "no installation directory" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
+t_eq "no installation directory" "$(install_dir_there)" 0
 t_lacks "nothing is downloaded or run" "$(docker_log)" "<pull>"
 t_lacks "no container is started" "$(docker_log)" "<run>"
 t_lacks "Docker is not installed" "$(docker_log)" "<apt-get>"
@@ -183,7 +218,7 @@ docker_ready_with_image
 t_installer "with Docker and the image there, the checks of the image run too" 0 --yes --dry-run --data-dir "$T_WORK/data"
 t_has "the libraries were taken out of the image" "$(docker_log)" "<run> <--rm> <--network> <none> <--user> <82:82> <--entrypoint> <tar> <dashsaman/mytel-remote:1.0.0> <-C> </opt/mytel-remote> <-cf> <-> <cli>"
 t_lacks "the image is there: nothing is downloaded" "$(docker_log)" "<pull>"
-t_eq "still no installation directory" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
+t_eq "still no installation directory" "$(install_dir_there)" 0
 
 t_group "a whole installation, against the stand-in"
 docker_ready_with_image
@@ -203,7 +238,7 @@ t_eq ".env exists, for root only" "$(stat -c %a "$T_WORK/install/.env")" 600
 password="$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)"
 t_matches "a password was generated for the administrator" "$password" '^[A-Za-z0-9]{20}$'
 t_count
-if printf '%s' "$out" | grep -qF -- "$password"; then t_fail "the password is not in the output"; else t_pass "the password is not in the output"; fi
+if grep -qF -- "$password" <<<"$out"; then t_fail "the password is not in the output"; else t_pass "the password is not in the output"; fi
 t_eq "settings: version" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.0
 t_eq "settings: image" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.0
 t_eq "settings: database" "$(env_get MYTEL_REMOTE_DB)" sqlite
@@ -215,10 +250,10 @@ t_eq "compose.files" "$(cat "$T_WORK/install/compose.files")" compose.yml
 t_eq "the state records the version" "$(state_get MYTEL_REMOTE_INSTALLED_VERSION)" 1.0.0
 for f in $DEPLOY_FILES; do t_eq "$f is installed" "$(test -f "$T_WORK/install/$f" && echo yes)" yes; done
 t_eq "the tool is installed, executable" "$(test -x "$T_WORK/bin/mytel-remote" && echo yes)" yes
-t_eq "the libraries are installed next to it" "$(ls "$T_WORK/lib" | tr '\n' ' ')" "app-tool.php common.sh deploy.sh preflight.sh "
+t_eq "the libraries are installed next to it" "$(entry_names "$T_WORK/lib")" "app-tool.php common.sh deploy.sh preflight.sh "
 t_eq "the data directory is made, closed to others" "$(stat -c %a "$T_WORK/data")" 711
 t_matches "Compose was started for this project, with its directory and file" "$(docker_log)" '<compose> <--project-name> <mytel-remote> <--project-directory> <.+> <-f> <.+/compose.yml> <up> <-d> <--remove-orphans>'
-t_eq "nothing of the stages is left" "$(ls -d "${TMPDIR:-/tmp}"/mytel-remote-stage.* "${TMPDIR:-/tmp}"/mytel-remote-install.* 2>/dev/null | wc -l)" 0
+t_eq "nothing of the stages is left" "$(count_existing "${TMPDIR:-/tmp}"/mytel-remote-stage.* "${TMPDIR:-/tmp}"/mytel-remote-install.*)" 0
 
 t_group "running the installer again over an installation: .env and data stay"
 old_password="$password"
@@ -238,7 +273,7 @@ t_has "shows what changes in the files" "$out" "+# version two"
 t_has "says the password file was not used" "$out" "was not used"
 t_has "and how a password is changed" "$out" "reset-password USER"
 t_count
-if printf '%s' "$out" | grep -qF -- "Fitting-Passw0rdFromFile"; then t_fail "the password of the file is not in the output"; else t_pass "the password of the file is not in the output"; fi
+if grep -qF -- "Fitting-Passw0rdFromFile" <<<"$out"; then t_fail "the password of the file is not in the output"; else t_pass "the password of the file is not in the output"; fi
 t_eq "the administrator's password is the one of the first installation" "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)" "$old_password"
 t_eq "the administrator's name is kept" "$(env_get MYTEL_REMOTE_ADMIN_USERNAME)" admin
 t_eq "the image is the new one" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.1
@@ -258,7 +293,7 @@ docker_log_reset
 t_installer "the released image under another version than this installer: exit code 8" 8 --yes --data-dir "$T_WORK/data"
 t_has "names both" "$T_OUT" "reports version 1.9.0, not 1.0.0"
 t_has "says nothing was changed" "$T_OUT" "nothing was changed"
-t_eq "nothing was installed" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
+t_eq "nothing was installed" "$(install_dir_there)" 0
 t_eq "and nothing was started" "$(grep -c -- '--remove-orphans' "$SHIM_LOG")" 0
 printf '2.0.0\n' > "$SHIM_DIR/label-mytel-remote_2.0.0"
 docker_ready_with_image
@@ -273,7 +308,7 @@ docker_log_reset
 t_installer "the image cannot be downloaded: exit code 10" 10 --yes --data-dir "$T_WORK/data"
 t_has "says what to check" "$T_OUT" "registry can be reached"
 t_has "and names the way without Internet" "$T_OUT" "load the image from its file"
-t_eq "nothing was installed" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
+t_eq "nothing was installed" "$(install_dir_there)" 0
 t_eq "and nothing was started" "$(grep -c -- '--remove-orphans' "$SHIM_LOG")" 0
 rm -f "$SHIM_DIR/pull-fails"
 docker_ready_with_image
@@ -297,7 +332,7 @@ for key in DB_PASSWORD MYTEL_REMOTE_DB_ROOT_PASSWORD; do
     value="$(env_get "$key")"
     t_matches "$key was generated" "$value" '^[A-Za-z0-9]{20}$'
     t_count
-    if printf '%s' "$out" | grep -qF -- "$value"; then t_fail "$key is not in the output"; else t_pass "$key is not in the output"; fi
+    if grep -qF -- "$value" <<<"$out"; then t_fail "$key is not in the output"; else t_pass "$key is not in the output"; fi
 done
 t_eq "the application's database user" "$(env_get DB_USERNAME)" mytel
 t_eq "the database name" "$(env_get DB_DATABASE)" mytel_remote
@@ -323,7 +358,7 @@ printf '%s  install.sh\n' 222222222222222222222222222222222222222222222222222222
 out="$(MYTEL_REMOTE_RELEASES_URL="file://$rel" sh "$TESTS_DIR/../bootstrap.sh" --version 2>&1 </dev/null)"
 t_eq "a changed installer: exit code 11" "$?" 11
 t_has "and nothing was run" "$out" "Nothing was run"
-t_eq "the temporary directory is gone" "$(ls -d "${TMPDIR:-/tmp}"/mytel-remote-install.* 2>/dev/null | wc -l)" 0
+t_eq "the temporary directory is gone" "$(count_existing "${TMPDIR:-/tmp}"/mytel-remote-install.*)" 0
 
 t_group "Docker is addressed only through the gate"
 # Outside common.sh (the gate) and install.sh (it runs before the libraries

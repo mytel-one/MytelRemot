@@ -150,20 +150,37 @@ pf_ensure_docker() {
             "$id" "$version" "$(dpkg --print-architecture 2>/dev/null || uname -m)" > /etc/apt/sources.list.d/docker.sources
     fi
     apt-get update -qq || die 10 "could not read the package lists after adding Docker's repository. It is reached over HTTPS only: check the network, the clock and any proxy, then run this again."
-    apt-cache policy docker-ce 2>/dev/null | grep -q 'download.docker.com' ||
-        die 10 "Docker's repository did not answer, so its packages are not available. This installer installs Docker from https://download.docker.com only: make that address reachable, or install Docker yourself and run this again."
+    # Read first and judged afterwards: grep -q on a pipe stops reading early,
+    # and under pipefail the interrupted writer would fail the whole line.
+    policy="$(apt-cache policy docker-ce 2>/dev/null || true)"
+    case "$policy" in
+        *download.docker.com*) ;;
+        *) die 10 "Docker's repository did not answer, so its packages are not available. This installer installs Docker from https://download.docker.com only: make that address reachable, or install Docker yourself and run this again." ;;
+    esac
     apt-get install -y -qq --no-install-recommends docker-ce docker-ce-cli containerd.io docker-compose-plugin >/dev/null ||
         die 8 "installing the Docker packages failed. See the output of: apt-get install docker-ce docker-ce-cli containerd.io docker-compose-plugin"
     if [ -d /run/systemd/system ]; then systemctl enable --now docker >/dev/null 2>&1; fi
-    docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1 ||
+    if ! { docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; }; then
         die 8 "Docker was installed but does not answer. See: journalctl -u docker"
+    fi
 }
 
 # ---- answers ------------------------------------------------------------------
-valid_hostname() { printf '%s' "$1" | grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'; }
-valid_port() { printf '%s' "$1" | grep -Eq '^[0-9]+$' && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
-valid_username() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._@-]{1,64}$'; }
+# The same function is in the image's library (lib/common.sh): the installer
+# needs it before that library is at hand, and the two must stay the same.
+# shellcheck disable=SC2018,SC2019
+lower_ascii() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
+
+valid_hostname() { grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' <<<"$1"; }
+valid_port() { grep -Eq '^[0-9]+$' <<<"$1" && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
+valid_username() { grep -Eq '^[A-Za-z0-9._@-]{1,64}$' <<<"$1"; }
 have_terminal() { { : </dev/tty; } 2>/dev/null; }
+
+# True for a host port of the web console that is one of the ports of the
+# protocol, which the console must never take. (The library of the image keeps
+# the same list as NATIVE_PORTS_TCP.)
+protocol_ports=' 21115 21116 21117 21118 21119 '
+is_protocol_port() { case "$protocol_ports" in *" $1 "*) return 0 ;; esac; return 1; }
 
 # The product's password policy and what .env can hold, as in the image's
 # library (lib/common.sh): the two must stay the same.
@@ -171,11 +188,11 @@ password_problem() {
     local pw="$1"
     if [ "${#pw}" -lt 12 ]; then
         say 'it is shorter than 12 characters'
-    elif ! printf '%s' "$pw" | grep -q '[A-Z]' || ! printf '%s' "$pw" | grep -q '[a-z]'; then
+    elif ! grep -q '[A-Z]' <<<"$pw" || ! grep -q '[a-z]' <<<"$pw"; then
         say 'it needs upper-case and lower-case letters'
-    elif ! printf '%s' "$pw" | grep -q '[0-9]'; then
+    elif ! grep -q '[0-9]' <<<"$pw"; then
         say 'it needs a number'
-    elif printf '%s' "$pw" | LC_ALL=C grep -q '[^ -~]' || printf '%s' "$pw" | grep -q "[[:space:]\"'\`]"; then
+    elif LC_ALL=C grep -q '[^ -~]' <<<"$pw" || grep -q "[[:space:]\"'\`]" <<<"$pw"; then
         say 'it may only contain printable characters without accents, and no whitespace or quotes'
     fi
 }
@@ -235,7 +252,7 @@ installer_main() {
             --dry-run) PLAN_DRY_RUN=1 ;;
             --domain)
                 [ $# -ge 2 ] || usage_error "--domain needs a hostname"
-                PLAN_DOMAIN="$(printf '%s' "$2" | tr 'A-Z' 'a-z')"
+                PLAN_DOMAIN="$(lower_ascii "$2")"
                 given_domain=1
                 shift
                 ;;
@@ -291,9 +308,9 @@ installer_main() {
     case "$PLAN_DB" in sqlite | mariadb | external) ;; *) usage_error "--db must be sqlite, mariadb or external" ;; esac
     case "$PLAN_TLS" in none | builtin | proxy) ;; *) usage_error "--tls must be none, builtin or proxy" ;; esac
     valid_port "$PLAN_HTTP_PORT" || usage_error "--http-port must be a port (1-65535)"
-    case " 21115 21116 21117 21118 21119 " in
-        *" $PLAN_HTTP_PORT "*) usage_error "--http-port must not be one of the ports of the protocol (21115-21119)" ;;
-    esac
+    if is_protocol_port "$PLAN_HTTP_PORT"; then
+        usage_error "--http-port must not be one of the ports of the protocol (21115-21119)"
+    fi
     case "$PLAN_DATA_DIR" in /*) ;; *) usage_error "--data-dir must be an absolute path" ;; esac
     valid_username "$PLAN_ADMIN_USER" || usage_error "'$PLAN_ADMIN_USER' is not a usable login name (letters, digits, . _ @ -)"
     if [ -n "$PLAN_PASSWORD_FILE" ]; then
@@ -354,7 +371,11 @@ installer_main() {
         u="$(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
         [ -z "$u" ] || PLAN_ADMIN_USER="$u"
     fi
+    # What the operator gave, read by mr_deploy (lib/deploy.sh). It is sourced
+    # from inside the image, a path ShellCheck cannot follow.
+    # shellcheck disable=SC2034
     PLAN_IMAGE_GIVEN=$([ "$PLAN_IMAGE" != "$MYTEL_REMOTE_IMAGE" ] && echo 1 || echo 0)
+    # shellcheck disable=SC2034
     PLAN_TLS_GIVEN=$given_tls PLAN_PORT_GIVEN=$given_port PLAN_DOMAIN_GIVEN=$given_domain
 
     # --- questions ---
@@ -363,7 +384,7 @@ installer_main() {
         say "MyTel Remote $PLAN_VERSION. A few answers; Enter takes the default."
         while :; do
             ask PLAN_DOMAIN "$PLAN_DOMAIN" "Public hostname of this installation (or leave empty for access by address only):"
-            PLAN_DOMAIN="$(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')"
+            PLAN_DOMAIN="$(lower_ascii "$PLAN_DOMAIN")"
             if [ -z "$PLAN_DOMAIN" ] || valid_hostname "$PLAN_DOMAIN"; then break; fi
             say "  That is not a hostname: no https:// in front and no port behind."
         done
@@ -402,7 +423,7 @@ installer_main() {
         if [ "$PLAN_TLS" != builtin ]; then
             while :; do
                 ask PLAN_HTTP_PORT "$PLAN_HTTP_PORT" "Port of the web console on this host:"
-                if valid_port "$PLAN_HTTP_PORT" && [[ " 21115 21116 21117 21118 21119 " != *" $PLAN_HTTP_PORT "* ]]; then break; fi
+                if valid_port "$PLAN_HTTP_PORT" && ! is_protocol_port "$PLAN_HTTP_PORT"; then break; fi
                 say "  Not a usable port (21115-21119 belong to the protocol)."
             done
         fi

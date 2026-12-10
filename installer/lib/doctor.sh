@@ -238,7 +238,7 @@ dr_network() {
 
 # 8. Disk and memory.
 dr_resources() {
-    local data mb root available name usage total
+    local data mb available name usage total
     data="$(data_mount)"
     case "$data" in /*) ;; *) data='/var/lib/docker' ;; esac
     mb="$(pf_free_disk_mb "$data")"
@@ -266,6 +266,9 @@ dr_resources() {
     done
 }
 
+# ERROR_REPORTED is set here and read by the exit trap of mytel-remote, which
+# sources this library from its own directory.
+# shellcheck disable=SC2034
 doctor_run() {
     DR_FAILED=0
     DR_WARNED=0

@@ -32,7 +32,6 @@ WORK=''
 RAN=0
 FAILED=0
 declare -a FILES=()
-declare -a MADE=()
 
 say() { printf '%s\n' "$*"; }
 pass() { RAN=$((RAN + 1)); printf 'ok    %s\n' "$1"; }
@@ -40,8 +39,10 @@ fail() { RAN=$((RAN + 1)); FAILED=$((FAILED + 1)); printf 'FAIL  %s\n      %s\n'
 # check "what" ACTUAL EXPECTED
 check() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "got '$2', expected '$3'"; fi; }
 # has "what" "text" "part"
-has() { if printf '%s' "$2" | grep -qF -- "$3"; then pass "$1"; else fail "$1" "not found: $3 (in: $(printf '%s' "$2" | tail -n 3 | tr '\n' ' ' | cut -c1-300))"; fi; }
-lacks() { if printf '%s' "$2" | grep -qF -- "$3"; then fail "$1" "found: $3"; else pass "$1"; fi; }
+# The text is read from a here-string, not from a pipe: under pipefail, grep -q
+# stopping at the first match would leave the writer of a pipe interrupted.
+has() { if grep -qF -- "$3" <<<"$2"; then pass "$1"; else fail "$1" "not found: $3 (in: $(printf '%s' "$2" | tail -n 3 | tr '\n' ' ' | cut -c1-300))"; fi; }
+lacks() { if grep -qF -- "$3" <<<"$2"; then fail "$1" "found: $3"; else pass "$1"; fi; }
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "${BASH_SOURCE[0]}"; }
 
 while [ $# -gt 0 ]; do
@@ -80,14 +81,14 @@ trap cleanup EXIT
 # letters and a number (characters that read alike are left out).
 ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
 new_password() {
-    local pw='' i byte
+    local pw='' n byte
     while :; do
         pw=''
-        for i in $(seq 1 20); do
+        for ((n = 0; n < 20; n++)); do
             byte="$(od -An -N1 -tu1 /dev/urandom | tr -d ' ')"
             pw="$pw${ALPHABET:$((byte % ${#ALPHABET})):1}"
         done
-        if printf '%s' "$pw" | grep -q '[A-Z]' && printf '%s' "$pw" | grep -q '[a-z]' && printf '%s' "$pw" | grep -q '[0-9]'; then
+        if grep -q '[A-Z]' <<<"$pw" && grep -q '[a-z]' <<<"$pw" && grep -q '[0-9]' <<<"$pw"; then
             printf '%s' "$pw"
             return 0
         fi
@@ -100,7 +101,10 @@ if [ "$BUILD" = 1 ]; then
 fi
 docker image inspect "$IMAGE" >/dev/null 2>&1 || { say "the image $IMAGE is not on the engine."; exit 2; }
 
-if docker ps -a --format '{{.Names}}' | grep -qE '^mytel-remote-(app|db|caddy)$'; then
+# The names are read first: on a pipe, grep -q stops reading at the first match
+# and under pipefail the interrupted writer would fail the line.
+containers_there="$(docker ps -a --format '{{.Names}}')"
+if grep -qE '^mytel-remote-(app|db|caddy)$' <<<"$containers_there"; then
     say "Containers named mytel-remote-* exist on this engine: an installation is there, or another test runs. Nothing was started."
     exit 2
 fi
@@ -136,8 +140,8 @@ state_of() { docker container inspect --format '{{.State.Status}} {{if .State.He
 ready_body() { inside "curl -s --noproxy '*' --max-time 10 http://127.0.0.1:8080/health/ready"; }
 
 wait_healthy() {
-    local what="$1" i
-    for i in $(seq 1 "$2"); do
+    local what="$1" tries="$2" attempt
+    for ((attempt = 1; attempt <= tries; attempt++)); do
         [ "$(state_of "$what")" = 'running healthy' ] && return 0
         sleep 4
     done
@@ -195,6 +199,9 @@ common_checks() {
     check "every process in the console container runs as the service user" "$out" "82 "
     # Without the embedded servers there is no key pair, and no secret shared with them.
     if [ "$kind" = external ]; then expected="600 "; else expected="600 600 600 "; fi
+    # The command in single quotes runs in the container: its variables are
+    # expanded there, by that shell, and not here.
+    # shellcheck disable=SC2016
     check "the secrets in the data directory are for that user only" "$(inside 'for f in /data/.app_key /data/.server_secret /data/rustdesk/id_ed25519; do [ -e "$f" ] && stat -c %a "$f"; done | tr "\n" " "')" "$expected"
     check "the log of the console container is rotated" "$(docker container inspect --format '{{json .HostConfig.LogConfig.Config}}' mytel-remote-app)" '{"max-file":"5","max-size":"10m"}'
     check "the console container gets no new privileges" "$(docker container inspect --format '{{.HostConfig.SecurityOpt}}' mytel-remote-app)" "[no-new-privileges:true]"
@@ -235,6 +242,9 @@ variant_sqlite() {
     dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
     common_checks sqlite 8080
     check "the published ports" "$(published mytel-remote-app)" "21115 21116 21116/udp 21117 21118 21119 8080 "
+    # The command in single quotes runs in the container: its variables are
+    # expanded there, by that shell, and not here.
+    # shellcheck disable=SC2016
     check "the ports of the protocol are open on the host" "$(hsh 'for p in 21115 21116 21117 21118 21119; do nc -z -w 3 127.0.0.1 $p && printf "%s open; " $p || printf "%s CLOSED; " $p; done')" "21115 open; 21116 open; 21117 open; 21118 open; 21119 open; "
     check "21116 is bound on UDP on the host" "$(hsh 'netstat -lun 2>/dev/null | grep -c -E ":21116 "' | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
     # A WebSocket handshake on /ws/id: the console's web server bridges it to the ID server.
@@ -256,7 +266,7 @@ variant_mariadb() {
     check "the database publishes no port" "$(docker port mytel-remote-db 2>/dev/null | wc -l | tr -d ' ')" 0
     check "the database container gets no new privileges" "$(docker container inspect --format '{{.HostConfig.SecurityOpt}}' mytel-remote-db)" "[no-new-privileges:true]"
     check "the database has a limit of memory (512M, in bytes)" "$(dc config --format json 2>/dev/null | grep -c -E '"memory": ?"?536870912')" 1
-    check "the console reaches the database under its service name" "$(inside 'echo "$DB_HOST"')" db
+    check "the console reaches the database under its service name" "$(docker exec mytel-remote-app printenv DB_HOST)" db
     # The administrator of .env is in the users table (the number, never a value).
     check "the tables are there and the administrator is in them" "$(docker exec mytel-remote-db sh -c 'exec mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -N -e "select count(*) from users"' 2>/dev/null | tr -d '[:space:]')" 1
     say "   containers: $(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}}' | tr '\n' ' ')"
@@ -278,7 +288,11 @@ variant_external() {
         || fail "the external servers start" "docker run failed"
     sleep 3
     pub="$(docker exec mytel-remote-smoke-ext-server cat /ext/id_ed25519.pub 2>/dev/null | tr -d '\r\n')"
-    [ -n "$pub" ] && pass "the external ID server made its key pair" || fail "the external ID server made its key pair" "no public key"
+    if [ -n "$pub" ]; then
+        pass "the external ID server made its key pair"
+    else
+        fail "the external ID server made its key pair" "no public key"
+    fi
     printf 'CORTENDESK_PUBLIC_KEY=%s\n' "$pub" >> "$WORK/.env"
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
@@ -312,12 +326,16 @@ variant_tls() {
     say "   from up to healthy: about $(( $(date +%s) - ${UP_T0:-$(date +%s)} )) seconds (the health check itself waits between probes)"
     check "Caddy is running" "$(state_of mytel-remote-caddy | cut -d' ' -f1)" running
     ca="$WORK/root.crt"
-    for i in $(seq 1 20); do
+    for ((attempt = 1; attempt <= 20; attempt++)); do
         docker cp mytel-remote-caddy:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null 2>&1 && break
         sleep 2
     done
-    [ -s "$ca" ] && pass "Caddy made its local authority" || fail "Caddy made its local authority" "no root certificate"
-    for i in $(seq 1 30); do
+    if [ -s "$ca" ]; then
+        pass "Caddy made its local authority"
+    else
+        fail "Caddy made its local authority" "no root certificate"
+    fi
+    for ((attempt = 1; attempt <= 30; attempt++)); do
         [ "$(hc -o /dev/null -w '%{http_code}' --cacert /w/root.crt --resolve remote.example.com:443:127.0.0.1 https://remote.example.com/login)" = 200 ] && break
         sleep 2
     done
@@ -360,6 +378,9 @@ variant_tls() {
 }
 
 say "Image $IMAGE: $(( $(docker image inspect --format '{{.Size}}' "$IMAGE") / 1000000 )) MB, engine $(docker version --format '{{.Server.Version}}'), Compose $(docker compose version --short)"
+# The command in single quotes runs in the container: its variables are
+# expanded there, by that shell, and not here.
+# shellcheck disable=SC2016
 say "Engine host: $(hsh 'nproc; grep -E "^MemTotal" /proc/meminfo | awk "{ print \$2 }"' | tr '\n' ' ') (processors, kB of memory)"
 
 for variant in ${VARIANTS//,/ }; do

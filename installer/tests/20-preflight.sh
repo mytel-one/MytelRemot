@@ -151,12 +151,15 @@ t_rc "disk below the minimum: exit code 5" 5 try pf_check_disk /
 t_matches "with the numbers and the way out" "$T_OUT" "are needed.*--data-dir"
 t_rc "a path that does not exist yet is judged by its parent" 5 try pf_check_disk "$T_WORK/not-yet/sub"
 unset MIN_FREE_DISK_MB
+# The two minimums are the library's constants; its checks below read them.
+# shellcheck disable=SC2034
 MIN_FREE_DISK_MB=10240
 t_rc "disk with the default minimum, again" 0 try pf_check_disk /
 t_rc "memory with the default minimum" 0 try pf_check_memory
 MIN_MEMORY_MB=99999999
 t_rc "memory below the minimum: exit code 6" 6 try pf_check_memory
 t_has "with the number" "$T_OUT" "MB are needed"
+# shellcheck disable=SC2034
 MIN_MEMORY_MB=1024
 
 t_group "the system"

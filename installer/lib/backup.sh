@@ -59,6 +59,9 @@ file_for_root() { chown root:root "$1" && chmod 600 "$1"; }
 
 # Prints the paths (relative to /data) that exist in the data volume. Fails
 # when the volume cannot be read, so that a backup never silently lacks a part.
+# The script in single quotes runs in the container: its variables are expanded
+# there, by that shell, and not here.
+# shellcheck disable=SC2016
 data_list() {
     dk run --rm --network none --user "$RUN_UID:$RUN_GID" -v "$(data_mount):/data:ro" --entrypoint sh "$(env_get MYTEL_REMOTE_IMAGE)" \
         -c 'cd /data && for p in "$@"; do [ -e "$p" ] && printf "%s\n" "$p"; done; exit 0' sh "$@"
@@ -180,7 +183,10 @@ backup_run() {
         say "tls=$(env_get MYTEL_REMOTE_TLS)"
         say "runtime_uid=$RUN_UID"
     } > "$work/backup/manifest.txt"
-    (cd "$work/backup" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+    # The list is written next to the tree it lists, and moved in once it is
+    # complete: nothing reads the file that is being written.
+    (cd "$work/backup" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum) > "$work/SHA256SUMS"
+    mv "$work/SHA256SUMS" "$work/backup/SHA256SUMS"
     base="mytel-remote-$(env_get MYTEL_REMOTE_VERSION)-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p "$BACKUP_DIR"
     chmod 700 "$BACKUP_DIR"
@@ -238,9 +244,11 @@ backup_prune() {
     local keep="$1" name
     [ "${keep:-0}" -gt 0 ] || return 0
     # Newest first by modification time: a rollback can put an older version
-    # into a newer file name, so the name is no measure of age.
-    ls -1t "$BACKUP_DIR" 2>/dev/null | grep -E '^mytel-remote-.*\.tar\.gz(\.age)?$' \
-        | tail -n "+$((keep + 1))" | while read -r name; do
+    # into a newer file name, so the name is no measure of age. Only the files
+    # this tool named are candidates; the time is printed with the fractions of
+    # a second, since two backups can be made within one.
+    find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'mytel-remote-*.tar.gz' -o -name 'mytel-remote-*.tar.gz.age' \) -printf '%T@ %f\n' 2>/dev/null \
+        | LC_ALL=C sort -rn | cut -d' ' -f2- | tail -n "+$((keep + 1))" | while read -r name; do
             rm -f -- "$BACKUP_DIR/$name" "$BACKUP_DIR/$name.sha256"
             say "Removed an old backup: $name"
         done
@@ -296,13 +304,16 @@ backup_verify() {
             # its own of the database files (the work area is root's alone).
             work_dir_for_runtime_user "$BACKUP_WORK/check" || die "$EXIT_ERROR" "the work directory could not be made."
             mkdir -p "$BACKUP_WORK/check/console" "$BACKUP_WORK/check/server"
-            cp "$RESTORE_DIR/database/console.sqlite" "$BACKUP_WORK/check/console/" \
-                && chown -R "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check" \
-                || die "$EXIT_ERROR" "the database of the backup could not be read for the test."
+            if ! cp "$RESTORE_DIR/database/console.sqlite" "$BACKUP_WORK/check/console/" \
+                || ! chown -R "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check"; then
+                die "$EXIT_ERROR" "the database of the backup could not be read for the test."
+            fi
             set -- /check/console/console.sqlite
             if [ -f "$RESTORE_DIR/server/db_v2.sqlite3" ]; then
-                cp "$RESTORE_DIR/server/db_v2.sqlite3" "$BACKUP_WORK/check/server/" && chown "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check/server/db_v2.sqlite3" \
-                    || die "$EXIT_ERROR" "the peer database of the backup could not be read for the test."
+                if ! cp "$RESTORE_DIR/server/db_v2.sqlite3" "$BACKUP_WORK/check/server/" \
+                    || ! chown "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check/server/db_v2.sqlite3"; then
+                    die "$EXIT_ERROR" "the peer database of the backup could not be read for the test."
+                fi
                 set -- "$@" /check/server/db_v2.sqlite3
             fi
             app_tool_run -v "$BACKUP_WORK/check:/check" -- integrity-check "$@" >/dev/null \
@@ -343,7 +354,10 @@ backup_restore() {
     aside=".before-restore-$(date -u +%Y%m%dT%H%M%SZ)"
     dc stop || die "$EXIT_ERROR" "the stack could not be stopped; nothing was restored."
     # One helper container does the whole move, as one step: the current data
-    # aside, then the files of the backup in their place.
+    # aside, then the files of the backup in their place. The script in single
+    # quotes runs in the container: its variables are expanded there, by that
+    # shell, and not here.
+    # shellcheck disable=SC2016
     dk run --rm --network none --user 0:0 -v "$data:/data" -v "$RESTORE_DIR:/restore:ro" --entrypoint sh "$image" -c '
         set -eu
         cd /data

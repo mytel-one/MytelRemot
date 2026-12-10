@@ -23,6 +23,8 @@ pf_architecture() {
 # test present another system.)
 pf_distribution() (
     [ -r "${MYTEL_REMOTE_CLI_OS_RELEASE:-/etc/os-release}" ] || die "$EXIT_UNSUPPORTED" "this system has no /etc/os-release; it is not Ubuntu or Debian."
+    # The system's own file that names its distribution, not one of this repository.
+    # shellcheck source=/dev/null
     . "${MYTEL_REMOTE_CLI_OS_RELEASE:-/etc/os-release}"
     case "${ID:-}" in
         ubuntu)

@@ -73,6 +73,15 @@ printf 'mytel-remote-app running healthy mytel-remote:1.0.0\nmytel-remote-db run
 for ref in mytel-remote_1.0.0 dashsaman_mytel-remote_1.0.0; do printf '1.0.0\n' > "$SHIM_DIR/label-$ref"; done
 t_allowed "inspect with a format" container inspect --format '{{.State.Status}}' mytel-remote-app
 t_allowed "inspect with the short form of the format" container inspect -f '{{.State.Status}}' mytel-remote-app
+# What the stand-in answers has to be what Docker answers for that format.
+#   shim_says CONTAINER FORMAT
+shim_says() { docker container inspect --format "$2" "$1"; }
+t_eq "the stand-in: the format of the status" "$(shim_says mytel-remote-app '{{.State.Status}}')" running
+t_eq "the stand-in: the format of the health" "$(shim_says mytel-remote-app '{{.State.Health.Status}}')" healthy
+t_eq "the stand-in: the format of the image" "$(shim_says mytel-remote-app '{{.Config.Image}}')" mytel-remote:1.0.0
+doctor_format='{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}'
+t_eq "the stand-in: the format the doctor asks with (status, then health)" "$(shim_says mytel-remote-app "$doctor_format")" "running healthy"
+t_eq "the stand-in: the same for a container without a health check" "$(shim_says mytel-remote-db "$doctor_format")" "running none"
 t_allowed "exec with user and working directory" container exec -i -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
 t_allowed "exec with an environment option" container exec -i -e A=1 mytel-remote-app true
 t_allowed "exec with the value written apart" container exec -i -u 82:82 mytel-remote-app id
@@ -140,16 +149,24 @@ printf 'compose.yml\ncompose.mariadb.yml\n' > "$T_WORK/install/compose.files"
 printf 'A=1\n' > "$T_WORK/install/.env"
 docker_log_reset
 t_rc "compose up" 0 try dc up -d
-last_call_is compose --project-name mytel-remote --project-directory "$T_WORK/install" -f "$T_WORK/install/compose.yml" -f "$T_WORK/install/compose.mariadb.yml" up -d \
-    && t_pass "project name, directory and files are always given" || { t_count; t_fail "project name, directory and files are always given" "$(tail -n 1 "$SHIM_LOG")"; }
+if last_call_is compose --project-name mytel-remote --project-directory "$T_WORK/install" -f "$T_WORK/install/compose.yml" -f "$T_WORK/install/compose.mariadb.yml" up -d; then
+    t_pass "project name, directory and files are always given"
+else
+    t_count
+    t_fail "project name, directory and files are always given" "$(tail -n 1 "$SHIM_LOG")"
+fi
 t_eq "one Docker call" "$(docker_calls)" 1
 : > "$SHIM_DIR/compose-fails"
 t_rc "a failing Compose call fails" 1 try dc up -d
 rm "$SHIM_DIR/compose-fails"
 : > "$T_WORK/install/compose.custom.yml"
 t_rc "config" 0 try dc config --services
-last_call_is compose --project-name mytel-remote --project-directory "$T_WORK/install" -f "$T_WORK/install/compose.yml" -f "$T_WORK/install/compose.mariadb.yml" -f "$T_WORK/install/compose.custom.yml" config --services \
-    && t_pass "the operator's own additions are applied last" || { t_count; t_fail "the operator's own additions are applied last" "$(tail -n 1 "$SHIM_LOG")"; }
+if last_call_is compose --project-name mytel-remote --project-directory "$T_WORK/install" -f "$T_WORK/install/compose.yml" -f "$T_WORK/install/compose.mariadb.yml" -f "$T_WORK/install/compose.custom.yml" config --services; then
+    t_pass "the operator's own additions are applied last"
+else
+    t_count
+    t_fail "the operator's own additions are applied last" "$(tail -n 1 "$SHIM_LOG")"
+fi
 printf 'compose.yml\ncompose.missing.yml\n' > "$T_WORK/install/compose.files"
 docker_log_reset
 t_rc "a listed file that is missing" "$EXIT_CONFIG" try dc up -d
@@ -177,6 +194,9 @@ t_eq "file mode" "$(stat -c %a "$T_WORK/install/.env")" 600
 t_lacks "no CR in the file" "$(cat "$T_WORK/install/.env")" $'\r'
 
 n=0
+# Among the values is one that looks like a variable reference: it must be
+# stored as these characters, never expanded here.
+# shellcheck disable=SC2016
 for value in 'a b' 'x#y' '$HOME${X}' 'a"b' 'a\b' 'a`b' 'a!b' 'a*b' 'a(b)' ' leading' 'trailing ' 'a=b' '%{y}' 'a;b' 'a|b' 'a&b' 'a<b>' 'a?b' ''; do
     n=$((n + 1))
     try env_set "TEST_VALUE_$n" "$value"
@@ -253,9 +273,12 @@ fi
 unset SECRET_FOR_TEST
 
 t_group "confirm: --yes answers yes; without a terminal the default is used"
+# ASSUME_YES is what --yes sets in mytel-remote; confirm, in the library, reads it.
+# shellcheck disable=SC2034
 ASSUME_YES=1
 t_rc "--yes answers yes to a question whose default is no" 0 try confirm "Remove it?" no
 t_rc "--yes answers yes to a question whose default is yes" 0 try confirm "Update now?" yes
+# shellcheck disable=SC2034
 ASSUME_YES=0
 t_rc "without a terminal: the default (no)" 1 try confirm "Remove it?" no
 t_rc "without a terminal: the default (yes)" 0 try confirm "Update now?" yes

@@ -30,7 +30,7 @@ case "$1" in
         [ ! -e "$SHIM_DIR/compose-fails" ] || exit 1
         ;;
     ps)
-        if printf '<%s> ' "$@" | grep -q '<-a>'; then f=ps-a; else f=ps; fi
+        if printf '<%s> ' "$@" | grep -q '<-a>'; then f="ps-a"; else f="ps"; fi
         [ ! -f "$SHIM_DIR/$f" ] || cat "$SHIM_DIR/$f"
         ;;
     image)
@@ -57,10 +57,12 @@ case "$1" in
                 health="${rest%% *}"
                 image="${rest#* }"
                 case "$*" in
+                    # The format the doctor asks with comes first: it holds the
+                    # health's format as well.
+                    *'.State.Status}} {{'*) echo "$status $health" ;;
                     *'{{.State.Health.Status}}'*) [ "$health" = none ] || echo "$health" ;;
                     *'{{.State.Status}}'*) echo "$status" ;;
                     *'{{.Config.Image}}'*) echo "$image" ;;
-                    *.State.Status}}\ *) echo "$status $health" ;;
                     *) echo "{}" ;;
                 esac
                 ;;
