@@ -65,6 +65,27 @@ app_state() { docker container inspect --format '{{.State.Status}} {{if .State.H
 # Prints the status code of a request (more curl options may come before the address).
 http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
 console() { printf 'http://%s:8080%s' "$E2E_CONSOLE_HOST" "$1"; }
+# The stylesheets and scripts a page links, as paths (the page may write them
+# as full addresses).
+linked_assets() {
+    curl -s --max-time 20 "$1" | grep -o -E '(href|src)="[^"]+\.(css|js)(\?[^"]*)?"' \
+        | sed -E 's#^[a-z]+="(https?://[^/"]+)?(/[^"?]+)(\?[^"]*)?"$#\2#' | sort -u
+}
+# How many of them the console does not serve as a stylesheet or a script. A
+# page can answer 200 and still be unusable: an image once lacked its whole
+# directory of front-end libraries, and only the page was asked (DEF-019).
+assets_bad() {
+    local path line bad=0
+    while read -r path; do
+        [ -n "$path" ] || continue
+        line="$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "$(console "$path")")"
+        case "$line" in
+            '200 text/css'* | '200 application/javascript'* | '200 text/javascript'*) ;;
+            *) bad=$((bad + 1)); echo "      not served: $line  $path" ;;
+        esac
+    done < <(linked_assets "$(console "$1")")
+    echo "$bad"
+}
 # The uninstall removes the image of the installation; the test keeps a second
 # name for it and puts the first back before every installation.
 ensure_image() { docker image inspect "$E2E_IMAGE" >/dev/null 2>&1 || docker tag "$KEEP" "$E2E_IMAGE"; }
@@ -188,6 +209,8 @@ t_matches "config marks it as set" "$T_OUT" '^MYTEL_REMOTE_ADMIN_PASSWORD=\*+ \(
 t_lacks "APP_NAME is not set" "$T_OUT" "APP_NAME"
 t_eq "the console publishes 8080 and the ports of the protocol" "$(published_ports)" "21115 21116 21116/udp 21117 21118 21119 8080 "
 t_eq "login page" "$(http_code "$(console /login)")" 200
+t_ge "the sign-in page links its stylesheets and scripts" "$(linked_assets "$(console /login)" | wc -l)" 10
+t_eq "every stylesheet and script of the sign-in page is in the image and is served as what it is" "$(assets_bad /login)" 0
 t_eq "ready" "$(http_code "$(console /health/ready)")" 200
 t_eq "live" "$(http_code "$(console /health/live)")" 200
 t_eq "hidden files are not served" "$(http_code "$(console /.env)")" 404

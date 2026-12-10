@@ -138,6 +138,27 @@ ws_code() { hc -i --http1.1 --max-time 5 -H 'Connection: Upgrade' -H 'Upgrade: w
 app_state() { docker container inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' mytel-remote-app 2>/dev/null || echo missing; }
 state_of() { docker container inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$1" 2>/dev/null || echo missing; }
 ready_body() { inside "curl -s --noproxy '*' --max-time 10 http://127.0.0.1:8080/health/ready"; }
+# The stylesheets and scripts the sign-in page links, as paths (the page may
+# write them as full addresses).
+linked_assets() {
+    hc "http://127.0.0.1:$1/login" | grep -o -E '(href|src)="[^"]+\.(css|js)(\?[^"]*)?"' \
+        | sed -E 's#^[a-z]+="(https?://[^/"]+)?(/[^"?]+)(\?[^"]*)?"$#\2#' | sort -u
+}
+# How many of them the console does not serve as a stylesheet or a script. A
+# page can answer 200 and still be unusable: an image once lacked its whole
+# directory of front-end libraries, and only the page was asked (DEF-019).
+assets_bad() {
+    local port="$1" path line bad=0
+    while read -r path; do
+        [ -n "$path" ] || continue
+        line="$(hc -s -o /dev/null -w '%{http_code} %{content_type}' "http://127.0.0.1:$port$path")"
+        case "$line" in
+            '200 text/css'* | '200 application/javascript'* | '200 text/javascript'*) ;;
+            *) bad=$((bad + 1)); echo "      not served: $line  $path" ;;
+        esac
+    done < <(linked_assets "$port")
+    echo "$bad"
+}
 
 wait_healthy() {
     local what="$1" tries="$2" attempt
@@ -189,6 +210,8 @@ common_checks() {
     has "readiness: the ID server answers" "$out" '"id_server":true'
     has "readiness: the relay answers" "$out" '"relay_server":true'
     check "the login page is served (HTTP $(hcode "http://127.0.0.1:$port/login"))" "$(hcode "http://127.0.0.1:$port/login")" 200
+    check "the sign-in page links its stylesheets and scripts" "$([ "$(linked_assets "$port" | wc -l)" -ge 10 ] && echo yes)" yes
+    check "every stylesheet and script of the sign-in page is in the image and is served as what it is" "$(assets_bad "$port")" 0
     check "readiness over the published port" "$(hcode "http://127.0.0.1:$port/health/ready")" 200
     check "liveness over the published port" "$(hcode "http://127.0.0.1:$port/health/live")" 200
     check "a hidden file is not served" "$(hcode "http://127.0.0.1:$port/.env")" 404

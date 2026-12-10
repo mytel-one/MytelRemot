@@ -27,7 +27,14 @@ licenses/cache
 **/.env.*
 !docker/.env.example
 **/node_modules
+# Composer's vendor directory. The front-end libraries the console links on
+# every page lie under a directory of the same name (Bootstrap, its scripts,
+# the icon font, the charts): they are part of the image. Leaving them out
+# with the rest made every page of the image render without a layout, without
+# icons and without its menus (DEF-019).
 **/vendor
+!upstream/cortendesk/public/assets/vendor
+!upstream/cortendesk/public/assets/vendor/**
 **/target
 upstream/cortendesk/tests
 upstream/cortendesk/.github

@@ -178,6 +178,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: `SecurityHeadersTest` (none until it is switched on; only `on` switches it on; behind a trusted proxy only then)
 - Status: **Resolved** (2026-12-10; the unit tests are measured, the end-to-end check on the runner is measured with the next run)
 
+## DEF-019 — The image lacked the front-end libraries, and no test asked for them
+
+- Severity: P0
+- Priority: 1
+- Component: Image / build context
+- Environment: server — every image built from `docker/Dockerfile`, those the workflow published included
+- Expected: every stylesheet and script the console links is in the image: the stylesheet and the scripts of Bootstrap, the icon font, the charts
+- Actual: the installed product answered the sign-in page with 200, and three of the twelve files that page links with 404 (`bootstrap.min.css`, `remixicon.css`, `bootstrap.bundle.min.js` under `/assets/vendor/`). Every page rendered without a layout, without icons and without its menus. Found on 2026-12-11 on the first private installation, by opening the page in a browser
+- Root cause: the ignore file of the build context left out every directory named `vendor`, for Composer's — and with it `upstream/cortendesk/public/assets/vendor`, nine tracked files. The end-to-end tests asked the pages and the health endpoints, never the files a page links
+- Proposed solution: applied — the ignore file keeps that one directory, and two tests follow the links of the sign-in page and require each to be served as a stylesheet or a script
+- Regression test: `installer/tests/e2e.sh` ("every stylesheet and script of the sign-in page is in the image and is served as what it is") and the same check in `scripts/dev/compose-smoke.sh` for every Compose variant. The check was run by hand against the broken installation before the fix: 12 linked, 3 not served
+- Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

@@ -48,6 +48,13 @@ t_eq() {
     if [ "$2" = "$3" ]; then t_pass "$1"; else t_fail "$1" "got '$2', expected '$3'"; fi
 }
 
+# t_ge "what" ACTUAL AT_LEAST: a count that is not below another.
+t_ge() {
+    t_count
+    case "$2:$3" in *[!0-9:]* | :* | *:) t_fail "$1" "not numbers: '$2', '$3'"; return ;; esac
+    if [ "$2" -ge "$3" ]; then t_pass "$1"; else t_fail "$1" "got '$2', expected at least '$3'"; fi
+}
+
 t_has() {
     t_count
     if printf '%s' "$2" | grep -qF -- "$3"; then t_pass "$1"; else t_fail "$1" "not found: $3 (in: $(t_short "$2"))"; fi
