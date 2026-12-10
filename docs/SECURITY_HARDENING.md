@@ -97,8 +97,8 @@ history, whatever addresses it sends from.
 - `Permissions-Policy`: camera, microphone and geolocation denied, except that the browser client and the
   share pages allow camera and microphone
 - `Content-Security-Policy`, enforced: `frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`
-- `Strict-Transport-Security: max-age=2592000` when the request is HTTPS and `MYTEL_REMOTE_HSTS` is on
-  (default on)
+- `Strict-Transport-Security: max-age=2592000` when `MYTEL_REMOTE_HSTS` is exactly `on` and the request
+  is HTTPS (default off; no header before the operator switches it on)
 
 The full policy is sent as `Content-Security-Policy-Report-Only` until `MYTEL_REMOTE_CSP_ENFORCE=1`:
 
@@ -136,7 +136,7 @@ All knobs are in `upstream/cortendesk/config/mytel.php`.
 | `MYTEL_REMOTE_REQUIRE_DEVICE_APPROVAL` | on | Stored as the approval setting when it does not exist |
 | `MYTEL_REMOTE_CSP_ENFORCE` | off | Send the full Content-Security-Policy enforced |
 | `MYTEL_REMOTE_CSP_REPORT_URI` | none | Where browsers report violations of the Report-Only policy |
-| `MYTEL_REMOTE_HSTS` | on | HSTS on HTTPS responses |
+| `MYTEL_REMOTE_HSTS` | off | `on` sends HSTS on HTTPS responses; any other value, or none, sends nothing |
 
 ## Server
 

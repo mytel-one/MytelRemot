@@ -59,7 +59,7 @@ Every value below ships with its safe default; an offline installation works wit
 | `MYTEL_REMOTE_REQUIRE_DEVICE_APPROVAL` | no | `true` | A newly registered device waits for approval before it can be used |
 | `MYTEL_REMOTE_CSP_ENFORCE` | no | `false` | Enforce the full Content-Security-Policy instead of reporting only. Enforcing needs the inline scripts removed from the views named in `docs/SECURITY_HARDENING.md` |
 | `MYTEL_REMOTE_CSP_REPORT_URI` | no | empty | Address that receives the policy violation reports |
-| `MYTEL_REMOTE_HSTS` | no | `off` | With built-in TLS, `on` makes Caddy send `Strict-Transport-Security` for a year, subdomains of this host included. The application adds a header of its own, 30 days and this host only, whenever the value is `on` or unset ([DEPLOYMENT.md](DEPLOYMENT.md)) |
+| `MYTEL_REMOTE_HSTS` | no | `off` | `on` sends HSTS, and only that exact value does: any other value, or none, sends nothing. With built-in TLS, Caddy sends `Strict-Transport-Security` for a year, subdomains of this host included, in place of the header of the application. Behind a proxy of one's own, the application sends its own header, 30 days and this host only, on HTTPS responses ([DEPLOYMENT.md](DEPLOYMENT.md)) |
 | `MYTEL_REMOTE_UPDATE_CHECK` | no | `false` | Let the console read the published version file to show an update notice; off means no outbound request |
 
 ## Rules

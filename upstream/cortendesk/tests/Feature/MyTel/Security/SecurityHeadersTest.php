@@ -108,8 +108,41 @@ it('carries the headers on API, health and error responses', function () {
 });
 
 // --- Strict-Transport-Security ----------------------------------------------
+//
+// Off until the operator switches it on: a browser keeps the promise for
+// weeks, which an installation must not collect before its address is final
+// (DEFECT_REGISTER.md, DEF-018).
+
+it('sends no HSTS until it is switched on', function () {
+    expect(config('mytel.hsts'))->toBeFalse();
+
+    $this->get('https://localhost/login')->assertOk()->assertHeaderMissing('Strict-Transport-Security');
+});
+
+it('is switched on by the one value the proxy honours too', function () {
+    // The configuration file is read again for each value, as on a start of the application.
+    $read = function ($value) {
+        if ($value === null) {
+            putenv('MYTEL_REMOTE_HSTS');
+        } else {
+            putenv("MYTEL_REMOTE_HSTS=$value");
+        }
+
+        return (require base_path('config/mytel.php'))['hsts'];
+    };
+
+    expect($read('on'))->toBeTrue()
+        ->and($read(null))->toBeFalse()
+        ->and($read('off'))->toBeFalse()
+        ->and($read('yes'))->toBeFalse()
+        ->and($read('true'))->toBeFalse()
+        ->and($read('ON'))->toBeFalse();
+    putenv('MYTEL_REMOTE_HSTS');
+});
 
 it('promises HTTPS only to a browser that already used it', function () {
+    config(['mytel.hsts' => true]);
+
     $this->get('https://localhost/login')->assertOk()
         ->assertHeader('Strict-Transport-Security', 'max-age=2592000');
 
@@ -119,19 +152,27 @@ it('promises HTTPS only to a browser that already used it', function () {
 
 it('recognizes HTTPS behind a trusted TLS-terminating proxy', function () {
     // The proxy hop is plain HTTP; the trusted proxy reports the original scheme.
+    config(['mytel.hsts' => true]);
     $this->withServerVariables(['HTTP_X_FORWARDED_PROTO' => 'https'])
         ->get('/login')->assertOk()
         ->assertHeader('Strict-Transport-Security', 'max-age=2592000');
+
+    // Switched off, the same request carries nothing.
+    config(['mytel.hsts' => false]);
+    $this->withServerVariables(['HTTP_X_FORWARDED_PROTO' => 'https'])
+        ->get('/login')->assertOk()
+        ->assertHeaderMissing('Strict-Transport-Security');
 });
 
 it('ignores an HTTPS claim forwarded by an untrusted peer', function () {
+    config(['mytel.hsts' => true]);
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.50', 'HTTP_X_FORWARDED_PROTO' => 'https'])
         ->get('/login')->assertOk()
         ->assertHeaderMissing('Strict-Transport-Security');
 });
 
 it('can be switched off, and its lifetime follows the configuration', function () {
-    config(['mytel.hsts' => false]);
+    config(['mytel.hsts' => true]);
     $this->get('https://localhost/login')->assertOk()->assertHeaderMissing('Strict-Transport-Security');
 
     config(['mytel.hsts' => true, 'mytel.hsts_max_age' => 600]);
