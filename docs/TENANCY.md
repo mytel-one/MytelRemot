@@ -24,7 +24,9 @@ Tenant-owned tables that get a nullable `organization_id`: `users`, `devices`,
 `devices.customer_id`, `roles.is_system`.
 
 Migrations: `database/migrations/2026_12_11_000010…` to `…000012`. Seeder:
-`database/seeders/OrganizationSeeder.php` (idempotent).
+`database/seeders/OrganizationSeeder.php` (idempotent). `DatabaseSeeder` and `DockerSeeder`
+— the one the container entry point runs at every start — both call it, so an upgraded
+installation gets the baseline again at each start (section 3a).
 
 ## 2. Isolation
 
@@ -85,6 +87,55 @@ other it could be; with several, it is the platform's.
 A full administrator (`is_admin`) never belongs to an organization. Promoting an account to
 `is_admin` clears its organization, the same as creating one.
 
+**Accounts (DEF-009).** An account that is not a platform administrator always has an
+organization, whichever path creates it: the upstream Users screen, an accepted invitation,
+single sign-on (console and client), the administrator API, the MyTel pages. The rule runs
+in the model hook, so no path is left out:
+
+1. An organization-bound account creates it: that organization.
+2. An invitation is accepted: the organization of the invitation, else that of the account
+   that invited it.
+3. Exactly one organization is installed: that one.
+4. Otherwise: the default organization (`OrganizationRegistry::defaultId()`). This document
+   prescribed nothing for single sign-on before this rule; the default organization was
+   chosen, and it is where an account of a platform administrator made on the upstream
+   Users screen goes too.
+
+If the default organization is disabled or has reached its account limit, the account is
+refused (`ValidationException` on `organization`) and nothing is created; the console single
+sign-on then says so on the login page. The account limit applies on every one of these paths.
+
+**Updating.** An organization-bound account may only change rows of its own organization,
+and never moves a row out of it or into another one, whatever id a request carries. A
+device's owner, and an address book's owner, must be an account of the row's organization or
+a platform account. A strategy is assigned only inside one organization (`Strategy::assignTo`
+asks `OrganizationAssignment::assertStrategyTarget`): an organization-bound account assigns
+only rows it can see, to a strategy it can see, and the strategy of an organization is never
+attached to the row of another, whoever does it.
+
+## 3a. Upgrades: the baseline at every start
+
+`OrganizationSeeder` is called by `DatabaseSeeder` and by `DockerSeeder`, which
+`upstream/cortendesk/docker/entrypoint.sh` runs at every container start. It is idempotent,
+and nothing an administrator decided is touched:
+
+- The default organization is created only when it is missing; its name, limits, labels and
+  state are never written over. (The Organizations screen never deletes it.)
+- **The backfill** (`DefaultOrganization::backfill`) moves only rows that belong to no
+  organization, and only while the installation has exactly the one organization, which is
+  the default one: there a row without an organization can belong to nobody else — it was
+  written past the model (a command, a seeder with its events off, as the sample rows of
+  `DatabaseSeeder` are) and the organization's accounts could not see it. Full
+  administrators and the system roles stay out. With several organizations a row without one
+  is the platform's by design — an account or a pending device waiting for a platform
+  administrator to name its organization — and nothing moves. Accounts that the code before
+  DEF-009 left without an organization in such an installation are filed there, by hand.
+- A system role is inserted only when no role carries its name; one that was deleted is back
+  at the next start, and a matrix an administrator tuned is never overwritten.
+
+A default organization row deleted by hand is created again at the next start; rows that
+pointed at the old one are not moved.
+
 ## 4. Roles
 
 `app/MyTel/Tenancy/SystemRoles.php` is the catalogue; the migration and the seeder insert
@@ -118,14 +169,42 @@ RustDesk ids are allocated by one ID server for the whole installation, so an id
 one device row. Where that row's organization comes from:
 
 1. A client bearer arriving with `POST /api/sysinfo` or `/api/heartbeat`: the bearer's
-   organization. The bearer is honoured on exactly these two tokenless endpoints and
-   nowhere else.
-2. A client token earlier issued from that device id: that account's organization.
+   organization. The bearer is honoured on exactly the tokenless device endpoints and
+   nowhere else — heartbeat, sysinfo and the audit posts (`/api/audit/*`), where a record
+   for a device of another organization is refused instead of stored.
+2. A client token earlier issued from that device id **and that machine**: that account's
+   organization. A client names its own id at sign-in, so a token can exist for the id of
+   another organization's device without that machine ever having been signed in; a token
+   whose recorded uuid contradicts the uuid in the registration was issued to another
+   machine and does not decide (`ClientTokenUser::organizationForDevice`).
 3. The only organization of a single-organization installation.
 4. None. A platform administrator assigns it on `/organizations`, which approves it too.
 
+A device API token (`POST /api/devices/cli`) registers the device in the organization that
+issued the token.
+
 A bearer of one organization for a device of another is refused (403 on sysinfo, an empty
-heartbeat), and the device is left untouched.
+heartbeat), and the device is left untouched. The same bearer on an audit post is refused.
+
+**A client sign-in** (`DeviceEnrollment::signedIn`: password or single sign-on) registers
+the device in the organization of the signing-in account, and a pending device that belongs
+to no organization takes that organization when the sign-in approves it.
+
+**An approval with nobody signed in** — a client sign-in, never a console session or an API
+token — is held to the organization of the account that holds the most recent client token
+issued from the device (`OrganizationAssignment::placeApprovedDevice`). A client that names
+the id of another organization's pending device approves nothing and becomes the owner of
+nothing: the sign-in is refused and the device is left as it was.
+
+**Approved devices (DEF-011).** A device approved while filed in no organization takes the
+approver's, else the only organization of a single-organization installation. With several
+organizations and a device that belongs to none, a platform administrator names the
+organization on the upstream Devices screen (`App\Livewire\Concerns\ApprovesDevices`,
+`App\MyTel\Support\DevicePlacement`, the partial
+`resources/views/mytel/partials/approval-organization.blade.php`), and an approval without
+the choice is refused: nothing is filed into a tenant by accident. An account of an
+organization approves the devices of that organization only. The device limit of the
+organization applies from the moment the device is filed into it.
 
 **Disabling an organization** (`OrganizationSuspension`) makes every active account of it
 inactive and puts every device of it in the recycle bin — the two states every upstream
@@ -139,8 +218,11 @@ disabled organization while it is disabled.
 `limits.max_users` and `limits.max_devices` are enforced by the model hook on creation, so
 the MyTel pages, the upstream Users screen, invitations and the APIs are all covered. A
 refusal is a `ValidationException` on `organization`, shown in place on forms and answered
-as 422 by the APIs. A device in the recycle bin frees its place. `max_concurrent_sessions`
-and `plan` are recorded, not enforced.
+as 422 by the APIs. Single sign-on and the administrator API are covered by the same hook,
+and an accepted invitation is left unclaimed when its account is refused. `max_devices`
+also applies when a device that belongs to no organization is filed into one — on
+approval, on the Devices screen, on `/organizations`. A device in the recycle bin frees its
+place. `max_concurrent_sessions` and `plan` are recorded, not enforced.
 
 ## 7. Webhooks
 
@@ -220,24 +302,52 @@ customers sees only its own customer, its devices and its cases.
   is produced centrally after the merge; this package creates nothing under `lang/fa`.
   On this branch alone the older check also reports the keys as missing from the other
   catalogs.
-- Upstream screens that create accounts (Users, invitations, OIDC provisioning) do not choose
-  an organization. In an installation with several, an account made there belongs to none
-  until a platform administrator files it on `/organizations`. Invitation acceptance should
-  copy `organization_id` from the invitation.
-- `DeviceEnrollment::signedIn` resolves a device without the tenant filter. A sign-in from
-  a client naming the id of another organization's pending device is stopped — a device's
-  owner must be of its organization — but it surfaces as a refusal at sign-in; the call
-  should be held to the signing-in account's organization.
+- Accounts that the code before DEF-009 left without an organization stay the platform's in
+  an installation with several, until a platform administrator files them on
+  `/organizations`; the seeder does not move them (section 3a).
+- `DeviceEnrollment::signedIn` (`app/Services/DeviceEnrollment.php`, outside this package)
+  still resolves a device without the tenant filter. Its writes are held by the model hook
+  (section 5), so a client sign-in that names the id of another organization's device
+  approves nothing and owns nothing; it surfaces as a refusal at sign-in (HTTP 403 from
+  `POST /api/login`) rather than as "registered to another organization". Looking the device
+  up within `$user->organization_id` there would make it a plain refusal.
+- The client single sign-on callback (`ClientOidcController::browserCallback`) does not
+  catch the `ValidationException` of a refused account — the default organization full or
+  disabled. Nothing is created, but the browser tab gets the framework's error page and the
+  polling client waits for its time-out; the console callback reports it on the login page.
+- The upstream forms validate posted ids with `Rule::exists`, which reads the bare tables.
+  `UserList` and `InvitationManager` then clamp the ids to what the actor can see, and the
+  MyTel pages go through the models (`App\MyTel\Rules\InOrganization`). `StrategyList::saveAssign`
+  clamps nothing, which is why `Strategy::assignTo` itself is held (section 3).
+  `GroupList::save` does not clamp `accessor_group_ids` for a delegated account: an
+  organization-bound account can write an "accessed from" link from its own user group to a
+  user group of another organization. The link exposes nothing — the tenant filter still
+  hides the folder's devices — but the row is out of place and should be clamped the way
+  `UserList` clamps its lists.
+- `cortendesk:import-lejianwen` writes accounts and devices straight into the tables, so
+  they take no organization. In a single-organization installation the next start files
+  them (section 3a); with several, a platform administrator files them on `/organizations`.
+- The tokenless device endpoints (heartbeat, sysinfo, audit) accept a device that proves its
+  id and uuid, signed in or not: that is the upstream contract. A client that sends no
+  bearer is therefore nobody's, and a client that sends one is held to its organization.
+- `device.pending_approval` is listed as a webhook event, but nothing dispatches it to
+  webhooks yet; it only raises a notification.
 - The role editor shows English labels for the five new areas until `lang/*/labels.php` has
   `resource_*` and `resource_hint_*` entries for them.
-- `OrganizationSeeder` must be run on upgrade (`db:seed --class=OrganizationSeeder`).
+- `OrganizationSeeder` needs nothing done by hand on upgrade: `DatabaseSeeder` and
+  `DockerSeeder` call it at every start (section 3a).
 - `config/mytel.php` should publish `webhooks.timeout` and
   `webhooks.allow_private_networks`; both work without the file.
 - `App\MyTel\Rules\StrongPassword` repeats the ADR-007 policy for accounts created on the
   MyTel pages. It should be replaced by the policy rule of the security package.
 - The sidebar should include `layouts.partials.nav-mytel` (one line, section 8).
-- Device approval in the upstream Devices screen does not choose an organization; approving
-  there keeps the device where it is. Unassigned devices are approved on `/organizations`.
+- The upstream Devices screen now places an approved device (DEF-011, section 5): the only
+  organization of a single-organization installation, else the one a platform administrator
+  chooses in the row. `/organizations` also assigns and approves unfiled devices.
+- The pending-approval view of the upstream Devices screen carries two `@include` lines of
+  this package (`mytel.partials.approval-organization`, in
+  `resources/views/livewire/device-list-pending.blade.php`), and `DeviceList` uses one
+  trait of it (`ApprovesDevices`) in three changed lines.
 
 ## 10. Tests
 
@@ -245,15 +355,59 @@ customers sees only its own customer, its devices and its cases.
 organization's rows so that the upstream grants alone would show them to the other
 organization (`Tenancy::world`): what stays hidden is the tenant filter's doing.
 
-134 test cases in nine files: isolation 19, webhooks 25, SSRF 35, devices 11, pages 11,
-roles 8, default organization 7, limits 7, system roles 11.
+177 test cases in twelve files under `tests/Feature/MyTel/Tenancy`: the isolation of every
+path 51, webhooks 25, tenant isolation 19, account placement 17, devices 11, pages 11,
+client enrollment 10, roles 8, default organization 7, limits 7, device approval 6, the
+baseline at every start 5. Under `tests/Unit/MyTel`: SSRF 35, system roles 11.
 
-Whole suite on this branch, PHP 8.5.13, 180 seconds:
+Whole suite on the `wp/tenancy2` branch, PHP 8.5.13, 10 December 2026:
 
-- MariaDB 10.6: 1349 passed, 2 failed, 5567 assertions. The two are the upstream tests
-  named in section 9 (the audit action list, the catalogs); both wait on integration.
-- MySQL 8.4: 1349 passed, 2 failed, 5567 assertions, 141 seconds, the same two.
+- MariaDB 10.6: 1650 passed, 6 failed, 3 skipped, 7324 assertions, 149 seconds. The six
+  are the localization tests of section 9 (the Persian catalog is produced in another
+  branch); the three skipped are `PersianLocaleTest`.
+- MySQL 8.4: not run on this branch.
 
-`php artisan lang:check` on this branch: 1989 problems, all of them the 153 keys of
-`lang/en/mytel.php` missing from the 13 other catalogs, the one integration point of
+`php artisan lang:check` on this branch: 153 problems, all of them the keys of
+`lang/en/mytel.php` missing from the other catalogs, the one integration point of
 section 9.
+
+## 11. The isolation of every path
+
+For each model that carries `organization_id`: where its rows are created, and the proof
+that an account of one organization neither reads nor writes a row of another. The proofs
+are in `tests/Feature/MyTel/Tenancy/IsolationTest.php` unless another file is named. Its
+fixture `isolationWorld()` puts one row of every model in each of two organizations (Acme,
+Globex) and gives Acme's manager every grant upstream knows, so that only the tenant filter
+withholds Globex's rows. Every refused call is followed by a check that the row is as it
+was.
+
+| Model | Rows are created by | Proof that Acme neither reads nor writes Globex's |
+|---|---|---|
+| `users` | `UserList::save`; `InvitationController::accept`; `OidcUserResolver::provision` (console and client single sign-on); `POST /api/v1/users`; `OrganizationUsers::create` (MyTel pages); `MyTelSecuritySeeder` | Read: *no row of another on any tenant-owned model*. Pages: `/users`, `UserList`, `/users/{id}`, `UserDetail`. Refused: `edit`, `toggleActive`, `approveSso`, `resetTwoFactor`, `forceLogout`, `deleteUser`, `openAssign`. Client API `/api/users` and administrator API list, show, disable, force-logout, delete (`TenantIsolationTest`, *refuses every administrator API call*). |
+| `devices` | `SyncController::sysinfo`; `DeviceEnrollment::signedIn` (client sign-in); `POST /api/devices/cli`; `EditsDevices::save`; `DatabaseSeeder` (sample rows, filed by `OrganizationSeeder`) | Read: idem. Pages: `/devices`, `DeviceList`, `/devices/{id}`, `DeviceDetail`. Refused: `edit`, `deleteDevice`, `restoreDevice`, `forceDeleteDevice`, `approveDevice`, `rejectDevice`, the bulk actions with posted ids, `removeFromBook`. Client API: `/api/peers`, sysinfo, heartbeat, the audit posts, `--assign` (`DeviceAssignmentTest`, `ClientEnrollmentTest`). Administrator API: show, disable, delete, folder membership both ways. |
+| `device_groups` | `GroupList::save`; `POST /api/v1/device-groups`; `DatabaseSeeder` | Pages: `/groups`, `GroupList`. Refused: `edit`, `deleteGroup`. Client API `/api/device-group/accessible`. Administrator API: show, delete, membership both ways. |
+| `user_groups` | `GroupList::save`; `POST /api/v1/user-groups` | Pages: `/groups`. Refused: `edit`, `deleteGroup`. Administrator API: show, update, delete, membership both ways. |
+| `address_books`, with its entries, tags and rules | `AddressBookManager`; the client API `/api/ab/*`; `POST /api/v1/address-books`; the personal book | Pages: `AddressBookManager`, and a posted book id opens nothing. Refused: entry, tag, rule. Client API: shared profiles, peers, add, update and delete a peer, tags. Administrator API: show, update, delete, peers, tags, rules; an owner of another organization is refused. |
+| `roles` | `RoleList::save` (platform administrators only); `SystemRoles::ensure` | Read: idem — the system roles are shared by design. `/roles` is closed to an account of an organization. |
+| `strategies`, with their assignments | `StrategyList::save`; `Strategy::assignTo` | Pages: `/strategies`, `StrategyList`. Refused: `edit`, `toggleEnabled`, `deleteStrategy`; and Globex's device, account or folder is refused at the write itself. |
+| `invitations` | `InvitationManager::save` | Refused by silence: `resend` and `revoke` change nothing. |
+| `device_shares` | `DeviceShares::create` | The share card of Globex's device opens nowhere; `revoke` on a posted id is refused. |
+| `client_downloads` | `ClientDownloadManager` (settings area) | `/downloads` lists Acme's builds alone; `/client-downloads` is closed. |
+| `customers`, `customer_notes` | `Customers` (MyTel page); `Customer::create` | `TenantIsolationTest` and `PagesTest`: select, edit, toggle, delete, attach a device; a change of organization is refused by the hook (`ClientEnrollmentTest`). |
+| `support_cases` | `SupportCases` (MyTel page) | Refused: `edit`, `changeStatus`, `delete`. |
+| `departments` | `Departments` (MyTel page) | Refused: `edit`, `delete`. |
+| `teams` | `Teams` (MyTel page) | Refused: `select`, `edit`, `delete`. |
+| `webhooks` | `Webhooks` (MyTel page) | Refused: `edit`, `toggle`, `rotateSecret`, `sendTest`, `delete`. An event reaches the webhooks of its organization alone. |
+
+Log tables carry no `organization_id`: connection, file-transfer and alarm rows follow
+their device, login and console-audit rows follow their account (`TenantIsolationTest`).
+Every export — devices, connections, logins, console audit, file transfers, alarms —
+carries the organization's rows alone (*exports only the rows of the organization*).
+`DiagnosticsController::export` belongs to the settings area, which is closed to
+organization accounts while several organizations are installed.
+
+Paths this check found and closed here: an audit record that a client of one organization
+posted for the device of another (section 5); the strategy of one organization assigned to
+the row of another (section 3); an address book owned by an account of another
+organization through the administrator API (section 3). Paths found and left open, each
+with its reason, are in section 9.

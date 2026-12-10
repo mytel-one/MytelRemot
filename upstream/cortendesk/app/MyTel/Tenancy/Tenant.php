@@ -72,10 +72,12 @@ class Tenant
             return $user;
         }
 
-        // Heartbeat and sysinfo are tokenless by contract. A client that sends its bearer
-        // anyway names the organization its device joins on first contact, so the token's
-        // user acts for exactly these two endpoints and nowhere else.
-        if (app()->bound('request') && request()->is('api/heartbeat', 'api/sysinfo')) {
+        // The device endpoints are tokenless by contract: heartbeat, sysinfo and the audit
+        // posts. A client that sends its bearer anyway names the organization its device
+        // belongs to, so the token's user acts for exactly these endpoints and nowhere
+        // else: a device joins that organization on first contact, and the audit record a
+        // client of one organization posts for a device of another is refused, not stored.
+        if (app()->bound('request') && request()->is('api/heartbeat', 'api/sysinfo', 'api/audit/*')) {
             return ClientTokenUser::fromRequest(request());
         }
 

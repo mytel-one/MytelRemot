@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\MyTel\Tenancy\BelongsToOrganization;
+use App\MyTel\Tenancy\OrganizationAssignment;
 use App\Support\IceServers;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -441,6 +442,10 @@ class Strategy extends Model
     public static function assignTo(string $level, int $targetId, ?int $strategyId): void
     {
         [$table, $column] = self::pivot($level);
+
+        // These tables carry no organization and fire no model event (ADR-006): the
+        // assignment is held to one organization here, at the write itself.
+        OrganizationAssignment::assertStrategyTarget($level, $targetId, $strategyId);
 
         DB::table($table)->where($column, $targetId)->delete();
 

@@ -4,8 +4,10 @@ namespace App\MyTel\Tenancy;
 
 use App\Models\AddressBook;
 use App\Models\Device;
+use App\Models\DeviceGroup;
 use App\Models\DeviceShare;
 use App\Models\Role;
+use App\Models\Strategy;
 use App\Models\User;
 use App\MyTel\Support\DeviceRegistration;
 use App\MyTel\Support\OrganizationGate;
@@ -48,6 +50,13 @@ final class OrganizationAssignment
         AddressBook::class => ['owner_user_id' => User::class],
         Device::class => ['user_id' => User::class],
         DeviceShare::class => ['device_id' => Device::class],
+    ];
+
+    /** What a strategy can be assigned to, by the level Strategy::PIVOTS names. */
+    private const STRATEGY_TARGETS = [
+        Strategy::LEVEL_DEVICE => Device::class,
+        Strategy::LEVEL_USER => User::class,
+        Strategy::LEVEL_DEVICE_GROUP => DeviceGroup::class,
     ];
 
     public static function creating(Model $model): void
@@ -96,6 +105,12 @@ final class OrganizationAssignment
             return;
         }
 
+        if ($model instanceof AddressBook) {
+            self::assertAddressBookOwner($model);
+
+            return;
+        }
+
         if ($model instanceof User) {
             OrganizationLimits::assertUsers($target);
             self::assertRoleUsable($model);
@@ -134,6 +149,10 @@ final class OrganizationAssignment
             }
 
             self::placeApprovedDevice($model);
+        }
+
+        if ($model instanceof AddressBook && $model->isDirty('owner_user_id')) {
+            self::assertAddressBookOwner($model);
         }
 
         // A row that is filed into an organization now meets that organization's terms:
@@ -221,6 +240,59 @@ final class OrganizationAssignment
 
         if ($ownerOrganization !== null && (int) $ownerOrganization !== (int) $device->organization_id) {
             throw new AuthorizationException('The owner of this device belongs to another organization.');
+        }
+    }
+
+    /**
+     * An address book's owner is an account of the book's organization, or a platform
+     * account. The upstream forms pick the owner from a list the actor can see, and the
+     * automation API checks only that the account exists — so this holds the line.
+     */
+    protected static function assertAddressBookOwner(AddressBook $book): void
+    {
+        if ($book->owner_user_id === null || $book->organization_id === null) {
+            return;
+        }
+
+        $ownerOrganization = User::withoutGlobalScopes()->whereKey($book->owner_user_id)->value('organization_id');
+
+        if ($ownerOrganization !== null && (int) $ownerOrganization !== (int) $book->organization_id) {
+            throw new AuthorizationException('The owner of this address book belongs to another organization.');
+        }
+    }
+
+    /**
+     * A strategy is assigned to devices, accounts and device groups through tables that
+     * carry no organization and are written past every model event (Strategy::assignTo).
+     * The assignment is held to one organization all the same: an organization-bound
+     * account assigns only what it can see, to a strategy it can see; and the strategy of
+     * an organization is never attached to a row of another, whoever does it.
+     */
+    public static function assertStrategyTarget(string $level, int $targetId, ?int $strategyId): void
+    {
+        $target = self::STRATEGY_TARGETS[$level] ?? null;
+
+        if ($target === null) {
+            return;
+        }
+
+        if (! Tenant::current()->isUnrestricted()) {
+            if (! $target::query()->whereKey($targetId)->exists()
+                || ($strategyId !== null && ! Strategy::query()->whereKey($strategyId)->exists())) {
+                throw new AuthorizationException('This row belongs to another organization.');
+            }
+
+            return;
+        }
+
+        $targetOrganization = $target::withoutGlobalScopes()->whereKey($targetId)->value('organization_id');
+        $strategyOrganization = $strategyId === null
+            ? null
+            : Strategy::withoutGlobalScopes()->whereKey($strategyId)->value('organization_id');
+
+        if ($targetOrganization !== null && $strategyOrganization !== null
+            && (int) $targetOrganization !== (int) $strategyOrganization) {
+            throw new AuthorizationException('This row belongs to another organization.');
         }
     }
 
