@@ -49,11 +49,19 @@ class AuditController extends Controller
         $sessionId = $this->clip($this->sessionId($request));
 
         if ($request->has('note') && ! $request->has('conn_id')) {
+            if ($id !== '' && ! $this->registered($request, $id)) {
+                return $this->rejected();
+            }
+
             return $this->once($request, 'note', $id, fn () => $this->legacyNote($id, $sessionId, $request->input('note')));
         }
 
         if ($id === '' || $connId === 0) {
             return $this->stored();
+        }
+
+        if (! $this->registered($request, $id)) {
+            return $this->rejected();
         }
 
         return $this->once($request, 'conn', $id, function () use ($request, $action, $id, $connId, $sessionId) {
@@ -127,6 +135,10 @@ class AuditController extends Controller
             return $this->stored();
         }
 
+        if (! $this->registered($request, $id)) {
+            return $this->rejected();
+        }
+
         $info = (string) $request->input('info', '');
         $decoded = json_decode($info, true);
         $decoded = is_array($decoded) ? $decoded : [];
@@ -151,6 +163,10 @@ class AuditController extends Controller
         $id = $this->clip((string) $request->input('id', ''));
         if ($id === '') {
             return $this->stored();
+        }
+
+        if (! $this->registered($request, $id)) {
+            return $this->rejected();
         }
 
         $alarm = null;
@@ -296,6 +312,28 @@ class AuditController extends Controller
             $clean = $this->cleanNote($note);
             $row->update(['note' => $clean, 'noted_at' => $clean === null ? null : now()]);
         }
+    }
+
+    /**
+     * Is the device an audit record says it comes from one the console has
+     * registered? These endpoints carry no credential: without this check
+     * anyone could write session history and raise alarms against a device
+     * they do not own. A recycled device no longer counts, and a uuid that
+     * contradicts the registered one means the sender is not that device.
+     */
+    private function registered(Request $request, string $id): bool
+    {
+        $uuid = (string) $request->input('uuid', '');
+        $device = Device::query()->where('rustdesk_id', $id)->first();
+
+        return $device !== null
+            && ($uuid === '' || $device->uuid === '' || SyncController::uuidMatches($device->uuid, $uuid));
+    }
+
+    /** Non-2xx on purpose: a client that is in fact registered retries the record. */
+    private function rejected(): JsonResponse
+    {
+        return response()->json(['error' => 'Unknown device'], 404);
     }
 
     /**

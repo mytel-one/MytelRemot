@@ -37,8 +37,11 @@ class AuthController extends Controller
      */
     private const EMAIL_PENDING_TTL = 600;
 
-    /** Failed sign-ins allowed per account, per address, per window. */
-    private const MAX_PER_ACCOUNT = 5;
+    /**
+     * Failed sign-ins allowed per account, per address, per window. Shared
+     * with the RustDesk client API (ClientAuthController::login).
+     */
+    public const MAX_PER_ACCOUNT = 5;
 
     /**
      * Failed sign-ins allowed per address across ALL accounts, per window.
@@ -49,10 +52,10 @@ class AuthController extends Controller
      * address itself. It is set well above the per-account limit so a shared
      * office address with several people mistyping passwords is unaffected.
      */
-    private const MAX_PER_ADDRESS = 20;
+    public const MAX_PER_ADDRESS = 20;
 
     /** Throttle window, in seconds. */
-    private const DECAY = 60;
+    public const DECAY = 60;
 
     /**
      * Wrong second-step codes (TOTP, recovery, email) allowed per account
@@ -94,8 +97,8 @@ class AuthController extends Controller
         ]);
 
         $ip = (string) $request->ip();
-        $accountKey = 'login:'.mb_strtolower($credentials['username']).'|'.$ip;
-        $addressKey = 'login-ip:'.$ip;
+        $accountKey = self::loginAccountKey($credentials['username'], $ip);
+        $addressKey = self::loginAddressKey($ip);
 
         // Address-wide limit first — it is the one that catches spraying, and
         // checking it before the per-account limit means a spraying attacker
@@ -554,6 +557,22 @@ class AuthController extends Controller
     public static function codeUserKey(User $user): string
     {
         return 'code-user:'.$user->id;
+    }
+
+    /**
+     * The per-account sign-in limiter's key. The web form and the client API
+     * count failures on the same keys: one budget for both, so switching
+     * between them buys no extra guesses.
+     */
+    public static function loginAccountKey(string $username, string $ip): string
+    {
+        return 'login:'.mb_strtolower($username).'|'.$ip;
+    }
+
+    /** The per-address sign-in limiter's key, shared the same way. */
+    public static function loginAddressKey(string $ip): string
+    {
+        return 'login-ip:'.$ip;
     }
 
     /** The per-account code budget (MAX_CODES_PER_USER), whatever the address. */
