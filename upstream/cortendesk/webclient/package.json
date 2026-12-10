@@ -24,7 +24,7 @@
     "jmuxer": "^2.1.1",
     "libsodium-wrappers": "^0.7.15",
     "tweetnacl": "^1.0.3",
-    "zstddec": "^0.1.0"
+    "zstddec": "^0.3.4"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.50.0",
