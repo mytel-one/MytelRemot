@@ -47,7 +47,7 @@ class TokensController extends AdminApiController
         // A token minted through the API never holds more than the token that
         // asked, resource by resource. ApiToken::issue() then clamps it to what
         // the owner holds, as the console's token page does.
-        $permissions = ApiToken::normalizePermissions($data['permissions'] ?? [], ApiToken::RESOURCES);
+        $permissions = ApiToken::normalizePermissions($data['permissions'] ?? []);
 
         foreach ($permissions as $resource => $level) {
             if (Permissions::rank($level) > Permissions::rank($caller->levelFor($resource))) {
