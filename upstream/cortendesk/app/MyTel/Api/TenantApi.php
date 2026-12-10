@@ -89,13 +89,44 @@ final class TenantApi
             : (int) $row->organization_id;
     }
 
-    /** Refuse, on $field, rows of different organizations that the API is asked to join. */
+    /**
+     * Refuse, on $field, rows of different organizations that the API is
+     * asked to join. It is 422, and it says what a row that is not there
+     * says: whether the row is of another organization or does not exist at
+     * all is not told. The validation rules have refused such ids already;
+     * this holds the line where the rows come from somewhere else, a path
+     * parameter and a body together.
+     */
     public static function assertOneOrganization(string $field, Model ...$rows): void
     {
         $ids = array_map(fn (Model $row) => self::organizationIdOf($row), $rows);
 
         if (count(array_unique($ids)) > 1) {
-            throw ValidationException::withMessages([$field => 'That row belongs to another organization.']);
+            throw ValidationException::withMessages([$field => 'That row does not exist in this organization.']);
+        }
+    }
+
+    /** What an account that is held to nothing is told: 422 on organization_id. */
+    public static function noOrganization(): ValidationException
+    {
+        return ValidationException::withMessages(['organization_id' => 'This account belongs to no organization.']);
+    }
+
+    /**
+     * May this account write here? A platform administrator may, and so may
+     * an account of an organization — counting the only organization of a
+     * single-organization installation, to which an account filed in none
+     * belongs. An account held to nothing (of no organization, where several
+     * are installed) may not (ADR-006): it lists no tenant row, and every
+     * write of the API is refused to it with the one answer, 422 on
+     * organization_id (TenantWrite). Without that, the rows the tenant hook
+     * files without a named organization — a group, an address book, an
+     * account — would be written outside every organization.
+     */
+    public static function assertMayWrite(Request $request): void
+    {
+        if (! self::isPlatform($request) && Tenant::current()->organizationId() === null) {
+            throw self::noOrganization();
         }
     }
 
@@ -135,7 +166,7 @@ final class TenantApi
         $own = Tenant::current()->organizationId();
 
         if ($own === null) {
-            throw self::invalid('This account belongs to no organization.');
+            throw self::noOrganization();
         }
 
         if ($posted !== null && $posted !== $own) {
