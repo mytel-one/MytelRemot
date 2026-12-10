@@ -215,6 +215,9 @@ server secret. None of these is ever printed twice or written to a log.
 `mytel-remote config` shows the settings of an installation with every secret
 masked. A public key is not a secret: it is shown.
 
+Section [Settings not in the configuration contract](#settings-not-in-the-configuration-contract)
+lists the settings that page does not have yet.
+
 ## 8. A small host
 
 The stack runs on 2 processors and 1.3 GB of memory (section 9 has the
@@ -271,9 +274,9 @@ memory the system needs. What a remote session adds on top was not measured
 
 | Test | What it does | Result |
 |---|---|---|
-| `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 677 checks on Debian 12 and 677 on Ubuntu 24.04, 0 failed |
-| `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0` | installs for real in a container that is the host, against the engine named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS, a port that is taken; nothing of another project touched; no password in the output | 221 checks, 0 failed |
-| `scripts/dev/compose-smoke.sh` | every variant started with the Compose files, checked from the container, from the engine host and through the published ports: readiness, pages, the WebSocket bridge, the user of the processes, file modes, log rotation, restart policy, memory, stop | 99 checks, 0 failed |
+| `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 689 checks on Debian 12 and 689 on Ubuntu 24.04, 0 failed |
+| `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0` | installs for real in a container that is the host, against the engine of the machine or the one named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS, servers of one's own, a port that is taken; nothing of another project touched; no password in the output | 236 checks, 0 failed |
+| `scripts/dev/compose-smoke.sh` | every variant started with the Compose files, checked from the container, from the engine host and through the published ports: readiness, pages, the WebSocket bridge, the key of an ID server of one's own, the user of the processes, file modes, log rotation, restart policy, memory, stop | 100 checks, 0 failed |
 
 The real runs were what found these; none of them shows in a test with a
 stand-in:
@@ -292,11 +295,37 @@ stand-in:
 - A port another project's container publishes was not seen as taken from
   where the installer could not see the listener.
 
+Three more came from making the scripts pass ShellCheck, and from running
+the tests the way a GitHub runner would:
+
+- The stand-in for Docker of the unit tests answered, for the format the
+  doctor asks with, the health alone; ShellCheck pointed at the unquoted
+  braces of the pattern that was meant for it.
+- The smoke test judged the Caddyfile by the output of `diff`, and BusyBox
+  prints unified diffs only.
+- Against the engine of the machine itself the end-to-end test could not
+  run: the socket of the engine was not in the "host" container.
+
 A host firewall was tried as well, on a test engine
 (`examples/firewall/nftables.conf`): a rule in the input chain does not close
 a port Docker publishes; the same rule in the forward hook, or in
 `DOCKER-USER`, does, and the host itself keeps access
 ([NETWORKING.md](NETWORKING.md#2-firewall)).
+
+### The workflow that runs them on GitHub
+
+`.github/workflows/ops-e2e.yml` runs all three, and the build of the image,
+on GitHub's runners, where the engine is the runner's own: by hand, every
+week, and on every push that changes `docker/` or `installer/`. It builds
+the image once (the `runtime` stage of `docker/Dockerfile`, for amd64),
+hands it to the other two jobs as one file, and needs no secret. Its header
+says what it leaves out because a runner cannot do it.
+
+Its jobs have not run on GitHub Actions itself (section 10). They were run
+as a runner runs them — an Ubuntu 24.04 with the Docker command line, the
+engine reached through its socket, the image loaded from the saved file —
+on a private engine inside Docker-in-Docker: the results in the table
+above, the smoke test in 4.5 minutes and the end-to-end test in 6.3.
 
 ## 10. Not verified here
 
@@ -324,4 +353,38 @@ a port Docker publishes; the same rule in the forward hook, or in
 - **Restore onto another machine** was run in the same host container of the
   test, not across machines.
 - **The RouterOS rules** ([MIKROTIK.md](MIKROTIK.md)) were not run on a router.
+- **On GitHub Actions.** `.github/workflows/ops-e2e.yml` has not run there.
+  Its jobs were run as a runner runs them, on a private engine inside
+  Docker-in-Docker (section 9).
+- **The check for a newer version.** `MYTEL_REMOTE_UPDATE_CHECK` is off by
+  default and was not turned on in any test.
+- **Rootless Docker** was not tried. An engine of this machine that is
+  reached through a TCP address (`DOCKER_HOST=tcp://127.0.0.1:2375`, as
+  inside some Docker-in-Docker setups) is refused with a message: the
+  container that is the host cannot reach it there.
 
+## Settings not in the configuration contract
+
+[CONFIGURATION_CONTRACT.md](CONFIGURATION_CONTRACT.md) does not list these
+yet. They are settings of the same `.env`, read by the entry point, the
+Compose files or the installer, and none of them is required.
+
+| Setting | Type | Default | Meaning |
+|---|---|---|---|
+| `MYTEL_REMOTE_TRUSTED_PROXIES` | IP addresses and networks, comma-separated | empty, which means loopback and the private networks: `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | the reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` the console honours; set it when a proxy reaches the console from a public address |
+| `MYTEL_REMOTE_HSTS` | `on`, or any other value for off | `off` | with built-in TLS: `on` tells browsers to use HTTPS only, for a year |
+| `MYTEL_REMOTE_DATA_DIR` | the name of a Docker volume, or an absolute path on the host | `mytel-remote-data` (a volume) | where `/data` is kept; the installer writes a host directory, `/var/lib/mytel-remote` |
+| `MYTEL_REMOTE_DB_ROOT_PASSWORD` | password | empty; required with `MYTEL_REMOTE_DB=mariadb` | the password of the root account of the private MariaDB service; only for maintenance by hand, and the installer generates it |
+| `MYTEL_REMOTE_SERVER_PUBLIC_KEY` | one line of text | empty; required with `MYTEL_REMOTE_ID_SERVER` | the public key of an ID server of your own ([above](#own-id-and-relay-servers)) |
+| `MYTEL_REMOTE_UPDATE_CHECK` | `true` turns it on; anything else, or empty, is off | off | whether the application's check for a newer version is allowed; off means the console makes no such request |
+
+Names that are not settings, although they begin the same way: what the
+bootstrap and the installer read from their environment
+(`MYTEL_REMOTE_BOOTSTRAP_VERSION`, `MYTEL_REMOTE_RELEASES_URL`,
+`MYTEL_REMOTE_INSTALL_SHA256`); the paths the tests move
+(`MYTEL_REMOTE_CLI_INSTALL_DIR`, `MYTEL_REMOTE_CLI_LIB_DIR`,
+`MYTEL_REMOTE_CLI_BACKUP_DIR`, `MYTEL_REMOTE_CLI_BIN`,
+`MYTEL_REMOTE_CLI_PROC_NET`, `MYTEL_REMOTE_CLI_OS_RELEASE`); and what the
+tool records in `state.env` (`MYTEL_REMOTE_INSTALLED_VERSION`,
+`MYTEL_REMOTE_INSTALLED_AT`, `MYTEL_REMOTE_UPDATED_AT`,
+`MYTEL_REMOTE_PREVIOUS_IMAGE`).
