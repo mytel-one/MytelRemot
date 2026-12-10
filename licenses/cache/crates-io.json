@@ -1,0 +1,4156 @@
+{
+ "crates": {
+  "adler2@2.0.1": {
+   "license": "0BSD OR MIT OR Apache-2.0",
+   "checksum": "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa",
+   "repository": "https://github.com/oyvindln/adler2",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "aead@0.5.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "d122413f284cf2d62fb1b7db97e02edb8cda96d769b16e443a4f6195e35662b0",
+   "repository": "https://github.com/RustCrypto/traits",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "aes-gcm@0.10.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "831010a0f742e1209b3bcea8fab6a8e149051ba6099432c8cb2cc117dec3ead1",
+   "repository": "https://github.com/RustCrypto/AEADs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "aes@0.8.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0",
+   "repository": "https://github.com/RustCrypto/block-ciphers",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ahash@0.7.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "891477e0c6a8957309ee5c45a6368af3ae14bb510732d2684ffa19af310920f9",
+   "repository": "https://github.com/tkaitchuck/ahash",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "aho-corasick@1.1.5": {
+   "license": "Unlicense OR MIT",
+   "checksum": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+   "repository": "https://github.com/BurntSushi/aho-corasick",
+   "homepage": "https://github.com/BurntSushi/aho-corasick",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "allocator-api2@0.2.21": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923",
+   "repository": "https://github.com/zakarumych/allocator-api2",
+   "homepage": "https://github.com/zakarumych/allocator-api2",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "android_system_properties@0.1.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc",
+   "repository": "https://github.com/nical/android_system_properties",
+   "homepage": "https://github.com/nical/android_system_properties",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ansi_term@0.12.1": {
+   "license": "MIT",
+   "checksum": "d52a9bb7ec0cf484c551830a7ce27bd20d67eac647e1befb56b0be4ee39a55d2",
+   "repository": "https://github.com/ogham/rust-ansi-term",
+   "homepage": "https://github.com/ogham/rust-ansi-term",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anstream@1.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anstyle-parse@1.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "52ce7f38b242319f7cabaa6813055467063ecdc9d355bbb4ce0c68908cd8130e",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anstyle-query@1.1.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anstyle-wincon@3.0.11": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anstyle@1.0.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "anyhow@1.0.104": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470",
+   "repository": "https://github.com/dtolnay/anyhow",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "arc-swap@1.9.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c049c0be4daef0b145cb3555416b3b8ef5b7888a38aea1a3a155801fe7b0810b",
+   "repository": "https://github.com/vorner/arc-swap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "asn1-rs-derive@0.5.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "965c2d33e53cb6b267e148a4cb0760bc01f4904c1cd4bb4002a085bb016d1490",
+   "repository": "https://github.com/rusticata/asn1-rs.git",
+   "homepage": "https://github.com/rusticata/asn1-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "asn1-rs-impl@0.2.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "7b18050c2cd6fe86c3a76584ef5e0baf286d038cda203eb6223df2cc413565f7",
+   "repository": "https://github.com/rusticata/asn1-rs.git",
+   "homepage": "https://github.com/rusticata/asn1-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "asn1-rs@0.6.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5493c3bedbacf7fd7382c6346bbd66687d12bbaad3a89a2d2c303ee6cf20b048",
+   "repository": "https://github.com/rusticata/asn1-rs.git",
+   "homepage": "https://github.com/rusticata/asn1-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "async-compression@0.4.50": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ee19bd99b43e3691acbad4e840420a4881cea6c0b66a208125a824f8fd53f5a1",
+   "repository": "https://github.com/Nullus157/async-compression",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "async-recursion@1.2.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4f8abc12baad266b1c8cec146854c195b5864b4221d4b2ca7296a7ae82d9e451",
+   "repository": "https://github.com/dcchut/async-recursion",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "async-trait@0.1.92": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667",
+   "repository": "https://github.com/dtolnay/async-trait",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "atoi@2.0.0": {
+   "license": "MIT",
+   "checksum": "f28d99ec8bfea296261ca1af174f24225171fea9664ba9003cbebee704810528",
+   "repository": "https://github.com/pacman82/atoi-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "atomic-waker@1.1.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0",
+   "repository": "https://github.com/smol-rs/atomic-waker",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "atty@0.2.14": {
+   "license": "MIT",
+   "checksum": "d9b39be18770d11421cdb1b9947a45dd3f37e93092cbf377614828a319d5fee8",
+   "repository": "https://github.com/softprops/atty",
+   "homepage": "https://github.com/softprops/atty",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "autocfg@1.5.1": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+   "repository": "https://github.com/cuviper/autocfg",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "axum-core@0.2.9": {
+   "license": "MIT",
+   "checksum": "37e5939e02c56fecd5c017c37df4238c0a839fa76b7f97acdd7efb804fd181cc",
+   "repository": "https://github.com/tokio-rs/axum",
+   "homepage": "https://github.com/tokio-rs/axum",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "axum@0.5.17": {
+   "license": "MIT",
+   "checksum": "acee9fd5073ab6b045a275b3e709c163dd36c90685219cb21804a147b58dba43",
+   "repository": "https://github.com/tokio-rs/axum",
+   "homepage": "https://github.com/tokio-rs/axum",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "base16ct@0.2.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "4c7f02d4ea65f2c1853089ffd8d2787bdbc63de2f0d29dedbcf8ccdfa0ccd4cf",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/base16ct",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "base64@0.13.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "9e1b586273c5702936fe7b7d6896644d8be71e6314cfe09d3167c95f712589e8",
+   "repository": "https://github.com/marshallpierce/rust-base64",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "base64@0.22.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+   "repository": "https://github.com/marshallpierce/rust-base64",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "base64@0.23.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5",
+   "repository": "https://github.com/marshallpierce/rust-base64",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "base64ct@1.8.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06",
+   "repository": "https://github.com/RustCrypto/formats",
+   "homepage": "https://github.com/RustCrypto/formats/tree/master/base64ct",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bincode@1.3.3": {
+   "license": "MIT",
+   "checksum": "b1f45e9417d87227c7a56d22e471c6206462cba514c7590c09aff4cf6d1ddcad",
+   "repository": "https://github.com/servo/bincode",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bindgen@0.59.2": {
+   "license": "BSD-3-Clause",
+   "checksum": "2bd2a9a458e8f4304c52c43ebb0cfbd520289f8379a52e329a38afda99bf8eb8",
+   "repository": "https://github.com/rust-lang/rust-bindgen",
+   "homepage": "https://rust-lang.github.io/rust-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bitflags@1.3.2": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a",
+   "repository": "https://github.com/bitflags/bitflags",
+   "homepage": "https://github.com/bitflags/bitflags",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bitflags@2.13.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+   "repository": "https://github.com/bitflags/bitflags",
+   "homepage": "https://github.com/bitflags/bitflags",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "block-buffer@0.10.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "block-padding@0.3.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a8894febbff9f758034a5b8e12d87918f56dfc64a8e1fe757d65e29041538d93",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bumpalo@3.20.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649",
+   "repository": "https://github.com/fitzgen/bumpalo",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "byteorder@1.5.0": {
+   "license": "Unlicense OR MIT",
+   "checksum": "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b",
+   "repository": "https://github.com/BurntSushi/byteorder",
+   "homepage": "https://github.com/BurntSushi/byteorder",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "bytes@1.12.1": {
+   "license": "MIT",
+   "checksum": "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04",
+   "repository": "https://github.com/tokio-rs/bytes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cbc@0.1.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "26b52a9543ae338f279b96b0b9fed9c8093744685043739079ce85cd58f289a6",
+   "repository": "https://github.com/RustCrypto/block-modes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cc@1.6.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f74872d07caf508b30a21f6836e7d7016a2eaf7d9ff4f48deaa58cd8a0407630",
+   "repository": "https://github.com/rust-lang/cc-rs",
+   "homepage": "https://github.com/rust-lang/cc-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ccm@0.5.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "9ae3c82e4355234767756212c570e29833699ab63e6ffd161887314cc5b43847",
+   "repository": "https://github.com/RustCrypto/AEADs/tree/master/ccm",
+   "homepage": "https://github.com/RustCrypto/AEADs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cesu8@1.1.0": {
+   "license": "Apache-2.0/MIT",
+   "checksum": "6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c",
+   "repository": "https://github.com/emk/cesu8-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cexpr@0.6.0": {
+   "license": "Apache-2.0/MIT",
+   "checksum": "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766",
+   "repository": "https://github.com/jethrogb/rust-cexpr",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cfg-if@1.0.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+   "repository": "https://github.com/rust-lang/cfg-if",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cfg_aliases@0.2.2": {
+   "license": "MIT",
+   "checksum": "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+   "repository": "https://github.com/katharostech/cfg_aliases",
+   "homepage": "https://github.com/katharostech/cfg_aliases",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "chacha20@0.10.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+   "repository": "https://github.com/RustCrypto/stream-ciphers",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "chrono@0.4.45": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327",
+   "repository": "https://github.com/chronotope/chrono",
+   "homepage": "https://github.com/chronotope/chrono",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cipher@0.4.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad",
+   "repository": "https://github.com/RustCrypto/traits",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "clang-sys@1.9.1": {
+   "license": "Apache-2.0",
+   "checksum": "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a",
+   "repository": "https://github.com/KyleMayes/clang-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "clap@2.34.0": {
+   "license": "MIT",
+   "checksum": "a0610544180c38b88101fecf2dd634b174a62eef6946f84dfc6a7127512b381c",
+   "repository": "https://github.com/clap-rs/clap",
+   "homepage": "https://clap.rs/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "clap@4.6.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "aa8876b300ab35ba921adea3dfd70157a46249b33f95c9084ae5709785478946",
+   "repository": "https://github.com/clap-rs/clap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "clap_builder@4.6.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d",
+   "repository": "https://github.com/clap-rs/clap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "clap_lex@1.1.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486",
+   "repository": "https://github.com/clap-rs/clap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "colorchoice@1.0.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570",
+   "repository": "https://github.com/rust-cli/anstyle.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "combine@4.6.8": {
+   "license": "MIT",
+   "checksum": "cfc320937d09e6de266b31b9afb480f197d7a861be86be7cb2ea7e5d1bfffc5e",
+   "repository": "https://github.com/Marwes/combine",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "compression-codecs@0.4.45": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "98fc98460ba0ad5317075d3632b8dfc45d0be8c4a49347c2a38272019717614a",
+   "repository": "https://github.com/Nullus157/async-compression",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "compression-core@0.4.33": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6e8ccc4ea9f6acc32d102c0f6d471d11d913ad15f20c04de743374861fa1d414",
+   "repository": "https://github.com/Nullus157/async-compression",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "const-oid@0.9.6": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/const-oid",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "core-foundation-sys@0.8.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b",
+   "repository": "https://github.com/servo/core-foundation-rs",
+   "homepage": "https://github.com/servo/core-foundation-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "core-foundation@0.10.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6",
+   "repository": "https://github.com/servo/core-foundation-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cpufeatures@0.2.17": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "cpufeatures@0.3.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crc-catalog@2.5.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853",
+   "repository": "https://github.com/akhilles/crc-catalog.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crc32fast@1.5.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "01a7799fd6b852db0e61728dde9a204c423b44d689dbd432522543614b490e78",
+   "repository": "https://github.com/srijs/rust-crc32fast",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crc@3.4.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5eb8a2a1cd12ab0d987a5d5e825195d372001a4094a0376319d5a0ad71c1ba0d",
+   "repository": "https://github.com/mrhooray/crc-rs.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crossbeam-channel@0.5.17": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1",
+   "repository": "https://github.com/crossbeam-rs/crossbeam",
+   "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-channel",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crossbeam-deque@0.8.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a",
+   "repository": "https://github.com/crossbeam-rs/crossbeam",
+   "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-deque",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crossbeam-epoch@0.9.21": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d",
+   "repository": "https://github.com/crossbeam-rs/crossbeam",
+   "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-epoch",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crossbeam-queue@0.3.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "03e8bd762f7479489c70ed6c768ddca99d7296857de437a68dcb2a94365b3fae",
+   "repository": "https://github.com/crossbeam-rs/crossbeam",
+   "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-queue",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crossbeam-utils@0.8.23": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6",
+   "repository": "https://github.com/crossbeam-rs/crossbeam",
+   "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-utils",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crypto-bigint@0.5.5": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "0dc92fb57ca44df6db8059111ab3af99a63d5d0f8375d9972e319a379c6bab76",
+   "repository": "https://github.com/RustCrypto/crypto-bigint",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "crypto-common@0.1.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+   "repository": "https://github.com/RustCrypto/traits",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ctr@0.9.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0369ee1ad671834580515889b80f2ea915f23b8be8d0daa4bbaf2ac5c7590835",
+   "repository": "https://github.com/RustCrypto/block-modes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "curve25519-dalek-derive@0.1.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3",
+   "repository": "https://github.com/dalek-cryptography/curve25519-dalek",
+   "homepage": "https://github.com/dalek-cryptography/curve25519-dalek",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "curve25519-dalek@4.1.3": {
+   "license": "BSD-3-Clause",
+   "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+   "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
+   "homepage": "https://github.com/dalek-cryptography/curve25519-dalek",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "data-encoding@2.11.1": {
+   "license": "MIT",
+   "checksum": "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06",
+   "repository": "https://github.com/ia0/data-encoding",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "deadpool@0.8.2": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "ef82259c587bceda08349f28ff00f69ae4c897898f254140af6021eb218e8232",
+   "repository": "https://github.com/bikeshedder/deadpool",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "defmt-macros@1.1.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "bad9c72e7ca2137e0dc3813245a0d282fd6daad32fd800af018306a9169b5fe8",
+   "repository": "https://github.com/knurling-rs/defmt",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "defmt-parser@1.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "10d60334b3b2e7c9d91ef8150abfb6fa4c1c39ebbcf4a81c2e346aad939fee3e",
+   "repository": "https://github.com/knurling-rs/defmt",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "defmt@1.1.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e2953bfe4f93bbd20cc71198842756f77d161884c99ebbabc41d80231ded88d1",
+   "repository": "https://github.com/knurling-rs/defmt",
+   "homepage": "https://knurling.ferrous-systems.com/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "der-parser@9.0.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "5cd0a5c643689626bec213c4d8bd4d96acc8ffdb4ad4bb6bc16abf27d5f4b553",
+   "repository": "https://github.com/rusticata/der-parser.git",
+   "homepage": "https://github.com/rusticata/der-parser",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "der@0.7.10": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/der",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "deranged@0.5.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c",
+   "repository": "https://github.com/jhpratt/deranged",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "digest@0.10.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+   "repository": "https://github.com/RustCrypto/traits",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "directories-next@2.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "339ee130d97a610ea5a5872d2bbb130fdf68884ff09d3028b81bec8a1ac23bbc",
+   "repository": "https://github.com/xdg-rs/dirs/tree/master/directories",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dirs-next@2.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b98cf8ebf19c3d1b223e151f99a4f9f0690dca41414773390fc824184ac833e1",
+   "repository": "https://github.com/xdg-rs/dirs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dirs-sys-next@0.1.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4ebda144c4fe02d1f7ea1a7d9641b6fc6b580adcfa024ae48797ecdeb6825b4d",
+   "repository": "https://github.com/xdg-rs/dirs/tree/master/dirs-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "displaydoc@0.2.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8",
+   "repository": "https://github.com/yaahc/displaydoc",
+   "homepage": "https://github.com/yaahc/displaydoc",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dlopen@0.1.8": {
+   "license": "MIT",
+   "checksum": "71e80ad39f814a9abe68583cd50a2d45c8a67561c3361ab8da240587dda80937",
+   "repository": "https://github.com/szymonwieloch/rust-dlopen",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dlopen_derive@0.1.4": {
+   "license": "MIT",
+   "checksum": "f236d9e1b1fbd81cea0f9cbdc8dcc7e8ebcd80e6659cd7cb2ad5f6c05946c581",
+   "repository": null,
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dlv-list@0.3.0": {
+   "license": "MIT",
+   "checksum": "0688c2a7f92e427f44895cd63841bff7b29f8d7a1648b9e7e07a4a365b2e1257",
+   "repository": "https://github.com/sgodwincs/dlv-list-rs",
+   "homepage": "https://github.com/sgodwincs/dlv-list-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dns-lookup@1.0.8": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "53ecafc952c4528d9b51a458d1a8904b81783feff9fde08ab6ed2545ff396872",
+   "repository": "https://github.com/keeperofdakeys/dns-lookup/",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "dotenvy@0.15.7": {
+   "license": "MIT",
+   "checksum": "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b",
+   "repository": "https://github.com/allan2/dotenvy",
+   "homepage": "https://github.com/allan2/dotenvy",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ecdsa@0.16.9": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "ee27f32b5c5292967d2d4a9d7f1e0b0aed2c15daded5a60300e4abb9d8020bca",
+   "repository": "https://github.com/RustCrypto/signatures/tree/master/ecdsa",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ed25519@1.5.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "91cff35c70bba8a626e3185d8cd48cc11b5437e1a5bcd15b9b5fa3c64b6dfee7",
+   "repository": "https://github.com/RustCrypto/signatures/tree/master/ed25519",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "either@1.19.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+   "repository": "https://github.com/rayon-rs/either",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "elliptic-curve@0.13.8": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47",
+   "repository": "https://github.com/RustCrypto/traits/tree/master/elliptic-curve",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "env_filter@2.0.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "900d271a03799a1ee8d1ca9b19893b48ca674a9284fefcfb85f05e74ed314217",
+   "repository": "https://github.com/rust-cli/env_logger",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "env_logger@0.11.11": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "de671bd27a75a797dc9ae289ba1e77276e75e2026408aab65185384e2d5cd3f6",
+   "repository": "https://github.com/rust-cli/env_logger",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "env_logger@0.9.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a12e6657c4c97ebab115a42dcee77225f7f482cdd841cf7088c657a42e9e00e7",
+   "repository": "https://github.com/env-logger-rs/env_logger/",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "equivalent@1.0.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f",
+   "repository": "https://github.com/indexmap-rs/equivalent",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "errno@0.3.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb",
+   "repository": "https://github.com/lambda-fairy/rust-errno",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "etcetera@0.8.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "136d1b5283a1ab77bd9257427ffd09d8667ced0570b6f938942bc7568ed5b943",
+   "repository": "https://github.com/lunacookies/etcetera",
+   "homepage": "https://github.com/lunacookies/etcetera",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "event-listener@5.4.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "5a23add41df1562121a9393cb065eab5146a1242410f23a644851e90cfd669d2",
+   "repository": "https://github.com/smol-rs/event-listener",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "fastrand@2.5.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+   "repository": "https://github.com/smol-rs/fastrand",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ff@0.13.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "c0b50bfb653653f9ca9095b427bed08ab8d75a137839d9ad64eb11810d5b6393",
+   "repository": "https://github.com/zkcrypto/ff",
+   "homepage": "https://github.com/zkcrypto/ff",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "fiat-crypto@0.2.9": {
+   "license": "MIT OR Apache-2.0 OR BSD-1-Clause",
+   "checksum": "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d",
+   "repository": "https://github.com/mit-plv/fiat-crypto",
+   "homepage": "https://github.com/mit-plv/fiat-crypto",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "find-msvc-tools@0.1.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484",
+   "repository": "https://github.com/rust-lang/cc-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "flate2@1.1.10": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb",
+   "repository": "https://github.com/rust-lang/flate2-rs",
+   "homepage": "https://github.com/rust-lang/flate2-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "flexi_logger@0.22.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ee9a6796ff68a1014f6665dac55341820f26e63ec706e58bfaee468cf0ac174f",
+   "repository": "https://github.com/emabee/flexi_logger",
+   "homepage": "https://crates.io/crates/flexi_logger",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "flexi_logger@0.27.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "469e584c031833564840fb0cdbce99bdfe946fd45480a188545e73a76f45461c",
+   "repository": "https://github.com/emabee/flexi_logger",
+   "homepage": "https://crates.io/crates/flexi_logger",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "flume@0.11.1": {
+   "license": "Apache-2.0/MIT",
+   "checksum": "da0e4dd2a88388a1f4ccc7c9ce104604dab68d9f408dc34cd45823d5a9069095",
+   "repository": "https://github.com/zesterer/flume",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "fnv@1.0.7": {
+   "license": "Apache-2.0 / MIT",
+   "checksum": "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+   "repository": "https://github.com/servo/rust-fnv",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "foldhash@0.1.5": {
+   "license": "Zlib",
+   "checksum": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2",
+   "repository": "https://github.com/orlp/foldhash",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "foreign-types-shared@0.1.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b",
+   "repository": "https://github.com/sfackler/foreign-types",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "foreign-types@0.3.2": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1",
+   "repository": "https://github.com/sfackler/foreign-types",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "form_urlencoded@1.2.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf",
+   "repository": "https://github.com/servo/rust-url",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-channel@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-core@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-executor@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-intrusive@0.5.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1d930c203dd0b6ff06e0201a4a2fe9149b43c684fd4420555b26d21b1a02956f",
+   "repository": "https://github.com/Matthias247/futures-intrusive",
+   "homepage": "https://github.com/Matthias247/futures-intrusive",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-io@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-macro@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-sink@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-task@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-timer@3.0.4": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968",
+   "repository": "https://github.com/async-rs/futures-timer",
+   "homepage": "https://github.com/async-rs/futures-timer",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures-util@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "futures@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3",
+   "repository": "https://github.com/rust-lang/futures-rs",
+   "homepage": "https://rust-lang.github.io/futures-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "generic-array@0.14.7": {
+   "license": "MIT",
+   "checksum": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+   "repository": "https://github.com/fizyk20/generic-array.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "getrandom@0.2.17": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+   "repository": "https://github.com/rust-random/getrandom",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "getrandom@0.3.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd",
+   "repository": "https://github.com/rust-random/getrandom",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "getrandom@0.4.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+   "repository": "https://github.com/rust-random/getrandom",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ghash@0.5.1": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "f0d8a4362ccb29cb0b265253fb0a2728f592895ee6854fd9bc13f2ffda266ff1",
+   "repository": "https://github.com/RustCrypto/universal-hashes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "glob@0.3.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b",
+   "repository": "https://github.com/rust-lang/glob",
+   "homepage": "https://github.com/rust-lang/glob",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "group@0.13.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "f0f9ef7462f7c099f518d754361858f86d8a07af53ba9af0fe635bbccb151a63",
+   "repository": "https://github.com/zkcrypto/group",
+   "homepage": "https://github.com/zkcrypto/group",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hashbrown@0.12.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8a9ee70c43aaf417c914396645a0fa852624801b24ebb7ae78fe8272889ac888",
+   "repository": "https://github.com/rust-lang/hashbrown",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hashbrown@0.15.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1",
+   "repository": "https://github.com/rust-lang/hashbrown",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hashbrown@0.17.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a",
+   "repository": "https://github.com/rust-lang/hashbrown",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hashlink@0.10.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1",
+   "repository": "https://github.com/kyren/hashlink",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "heck@0.5.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+   "repository": "https://github.com/withoutboats/heck",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hermit-abi@0.1.19": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "62b467343b94ba476dcb2500d242dadbb39557df889310ac77c5d99100aaac33",
+   "repository": "https://github.com/hermitcore/libhermit-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hermit-abi@0.5.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284",
+   "repository": "https://github.com/hermit-os/hermit-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hex@0.4.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70",
+   "repository": "https://github.com/KokaKiwi/rust-hex",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hkdf@0.12.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7",
+   "repository": "https://github.com/RustCrypto/KDFs/",
+   "homepage": "https://github.com/RustCrypto/KDFs/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hmac@0.12.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e",
+   "repository": "https://github.com/RustCrypto/MACs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "home@0.5.12": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cc627f471c528ff0c4a49e1d5e60450c8f6461dd6d10ba9dcd3a61d3dff7728d",
+   "repository": "https://github.com/rust-lang/cargo",
+   "homepage": "https://github.com/rust-lang/cargo",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http-body-util@0.1.5": {
+   "license": "MIT",
+   "checksum": "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c",
+   "repository": "https://github.com/hyperium/http-body",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http-body@0.4.6": {
+   "license": "MIT",
+   "checksum": "7ceab25649e9960c0311ea418d17bee82c0dcec1bd053b5f9a66e265a693bed2",
+   "repository": "https://github.com/hyperium/http-body",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http-body@1.1.0": {
+   "license": "MIT",
+   "checksum": "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c",
+   "repository": "https://github.com/hyperium/http-body",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http-range-header@0.3.1": {
+   "license": "MIT",
+   "checksum": "add0ab9360ddbd88cfeb3bd9574a1d85cfdfa14db10b3e21d3700dbc4328758f",
+   "repository": "https://github.com/MarcusGrass/parse-range-headers",
+   "homepage": "https://github.com/MarcusGrass/parse-range-headers",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http@0.2.12": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "601cbb57e577e2f5ef5be8e7b83f0f63994f25aa94d673e54a92d5c516d101f1",
+   "repository": "https://github.com/hyperium/http",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "http@1.5.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0",
+   "repository": "https://github.com/hyperium/http",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "httparse@1.10.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87",
+   "repository": "https://github.com/seanmonstar/httparse",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "httpdate@1.0.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9",
+   "repository": "https://github.com/pyfisch/httpdate",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "humantime@2.4.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "15cdd26707701c53297e2fa6afb323d55fbc1d0810c3aec078ae3ef0424c3c15",
+   "repository": "https://github.com/chronotope/humantime",
+   "homepage": "https://github.com/chronotope/humantime",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hyper-rustls@0.27.10": {
+   "license": "Apache-2.0 OR ISC OR MIT",
+   "checksum": "dfa8e654703247911e29c23fbeaa261834bd9bb74efba2f9acddc37bfb127f53",
+   "repository": "https://github.com/rustls/hyper-rustls",
+   "homepage": "https://github.com/rustls/hyper-rustls",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hyper-tls@0.6.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "70206fc6890eaca9fde8a0bf71caa2ddfc9fe045ac9e5c70df101a7dbde866e0",
+   "repository": "https://github.com/hyperium/hyper-tls",
+   "homepage": "https://hyper.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hyper-util@0.1.21": {
+   "license": "MIT",
+   "checksum": "ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff",
+   "repository": "https://github.com/hyperium/hyper-util",
+   "homepage": "https://hyper.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hyper@0.14.32": {
+   "license": "MIT",
+   "checksum": "41dfc780fdec9373c01bae43289ea34c972e40ee3c9f6b3c8801a35f35586ce7",
+   "repository": "https://github.com/hyperium/hyper",
+   "homepage": "https://hyper.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "hyper@1.12.0": {
+   "license": "MIT",
+   "checksum": "2c3e324da4c95177d6291d4c8730197c0d1822f8a9766814a4a44fa5ab797c9c",
+   "repository": "https://github.com/hyperium/hyper",
+   "homepage": "https://hyper.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "iana-time-zone-haiku@0.1.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f",
+   "repository": "https://github.com/strawlab/iana-time-zone",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "iana-time-zone@0.1.65": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470",
+   "repository": "https://github.com/strawlab/iana-time-zone",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_collections@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "fa68d21081c4a05d5a901a1c62add574c77048b6a1c67be3b50ce0b60d4ca513",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_locale_core@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "d56e28588da92eee5c3201a6eff33fabdd49b62269c8938d4ff050ce4d900deb",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_normalizer@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "12f9cf5f235641ed274641dd81c3f28d870e276763d0797aeeab72317b1c646f",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_normalizer_data@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "1563da1ed3e0b3bf3d74c9b85917ac9c56464d2f57242270c09c9e752f8021a0",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_properties@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "7e7ca276ad3145661a65914e6daf131ca5120cd3dcee8f8f3214b8875184a148",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_properties_data@2.3.0": {
+   "license": "Unicode-3.0",
+   "checksum": "e590f038c1464a96894fd6d10127e90a8be4509f56ff7ecef851b15cee0b7caa",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "icu_provider@2.3.1": {
+   "license": "Unicode-3.0",
+   "checksum": "d27bbb9d3abbefac45d55f647c9de1d44aafcd1186eb91879afef17c396c3e73",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "idna@1.1.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+   "repository": "https://github.com/servo/rust-url/",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "idna_adapter@1.2.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714",
+   "repository": "https://github.com/hsivonen/idna_adapter",
+   "homepage": "https://docs.rs/crate/idna_adapter/latest",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "indexmap@2.14.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+   "repository": "https://github.com/indexmap-rs/indexmap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "inout@0.1.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "interceptor@0.14.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1ac0781c825d602095113772e389ef0607afcb869ae0e68a590d8e0799cdcef8",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/interceptor",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ipnet@2.12.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0",
+   "repository": "https://github.com/krisprice/ipnet",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ipnetwork@0.20.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "bf466541e9d546596ee94f9f69590f89473455f88372423e0008fc1a7daf100e",
+   "repository": "https://github.com/achanda/ipnetwork",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "is-terminal@0.4.17": {
+   "license": "MIT",
+   "checksum": "3640c1c38b8e4e43584d8df18be5fc6b0aa314ce6ebf51b53313d4306cca8e46",
+   "repository": "https://github.com/sunfishcode/is-terminal",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "is_terminal_polyfill@1.70.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695",
+   "repository": "https://github.com/polyfill-rs/is_terminal_polyfill",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "itoa@1.0.18": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682",
+   "repository": "https://github.com/dtolnay/itoa",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jiff-core@0.1.1": {
+   "license": "Unlicense OR MIT",
+   "checksum": "5e52fe76043ccecc9005d2305ebaadf7d7fc0cc89ca6baa10a94d6bc68c7128c",
+   "repository": "https://github.com/BurntSushi/jiff",
+   "homepage": "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-core",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jiff-static@0.2.38": {
+   "license": "Unlicense OR MIT",
+   "checksum": "2cc9817253cf7c7ee4684451bd327e88d6f3658014e54a29198625590650695c",
+   "repository": "https://github.com/BurntSushi/jiff",
+   "homepage": "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-static",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jiff@0.2.38": {
+   "license": "Unlicense OR MIT",
+   "checksum": "b2b005715dcbeb0089a3c0dab99f2ff1cc3b2525323552703d648585d342a383",
+   "repository": "https://github.com/BurntSushi/jiff",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jni-sys-macros@0.4.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "38c0b942f458fe50cdac086d2f946512305e5631e720728f2a61aabcd47a6264",
+   "repository": "https://github.com/jni-rs/jni-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jni-sys@0.3.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "41a652e1f9b6e0275df1f15b32661cf0d4b78d4d87ddec5e0c3c20f097433258",
+   "repository": "https://github.com/jni-rs/jni-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jni-sys@0.4.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c6377a88cb3910bee9b0fa88d4f42e1d2da8e79915598f65fb0c7ee14c878af2",
+   "repository": "https://github.com/jni-rs/jni-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jni@0.21.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97",
+   "repository": "https://github.com/jni-rs/jni-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "jobserver@0.1.35": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3",
+   "repository": "https://github.com/rust-lang/jobserver-rs",
+   "homepage": "https://github.com/rust-lang/jobserver-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "js-sys@0.3.106": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7883d941dae510fb2d978fc3fe018c71c9e2892fd38854de3e8b92c2e5ad9cc5",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "lazy_static@1.5.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb",
+   "repository": "https://github.com/rust-lang-nursery/lazy-static.rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "lazycell@1.3.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "830d08ce1d1d941e6b30645f1a0eb5643013d835ce3779a5fc208261dbe10f55",
+   "repository": "https://github.com/indiv0/lazycell",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libc@0.2.190": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ce5d3ddc6d3fa000eb1536d85e147bfe31aacaba692ed6a876f95cb7c855be78",
+   "repository": "https://github.com/rust-lang/libc",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libloading@0.8.9": {
+   "license": "ISC",
+   "checksum": "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55",
+   "repository": "https://github.com/nagisa/rust_libloading/",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libm@0.2.16": {
+   "license": "MIT",
+   "checksum": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+   "repository": "https://github.com/rust-lang/compiler-builtins",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libredox@0.1.25": {
+   "license": "MIT",
+   "checksum": "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d",
+   "repository": "https://gitlab.redox-os.org/redox-os/libredox.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libsodium-sys@0.2.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6b779387cd56adfbc02ea4a668e704f729be8d6a6abd2c27ca5ee537849a92fd",
+   "repository": "https://github.com/sodiumoxide/sodiumoxide.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "libsqlite3-sys@0.30.1": {
+   "license": "MIT",
+   "checksum": "2e99fb7a497b1e3339bc746195567ed8d3e24945ecd636e3619d20b9de9e9149",
+   "repository": "https://github.com/rusqlite/rusqlite",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "linux-raw-sys@0.12.1": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
+   "repository": "https://github.com/sunfishcode/linux-raw-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "linux-raw-sys@0.4.15": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab",
+   "repository": "https://github.com/sunfishcode/linux-raw-sys",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "litemap@0.8.3": {
+   "license": "Unicode-3.0",
+   "checksum": "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "local-ip-address@0.5.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "612ed4ea9ce5acfb5d26339302528a5e1e59dfed95e9e11af3c083236ff1d15d",
+   "repository": "https://github.com/EstebanBorai/local-ip-address",
+   "homepage": "https://github.com/EstebanBorai/local-ip-address",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "lock_api@0.4.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965",
+   "repository": "https://github.com/Amanieu/parking_lot",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "log@0.4.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6",
+   "repository": "https://github.com/rust-lang/log",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "lru-slab@0.1.3": {
+   "license": "MIT OR Apache-2.0 OR Zlib",
+   "checksum": "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f",
+   "repository": "https://github.com/Ralith/lru-slab",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "mac_address@1.2.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b367b50a9be9a5d3b5718c1da74e5d6b9c17647f89752ee2562a470cc3c4eb1a",
+   "repository": "https://github.com/repnop/mac_address",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "matchit@0.5.0": {
+   "license": "MIT",
+   "checksum": "73cbba799671b762df5a175adf59ce145165747bb891505c43d09aefbbf38beb",
+   "repository": "https://github.com/ibraheemdev/matchit",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "md-5@0.10.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf",
+   "repository": "https://github.com/RustCrypto/hashes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "memchr@2.8.3": {
+   "license": "Unlicense OR MIT",
+   "checksum": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+   "repository": "https://github.com/BurntSushi/memchr",
+   "homepage": "https://github.com/BurntSushi/memchr",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "memoffset@0.7.1": {
+   "license": "MIT",
+   "checksum": "5de893c32cde5f383baa4c04c5d6dbdd735cfd4a794b0debdb2bb1b421da5ff4",
+   "repository": "https://github.com/Gilnaa/memoffset",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "memoffset@0.9.1": {
+   "license": "MIT",
+   "checksum": "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a",
+   "repository": "https://github.com/Gilnaa/memoffset",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "mime@0.3.17": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a",
+   "repository": "https://github.com/hyperium/mime",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "minimal-lexical@0.2.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a",
+   "repository": "https://github.com/Alexhuszagh/minimal-lexical",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "miniz_oxide@0.9.1": {
+   "license": "MIT OR Zlib OR Apache-2.0",
+   "checksum": "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c",
+   "repository": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+   "homepage": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "mio@1.2.4": {
+   "license": "MIT",
+   "checksum": "1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee",
+   "repository": "https://github.com/tokio-rs/mio",
+   "homepage": "https://github.com/tokio-rs/mio",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "native-tls@0.2.18": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "465500e14ea162429d264d44189adc38b199b62b1c21eea9f69e4b73cb03bbf2",
+   "repository": "https://github.com/rust-native-tls/rust-native-tls",
+   "homepage": "https://lib.rs/crates/native-tls",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "neli-proc-macros@0.1.4": {
+   "license": "BSD-3-Clause",
+   "checksum": "0c8034b7fbb6f9455b2a96c19e6edf8dc9fc34c70449938d8ee3b4df363f61fe",
+   "repository": "https://github.com/jbaublitz/neli",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "neli@0.6.5": {
+   "license": "BSD-3-Clause",
+   "checksum": "93062a0dce6da2517ea35f301dfc88184ce18d3601ec786a727a87bf535deca9",
+   "repository": "https://github.com/jbaublitz/neli",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "nix@0.26.4": {
+   "license": "MIT",
+   "checksum": "598beaf3cc6fdd9a5dfb1630c2800c7acd31df7aaf0f565796fba2b53ca1af1b",
+   "repository": "https://github.com/nix-rust/nix",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "nix@0.30.1": {
+   "license": "MIT",
+   "checksum": "74523f3a35e05aba87a1d978330aef40f67b0304ac79c1c00b294c9830543db6",
+   "repository": "https://github.com/nix-rust/nix",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "nom@7.1.3": {
+   "license": "MIT",
+   "checksum": "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a",
+   "repository": "https://github.com/Geal/nom",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ntapi@0.4.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae",
+   "repository": "https://github.com/MSxDOS/ntapi",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "nu-ansi-term@0.49.0": {
+   "license": "MIT",
+   "checksum": "c073d3c1930d0751774acf49e66653acecb416c3a54c6ec095a9b11caddb5a68",
+   "repository": "https://github.com/nushell/nu-ansi-term",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-bigint-dig@0.8.6": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "e661dda6640fad38e827a6d4a310ff4763082116fe217f279885c97f511bb0b7",
+   "repository": "https://github.com/dignifiedquire/num-bigint",
+   "homepage": "https://github.com/dignifiedquire/num-bigint",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-bigint@0.4.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+   "repository": "https://github.com/rust-num/num-bigint",
+   "homepage": "https://github.com/rust-num/num-bigint",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-conv@0.2.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441",
+   "repository": "https://github.com/jhpratt/num-conv",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-integer@0.1.47": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+   "repository": "https://github.com/rust-num/num-integer",
+   "homepage": "https://github.com/rust-num/num-integer",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-iter@0.1.46": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c92800bd69a1eac91786bcfe9da64a897eb72911b8dc3095decbd07429e8048b",
+   "repository": "https://github.com/rust-num/num-iter",
+   "homepage": "https://github.com/rust-num/num-iter",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num-traits@0.2.19": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+   "repository": "https://github.com/rust-num/num-traits",
+   "homepage": "https://github.com/rust-num/num-traits",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num_cpus@1.17.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b",
+   "repository": "https://github.com/seanmonstar/num_cpus",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "num_threads@0.1.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5c7398b9c8b70908f6371f47ed36737907c87c52af34c268fed0bf0ceb92ead9",
+   "repository": "https://github.com/jhpratt/num_threads",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "oid-registry@0.7.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a8d8034d9489cdaf79228eb9f6a3b8d7bb32ba00d6645ebd48eef4077ceb5bd9",
+   "repository": "https://github.com/rusticata/oid-registry.git",
+   "homepage": "https://github.com/rusticata/oid-registry",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "once_cell@1.21.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+   "repository": "https://github.com/matklad/once_cell",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "once_cell_polyfill@1.70.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe",
+   "repository": "https://github.com/polyfill-rs/once_cell_polyfill",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "opaque-debug@0.3.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "openssl-macros@0.1.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "a948666b637a0f465e8564c73e89d4dde00d72d4d473cc972f390fc3dcee7d9c",
+   "repository": null,
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "openssl-probe@0.2.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7c87def4c32ab89d880effc9e097653c8da5d6ef28e6b539d313baaacfbafcbe",
+   "repository": "https://github.com/rustls/openssl-probe",
+   "homepage": "https://github.com/rustls/openssl-probe",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "openssl-src@300.6.1+3.6.3": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "46eb8fb9fb3b61ce1c0f8a026c4c1a0714d3a9e138e7fbde78753ce2babc3846",
+   "repository": "https://github.com/alexcrichton/openssl-src-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "openssl-sys@0.9.117": {
+   "license": "MIT",
+   "checksum": "b47e7e6bb2c38cd930d25a23b40fa52e068c10e85f3e03a7f5ba5aaca5713695",
+   "repository": "https://github.com/rust-openssl/rust-openssl",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "openssl@0.10.81": {
+   "license": "Apache-2.0",
+   "checksum": "77823a27f0babb03091cb9ed9ef80af3b39dbc82f97e8fa530374b7dafd87a45",
+   "repository": "https://github.com/rust-openssl/rust-openssl",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ordered-multimap@0.4.3": {
+   "license": "MIT",
+   "checksum": "ccd746e37177e1711c20dd619a1620f34f5c8b569c53590a72dedd5344d8924a",
+   "repository": "https://github.com/sgodwincs/ordered-multimap-rs",
+   "homepage": "https://github.com/sgodwincs/ordered-multimap-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "p256@0.13.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "c9863ad85fa8f4460f9c48cb909d38a0d689dba1f6f6988a5e3e0d31071bcd4b",
+   "repository": "https://github.com/RustCrypto/elliptic-curves/tree/master/p256",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "p384@0.13.1": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "fe42f1670a52a47d448f14b6a5c61dd78fce51856e68edaa38f7ae3a46b8d6b6",
+   "repository": "https://github.com/RustCrypto/elliptic-curves/tree/master/p384",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "parking@2.2.1": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba",
+   "repository": "https://github.com/smol-rs/parking",
+   "homepage": "https://github.com/smol-rs/parking",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "parking_lot@0.12.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a",
+   "repository": "https://github.com/Amanieu/parking_lot",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "parking_lot_core@0.9.12": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1",
+   "repository": "https://github.com/Amanieu/parking_lot",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "peeking_take_while@0.1.2": {
+   "license": "Apache-2.0/MIT",
+   "checksum": "19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099",
+   "repository": "https://github.com/fitzgen/peeking_take_while",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pem-rfc7468@0.7.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "88b39c9bfcfc231068454382784bb460aae594343fb030d46e9f50a645418412",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/pem-rfc7468",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pem@3.0.6": {
+   "license": "MIT",
+   "checksum": "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be",
+   "repository": "https://github.com/jcreekmore/pem-rs.git",
+   "homepage": "https://github.com/jcreekmore/pem-rs.git",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "percent-encoding@2.3.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+   "repository": "https://github.com/servo/rust-url/",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pin-project-internal@1.1.13": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "c96395f0a926bc13b1c17622aaddda1ecb55d49c8f1bf9777e4d877800a43f8b",
+   "repository": "https://github.com/taiki-e/pin-project",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pin-project-lite@0.2.17": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+   "repository": "https://github.com/taiki-e/pin-project-lite",
+   "homepage": null,
+   "yanked": true,
+   "read": "2026-12-10"
+  },
+  "pin-project@1.1.13": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "2466b2336ed02bcdca6b294417127b90ec92038d1d5c4fbeac971a922e0e0924",
+   "repository": "https://github.com/taiki-e/pin-project",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pin-utils@0.1.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "13bee6c73da26345c729282832b60b0363cf3dd9f4bfd81d8551b7a1c889a113",
+   "repository": "https://github.com/rust-lang/pin-utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pkcs1@0.7.5": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "c8ffb9f10fa047879315e6625af03c164b16962a5368d724ed16323b68ace47f",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/pkcs1",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pkcs8@0.10.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/pkcs8",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "pkg-config@0.3.34": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548",
+   "repository": "https://github.com/rust-lang/pkg-config-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "plain@0.2.3": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6",
+   "repository": "https://github.com/randomites/plain",
+   "homepage": "https://github.com/randomites/plain",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "polyval@0.6.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "9d1fe60d06143b2430aa532c94cfe9e29783047f06c0d7fd359a9a51b729fa25",
+   "repository": "https://github.com/RustCrypto/universal-hashes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "portable-atomic-util@0.2.8": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715",
+   "repository": "https://github.com/taiki-e/portable-atomic-util",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "portable-atomic@1.15.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85",
+   "repository": "https://github.com/taiki-e/portable-atomic",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "potential_utf@0.1.6": {
+   "license": "Unicode-3.0",
+   "checksum": "d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "powerfmt@0.2.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958",
+   "repository": "https://github.com/jhpratt/powerfmt",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ppv-lite86@0.2.21": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9",
+   "repository": "https://github.com/cryptocorrosion/cryptocorrosion",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "primeorder@0.13.6": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "353e1ca18966c16d9deb1c69278edbc5f194139612772bd9537af60ac231e1e6",
+   "repository": "https://github.com/RustCrypto/elliptic-curves/tree/master/primeorder",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "proc-macro2@0.4.30": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "cf3d2011ab5c909338f7887f4fc896d35932e29146c12c8d01da6b22a80ba759",
+   "repository": "https://github.com/alexcrichton/proc-macro2",
+   "homepage": "https://github.com/alexcrichton/proc-macro2",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "proc-macro2@1.0.107": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+   "repository": "https://github.com/dtolnay/proc-macro2",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "protobuf-codegen@3.7.2": {
+   "license": "MIT",
+   "checksum": "5d3976825c0014bbd2f3b34f0001876604fe87e0c86cd8fa54251530f1544ace",
+   "repository": "https://github.com/stepancheg/rust-protobuf/",
+   "homepage": "https://github.com/stepancheg/rust-protobuf/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "protobuf-parse@3.7.2": {
+   "license": "MIT",
+   "checksum": "b4aeaa1f2460f1d348eeaeed86aea999ce98c1bded6f089ff8514c9d9dbdc973",
+   "repository": "https://github.com/stepancheg/rust-protobuf/tree/master/protobuf-parse/",
+   "homepage": "https://github.com/stepancheg/rust-protobuf/tree/master/protobuf-parse/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "protobuf-support@3.7.2": {
+   "license": "MIT",
+   "checksum": "3e36c2f31e0a47f9280fb347ef5e461ffcd2c52dd520d8e216b52f93b0b0d7d6",
+   "repository": "https://github.com/stepancheg/rust-protobuf/",
+   "homepage": "https://github.com/stepancheg/rust-protobuf/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "protobuf@3.7.2": {
+   "license": "MIT",
+   "checksum": "d65a1d4ddae7d8b5de68153b48f6aa3bba8cb002b243dbdbc55a5afbc98f99f4",
+   "repository": "https://github.com/stepancheg/rust-protobuf/",
+   "homepage": "https://github.com/stepancheg/rust-protobuf/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "quinn-proto@0.11.19": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe",
+   "repository": "https://github.com/quinn-rs/quinn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "quinn-udp@0.5.16": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016",
+   "repository": "https://github.com/quinn-rs/quinn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "quinn@0.11.12": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4051e23e9185c255a7e33ef59cdbca87a22d359052eecd22fc6b901fb37d9d11",
+   "repository": "https://github.com/quinn-rs/quinn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "quote@0.6.13": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6ce23b6b870e8f94f81fb0a363d65d86675884b34a09043c81e5562f11c1f8e1",
+   "repository": "https://github.com/dtolnay/quote",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "quote@1.0.47": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+   "repository": "https://github.com/dtolnay/quote",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "r-efi@5.3.0": {
+   "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+   "checksum": "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f",
+   "repository": "https://github.com/r-efi/r-efi",
+   "homepage": "https://github.com/r-efi/r-efi/wiki",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "r-efi@6.0.0": {
+   "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+   "checksum": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+   "repository": "https://github.com/r-efi/r-efi",
+   "homepage": "https://github.com/r-efi/r-efi/wiki",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand@0.10.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "65c9fb96cbc91e3478eaae79a69fcd3f1ae4ad052e471fe6732fff548984b4af",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand@0.8.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand@0.9.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_chacha@0.3.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_chacha@0.9.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_core@0.10.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+   "repository": "https://github.com/rust-random/rand_core",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_core@0.6.4": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_core@0.9.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c",
+   "repository": "https://github.com/rust-random/rand",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rand_pcg@0.10.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "caa0f4137e1c0a72f4c651489402276c8e8e1cf081f3b0ba156d2cbeef09e86a",
+   "repository": "https://github.com/rust-random/rngs",
+   "homepage": "https://rust-random.github.io/book",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rayon-core@1.13.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91",
+   "repository": "https://github.com/rayon-rs/rayon",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rayon@1.12.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "fb39b166781f92d482534ef4b4b1b2568f42613b53e5b6c160e24cfbfa30926d",
+   "repository": "https://github.com/rayon-rs/rayon",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rcgen@0.13.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "75e669e5202259b5314d1ea5397316ad400819437857b90861765f24c4cf80a2",
+   "repository": "https://github.com/rustls/rcgen",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "redox_syscall@0.5.18": {
+   "license": "MIT",
+   "checksum": "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d",
+   "repository": "https://gitlab.redox-os.org/redox-os/syscall",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "redox_syscall@0.9.4": {
+   "license": "MIT",
+   "checksum": "737970939a87c6fa31e7acad13307bccbb017a073b695b6089a2c484f929e20e",
+   "repository": "https://gitlab.redox-os.org/redox-os/kernel",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "redox_users@0.4.6": {
+   "license": "MIT",
+   "checksum": "ba009ff324d1fc1b900bd1fdb31564febe58a8ccc8a6fdbb93b543d33b13ca43",
+   "repository": "https://gitlab.redox-os.org/redox-os/users",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "regex-automata@0.4.18": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2",
+   "repository": "https://github.com/rust-lang/regex",
+   "homepage": "https://github.com/rust-lang/regex/tree/master/regex-automata",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "regex-syntax@0.8.11": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4",
+   "repository": "https://github.com/rust-lang/regex",
+   "homepage": "https://github.com/rust-lang/regex/tree/master/regex-syntax",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "regex@1.13.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d",
+   "repository": "https://github.com/rust-lang/regex",
+   "homepage": "https://github.com/rust-lang/regex",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rfc6979@0.4.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "f8dd2a808d456c4a54e300a23e9f5a67e122c3024119acbfd73e3bf664491cb2",
+   "repository": "https://github.com/RustCrypto/signatures/tree/master/rfc6979",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ring@0.17.14": {
+   "license": "Apache-2.0 AND ISC",
+   "checksum": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+   "repository": "https://github.com/briansmith/ring",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rsa@0.9.10": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b8573f03f5883dcaebdfcf4725caa1ecb9c15b2ef50c43a07b816e06799bb12d",
+   "repository": "https://github.com/RustCrypto/RSA",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rtcp@0.13.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e9689528bf3a9eb311fd938d05516dd546412f9ce4fffc8acfc1db27cc3dbf72",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/rtcp",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rtp@0.13.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c54733451a67d76caf9caa07a7a2cec6871ea9dda92a7847f98063d459200f4b",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/rtp",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rust-ini@0.18.0": {
+   "license": "MIT",
+   "checksum": "f6d5f2436026b4f6e79dc829837d467cc7e9a55ee40e750d716713540715a2df",
+   "repository": "https://github.com/zonyitoo/rust-ini",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustc-hash@1.1.0": {
+   "license": "Apache-2.0/MIT",
+   "checksum": "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2",
+   "repository": "https://github.com/rust-lang-nursery/rustc-hash",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustc-hash@2.1.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d",
+   "repository": "https://github.com/rust-lang/rustc-hash",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustc_version@0.4.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92",
+   "repository": "https://github.com/djc/rustc-version-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rusticata-macros@4.1.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "faf0c4a6ece9950b9abdb62b1cfcf2a68b3b67a10ba445b3bb85be2a293d0632",
+   "repository": "https://github.com/rusticata/rusticata-macros.git",
+   "homepage": "https://github.com/rusticata/rusticata-macros",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustix@0.38.44": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154",
+   "repository": "https://github.com/bytecodealliance/rustix",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustix@1.1.5": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "891efababe418670775f199f0d233d84843c227a0949a883ce15b37c78d6629d",
+   "repository": "https://github.com/bytecodealliance/rustix",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls-native-certs@0.8.4": {
+   "license": "Apache-2.0 OR ISC OR MIT",
+   "checksum": "dab5152771c58876a2146916e53e35057e1a4dfa2b9df0f0305b07f611fdea4d",
+   "repository": "https://github.com/rustls/rustls-native-certs",
+   "homepage": "https://github.com/rustls/rustls-native-certs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls-pki-types@1.15.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "2f4925028c7eb5d1fcdaf196971378ed9d2c1c4efc7dc5d011256f76c99c0a96",
+   "repository": "https://github.com/rustls/pki-types",
+   "homepage": "https://github.com/rustls/pki-types",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls-platform-verifier-android@0.1.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f87165f0995f63a9fbeea62b64d10b4d9d8e78ec6d7d51fb2125fda7bb36788f",
+   "repository": "https://github.com/rustls/rustls-platform-verifier",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls-platform-verifier@0.6.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1d99feebc72bae7ab76ba994bb5e121b8d83d910ca40b36e0921f53becc41784",
+   "repository": "https://github.com/rustls/rustls-platform-verifier",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls-webpki@0.103.16": {
+   "license": "ISC",
+   "checksum": "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281",
+   "repository": "https://github.com/rustls/webpki",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustls@0.23.46": {
+   "license": "Apache-2.0 OR ISC OR MIT",
+   "checksum": "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf",
+   "repository": "https://github.com/rustls/rustls",
+   "homepage": "https://github.com/rustls/rustls",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "rustversion@1.0.23": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+   "repository": "https://github.com/dtolnay/rustversion",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "ryu@1.0.23": {
+   "license": "Apache-2.0 OR BSL-1.0",
+   "checksum": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+   "repository": "https://github.com/dtolnay/ryu",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "same-file@1.0.6": {
+   "license": "Unlicense/MIT",
+   "checksum": "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502",
+   "repository": "https://github.com/BurntSushi/same-file",
+   "homepage": "https://github.com/BurntSushi/same-file",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "schannel@0.1.29": {
+   "license": "MIT",
+   "checksum": "91c1b7e4904c873ef0710c1f407dde2e6287de2bebc1bbbf7d430bb7cbffd939",
+   "repository": "https://github.com/steffengy/schannel-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "scopeguard@1.2.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49",
+   "repository": "https://github.com/bluss/scopeguard",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sdp@0.8.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4cd277015eada44a0bb810a4b84d3bf6e810573fa62fb442f457edf6a1087a69",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/sdp",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sec1@0.7.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/sec1",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "security-framework-sys@2.17.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3",
+   "repository": "https://github.com/kornelski/rust-security-framework",
+   "homepage": "https://lib.rs/crates/security-framework-sys",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "security-framework@3.7.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d",
+   "repository": "https://github.com/kornelski/rust-security-framework",
+   "homepage": "https://lib.rs/crates/security_framework",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "semver@1.0.28": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+   "repository": "https://github.com/dtolnay/semver",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "serde@1.0.229": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+   "repository": "https://github.com/serde-rs/serde",
+   "homepage": "https://serde.rs",
+   "yanked": true,
+   "read": "2026-12-10"
+  },
+  "serde_core@1.0.229": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+   "repository": "https://github.com/serde-rs/serde",
+   "homepage": "https://serde.rs",
+   "yanked": true,
+   "read": "2026-12-10"
+  },
+  "serde_derive@1.0.229": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+   "repository": "https://github.com/serde-rs/serde",
+   "homepage": "https://serde.rs",
+   "yanked": true,
+   "read": "2026-12-10"
+  },
+  "serde_json@1.0.151": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+   "repository": "https://github.com/serde-rs/json",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "serde_spanned@0.6.9": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "bf41e0cfaf7226dca15e8197172c295a782857fcb97fad1808a166870dee75a3",
+   "repository": "https://github.com/toml-rs/toml",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "serde_urlencoded@0.7.1": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd",
+   "repository": "https://github.com/nox/serde_urlencoded",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sha1@0.10.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8",
+   "repository": "https://github.com/RustCrypto/hashes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sha2@0.10.9": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+   "repository": "https://github.com/RustCrypto/hashes",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "shlex@1.3.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64",
+   "repository": "https://github.com/comex/rust-shlex",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "shlex@2.0.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+   "repository": "https://github.com/comex/rust-shlex",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "signal-hook-registry@1.4.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b",
+   "repository": "https://github.com/vorner/signal-hook",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "signature@1.6.4": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "74233d3b3b2f6d4b006dc19dee745e73e2a6bfb6f93607cd3b02bd5b00797d7c",
+   "repository": "https://github.com/RustCrypto/traits/tree/master/signature",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "signature@2.2.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de",
+   "repository": "https://github.com/RustCrypto/traits/tree/master/signature",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "simd-adler32@0.3.10": {
+   "license": "MIT",
+   "checksum": "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea",
+   "repository": "https://github.com/mcountryman/simd-adler32",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "slab@0.4.12": {
+   "license": "MIT",
+   "checksum": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+   "repository": "https://github.com/tokio-rs/slab",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "smallvec@1.16.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e",
+   "repository": "https://github.com/servo/rust-smallvec",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "smol_str@0.2.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "dd538fb6910ac1099850255cf94a94df6551fbdd602454387d0adb2d1ca6dead",
+   "repository": "https://github.com/rust-analyzer/smol_str",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "socket2@0.3.19": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "122e570113d28d773067fab24266b66753f6ea915758651696b6e35e49f88d6e",
+   "repository": "https://github.com/alexcrichton/socket2-rs",
+   "homepage": "https://github.com/alexcrichton/socket2-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "socket2@0.4.10": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d",
+   "repository": "https://github.com/rust-lang/socket2",
+   "homepage": "https://github.com/rust-lang/socket2",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "socket2@0.5.10": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e22376abed350d73dd1cd119b57ffccad95b4e585a7cda43e286245ce23c0678",
+   "repository": "https://github.com/rust-lang/socket2",
+   "homepage": "https://github.com/rust-lang/socket2",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "socket2@0.6.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4",
+   "repository": "https://github.com/rust-lang/socket2",
+   "homepage": "https://github.com/rust-lang/socket2",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sodiumoxide@0.2.7": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e26be3acb6c2d9a7aac28482586a7856436af4cfe7100031d219de2d2ecb0028",
+   "repository": "https://github.com/sodiumoxide/sodiumoxide",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "spin@0.9.9": {
+   "license": "MIT",
+   "checksum": "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e",
+   "repository": "https://github.com/mvdnes/spin-rs.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "spki@0.7.3": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d",
+   "repository": "https://github.com/RustCrypto/formats/tree/master/spki",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-core@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ee6798b1838b6a0f69c007c133b8df5866302197e404e8b6ee8ed3e3a5e68dc6",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-macros-core@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "19a9c1841124ac5a61741f96e1d9e2ec77424bf323962dd894bdb93f37d5219b",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-macros@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a2d452988ccaacfbf5e0bdbc348fb91d7c8af5bee192173ac3636b5fb6e6715d",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-mysql@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "aa003f0038df784eb8fecbbac13affe3da23b45194bd57dba231c8f48199c526",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-postgres@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "db58fcd5a53cf07c184b154801ff91347e4c30d17a3562a635ff028ad5deda46",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx-sqlite@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c2d12fe70b2c1b4401038055f90f151b78208de1f9f89a7dbfd41587a10c3eea",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sqlx@0.8.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1fefb893899429669dcdd979aff487bd78f4064e5e7907e4269081e0ef7d97dc",
+   "repository": "https://github.com/launchbadge/sqlx",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "stable_deref_trait@1.2.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596",
+   "repository": "https://github.com/storyyeller/stable_deref_trait",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "stringprep@0.1.5": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "7b4df3d392d81bd458a8a621b8bffbd2302a12ffe288a9d931670948749463b1",
+   "repository": "https://github.com/sfackler/rust-stringprep",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "strsim@0.11.1": {
+   "license": "MIT",
+   "checksum": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+   "repository": "https://github.com/rapidfuzz/strsim-rs",
+   "homepage": "https://github.com/rapidfuzz/strsim-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "strsim@0.8.0": {
+   "license": "MIT",
+   "checksum": "8ea5119cdb4c55b55d432abb513a0429384878c15dde60cc77b1c99de1a95a6a",
+   "repository": "https://github.com/dguo/strsim-rs",
+   "homepage": "https://github.com/dguo/strsim-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "stun@0.8.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7dbc2bab375524093c143dc362a03fb6a1fb79e938391cdb21665688f88a088a",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/stun",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "substring@1.4.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "42ee6433ecef213b2e72f587ef64a2f5943e7cd16fbd82dbe8bc07486c534c86",
+   "repository": "https://github.com/Anders429/substring",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "subtle@2.6.1": {
+   "license": "BSD-3-Clause",
+   "checksum": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+   "repository": "https://github.com/dalek-cryptography/subtle",
+   "homepage": "https://dalek.rs/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "syn@0.15.44": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9ca4b3b69a77cbe1ffc9e198781b7acb0c7365a883670e8f1c1bc66fba79a5c5",
+   "repository": "https://github.com/dtolnay/syn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "syn@1.0.109": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237",
+   "repository": "https://github.com/dtolnay/syn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "syn@2.0.119": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+   "repository": "https://github.com/dtolnay/syn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "syn@3.0.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8593e8e72159ed2257d083c7a454a85cbf854f37a0966d8d483aff8c8a3ebcee",
+   "repository": "https://github.com/dtolnay/syn",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sync_wrapper@0.1.2": {
+   "license": "Apache-2.0",
+   "checksum": "2047c6ded9c721764247e62cd3b03c09ffc529b2ba5b10ec482ae507a4a70160",
+   "repository": "https://github.com/Actyx/sync_wrapper",
+   "homepage": "https://docs.rs/sync_wrapper",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "sync_wrapper@1.0.2": {
+   "license": "Apache-2.0",
+   "checksum": "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263",
+   "repository": "https://github.com/Actyx/sync_wrapper",
+   "homepage": "https://docs.rs/sync_wrapper",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "synstructure@0.13.2": {
+   "license": "MIT",
+   "checksum": "728a70f3dbaf5bab7f0c4b1ac8d7ae5ea60a4b5549c8a5914361c99147a709d2",
+   "repository": "https://github.com/mystor/synstructure",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "synstructure@0.14.0": {
+   "license": "MIT",
+   "checksum": "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02",
+   "repository": "https://github.com/mystor/synstructure",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tempfile@3.27.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd",
+   "repository": "https://github.com/Stebalien/tempfile",
+   "homepage": "https://stebalien.com/projects/tempfile-rs/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "termcolor@1.4.1": {
+   "license": "Unlicense OR MIT",
+   "checksum": "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755",
+   "repository": "https://github.com/BurntSushi/termcolor",
+   "homepage": "https://github.com/BurntSushi/termcolor",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "textwrap@0.11.0": {
+   "license": "MIT",
+   "checksum": "d326610f408c7a4eb6f51c37c330e496b08506c9457c9d34287ecc38809fb060",
+   "repository": "https://github.com/mgeisler/textwrap",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "thiserror-impl@1.0.69": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1",
+   "repository": "https://github.com/dtolnay/thiserror",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "thiserror-impl@2.0.21": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+   "repository": "https://github.com/dtolnay/thiserror",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "thiserror@1.0.69": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52",
+   "repository": "https://github.com/dtolnay/thiserror",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "thiserror@2.0.21": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+   "repository": "https://github.com/dtolnay/thiserror",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "time-core@0.1.9": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109",
+   "repository": "https://github.com/time-rs/time",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "time-macros@0.2.32": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85",
+   "repository": "https://github.com/time-rs/time",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "time@0.3.55": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134",
+   "repository": "https://github.com/time-rs/time",
+   "homepage": "https://time-rs.github.io",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tinystr@0.8.4": {
+   "license": "Unicode-3.0",
+   "checksum": "b1e27c91459209c2986af3dcf603a5a74a4368754ce37414f59acc971167f643",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tinyvec@1.13.3": {
+   "license": "Zlib OR Apache-2.0 OR MIT",
+   "checksum": "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee",
+   "repository": "https://github.com/Lokathor/tinyvec",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-macros@2.7.2": {
+   "license": "MIT",
+   "checksum": "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e",
+   "repository": "https://github.com/tokio-rs/tokio",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-native-tls@0.3.1": {
+   "license": "MIT",
+   "checksum": "bbae76ab933c85776efabc971569dd6119c580d8f5d448769dec1764bf796ef2",
+   "repository": "https://github.com/tokio-rs/tls",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-rustls@0.26.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c9cc2678c2cdd569ef8215e2afd7954ada2ae20b4fdd2c5fe6139a3b02d105db",
+   "repository": "https://github.com/rustls/tokio-rustls",
+   "homepage": "https://github.com/rustls/tokio-rustls",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-stream@0.1.19": {
+   "license": "MIT",
+   "checksum": "a3d06f0b082ba57c26b79407372e57cf2a1e28124f78e9479fe80322cf53420b",
+   "repository": "https://github.com/tokio-rs/tokio",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-tungstenite@0.26.2": {
+   "license": "MIT",
+   "checksum": "7a9daff607c6d2bf6c16fd681ccb7eecc83e4e2cdc1ca067ffaadfca5de7f084",
+   "repository": "https://github.com/snapview/tokio-tungstenite",
+   "homepage": "https://github.com/snapview/tokio-tungstenite",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio-util@0.7.19": {
+   "license": "MIT",
+   "checksum": "494815d09bf52b5548659851081238f0ca39ff638363907596da739561c62c52",
+   "repository": "https://github.com/tokio-rs/tokio",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tokio@1.53.2": {
+   "license": "MIT",
+   "checksum": "e95f91fcc7a621e8b030f6aa23c71fe9838ae2fb4d8118b75602a328f5144044",
+   "repository": "https://github.com/tokio-rs/tokio",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "toml@0.5.11": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "f4f7f0dd8d50a853a531c426359045b1998f04219d88799810762cd4ad314234",
+   "repository": "https://github.com/toml-rs/toml",
+   "homepage": "https://github.com/toml-rs/toml",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "toml@0.7.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "dd79e69d3b627db300ff956027cc6c3798cef26d22526befdfcd12feeb6d2257",
+   "repository": "https://github.com/toml-rs/toml",
+   "homepage": "https://github.com/toml-rs/toml",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "toml_datetime@0.6.11": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "22cddaf88f4fbc13c51aebbf5f8eceb5c7c5a9da2ac40a13519eb5b0a0e8f11c",
+   "repository": "https://github.com/toml-rs/toml",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "toml_edit@0.19.15": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1b5bb770da30e5cbfde35a2d7b9b8a2c4b8ef89548a7a6aeab5c9a576e3e7421",
+   "repository": "https://github.com/toml-rs/toml",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower-http@0.3.5": {
+   "license": "MIT",
+   "checksum": "f873044bf02dd1e8239e9c1293ea39dad76dc594ec16185d0a1bf31d8dc8d858",
+   "repository": "https://github.com/tower-rs/tower-http",
+   "homepage": "https://github.com/tower-rs/tower-http",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower-http@0.6.11": {
+   "license": "MIT",
+   "checksum": "4cfcf7e2740e6fc6d4d688b4ef00650406bb94adf4731e43c096c3a19fe40840",
+   "repository": "https://github.com/tower-rs/tower-http",
+   "homepage": "https://github.com/tower-rs/tower-http",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower-layer@0.3.3": {
+   "license": "MIT",
+   "checksum": "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e",
+   "repository": "https://github.com/tower-rs/tower",
+   "homepage": "https://github.com/tower-rs/tower",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower-service@0.3.3": {
+   "license": "MIT",
+   "checksum": "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3",
+   "repository": "https://github.com/tower-rs/tower",
+   "homepage": "https://github.com/tower-rs/tower",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower@0.4.13": {
+   "license": "MIT",
+   "checksum": "b8fa9be0de6cf49e536ce1851f987bd21a43b771b09473c3549a6c853db37c1c",
+   "repository": "https://github.com/tower-rs/tower",
+   "homepage": "https://github.com/tower-rs/tower",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tower@0.5.3": {
+   "license": "MIT",
+   "checksum": "ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4",
+   "repository": "https://github.com/tower-rs/tower",
+   "homepage": "https://github.com/tower-rs/tower",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tracing-attributes@0.1.31": {
+   "license": "MIT",
+   "checksum": "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da",
+   "repository": "https://github.com/tokio-rs/tracing",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tracing-core@0.1.36": {
+   "license": "MIT",
+   "checksum": "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a",
+   "repository": "https://github.com/tokio-rs/tracing",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tracing@0.1.44": {
+   "license": "MIT",
+   "checksum": "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100",
+   "repository": "https://github.com/tokio-rs/tracing",
+   "homepage": "https://tokio.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "try-lock@0.2.5": {
+   "license": "MIT",
+   "checksum": "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b",
+   "repository": "https://github.com/seanmonstar/try-lock",
+   "homepage": "https://github.com/seanmonstar/try-lock",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tungstenite@0.26.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4793cb5e56680ecbb1d843515b23b6de9a75eb04b66643e256a396d43be33c13",
+   "repository": "https://github.com/snapview/tungstenite-rs",
+   "homepage": "https://github.com/snapview/tungstenite-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "tungstenite@0.29.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6c01152af293afb9c7c2a57e4b559c5620b421f6d133261c60dd2d0cdb38e6b8",
+   "repository": "https://github.com/snapview/tungstenite-rs",
+   "homepage": "https://github.com/snapview/tungstenite-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "turn@0.10.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3f5aea1116456e1da71c45586b87c72e3b43164fbf435eb93ff6aa475416a9a4",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/turn",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "typenum@1.20.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+   "repository": "https://github.com/paholg/typenum",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-bidi@0.3.18": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+   "repository": "https://github.com/servo/unicode-bidi",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-ident@1.0.26": {
+   "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+   "checksum": "d245f478577f809a851594d02313b640fb437e0bb33866753cff937863096954",
+   "repository": "https://github.com/dtolnay/unicode-ident",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-normalization@0.1.25": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8",
+   "repository": "https://github.com/unicode-rs/unicode-normalization",
+   "homepage": "https://github.com/unicode-rs/unicode-normalization",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-properties@0.1.4": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d",
+   "repository": "https://github.com/unicode-rs/unicode-properties",
+   "homepage": "https://github.com/unicode-rs/unicode-properties",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-width@0.1.14": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7dd6e30e90baa6f72411720665d41d89b9a3d039dc45b8faea1ddd07f617f6af",
+   "repository": "https://github.com/unicode-rs/unicode-width",
+   "homepage": "https://github.com/unicode-rs/unicode-width",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "unicode-xid@0.1.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "fc72304796d0818e357ead4e000d19c9c174ab23dc11093ac919054d20a6a7fc",
+   "repository": "https://github.com/unicode-rs/unicode-xid",
+   "homepage": "https://github.com/unicode-rs/unicode-xid",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "universal-hash@0.5.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "fc1de2c688dc15305988b563c3854064043356019f97a4b46276fe734c4f07ea",
+   "repository": "https://github.com/RustCrypto/traits",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "untrusted@0.9.0": {
+   "license": "ISC",
+   "checksum": "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1",
+   "repository": "https://github.com/briansmith/untrusted",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "url@2.5.8": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed",
+   "repository": "https://github.com/servo/rust-url",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "users@0.11.0": {
+   "license": "MIT",
+   "checksum": "24cc0f6d6f267b73e5a2cadf007ba8f9bc39c6a6f9666f8cf25ea809a153b032",
+   "repository": "https://github.com/ogham/rust-users",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "utf-8@0.7.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "09cc8ee72d2a9becf2f2febe0205bbed8fc6615b7cb429ad062dc7b7ddd036a9",
+   "repository": "https://github.com/SimonSapin/rust-utf8",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "utf8_iter@1.0.4": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be",
+   "repository": "https://github.com/hsivonen/utf8_iter",
+   "homepage": "https://docs.rs/utf8_iter/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "utf8parse@0.2.2": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821",
+   "repository": "https://github.com/alacritty/vte",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "uuid@1.27.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "97277d36b9c3ace13e58fa6e753f8b0bbbf302a18dd193240d70f9e29681059a",
+   "repository": "https://github.com/uuid-rs/uuid",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "vcpkg@0.2.15": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426",
+   "repository": "https://github.com/mcgoo/vcpkg-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "vec_map@0.8.2": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "f1bddf1187be692e79c5ffeab891132dfb0f236ed36a43c7ed39f1165ee20191",
+   "repository": "https://github.com/contain-rs/vec-map",
+   "homepage": "https://github.com/contain-rs/vec-map",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "version_check@0.9.5": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+   "repository": "https://github.com/SergioBenitez/version_check",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "waitgroup@0.1.2": {
+   "license": "Apache-2.0",
+   "checksum": "d1f50000a783467e6c0200f9d10642f4bc424e39efc1b770203e88b488f79292",
+   "repository": "https://github.com/laizy/waitgroup-rs",
+   "homepage": "https://github.com/laizy/waitgroup-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "walkdir@2.5.0": {
+   "license": "Unlicense/MIT",
+   "checksum": "29790946404f91d9c5d06f9874efddea1dc06c5efe94541a7d6863108e3a5e4b",
+   "repository": "https://github.com/BurntSushi/walkdir",
+   "homepage": "https://github.com/BurntSushi/walkdir",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "want@0.3.2": {
+   "license": "MIT",
+   "checksum": "ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b",
+   "repository": "https://github.com/seanmonstar/want",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasi@0.11.1+wasi-snapshot-preview1": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+   "repository": "https://github.com/bytecodealliance/wasi",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasip2@1.0.4+wasi-0.2.12": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487",
+   "repository": "https://github.com/bytecodealliance/wasi-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasite@0.1.0": {
+   "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+   "checksum": "b8dad83b4f25e74f184f64c43b150b91efe7647395b42289f38e50566d82855b",
+   "repository": "https://github.com/ardaku/wasite",
+   "homepage": "https://github.com/ardaku/wasite/blob/stable/CHANGELOG.md",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasm-bindgen-futures@0.4.79": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3cbab34de2d982e9b48e18d216d04c4a6f641066ff19ffb699980f591ee3610e",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasm-bindgen-macro-support@0.2.129": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "6f501a8bc3719dba86ef8ae4728879c08001bea749eb1333ac5b91e040e2a6b7",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasm-bindgen-macro@0.2.129": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "2e29d0c35b16e224a7eeb5cd2d25e3e1968fbd65604117b44d3b789d00ee8535",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasm-bindgen-shared@0.2.129": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "23f0c9c52aa7cd7d77769a4cfe2a9adb1b331f489a41d912ce14513d5ab995c6",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wasm-bindgen@0.2.129": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9bb54f33acc68fd454578d9820b0bde1a1a3d17aa17bb7b6595806d02886d409",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "web-sys@0.3.106": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "88261b9deccee56594c11a3460c462c41f58d148598fe70ad77070126a68aba4",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys",
+   "homepage": "https://wasm-bindgen.github.io/wasm-bindgen/web-sys/index.html",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "web-time@1.1.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
+   "repository": "https://github.com/daxpedda/web-time",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webpki-root-certs@1.0.11": {
+   "license": "CDLA-Permissive-2.0",
+   "checksum": "e49d0e65abc00c142e8f9428da991da9f1a250c39be97459901eb12b9b49f62a",
+   "repository": "https://github.com/rustls/webpki-roots",
+   "homepage": "https://github.com/rustls/webpki-roots",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webpki-roots@0.26.11": {
+   "license": "CDLA-Permissive-2.0",
+   "checksum": "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9",
+   "repository": "https://github.com/rustls/webpki-roots",
+   "homepage": "https://github.com/rustls/webpki-roots",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webpki-roots@1.0.11": {
+   "license": "CDLA-Permissive-2.0",
+   "checksum": "f5f280bbb2b287bc8e7de7e3852945a0ff50d1bbcb5ed42b6c7a568c546df171",
+   "repository": "https://github.com/rustls/webpki-roots",
+   "homepage": "https://github.com/rustls/webpki-roots",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-data@0.11.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "4e97b932854da633a767eff0cc805425a2222fc6481e96f463e57b015d949d1d",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/data",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-dtls@0.12.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "5ccbe4d9049390ab52695c3646c1395c877e16c15fb05d3bda8eee0c7351711c",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/dtls",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-ice@0.13.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "eb51bde0d790f109a15bfe4d04f1b56fb51d567da231643cb3f21bb74d678997",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/ice",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-mdns@0.9.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "979cc85259c53b7b620803509d10d35e2546fa505d228850cbe3f08765ea6ea8",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/mdns",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-media@0.10.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "80041211deccda758a3e19aa93d6b10bc1d37c9183b519054b40a83691d13810",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/media",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-sctp@0.12.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "07439c134425d51d2f10907aaf2f815fdfb587dce19fe94a4ae8b5faf2aae5ae",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/sctp",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-srtp@0.15.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "01e773f79b09b057ffbda6b03fe7b43403b012a240cf8d05d630674c3723b5bb",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/srtp",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc-util@0.11.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "64bfb10dbe6d762f80169ae07cf252bafa1f764b9594d140008a0231c0cdce58",
+   "repository": "https://github.com/webrtc-rs/webrtc/tree/master/util",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "webrtc@0.13.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "24bab7195998d605c862772f90a452ba655b90a2f463c850ac032038890e367a",
+   "repository": "https://github.com/webrtc-rs/webrtc",
+   "homepage": "https://webrtc.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "which@4.4.2": {
+   "license": "MIT",
+   "checksum": "87ba24419a2078cd2b0f2ede2691b6c66d8e47836da3b6db8265ebad47afbfc7",
+   "repository": "https://github.com/harryfei/which-rs.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "whoami@1.6.1": {
+   "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+   "checksum": "5d4a4db5077702ca3015d3d02d74974948aba2ad9e12ab7df718ee64ccd7e97d",
+   "repository": "https://github.com/ardaku/whoami",
+   "homepage": "https://github.com/ardaku/whoami/blob/v1/CHANGELOG.md",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winapi-i686-pc-windows-gnu@0.4.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6",
+   "repository": "https://github.com/retep998/winapi-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winapi-util@0.1.11": {
+   "license": "Unlicense OR MIT",
+   "checksum": "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22",
+   "repository": "https://github.com/BurntSushi/winapi-util",
+   "homepage": "https://github.com/BurntSushi/winapi-util",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winapi-x86_64-pc-windows-gnu@0.4.0": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f",
+   "repository": "https://github.com/retep998/winapi-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winapi@0.3.9": {
+   "license": "MIT/Apache-2.0",
+   "checksum": "5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419",
+   "repository": "https://github.com/retep998/winapi-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-core@0.51.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f1f8cf84f35d2db49a46868f947758c7a1138116f7fac3bc844f43ade1292e64",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-core@0.62.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-implement@0.60.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-interface@0.59.3": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-link@0.2.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-result@0.4.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-strings@0.5.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-sys@0.45.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "75283be5efb2831d37ea142365f009c02ec203cd29a3ebecbc093d52315b66d0",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-sys@0.48.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "677d2418bec65e3338edb076e806bc1ec15693c5d0104683f2efe857f61056a9",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-sys@0.52.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-sys@0.59.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-sys@0.61.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-targets@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8e5180c00cd44c9b1c88adb3693291f1cd93605ded80c250a75d472756b4d071",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-targets@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9a2fa6e2155d7247be68c096456083145c183cbbbc2764150dda45a87197940c",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows-targets@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows@0.51.1": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ca229916c5ee38c2f2bc1e9d8f04df975b4bd93f9955dc69fabb5d91270045c9",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_gnullvm@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "597a5118570b68bc08d8d59125332c54f1ba9d9adeedeef5b99b02ba2b0698f8",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_gnullvm@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "2b38e32f0abccf9987a4e3079dfb67dcd799fb61361e53e2882c3cbaf0d905d8",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_gnullvm@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_msvc@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e08e8864a60f06ef0d0ff4ba04124db8b0fb3be5776a5cd47641e942e58c4d43",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_msvc@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "dc35310971f3b2dbbf3f0690a219f40e2d9afcf64f9ab7cc1be722937c26b4bc",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_aarch64_msvc@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_gnu@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "c61d927d8da41da96a81f029489353e68739737d3beca43145c8afec9a31a84f",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_gnu@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "a75915e7def60c94dcef72200b9a8e58e5091744960da64ec734a6c6e9b3743e",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_gnu@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_gnullvm@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_msvc@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "44d840b6ec649f480a41c8d80f9c65108b92d89345dd94027bfe06ac444d1060",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_msvc@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8f55c233f70c4b27f66c523580f78f1004e8b5a8b659e05a4eb49d4166cca406",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_i686_msvc@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnu@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "8de912b8b8feb55c064867cf047dda097f92d51efad5b491dfb98f6bbb70cb36",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnu@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "53d40abd2583d23e4718fddf1ebec84dbff8381c07cae67ff7768bbf19c6718e",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnu@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnullvm@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "26d41b46a36d453748aedef1486d5c7a85db22e56aff34643984ea85514e94a3",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnullvm@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "0b7b52767868a23d5bab768e390dc5f5c55825b6d30b86c844ff2dc7414044cc",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_gnullvm@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_msvc@0.42.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "9aec5da331524158c6d1a4ac0ab1541149c0b9505fde06423b02f5ef0106b9f0",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_msvc@0.48.5": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "ed94fce61571a4006852b7389a063ab983c02eb1bb37b47f8272ce92d06d9538",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "windows_x86_64_msvc@0.52.6": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec",
+   "repository": "https://github.com/microsoft/windows-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winnow@0.5.40": {
+   "license": "MIT",
+   "checksum": "f593a95398737aeed53e489c785df13f3618e41dbcd6718c6addbf1395aa6876",
+   "repository": "https://github.com/winnow-rs/winnow",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "winreg@0.11.0": {
+   "license": "MIT",
+   "checksum": "76a1a57ff50e9b408431e8f97d5456f2807f8eb2a2cd79b06068fc87f8ecf189",
+   "repository": "https://github.com/gentoo90/winreg-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "wit-bindgen@0.57.1": {
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "checksum": "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e",
+   "repository": "https://github.com/bytecodealliance/wit-bindgen",
+   "homepage": "https://github.com/bytecodealliance/wit-bindgen",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "writeable@0.6.4": {
+   "license": "Unicode-3.0",
+   "checksum": "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "x11@2.21.0": {
+   "license": "MIT",
+   "checksum": "502da5464ccd04011667b11c435cb992822c2c0dbde1770c988480d312a0db2e",
+   "repository": "https://github.com/AltF02/x11-rs.git",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "x25519-dalek@2.0.1": {
+   "license": "BSD-3-Clause",
+   "checksum": "c7e468321c81fb07fa7f4c636c3972b9100f0346e5b6a9f2bd0603a52f7ed277",
+   "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek",
+   "homepage": "https://github.com/dalek-cryptography/curve25519-dalek",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "x509-parser@0.16.0": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "fcbc162f30700d6f3f82a24bf7cc62ffe7caea42c0b2cba8bf7f3ae50cf51f69",
+   "repository": "https://github.com/rusticata/x509-parser.git",
+   "homepage": "https://github.com/rusticata/x509-parser",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "yasna@0.5.2": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "e17bb3549cc1321ae1296b9cdc2698e2b6cb1992adfa19a8c72e5b7a738f44cd",
+   "repository": "https://github.com/qnighy/yasna.rs",
+   "homepage": "https://github.com/qnighy/yasna.rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "yoke-derive@0.8.4": {
+   "license": "Unicode-3.0",
+   "checksum": "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "yoke@0.8.3": {
+   "license": "Unicode-3.0",
+   "checksum": "709fe23a0424b6a435d82152b1bd3fdfb0833487d5fa90d05d42762a9891fef5",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerocopy-derive@0.8.62": {
+   "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+   "checksum": "5457206954b06561e2608c7e19cf58b1926586d999c246eebe4502f7e2039d1a",
+   "repository": "https://github.com/google/zerocopy",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerocopy@0.8.62": {
+   "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+   "checksum": "86502bf56ac7c77571a32e2647bb2a15894565e981fb2a48d7bde2d91c965a9d",
+   "repository": "https://github.com/google/zerocopy",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerofrom-derive@0.1.8": {
+   "license": "Unicode-3.0",
+   "checksum": "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerofrom@0.1.8": {
+   "license": "Unicode-3.0",
+   "checksum": "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zeroize@1.9.1": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "e13084392c5e4bc371903e2935a5eaeed24905a7511356b883835e18a78f6879",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zeroize_derive@1.5.0": {
+   "license": "Apache-2.0 OR MIT",
+   "checksum": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328",
+   "repository": "https://github.com/RustCrypto/utils",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerotrie@0.2.5": {
+   "license": "Unicode-3.0",
+   "checksum": "4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": "https://icu4x.unicode.org",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerovec-derive@0.11.6": {
+   "license": "Unicode-3.0",
+   "checksum": "34df6fc39dbd26ddc9c10e6a2984476e13acce22e64e4487636ef494369225da",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zerovec@0.11.8": {
+   "license": "Unicode-3.0",
+   "checksum": "bb0464e17806c1d976d5cba29399c7f08e516e279e2ba493f63123b5fca67dd8",
+   "repository": "https://github.com/unicode-org/icu4x",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zlib-rs@0.6.8": {
+   "license": "Zlib",
+   "checksum": "b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112",
+   "repository": "https://github.com/trifectatechfoundation/zlib-rs",
+   "homepage": "https://github.com/trifectatechfoundation/zlib-rs",
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zmij@1.0.23": {
+   "license": "MIT",
+   "checksum": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+   "repository": "https://github.com/dtolnay/zmij",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zstd-safe@7.3.0": {
+   "license": "BSD-3-Clause",
+   "checksum": "64d80649ab6db9d9f6f9c80a40becd948eda4714a0a5ac8c4d157a32231c7882",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zstd-sys@2.1.2+zstd.1.5.7": {
+   "license": "BSD-3-Clause",
+   "checksum": "481ada9c543b2323cbb7bbdbb5249177fbf0188ed959ed2c15e4b22421c84ed3",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  },
+  "zstd@0.13.3": {
+   "license": "MIT",
+   "checksum": "e91ee311a569c327171651566e07972200e76fcfe2242a4fa446149a3881c08a",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-10"
+  }
+ }
+}

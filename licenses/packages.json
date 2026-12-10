@@ -1,0 +1,50 @@
+{
+  "note": "Packages whose registry record states no licence. Packagist, npm and crates.io copy the licence field of the package manifest; when a package has none, the tree is not told what the terms are. Here is what was read instead, bound to the exact package (name, version, and the integrity hash of the npm tarball where there is one). A new version of the package needs a new entry: the check fails until then. An entry with \"unverified: true\" states that no licence statement was found anywhere; it fails the check.",
+  "read": "2026-12-10",
+  "packages": [
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "jmuxer",
+        "version": "2.1.1",
+        "identity": "sha512-3UoON/ghRpXS0xA8mQcXn0aN0Sb1JD3kWfaag4V8P118O1iZOkcLd559QnByyuRPtsP0zn6G+L4H0hZueGbP/g=="
+      },
+      "license": "MIT",
+      "unverified": false,
+      "basis": "the LICENSE file of the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence",
+      "finding": "the LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text. jmuxer is a runtime dependency of the browser client and is bundled into the committed build in public/rdclient.",
+      "copyright": "Copyright (c) 2018 Samir Das <cse.samir@gmail.com>",
+      "copyright_source": "LICENSE of samirkumardas/jmuxer (the repository is now webstream-labs/jmuxer) at commit 382a8d2302a81d12fed79483e1fa965245c61e74",
+      "evidence": [
+        "https://registry.npmjs.org/jmuxer/2.1.1",
+        "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/LICENSE",
+        "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/package.json"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "cargo-path",
+        "name": "hbb_common",
+        "version": "0.1.0"
+      },
+      "license": null,
+      "unverified": true,
+      "basis": "the repository of the submodule, rustdesk/hbb_common, at the commit the server tree pins",
+      "finding": "no licence statement. At commit 229b904508364c8997aad0fb5af57effac859f60 the tree has no file named like a licence (root: .gitignore, Cargo.toml, build.rs, examples, protos, src; nothing matching licen[cs]e, copying or notice anywhere in the tree), Cargo.toml has no license or license-file field (authors \"open-trade <info@opentradesolutions.com>\"), and the GitHub API reports no licence for the repository. It is compiled into hbbs, hbbr and cortendesk-utils and is distributed only as part of the AGPL-3.0 work. A risk to confirm with the owner before distribution.",
+      "pinned_in": {
+        "file": "docker/Dockerfile",
+        "pattern": "ARG HBB_COMMON_COMMIT=",
+        "value": "229b904508364c8997aad0fb5af57effac859f60"
+      },
+      "evidence": [
+        "https://github.com/rustdesk/hbb_common/tree/229b904508364c8997aad0fb5af57effac859f60",
+        "https://github.com/rustdesk/hbb_common/blob/229b904508364c8997aad0fb5af57effac859f60/Cargo.toml",
+        "https://api.github.com/repos/rustdesk/hbb_common/license (404 Not Found)",
+        "upstream/cortendesk-server/.gitmodules and the gitlink of upstream/cortendesk-server/libs/hbb_common",
+        "upstream/cortendesk-server/NOTICE: \"libs/hbb_common is a git submodule of https://github.com/rustdesk/hbb_common and is used unmodified.\""
+      ],
+      "read": "2026-12-10"
+    }
+  ]
+}

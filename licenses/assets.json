@@ -1,0 +1,251 @@
+{
+  "note": "Third-party files the tree ships, and the brand marks: what each is, under what licence, with the copyright line as a file of the tree states it. Third-party files are bound to the SHA-256 of the file that was verified: when one changes, the check fails until the new file is verified and the hash is updated. The brand marks are the owner's own files; they are listed by folder and not bound to a hash. A copyright line is written only where a file of the tree carries it; 'not stated in the tree' means exactly that.",
+  "read": "2026-12-10",
+  "assets": [
+    {
+      "component": "assets",
+      "group": "fonts",
+      "name": "Figtree (variable, Latin and Latin Extended)",
+      "version": "2.002 (the name table of the font files)",
+      "role": "runtime",
+      "license": "OFL-1.1",
+      "license_source": "upstream/cortendesk/public/assets/fonts/figtree/OFL.txt (the SIL Open Font License 1.1)",
+      "copyright": [
+        {"text": "Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)", "source": "upstream/cortendesk/public/assets/fonts/figtree/OFL.txt"}
+      ],
+      "homepage": "https://github.com/erikdkennedy/figtree",
+      "source": "https://github.com/erikdkennedy/figtree",
+      "files": {
+        "upstream/cortendesk/public/assets/fonts/figtree/figtree-latin-ext.woff2": "f153aa07c1b16fbb12391c2512860c97819a0a9fd014f338b2b3f12496479d13",
+        "upstream/cortendesk/public/assets/fonts/figtree/figtree-latin.woff2": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928",
+        "upstream/cortendesk/public/assets/fonts/figtree/OFL.txt": "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268"
+      },
+      "note": "The console's Latin typeface, shipped by CortenDesk v1.24.0. The name table of both files carries the copyright line and the licence address https://openfontlicense.org. The licence text sits beside the files. The binaries were not compared with an upstream release by hash."
+    },
+    {
+      "component": "assets",
+      "group": "fonts",
+      "name": "Estedad (variable)",
+      "version": "8.5 (the name table of the font file)",
+      "role": "runtime",
+      "license": "OFL-1.1",
+      "license_source": "upstream/cortendesk/public/assets/fonts/estedad/OFL.txt (the SIL Open Font License 1.1)",
+      "copyright": [
+        {"text": "Copyright 2022 The Estedad Project Authors (https://github.com/aminabedi68/Estedad)", "source": "upstream/cortendesk/public/assets/fonts/estedad/OFL.txt"}
+      ],
+      "homepage": "https://github.com/aminabedi68/Estedad",
+      "source": "https://github.com/aminabedi68/Estedad",
+      "files": {
+        "upstream/cortendesk/public/assets/fonts/estedad/Estedad-VF.woff2": "b40ce2504e442a79e8adddf1d7b27bc4bd171bb94c9e7c93e0732d095bc051b0",
+        "upstream/cortendesk/public/assets/fonts/estedad/OFL.txt": "b0672e6521cd32ca77db2127e23c134719efb0e5d0cf11c2dfc2b23d05b365ce"
+      },
+      "note": "Added by the brand package from the copy the MyTel.one site serves (branding/LICENSES.md). The name table of the file carries the same licence and a copyright line of the year 2026 where OFL.txt says 2022. The binaries were not compared with an upstream release by hash."
+    },
+    {
+      "component": "assets",
+      "group": "fonts",
+      "name": "Roboto (variable, Latin subset)",
+      "version": "3.015 (the name table of the font file: Version 3.015; 2026)",
+      "role": "runtime",
+      "license": "OFL-1.1",
+      "license_source": "upstream/cortendesk/public/assets/fonts/roboto/OFL.txt (the SIL Open Font License 1.1)",
+      "copyright": [
+        {"text": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)", "source": "upstream/cortendesk/public/assets/fonts/roboto/OFL.txt"}
+      ],
+      "homepage": "https://github.com/googlefonts/roboto-classic",
+      "source": "https://github.com/googlefonts/roboto-classic",
+      "files": {
+        "upstream/cortendesk/public/assets/fonts/roboto/Roboto-VF-latin.woff2": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc",
+        "upstream/cortendesk/public/assets/fonts/roboto/OFL.txt": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41"
+      },
+      "note": "Added by the brand package from the copy the MyTel.one site serves; its OFL.txt is the upstream text (branding/LICENSES.md). The name table of the file carries the copyright line and the licence address https://openfontlicense.org. A Latin-only subset; GitHub detects the repository the copyright line names as OFL-1.1. The binaries were not compared with an upstream release by hash."
+    },
+    {
+      "component": "assets",
+      "group": "fonts",
+      "name": "Vazirmatn (Regular, Medium, SemiBold, Bold)",
+      "version": "33.003 (the name table of the font files)",
+      "role": "runtime",
+      "license": "OFL-1.1",
+      "license_source": "upstream/cortendesk/public/assets/fonts/vazirmatn/OFL.txt (the SIL Open Font License 1.1)",
+      "copyright": [
+        {"text": "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)", "source": "upstream/cortendesk/public/assets/fonts/vazirmatn/OFL.txt"}
+      ],
+      "homepage": "https://github.com/rastikerdar/vazirmatn",
+      "source": "https://github.com/rastikerdar/vazirmatn",
+      "files": {
+        "upstream/cortendesk/public/assets/fonts/vazirmatn/OFL.txt": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+        "upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Bold.woff2": "836fae7d42d83faa249bc00e0099592be98a1fa260d22d82f269b6091e585627",
+        "upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Medium.woff2": "3333e31188a2b628db8780ca22fd5aad85bc083ccee9beb8d4d52db18cb98d48",
+        "upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Regular.woff2": "e382101336c6eb32cfb31381c027d02d2e0354bad08f6a395d4088beb3db3d91",
+        "upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-SemiBold.woff2": "6a39a3c25eb18503cad590527b95bb5d4062b889a7ebbd3f01b0488d239e0499"
+      },
+      "note": "The Persian typeface, added by the Persian localization package. The name table of the four files carries the copyright line, the designer (Saber Rastikerdar) and the licence address. The binaries were not compared with an upstream release by hash."
+    },
+    {
+      "component": "assets",
+      "group": "libraries",
+      "name": "Bootstrap (CSS and bundled JavaScript)",
+      "version": "5.3.8 (the header of both files)",
+      "role": "runtime",
+      "license": "MIT",
+      "license_source": "upstream/cortendesk/public/assets/vendor/bootstrap/LICENSE",
+      "copyright": [
+        {"text": "Copyright (c) 2011-2025 The Bootstrap Authors", "source": "upstream/cortendesk/public/assets/vendor/bootstrap/LICENSE"},
+        {"text": "Copyright 2011-2025 The Bootstrap Authors", "source": "upstream/cortendesk/public/assets/vendor/bootstrap/bootstrap.min.css"}
+      ],
+      "homepage": "https://getbootstrap.com",
+      "source": "https://github.com/twbs/bootstrap",
+      "files": {
+        "upstream/cortendesk/public/assets/vendor/bootstrap/bootstrap.bundle.min.js": "c6f670216aedd2c61ec83102f7e40c1c44114eecd7f37b2edc332757390c386a",
+        "upstream/cortendesk/public/assets/vendor/bootstrap/bootstrap.min.css": "8f8173cb2d8f867274aeb0cb15328e60f490c7f272351e51a55f1dabb486e4ff",
+        "upstream/cortendesk/public/assets/vendor/bootstrap/LICENSE": "4620c84ad5ce8602ff65640ed6b7c8b78ebb9e036584f0ebc1ccc88206a4bb51"
+      },
+      "note": "Served by the console layouts (resources/views/layouts/app.blade.php and guest.blade.php)."
+    },
+    {
+      "component": "assets",
+      "group": "libraries",
+      "name": "ApexCharts",
+      "version": "3.35.4 (the header of the file)",
+      "role": "runtime",
+      "license": "MIT",
+      "license_source": "upstream/cortendesk/public/assets/vendor/apexcharts/LICENSE",
+      "copyright": [
+        {"text": "Copyright (c) 2018 ApexCharts", "source": "upstream/cortendesk/public/assets/vendor/apexcharts/LICENSE"},
+        {"text": "(c) 2018-2022 ApexCharts", "source": "upstream/cortendesk/public/assets/vendor/apexcharts/apexcharts.min.js"}
+      ],
+      "homepage": "https://apexcharts.com",
+      "source": "https://github.com/apexcharts/apexcharts.js",
+      "files": {
+        "upstream/cortendesk/public/assets/vendor/apexcharts/apexcharts.min.js": "09d5f6bade9396e5fe2b21f95e1b8d3948c00d7a9379aaed6c6312667639ff17",
+        "upstream/cortendesk/public/assets/vendor/apexcharts/LICENSE": "4db98d106f5a157d60b24d49a4852156542ef58e08f1034e8a3b6d63e53e2241"
+      },
+      "note": "Loaded by the overview page (resources/views/overview.blade.php). The two copyright lines differ in their years; both are as the files state them."
+    },
+    {
+      "component": "assets",
+      "group": "icons",
+      "name": "Remix Icon (style sheet and font files)",
+      "version": "4.8.0 (the header of remixicon.css)",
+      "role": "runtime",
+      "license": "Apache-2.0",
+      "license_source": "upstream/cortendesk/public/assets/vendor/remixicon/LICENSE (the Apache License 2.0)",
+      "copyright": [
+        {"text": "Copyright RemixIcon.com", "source": "upstream/cortendesk/public/assets/vendor/remixicon/remixicon.css"}
+      ],
+      "homepage": "https://remixicon.com",
+      "source": "https://github.com/Remix-Design/RemixIcon",
+      "files": {
+        "upstream/cortendesk/public/assets/vendor/remixicon/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "upstream/cortendesk/public/assets/vendor/remixicon/remixicon.css": "16f160249274aacb7e67a8457bff41f641f80e1fb8b2da3860a26d91011473a3",
+        "upstream/cortendesk/public/assets/vendor/remixicon/remixicon.woff": "0a6c2c1ed6151360efb496e89c3f488de0cd671cb8671b4166f5aee4d1e6b64a",
+        "upstream/cortendesk/public/assets/vendor/remixicon/remixicon.woff2": "c4a1e8cf19a54900a9a2d8f6be1fc3f29e716593774adc4afe63578dfca46631"
+      },
+      "note": "The icon set of the console. It is the only icon library under public/assets and in the views; no Bootstrap Icons and no content-delivery link is used. remixicon.css is a modified copy: its header says that the font-face rule lists only the woff2 and woff files shipped beside it and that four brand icon class rules were removed. The Apache License asks for a notice of changed files; the header is that notice."
+    },
+    {
+      "component": "assets",
+      "group": "graphics",
+      "name": "CortenDesk logos and sign-in background",
+      "version": null,
+      "role": "runtime",
+      "license": "AGPL-3.0-only",
+      "license_source": "upstream/cortendesk/NOTICE: \"Everything else under public/assets/ is part of CortenDesk and covered by the AGPL.\"",
+      "homepage": "https://github.com/marcpope/cortendesk",
+      "source": "https://github.com/marcpope/cortendesk",
+      "files": {
+        "upstream/cortendesk/public/assets/images/cortendesk-logo-dark.svg": "289f47c9be138feee59b0474ceb6017e5a048015dd9c31dd2ac19175b1af73a4",
+        "upstream/cortendesk/public/assets/images/cortendesk-logo-light.svg": "04865876cfdd6d246899d6a9c9e144955626949cd9f2609cf16dea5c4294c39b",
+        "upstream/cortendesk/public/assets/images/cortendesk-sm.svg": "fa9a770d245d57ec43ce6ea6345e93de7fc148f9ccc4afa8a9f1906af5785609",
+        "upstream/cortendesk/public/assets/images/login-bkg.jpg": "f1037abd14b213bd1364b579cb1fd1d8f723de1ccf2b25c4e4706917242a2629"
+      },
+      "note": "Graphics of the upstream tree. cortendesk-sm.svg is still shown on the downloads page (resources/views/downloads/index.blade.php); login-bkg.jpg is the background of the sign-in pages. The CortenDesk name and marks belong to the upstream author: they are redistributed under the AGPL as files of the tree, must not be used to promote MyTel Remote, and should be replaced by the MyTel marks before a release."
+    },
+    {
+      "component": "assets",
+      "group": "graphics",
+      "name": "CortenDesk application icon (browser client and share page)",
+      "version": null,
+      "role": "runtime",
+      "license": "AGPL-3.0-only",
+      "license_source": "a file of the CortenDesk tree as imported (tag upstream/cortendesk-v1.24.0); the tree's licence is the GNU AGPL v3",
+      "homepage": "https://github.com/marcpope/cortendesk",
+      "source": "https://github.com/marcpope/cortendesk",
+      "files": {
+        "upstream/cortendesk/public/rdclient/logo.png": "8679929615af438a9e3209de60b00df0c1a4bdaadefee3696947323796e2079b"
+      },
+      "note": "Shown by the browser client (webclient/src/ui) and by the share page (resources/views/share.blade.php). The image is replaced in the product image by the build of webclient/, which carries this committed copy along. It is the mark of the upstream product, not of MyTel Remote: replace it before a release."
+    },
+    {
+      "component": "assets",
+      "group": "reference",
+      "name": "Bootstrap RTL (style sheet of the design-system reference)",
+      "version": "5.3.8 (the header of the file)",
+      "role": "documentation",
+      "license": "MIT",
+      "license_source": "the licence named in the header of the file (https://github.com/twbs/bootstrap/blob/main/LICENSE)",
+      "copyright": [
+        {"text": "Copyright 2011-2025 The Bootstrap Authors", "source": "design-system/reference/bootstrap.rtl.min.css"}
+      ],
+      "homepage": "https://getbootstrap.com",
+      "source": "https://github.com/twbs/bootstrap",
+      "files": {
+        "design-system/reference/bootstrap.rtl.min.css": "b9048c83571ab73da54395b6b307219f9eb9c5447f4f8edb17a069eb0f19465a"
+      },
+      "note": "Read by the mock-up pages of design-system/directions/. Reference material of the design system: the product does not serve it. The only third-party file under design-system/; the screenshots there are the project's own."
+    },
+    {
+      "component": "brand-marks",
+      "group": "brand",
+      "name": "MyTel emblem and hero lock-up (the official marks)",
+      "version": null,
+      "role": "runtime",
+      "license": "LicenseRef-MyTel-Brand",
+      "license_source": "branding/LICENSES.md, section 1",
+      "homepage": "https://mytel.one",
+      "source": "https://mytel.one",
+      "files_glob": ["branding/official/*.svg"],
+      "note": "Copied unchanged from the inline SVG of https://mytel.one/ (captured 2026-12-09). Reference only: the build reads them. Not under the AGPL."
+    },
+    {
+      "component": "brand-marks",
+      "group": "brand",
+      "name": "MyTel Remote product marks: emblem, lock-ups, app icons, tray icon",
+      "version": null,
+      "role": "runtime",
+      "license": "LicenseRef-MyTel-Brand",
+      "license_source": "branding/LICENSES.md, section 1",
+      "homepage": "https://mytel.one",
+      "source": "https://github.com/mytel-one/MytelRemot/blob/main/branding/LICENSES.md",
+      "files_glob": ["branding/svg/*.svg", "branding/png/*", "branding/product-icon.svg", "branding/tray-icon-mono.svg"],
+      "note": "Masters in SVG and rasters of them. The product name in the lock-ups is stored as outlines made with the Estedad font; under the SIL OFL an image made with a font is not subject to the font licence. Not under the AGPL."
+    },
+    {
+      "component": "brand-marks",
+      "group": "brand",
+      "name": "Copies of the MyTel marks the console serves",
+      "version": null,
+      "role": "runtime",
+      "license": "LicenseRef-MyTel-Brand",
+      "license_source": "branding/LICENSES.md, section 1",
+      "homepage": "https://mytel.one",
+      "source": "https://github.com/mytel-one/MytelRemot/blob/main/branding/LICENSES.md",
+      "files_glob": ["upstream/cortendesk/public/assets/images/brand/*", "upstream/cortendesk/public/favicon.ico"],
+      "note": "The favicon, the touch icon and the icons and lock-ups the layouts load. Not under the AGPL."
+    },
+    {
+      "component": "brand-marks",
+      "group": "brand",
+      "name": "Client icons generated from the MyTel marks",
+      "version": null,
+      "role": "runtime",
+      "license": "LicenseRef-MyTel-Brand",
+      "license_source": "branding/LICENSES.md, section 1",
+      "homepage": "https://mytel.one",
+      "source": "https://github.com/mytel-one/MytelRemot/blob/main/clients/mytel-remote/icons/generate-icons.sh",
+      "files_glob": ["clients/mytel-remote/icons/out/**/*"],
+      "note": "Written into the native client packages by the client workflows: the Android mipmaps and adaptive layers, the iOS app icon and launch images, the macOS, Windows and Linux icons. Generated by clients/mytel-remote/icons/generate-icons.sh from the masters. Not under the AGPL."
+    }
+  ]
+}
