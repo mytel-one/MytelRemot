@@ -17,8 +17,9 @@
 
    Rules for semantic colours: every text token reaches WCAG 2.2 AA (4.5:1)
    against the surfaces it is used on, in both themes; UI boundaries and
-   focus rings reach 3:1. The measured table is in DESIGN_SYSTEM.md, produced
-   by design-system/tools/contrast.py from this file.
+   focus rings reach 3:1. The measured table is in CONTRAST.md, produced
+   by design-system/tools/contrast.py from this file; DESIGN_SYSTEM.md
+   explains how the layers fit together.
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
