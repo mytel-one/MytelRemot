@@ -12,7 +12,7 @@ and `release`. Two more belong to the test package and run by hand only:
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, ShellCheck, actionlint |
+| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS) |
 | `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked`, `npm audit`, Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
@@ -55,7 +55,7 @@ Measured on the tree of commit `5f31078` plus this package:
 | `php artisan lang:check` | 2184 keys, 14 languages, no drift |
 | Web client (`npm ci`, typecheck, tests) | 72 files, 735 passed, 1 skipped |
 | `npm audit` | 0 vulnerabilities |
-| **`composer audit --locked`** | **1 advisory: `spomky-labs/otphp`** (runtime dependency, reported 2026-12-05, fixed in 11.4.5 / 11.5.2). The `security` workflow will be red until `composer update spomky-labs/otphp` is run and committed. This package did not change that entry of the lock file. |
+| **`composer audit --locked`** | The `security` workflow found five advisories for `guzzlehttp/guzzle` 7.15.5 at commit `3d6f884` (2026-12-10). `guzzlehttp/guzzle` 7.17.5, `guzzlehttp/promises` 2.6.2, `guzzlehttp/psr7` 2.13.7 and `laravel/framework` 13.46.0 (six advisories of 2026-12-09 fixed in 13.46.0) were then locked; the whole console suite passed on MariaDB and MySQL with them. Composer 2.11.3 still lists two advisories for the framework, `PKSA-4hy6-m98j-dz9f` and `PKSA-8qx3-n5y5-vvnd`, that do not affect any release from 13.27.0 on: the database writes the ranges of two branches in one line (`>=12.45.0|<13.27.0`, `<11.44.1|>=12|<12.1.1`), which that Composer reads as unbounded. Checked against the GitHub Advisory Database (GHSA-5wcm-3v2w-8362: `>= 13.0.0, < 13.27.0`; GHSA-78fx-h6xr-vch4: `>= 12.0.0, < 12.1.1`, `>= 11.0.0, < 11.44.1`, `< 10.48.29`). For the same reason Composer 2.11 refuses `composer update laravel/framework` until the block is switched off for that one command: `composer config -g policy.advisories.block false`. |
 | Pint, whole tree | 31 files differ (18 under `tests`, 11 under `app`, `routes/api.php`, `config/livewire.php`); CI checks changed files only |
 | PHPStan (Larastan), level 1 | no errors with six explained entries in `phpstan.neon` |
 | gitleaks | 0 findings on this branch with `.github/gitleaks.toml`; 17 false positives without it. A second exception covers one made-up password in the breach-check test that branch `wp/security-hardening` adds, in that file only |
@@ -128,6 +128,7 @@ scripts/dev/lint.sh fix app/MyTel    # rewrite these paths
 scripts/dev/stanal.sh                # PHPStan (Larastan)
 scripts/ci/shellcheck.sh             # ShellCheck on installer/, docker/, scripts/, tests/
 scripts/ci/actionlint.sh             # actionlint and the pinning rule
+scripts/ci/kit-bash32.sh             # the native client build kit under bash 3.2 (macOS's shell)
 scripts/ci/gitleaks.sh               # secrets in the history (needs a Linux-side clone; see below)
 scripts/ci/image-scan.sh             # build docker/Dockerfile and scan it
 ```
@@ -184,6 +185,7 @@ does not update these.
 | Trivy | 0.77.0 | `scripts/ci/image-scan.sh`, `scripts/ci/release-attest.sh` |
 | ShellCheck | v0.12.0 | `scripts/ci/shellcheck.sh` |
 | actionlint | 1.7.12 | `scripts/ci/actionlint.sh` |
+| bash | 3.2.57 | `scripts/ci/kit-bash32.sh` |
 
 ## Release evidence
 
@@ -220,13 +222,13 @@ These are settings for the owner; a workflow cannot set them.
 
 ## Limits
 
-- The workflows were not executed on GitHub. The commands they run were
-  executed locally (containers in WSL), and `release-attest.sh` was run end
-  to end with stand-ins for `gh`, `docker`, `curl` and `git`.
+- The workflows run on GitHub since 2026-12-10: `ci`, `security` and `image` on
+  every push to `main`. `release` has not run yet: there is no release.
 - No pull request from a fork can publish anything, and none is meant to.
-- `composer audit` is red until `spomky-labs/otphp` is updated.
-- The image scan and the `image` workflow do nothing until `docker/Dockerfile`
-  exists.
+- `composer audit` lists two advisories for `laravel/framework` that do not
+  affect the locked release; see the table of the validation above.
+- The `image` workflow builds and scans an image from every push to `main` and
+  publishes it on a version tag or by hand only.
 - `CodeQL`-style code scanning is not configured; `security` covers secrets,
   dependencies and the image.
 - The two `e2e` workflows run by hand only and need repository variables and

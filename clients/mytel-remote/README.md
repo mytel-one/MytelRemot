@@ -56,9 +56,10 @@ they cannot be upgraded over another build and must not be published).
 
 ## Build locally
 
-Requirements: git, bash, python 3, and the toolchains that the upstream build needs (Rust
-1.75, Flutter 3.24.5, vcpkg, LLVM 15.0.6, a C++ toolchain). The exact steps and versions of
-each platform are the steps of its workflow; this is the part they share.
+Requirements: git, bash 3.2 or newer (the scripts also run on the default shell of macOS, and
+`scripts/ci/kit-bash32.sh` proves it), python 3, and the toolchains that the upstream build
+needs (Rust 1.75, Flutter 3.24.5, vcpkg, LLVM 15.0.6, a C++ toolchain). The exact steps and
+versions of each platform are the steps of its workflow; this is the part they share.
 
 ```sh
 git clone --branch 1.5.5 https://github.com/rustdesk/rustdesk.git
@@ -109,6 +110,9 @@ See the client section of `docs/UPSTREAM_SYNC.md`.
 Verified: the series applies with `git apply --check` and `git apply` to fresh clones of the
 tag with LF and with CRLF line endings; `apply.sh` was run end to end on both; the edition
 validator was tested with valid and invalid configurations; actionlint and shellcheck are clean;
+the kit runs under bash 3.2.57 as well as under current shells (`scripts/ci/kit-bash32.sh`: 14
+checks, also a job of the `ci` workflow since the first macOS build stopped on an associative
+array, which bash 3.2 does not have);
 two runs of the icon pipeline give identical files; on GitHub (Universal edition) the bridge jobs
 produced the bridge files and the patch series applied on the Linux and Windows runners.
 

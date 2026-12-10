@@ -38,9 +38,11 @@ esac
 [ -f "$CONF" ] || die "configuration file not found: $CONF"
 
 # The file is data, not code: only KEY="VALUE" lines, comments and blank lines are accepted,
-# and the value is taken literally.
+# and the value is taken literally. The two arrays are indexed and in step because bash 3.2,
+# the shell of macOS, has no associative arrays.
 QUOTED='^"([^"\\$`]*)"$'
-declare -A CONF_VALUES=()
+CONF_KEYS=()
+CONF_VALUES=()
 while IFS= read -r line || [ -n "$line" ]; do
   line=${line%"${line##*[![:space:]]}"}
   case $line in '' | '#'*) continue ;; esac
@@ -48,7 +50,8 @@ while IFS= read -r line || [ -n "$line" ]; do
   value=${line#*=}
   [[ $key =~ ^MYTEL_[A-Z_]+$ ]] || die "not a KEY=VALUE line in $CONF: $line"
   [[ $value =~ $QUOTED ]] || die "value must be in double quotes, without quotes, backslash, dollar or backtick, in $CONF: $line"
-  CONF_VALUES[$key]=${BASH_REMATCH[1]}
+  CONF_KEYS+=("$key")
+  CONF_VALUES+=("${BASH_REMATCH[1]}")
 done <"$CONF"
 
 # A public server address: a lower-case host name with at least one dot, or a public IPv4
@@ -79,7 +82,12 @@ public_address() { # <address>; returns 0 when acceptable
   [[ -z $port ]] || [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]]
 }
 
-config() { printf '%s' "${CONF_VALUES[$1]-}"; }
+config() { # <KEY>: the configured value, or nothing
+  local i
+  for i in "${!CONF_KEYS[@]}"; do
+    if [ "${CONF_KEYS[$i]}" = "$1" ]; then printf '%s' "${CONF_VALUES[$i]}"; return; fi
+  done
+}
 complaint() { echo "validate-edition.sh: $*" >&2; problem=1; }
 
 PRODUCT_VERSION=${VERSION:-$(config MYTEL_PRODUCT_VERSION)}
