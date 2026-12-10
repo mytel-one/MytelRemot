@@ -244,3 +244,18 @@ customers sees only its own customer, its devices and its cases.
 `tests/Feature/MyTel/Tenancy` and `tests/Unit/MyTel`. The fixtures build every
 organization's rows so that the upstream grants alone would show them to the other
 organization (`Tenancy::world`): what stays hidden is the tenant filter's doing.
+
+134 test cases in nine files: isolation 19, webhooks 25, SSRF 35, devices 11, pages 11,
+roles 8, default organization 7, limits 7, system roles 11.
+
+Whole suite on this branch, PHP 8.5.13, 180 seconds:
+
+- MariaDB 10.6: 1349 passed, 2 failed, 5567 assertions. The two are the upstream tests
+  named in section 9 (the audit action list, the catalogs); both wait on integration.
+- MySQL 8.4: 1348 passed, 3 failed, 5525 assertions, measured one commit earlier. The
+  third failure was one of these tests comparing a JSON column by key order, which MySQL
+  changes; it is corrected, not re-measured on MySQL.
+
+`php artisan lang:check` on this branch: 1989 problems, all of them the 153 keys of
+`lang/en/mytel.php` missing from the 13 other catalogs, the one integration point of
+section 9.
