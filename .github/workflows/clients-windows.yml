@@ -151,7 +151,11 @@ jobs:
           flutter-version: ${{ matrix.job.flutter }}
           architecture: x64
       # The action reports success even when it could not extract the SDK (run 48603173763), so
-      # the job checks what it got before anything is built on top of it.
+      # the job checks what it got before anything is built on top of it. On ARM64 the check
+      # stops at the files: the next step replaces the Dart SDK with the arm64 one, and a tool
+      # snapshot built here would be the one of the x64 SDK, which the arm64 VM refuses (run
+      # 48611583535, job 149390550746: "Snapshot not compatible with the current VM
+      # configuration").
       - name: Check that Flutter was installed
         shell: bash
         run: |
@@ -159,7 +163,9 @@ jobs:
             echo "::error::flutter is not on PATH: the Flutter action installed nothing" >&2
             exit 1
           }
-          flutter --version
+          sdk="$(dirname "$(dirname "$(command -v flutter)")")"
+          [ -f "$sdk/bin/cache/dart-sdk/bin/dart.exe" ] || { echo "::error::no Dart SDK in $sdk" >&2; exit 1; }
+          if [ "${{ matrix.job.arch }}" = x86_64 ]; then flutter --version; fi
       - name: Force the arm64 Dart SDK and engine (ARM64)
         if: matrix.job.arch == 'aarch64'
         shell: powershell
