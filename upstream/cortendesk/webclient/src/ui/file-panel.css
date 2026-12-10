@@ -168,6 +168,11 @@
 .rd-ft-path:focus {
   border-color: var(--rd-accent);
 }
+/* A path is a technical value: it reads from the left whatever the session's
+   direction, so a trailing separator stays at the end (C:\ in Persian). */
+.rd-ft-path {
+  direction: ltr; /* rtl-ignore: file paths are left-to-right technical values */
+}
 .rd-ft-path[readonly] {
   color: var(--rd-muted);
 }
@@ -190,12 +195,12 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  text-align: left;
+  text-align: start;
   padding: 6px 10px;
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.07em; /* rtl-ignore: Latin tracking, dropped by the direction rule at the end of this file */
   color: var(--rd-muted);
   background: var(--rd-surface);
   border-bottom: 1px solid var(--rd-border);
@@ -224,7 +229,7 @@
 }
 .rd-ft-col-size {
   width: 90px;
-  text-align: right;
+  text-align: end;
 }
 .rd-ft-col-mod {
   width: 150px;
@@ -241,7 +246,7 @@
 .rd-ft-ic {
   display: inline-flex;
   vertical-align: -3px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   color: var(--rd-warn);
 }
 .rd-ft-ic i {
@@ -285,7 +290,7 @@ tr .rd-ft-ic:has(svg) {
 }
 .rd-ft-cta p {
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.5; /* rtl-ignore: Latin leading; the direction rule at the end of this file gives Persian 1.8 */
 }
 .rd-ft-cta-btn {
   padding: 8px 18px;
@@ -631,4 +636,21 @@ tr .rd-ft-ic:has(svg) {
 @supports (-webkit-touch-callout: none) {
   .rd-ft-path,
   .rd-ft-dlg-input { font-size: 16px; }
+}
+
+/* --- direction ------------------------------------------------------------------
+   The two panes, the transfer column, the table columns and every row mirror
+   by themselves with the document direction. The transfer arrows are flipped
+   by the .rd-dir-icon rule in app.css; inside the stacked Files pane the
+   .rd-pane .rd-ft-mid rule there keeps their quarter turn. */
+
+/* Persian letters stack marks above and below; text set for Latin at 1.5 is
+   cramped, so the hint gets more leading in a right-to-left session. */
+[dir='rtl'] .rd-ft-cta p {
+  line-height: 1.8;
+}
+
+/* Persian letters join, and tracking opens the joins (see app.css). */
+[dir='rtl'] .rd-ft-table thead th {
+  letter-spacing: normal;
 }

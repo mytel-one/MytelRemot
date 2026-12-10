@@ -36,8 +36,8 @@ function q<T extends Element>(scope: ParentNode, sel: string): T {
   return el;
 }
 
-const svg = (paths: string, size = 20): string =>
-  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" ` +
+const svg = (paths: string, size = 20, className = ''): string =>
+  `<svg${className ? ` class="${className}"` : ''} viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" ` +
   `stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 /** Render the card into the overlay and return its elements. */
@@ -45,7 +45,9 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
   const lock = svg('<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>');
   const device = svg('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>');
   const shield = svg('<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>');
-  const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24);
+  // A forward arrow: it follows the reading direction and is flipped in a
+  // right-to-left session (common.ts DIRECTIONAL_ICONS).
+  const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24, 'rd-dir-icon');
   const product = productNameOf((globalThis as { __RD__?: RdGlobalConfig }).__RD__);
   const safeProduct = product.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   overlay.innerHTML = `

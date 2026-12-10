@@ -1,7 +1,13 @@
 /* CortenDesk web client — top bar, command dock, side panel, connect overlay.
    Dark by default; light overrides keyed off the console's data-bs-theme.
    Palette mirrors the console's own tokens so the client reads as the same
-   product, not a bolted-on page. */
+   product, not a bolted-on page.
+
+   The chrome follows the document direction (the console page prints dir):
+   positions are written with logical properties, and the direction rules at
+   the end of this file cover what a logical property cannot. A physical
+   declaration that must stay physical carries an inline "rtl-ignore: reason"
+   comment; logical-properties.test.ts fails on any other. */
 
 :root {
   --rd-bg: #0b0e14;
@@ -95,7 +101,7 @@
 .rd-tb-name {
   font-weight: 700;
   font-size: 15px;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.01em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
 }
 .rd-tb-name span {
   color: var(--rd-accent);
@@ -103,7 +109,7 @@
 .rd-tb-sub {
   font-size: 10.5px;
   color: var(--rd-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.02em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
 }
 
 .rd-tb-user {
@@ -129,7 +135,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 6px 5px 10px;
+  padding: 5px 6px;
+  padding-inline-start: 10px;
   background: var(--rd-surface);
   border: 1px solid var(--rd-border);
   border-radius: 14px;
@@ -140,7 +147,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 2px 8px 2px 4px;
+  padding: 2px 8px;
+  padding-inline-start: 4px;
   min-width: 0;
 }
 .rd-peer-meta {
@@ -410,7 +418,7 @@
 /* Trackpad mode's local cursor (app.ts drawTrackpadCursor). */
 #rd-tp-cursor {
   position: absolute;
-  left: 0;
+  left: 0; /* rtl-ignore: sits at the origin of the client-pixel translate below */
   top: 0;
   z-index: 6;
   pointer-events: none;
@@ -428,7 +436,7 @@
    Focusable but invisible; 16px so iOS does not zoom the page to it. */
 #rd-kbd-sink {
   position: fixed;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   width: 1px;
   height: 1px;
@@ -557,19 +565,22 @@
 #rd-root.rd-mobile .rd-arrow-btn {
   display: none;
 }
-/* Notch and home indicator (viewport-fit=cover, landscape, Home Screen app). */
+/* Notch and home indicator (viewport-fit=cover, landscape, Home Screen app).
+   Safe-area insets name the physical edges of the device. */
 #rd-root.rd-mobile {
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left); /* rtl-ignore: safe-area inset of the physical left edge */
+  padding-right: env(safe-area-inset-right); /* rtl-ignore: safe-area inset of the physical right edge */
 }
 #rd-root.rd-mobile:not([data-keyboard='open']) {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Docked bar: a strip at the top or bottom in portrait, a column at the left or
-   right in landscape (root data-bar). The remote screen fits what is left. */
+   right in landscape (root data-bar). The remote screen fits what is left.
+   The edge is one the user chose (mobile-bar.ts barSide), so the rules below
+   follow the physical edge, notch included. */
 #rd-mbar {
   flex: 0 0 auto;
   display: flex;
@@ -614,8 +625,8 @@
 }
 #rd-root[data-bar='bottom'] .rd-mbar-end,
 #rd-root[data-bar='top'] .rd-mbar-end {
-  border-left: 1px solid var(--rd-border);
-  padding-left: 2px;
+  border-inline-start: 1px solid var(--rd-border);
+  padding-inline-start: 2px;
 }
 #rd-root[data-bar='left'] .rd-mbar-main,
 #rd-root[data-bar='right'] .rd-mbar-main {
@@ -645,19 +656,19 @@
   flex-direction: column;
 }
 #rd-root[data-bar='right'] #rd-mbar {
-  right: env(safe-area-inset-right);
-  border-left: 1px solid var(--rd-border);
+  right: env(safe-area-inset-right); /* rtl-ignore: bar docked at the physical right edge */
+  border-left: 1px solid var(--rd-border); /* rtl-ignore: inner edge of a bar at the physical right */
 }
 #rd-root[data-bar='left'] #rd-mbar {
-  left: env(safe-area-inset-left);
-  border-right: 1px solid var(--rd-border);
+  left: env(safe-area-inset-left); /* rtl-ignore: bar docked at the physical left edge */
+  border-right: 1px solid var(--rd-border); /* rtl-ignore: inner edge of a bar at the physical left */
 }
 /* Room for the side column: everything else in the root moves over. */
 #rd-root.rd-mobile[data-state='streaming'][data-bar='right'] {
-  padding-right: calc(env(safe-area-inset-right) + 48px);
+  padding-right: calc(env(safe-area-inset-right) + 48px); /* rtl-ignore: clears the bar at the physical right edge */
 }
 #rd-root.rd-mobile[data-state='streaming'][data-bar='left'] {
-  padding-left: calc(env(safe-area-inset-left) + 48px);
+  padding-left: calc(env(safe-area-inset-left) + 48px); /* rtl-ignore: clears the bar at the physical left edge */
 }
 .rd-mbar-btn {
   appearance: none;
@@ -701,7 +712,8 @@
 
 /* More sheet (app.ts openMoreSheet): from the bottom in portrait, beside the
    bar in landscape. Positioned inside the root, which follows the visible
-   viewport, so it stays above an open keyboard. */
+   viewport, so it stays above an open keyboard. data-sheet names the side of
+   the bar, a physical edge (see above), so the insets are physical too. */
 .rd-pop.rd-sheet {
   position: absolute;
   z-index: 43; /* over the clipboard-sync offer (42) */
@@ -710,13 +722,13 @@
   padding: 8px;
 }
 .rd-pop.rd-sheet[data-sheet='bottom'] {
-  left: calc(env(safe-area-inset-left) + 6px);
-  right: calc(env(safe-area-inset-right) + 6px);
+  left: calc(env(safe-area-inset-left) + 6px); /* rtl-ignore: spans the width between the physical safe-area edges */
+  right: calc(env(safe-area-inset-right) + 6px); /* rtl-ignore: spans the width between the physical safe-area edges */
   bottom: calc(env(safe-area-inset-bottom) + 54px);
 }
 .rd-pop.rd-sheet[data-sheet='top'] {
-  left: calc(env(safe-area-inset-left) + 6px);
-  right: calc(env(safe-area-inset-right) + 6px);
+  left: calc(env(safe-area-inset-left) + 6px); /* rtl-ignore: spans the width between the physical safe-area edges */
+  right: calc(env(safe-area-inset-right) + 6px); /* rtl-ignore: spans the width between the physical safe-area edges */
   top: calc(env(safe-area-inset-top) + 54px);
 }
 .rd-pop.rd-sheet[data-sheet='right'],
@@ -727,10 +739,10 @@
   max-height: none;
 }
 .rd-pop.rd-sheet[data-sheet='right'] {
-  right: calc(env(safe-area-inset-right) + 54px);
+  right: calc(env(safe-area-inset-right) + 54px); /* rtl-ignore: beside a bar docked at the physical right edge */
 }
 .rd-pop.rd-sheet[data-sheet='left'] {
-  left: calc(env(safe-area-inset-left) + 54px);
+  left: calc(env(safe-area-inset-left) + 54px); /* rtl-ignore: beside a bar docked at the physical left edge */
 }
 .rd-sheet-grid {
   display: grid;
@@ -941,7 +953,7 @@
 .rd-badge {
   position: absolute;
   top: 2px;
-  right: 6px;
+  inset-inline-end: 6px;
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
@@ -957,10 +969,12 @@
 
 /* --- side panel (Files / Chat / Details) --------------------------------------- */
 
+/* Docked at the inline end of the viewport and parked past that edge. The
+   direction rules at the end of this file mirror the parking distance. */
 #rd-side {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   bottom: 10px;
   width: var(--rd-side-w);
   max-width: calc(100vw - 20px);
@@ -971,7 +985,7 @@
   border: 1px solid var(--rd-border);
   border-radius: 14px;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
-  transform: translateX(calc(100% + 20px));
+  transform: translateX(calc(100% + 20px)); /* rtl-ignore: parks past the inline-end edge; mirrored for rtl */
   transition: transform 0.22s ease;
 }
 #rd-side.rd-open {
@@ -987,12 +1001,18 @@
   visibility: visible;
   transition: transform 0.22s ease;
 }
+/* Right-to-left: the panel is docked at the left edge, so it parks past that
+   edge. The open state is not touched (transform: none above). */
+[dir='rtl'] #rd-side:not(.rd-open) {
+  transform: translateX(calc(-100% - 20px));
+}
 
 .rd-side-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px 8px 10px;
+  padding: 8px;
+  padding-inline-start: 10px;
   border-bottom: 1px solid var(--rd-border);
 }
 .rd-side-tabs {
@@ -1030,7 +1050,7 @@
 }
 .rd-tab .rd-badge {
   position: static;
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .rd-side-body {
@@ -1203,10 +1223,11 @@
   max-width: 60%;
 }
 
-/* Edge strip: shortcuts to the panel while it is closed. */
+/* Edge strip: shortcuts to the panel while it is closed. Flush with the inline
+   end of the viewport: no border and no radius on that side. */
 #rd-edge {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 50%;
   transform: translateY(-50%);
   z-index: 21;
@@ -1216,8 +1237,9 @@
   padding: 6px 4px;
   background: color-mix(in srgb, var(--rd-surface) 92%, black 8%);
   border: 1px solid var(--rd-border);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
+  border-inline-end: 0;
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 #rd-root.rd-side-is-open #rd-edge {
@@ -1247,7 +1269,7 @@
 }
 .rd-edge-btn .rd-badge {
   top: -3px;
-  right: -3px;
+  inset-inline-end: -3px;
 }
 
 /* --- popovers ------------------------------------------------------------------ */
@@ -1271,7 +1293,7 @@
   padding: 7px 10px 5px;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.06em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
   text-transform: uppercase;
   color: var(--rd-muted);
 }
@@ -1293,7 +1315,7 @@
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 .rd-mi:hover {
   background: var(--rd-surface-2);
@@ -1331,7 +1353,7 @@
   padding: 9px 10px;
   border-radius: 10px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 .rd-mon-tile:hover {
   background: var(--rd-surface-2);
@@ -1455,7 +1477,7 @@
 .rd-wordmark {
   font-size: 40px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.02em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
   color: var(--rd-fg);
 }
 .rd-wordmark span {
@@ -1501,7 +1523,7 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.08em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
   color: var(--rd-muted);
 }
 .rd-target-id {
@@ -1682,12 +1704,14 @@
 
 /* --- toast ------------------------------------------------------------------ */
 
+/* Centred on the screen: left 50% plus translate(-50%) lands on the same
+   spot whatever the reading direction. */
 #rd-toast {
   position: absolute;
-  left: 50%;
+  left: 50%; /* rtl-ignore: horizontally centred, so direction-neutral */
   bottom: 20px;
   z-index: 25;
-  transform: translate(-50%, 8px);
+  transform: translate(-50%, 8px); /* rtl-ignore: centres the toast under the point above */
   max-width: min(90vw, 480px);
   padding: 8px 14px;
   border-radius: 9px;
@@ -1701,7 +1725,7 @@
 }
 #rd-toast.rd-show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0); /* rtl-ignore: centred, as above */
 }
 
 
@@ -1709,8 +1733,8 @@
 
 .rd-arrow-btn {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 50%; /* rtl-ignore: horizontally centred on the screen edge, so direction-neutral */
+  transform: translateX(-50%); /* rtl-ignore: centres the arrow on the point above */
   background: var(--rd-surface);
   color: var(--rd-muted);
   border: 1px solid var(--rd-border);
@@ -1750,8 +1774,7 @@
 .rd-fullscreen-active #rd-dock {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   transform: translateY(100%);
   transition: transform 0.25s ease-in-out;
   z-index: 35;
@@ -1760,8 +1783,7 @@
 .rd-fullscreen-active #rd-toolbar {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   transform: translateY(-100%);
   transition: transform 0.25s ease-in-out;
   z-index: 35;
@@ -1818,7 +1840,8 @@
     justify-self: stretch;
     justify-content: space-between;
     gap: 2px;
-    padding: 4px 4px 4px 8px;
+    padding: 4px;
+    padding-inline-start: 8px;
   }
   /* Monitor, fullscreen, more, view only and Disconnect must fit at 390px. */
   .rd-tb-island .rd-ib {
@@ -1836,7 +1859,7 @@
   }
   #rd-side {
     top: 6px;
-    right: 6px;
+    inset-inline-end: 6px;
     bottom: 6px;
     max-width: calc(100vw - 12px);
   }
@@ -2078,7 +2101,7 @@
   border-bottom: 1px solid var(--rd-border);
   background: var(--rd-surface);
 }
-.rd-camera-head > div:first-child { margin-right: auto; }
+.rd-camera-head > div:first-child { margin-inline-end: auto; }
 .rd-camera-head strong,
 .rd-camera-head span { display: block; }
 .rd-camera-head span { margin-top: 2px; color: var(--rd-muted); font-size: 12px; }
@@ -2111,7 +2134,9 @@
   position: absolute;
   z-index: 35;
   pointer-events: none;
-  transform-origin: top left;
+  /* app.ts places it with the remote image's own pixel coordinates (style.left,
+     style.top), so it scales from the physical top-left corner. */
+  transform-origin: top left; /* rtl-ignore: anchored to the remote image's pixel origin */
   max-width: none;
   user-select: none;
 }
@@ -2126,7 +2151,7 @@
   font-size: 12px;
 }
 .rd-display-slider input { min-width: 90px; accent-color: var(--rd-accent); }
-.rd-display-slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.rd-display-slider output { text-align: end; font-variant-numeric: tabular-nums; }
 /* The custom slider is what the peer uses (no preset checked). */
 .rd-display-slider.rd-checked { color: var(--rd-fg); }
 .rd-display-slider.rd-checked output { color: var(--rd-accent); font-weight: 600; }
@@ -2147,7 +2172,7 @@
   padding: 2px 4px;
   font: inherit;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
   color: var(--rd-fg);
   background: transparent;
   border: 1px solid var(--rd-border);
@@ -2173,7 +2198,7 @@
   background: #b42318;
   font-size: 11px;
   font-weight: 750;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.04em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
 }
 .rd-recording-indicator[hidden] { display: none; }
 .rd-media-volume {
@@ -2186,13 +2211,14 @@
   font-size: 12px;
 }
 .rd-media-volume input { min-width: 90px; accent-color: var(--rd-accent); }
-.rd-media-volume output { text-align: right; font-variant-numeric: tabular-nums; }
+.rd-media-volume output { text-align: end; font-variant-numeric: tabular-nums; }
+/* Horizontally centred, like the toast. */
 .rd-clipboard-sync-offer {
   position: absolute;
-  left: 50%;
+  left: 50%; /* rtl-ignore: horizontally centred, so direction-neutral */
   bottom: 92px;
   z-index: 42;
-  transform: translateX(-50%);
+  transform: translateX(-50%); /* rtl-ignore: centres the offer on the point above */
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2216,7 +2242,7 @@
 }
 .rd-clipboard-sync-offer button.rd-quiet { color: var(--rd-muted); background: var(--rd-surface-2); }
 @media (max-width: 640px) {
-  .rd-recording-indicator { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); }
+  .rd-recording-indicator { position: absolute; top: 54px; left: 50%; /* rtl-ignore: horizontally centred, so direction-neutral */ transform: translateX(-50%); } /* rtl-ignore: centres the indicator on the point before it */
   .rd-clipboard-sync-offer { bottom: 82px; flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); }
   .rd-clipboard-sync-offer span { flex-basis: 100%; text-align: center; }
 }
@@ -2226,4 +2252,33 @@
   .rd-chat-compose input,
   .rd-pop-type textarea,
   .rd-terminal-input-row input { font-size: 16px; }
+}
+
+/* --- direction ------------------------------------------------------------------
+   Flex rows, grid columns and tables mirror by themselves once the document
+   direction changes. Three things do not, and are handled here. The first is
+   the side panel's parking distance, next to #rd-side above. */
+
+/* Persian letters join, and tracking opens the joins. The tracking values in
+   this file are for Latin text; a right-to-left session drops them. The
+   product name is included because a deployment may name it in Persian. */
+[dir='rtl'] .rd-tb-name,
+[dir='rtl'] .rd-tb-sub,
+[dir='rtl'] .rd-pop-title,
+[dir='rtl'] .rd-wordmark,
+[dir='rtl'] .rd-target-cap,
+[dir='rtl'] .rd-recording-indicator {
+  letter-spacing: normal;
+}
+
+/* Icons whose meaning follows the reading order (common.ts DIRECTIONAL_ICONS):
+   the arrows between the two file panes, the paper plane, the connect arrow.
+   A right-to-left session flips them instead of shipping a second set. Inside
+   the stacked Files pane the transfer arrows keep their quarter turn: the
+   .rd-pane .rd-ft-mid rule above is the more specific one. */
+.rd-dir-icon {
+  display: inline-block;
+}
+[dir='rtl'] .rd-dir-icon {
+  transform: scaleX(-1);
 }
