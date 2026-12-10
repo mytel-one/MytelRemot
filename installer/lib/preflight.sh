@@ -89,26 +89,39 @@ listening_ports() {
 # usage: pf_check_ports TLS HTTP_PORT EXTERNAL(0|1)
 # The ports this installation is about to publish must be free. Ports that
 # the containers of this installation publish now do not count: they are
-# being replaced.
+# being replaced. A port is in use when something listens on it here, or when
+# a container of another project publishes it: Docker holds that port on the
+# host of the engine, also where its listener cannot be seen from here.
 pf_check_ports() {
     local tls="$1" http_port="$2" external="$3"
-    local tcp="$NATIVE_PORTS_TCP" p listeners ours foreign owner conflicts=''
+    local tcp="$NATIVE_PORTS_TCP" p listeners published foreign ours owner conflicts=''
     [ "$external" = 1 ] && tcp=""
     if [ "$tls" = builtin ]; then tcp="$TLS_PORTS $tcp"; else tcp="$http_port $tcp"; fi
     listeners="$(listening_ports)"
-    foreign="$(docker_published_ports | awk -v p="$MYTEL_PROJECT" '$1 !~ "^" p "-" { print $2, $1 }')"
-    ours="$(docker_published_ports | awk -v p="$MYTEL_PROJECT" '$1 ~ "^" p "-" { print $2 }' | tr '\n' ' ')"
+    published="$(docker_published_ports)"
+    # This installation's containers are exactly its three, by name; a name
+    # that merely begins the same way belongs to someone else.
+    # "<port> <protocol> <container>" of the containers that are not its own.
+    foreign="$(awk -v a="$(ctr app)" -v d="$(ctr db)" -v c="$(ctr caddy)" '$1 != a && $1 != d && $1 != c { print $2, $3, $1 }' <<<"$published")"
+    ours="$(awk -v a="$(ctr app)" -v d="$(ctr db)" -v c="$(ctr caddy)" '$1 == a || $1 == d || $1 == c { print $2 }' <<<"$published" | tr '\n' ' ')"
     for p in $tcp; do
         case " $ours " in *" $p "*) continue ;; esac
-        if grep -qx "tcp $p" <<<"$listeners"; then
-            owner="$(awk -v p="$p" '$1 == p { print $2; exit }' <<<"$foreign")"
-            conflicts="$conflicts $p${owner:+ (container '$owner')}"
+        owner="$(awk -v p="$p" '$1 == p && $2 == "tcp" { print $3; exit }' <<<"$foreign")"
+        if [ -n "$owner" ]; then
+            conflicts="$conflicts $p (container '$owner')"
+        elif grep -qx "tcp $p" <<<"$listeners"; then
+            conflicts="$conflicts $p"
         fi
     done
     for p in $NATIVE_PORTS_UDP; do
         [ "$external" = 1 ] && continue
         case " $ours " in *" $p "*) continue ;; esac
-        if grep -qx "udp $p" <<<"$listeners"; then conflicts="$conflicts $p/udp"; fi
+        owner="$(awk -v p="$p" '$1 == p && $2 == "udp" { print $3; exit }' <<<"$foreign")"
+        if [ -n "$owner" ]; then
+            conflicts="$conflicts $p/udp (container '$owner')"
+        elif grep -qx "udp $p" <<<"$listeners"; then
+            conflicts="$conflicts $p/udp"
+        fi
     done
     [ -z "$conflicts" ] || die "$EXIT_PORT" "these ports are already in use:$conflicts. For the web console choose another port with --http-port. The ports 21115-21119 (TCP) and 21116 (UDP) are fixed by the protocol and must be free: stop what uses them, or run the servers of this product on another host."
 }

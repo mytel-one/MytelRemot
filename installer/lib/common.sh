@@ -404,17 +404,19 @@ compose_version() { dk compose version --short 2>/dev/null || true; }
 # does not answer; dr_docker reports that.
 project_containers() { docker ps -a --filter "label=com.docker.compose.project=$MYTEL_PROJECT" --format '{{.Names}}' 2>/dev/null || true; }
 
-# Prints "<container> <host port>" for every port a running container publishes.
+# Prints "<container> <host port> <tcp|udp>" for every port a running
+# container publishes.
 docker_published_ports() {
     { docker ps --format '{{.Names}}|{{.Ports}}' 2>/dev/null || true; } | awk -F'|' '
         {
             n = split($2, items, ", ")
             for (i = 1; i <= n; i++) {
                 if (match(items[i], /:[0-9]+(-[0-9]+)?->/)) {
+                    proto = (items[i] ~ /\/udp$/) ? "udp" : "tcp"
                     range = substr(items[i], RSTART + 1, RLENGTH - 3)
                     m = split(range, e, "-")
-                    if (m == 2) for (p = e[1]; p <= e[2]; p++) print $1, p
-                    else print $1, e[1]
+                    if (m == 2) for (p = e[1]; p <= e[2]; p++) print $1, p, proto
+                    else print $1, e[1], proto
                 }
             }
         }'

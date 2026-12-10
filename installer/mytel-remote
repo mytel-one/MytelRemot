@@ -203,7 +203,7 @@ cmd_rollback() {
 }
 
 cmd_backup() {
-    local schedule='' list=0 verify=0 keep='' output='' next
+    local schedule='' list=0 verify=0 keep='' output='' next rc
     BACKUP_ENCRYPT=0
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -232,7 +232,9 @@ cmd_backup() {
     fi
     require_installed
     [ -z "$output" ] || BACKUP_DIR="$output"
-    next="$(backup_run)"
+    # The reason was printed where the backup failed; exit with its code.
+    backup_make || { rc=$?; ERROR_REPORTED=1; exit "$rc"; }
+    next="$BACKUP_MADE"
     say "Backup written: $next"
     [ -z "$keep" ] || backup_prune "$keep"
     if [ "$verify" = 1 ]; then

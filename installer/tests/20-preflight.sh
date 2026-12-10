@@ -64,6 +64,25 @@ t_has "80 is named" "$T_OUT" " 80"
 t_lacks "the console port is not published with built-in TLS and is not named" "$T_OUT" "8080"
 t_ports "external servers change nothing for the web port" 7 none 8080 1
 
+t_group "a port that a container of another project publishes is taken, also where no listener is seen"
+procnet "$T_WORK/foreign-only"
+use_net "$T_WORK/foreign-only"
+use_ps 'other-project-web|0.0.0.0:8080->8080/tcp'
+t_ports "the port of the console: exit code 7" 7 none 8080 0
+t_has "with the container that has it" "$T_OUT" "8080 (container 'other-project-web')"
+t_ports "another port for the console is free" 0 none 9090 0
+use_ps 'mytel-remote-app|0.0.0.0:8080->8080/tcp'
+t_ports "the port this installation's own container publishes does not count" 0 none 8080 0
+use_ps 'mytel-remote-test-app|0.0.0.0:8080->8080/tcp'
+t_ports "a container whose name merely begins like this installation's is someone else's: exit code 7" 7 none 8080 0
+use_ps 'other-project-relay|0.0.0.0:21116->21116/udp'
+t_ports "the UDP port of the protocol, published by a container of another project: exit code 7" 7 none 8080 0
+t_has "named with its protocol" "$T_OUT" "21116/udp (container 'other-project-relay')"
+use_ps 'other-project-dns|0.0.0.0:8080->53/udp'
+t_ports "a UDP port of another project is not the TCP port of the console" 0 none 8080 0
+use_ps 'other-project-mdns|0.0.0.0:5353->5353/udp'
+t_ports "a UDP port of another project elsewhere is of no concern" 0 none 8080 0
+
 t_group "ports of the protocol are fixed"
 procnet "$T_WORK/busy-native"
 listen_tcp "$T_WORK/busy-native" 21116
@@ -83,6 +102,7 @@ procnet "$T_WORK/busy-tls"
 listen_tcp "$T_WORK/busy-tls" 80
 listen_tcp6 "$T_WORK/busy-tls" 443
 use_net "$T_WORK/busy-tls"
+use_ps ''
 t_ports "built-in TLS with 80 and 443 taken" 7 builtin 8080 0
 t_has "80" "$T_OUT" " 80"
 t_has "443" "$T_OUT" " 443"
@@ -94,6 +114,7 @@ listen_tcp "$T_WORK/connections" 8080 0100007F 06
 listen_tcp "$T_WORK/connections" 21116 0100007F 01
 bind_udp "$T_WORK/connections" 5353 0100007F
 use_net "$T_WORK/connections"
+use_ps ''
 t_ports "nothing listens on the ports: free" 0 none 8080 0
 
 t_group "the ports this installation publishes now do not count"

@@ -393,7 +393,8 @@ switch_image() {
         return 0
     fi
     say "Backing up before the change."
-    backup_run || die "$EXIT_ERROR" "the backup did not succeed, so nothing was changed."
+    backup_make || die "$EXIT_ERROR" "the backup did not succeed, so nothing was changed."
+    say "   Backup written: $BACKUP_MADE"
     pull_image "$image"
     label="$(image_version "$image")"
     # A version of "unknown" takes the image's own.

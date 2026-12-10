@@ -24,6 +24,16 @@ backup_work_dir() {
     chmod 700 "$BACKUP_WORK"
 }
 
+# Makes a backup in this shell, so that BACKUP_WORK is set here and the exit
+# trap of the tool removes it, and leaves the path printed in BACKUP_MADE.
+backup_make() {
+    backup_work_dir
+    backup_run > "$BACKUP_WORK/path" || return $?
+    BACKUP_MADE=''
+    IFS= read -r BACKUP_MADE < "$BACKUP_WORK/path" || true
+    [ -n "$BACKUP_MADE" ] || return "$EXIT_ERROR"
+}
+
 # Runs the PHP helper in a throwaway container of the installed image: no
 # network, as the unprivileged user, with paths mounted where the helper
 # expects them (/data, /backup, /restore, /verify). The image's entry point is
@@ -81,8 +91,10 @@ database_dump() {
 
 backup_manifest_value() { sed -n "s/^$1=//p" "$RESTORE_DIR/manifest.txt" | head -n 1; }
 
-# Creates one backup and prints its path. Settings: BACKUP_ENCRYPT (0|1),
-# BACKUP_RECIPIENT (file of age public keys, or empty).
+# Creates one backup and prints its path on standard output (nothing else):
+# a caller that reads the path uses the output as it is. Progress and errors
+# go to standard error. Run it through backup_make. Settings: BACKUP_ENCRYPT
+# (0|1), BACKUP_RECIPIENT (file of age public keys, or empty).
 backup_run() {
     local image db work base file listed p
     require_installed
@@ -94,7 +106,7 @@ backup_run() {
     work="$BACKUP_WORK"
     rm -rf "$work/backup" "$work/x"
     mkdir -p "$work/backup/database" "$work/backup/config" "$work/backup/data" "$work/backup/server" "$work/backup/secrets" "$work/x"
-    say "Backing up MyTel Remote $(env_get MYTEL_REMOTE_VERSION) (database: $db)."
+    printf 'Backing up MyTel Remote %s (database: %s).\n' "$(env_get MYTEL_REMOTE_VERSION)" "$db" >&2
 
     # --- database ---
     # The snapshots are made by the helper, which runs as the unprivileged
@@ -192,7 +204,13 @@ backup_encrypt() {
     command -v age >/dev/null 2>&1 || die "$EXIT_CONFIG" "age is needed for an encrypted backup (apt-get install age), or leave --encrypt out."
     if [ -n "${BACKUP_RECIPIENT:-}" ]; then
         [ -r "$BACKUP_RECIPIENT" ] || usage_error "cannot read the key file $BACKUP_RECIPIENT"
-        age -R "$BACKUP_RECIPIENT" -o "$dest" "$src" || die "$EXIT_ERROR" "encryption failed; no backup was written."
+        # age-keygen prints "Public key: age1...". The file is accepted as it
+        # comes, with that prefix or without: only the keys themselves are
+        # passed on, one per line.
+        recipients="$(grep -o -E 'age1[0-9a-z]+' "$BACKUP_RECIPIENT" | sort -u | tr '\n' ' ')"
+        [ -n "$recipients" ] || usage_error "no age public key (a value that begins with age1) was found in $BACKUP_RECIPIENT"
+        # shellcheck disable=SC2086
+        printf '%s\n' $recipients | age -R - -o "$dest" "$src" || die "$EXIT_ERROR" "encryption failed; no backup was written."
     else
         { : </dev/tty; } 2>/dev/null || die "$EXIT_USAGE" "the passphrase of an encrypted backup is typed at a terminal, and there is none. Use --recipient-key FILE instead (docs/BACKUP_RESTORE.md)."
         say "Choose the passphrase of this backup. It is asked twice and is not stored anywhere;"

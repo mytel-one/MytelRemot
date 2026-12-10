@@ -293,6 +293,8 @@ t_eq "every published port, one line each" "$(printf '%s\n' "$T_OUT" | wc -l | t
 t_has "with its container" "$T_OUT" "mytel-remote-app 21117"
 t_has "the other container" "$T_OUT" "other-web 80"
 t_lacks "the port of the container side is not a published one" "$T_OUT" "other-web 8444"
+t_eq "TCP ports say so" "$(printf '%s\n' "$T_OUT" | grep -c ' tcp$')" 9
+t_eq "UDP ports say so (both address families)" "$(printf '%s\n' "$T_OUT" | grep -c 'mytel-remote-app 21116 udp$')" 2
 printf 'mytel-remote-app\nmytel-remote-db\n' > "$SHIM_DIR/ps-a"
 try project_containers
 t_eq "the containers of the project" "$(printf '%s' "$T_OUT" | tr '\n' ' ')" "mytel-remote-app mytel-remote-db"
