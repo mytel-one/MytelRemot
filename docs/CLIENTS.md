@@ -5,8 +5,9 @@ series applied. This document is the reference for the client: what it is, what 
 satisfy to be distributed, and what exists today.
 
 **Status: prepared, not built.** The patch series, the build workflows and the tooling exist and
-were checked as described in section 9. No client has been compiled, no workflow has been run,
-and no behaviour of a running client has been observed.
+were checked as described in section 9. The first Linux and Windows runs on GitHub applied the
+series and stopped before anything was compiled; the fixes for that have not run. No client has
+been compiled, and no behaviour of a running client has been observed.
 
 ## 1. What it is
 
@@ -330,17 +331,23 @@ Verified, with the command or tool named:
   outputs read back with an independent decoder.
 - The 68 edited source files parsed with tree-sitter before and after (the one `.xcconfig`
   file with a line-pattern rule): no syntax error introduced. This is not a compile.
+- On GitHub, Universal edition, first runs after the first merge: the bridge jobs of
+  `clients-bridge.yml` (Flutter 3.22.3 and 3.44.9), and the prepare step of the Linux and the
+  Windows workflow (both Windows architectures), where `apply.sh` ran under Git Bash.
 
 Not verified:
 
-- Every build. No workflow has been run, nothing has been compiled, the generated bridge files
-  have not been produced.
+- Every platform build. The first Linux and Windows runs (48546618893, 48546611676) stopped
+  before anything was compiled: vcpkg was called outside the tree that holds its manifest,
+  and on Windows ARM64 the capture of the Dart version failed as well. The causes are fixed
+  in the workflows; the fixes have not run. The macOS, Android and iOS workflows have not run.
 - The runners `macos-26-intel` and `macos-26` and the `windows-11-arm` image, used as the
-  upstream CI uses them.
+  upstream CI uses them (`windows-11-arm` has run the steps up to Flutter only).
 - The behaviour of any running client: connections, clipboard, file transfer, permissions,
   address book, coexistence with an official RustDesk client, Persian rendering.
-- `apply.sh` on Windows itself (it was run on Linux clones with CRLF line endings, which
-  reproduces the file state, not Git for Windows).
+- `apply.sh` for the Official edition on a runner: the GitHub runs used the Universal
+  edition. On Windows it ran on GitHub only; locally it was run on Linux clones with CRLF
+  line endings, which reproduces the file state, not Git for Windows.
 - That the inspection step passes on real binaries: its lists of forbidden and tolerated
   identifiers were written from the source, not from built files.
 

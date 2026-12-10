@@ -109,7 +109,10 @@ See the client section of `docs/UPSTREAM_SYNC.md`.
 Verified: the series applies with `git apply --check` and `git apply` to fresh clones of the
 tag with LF and with CRLF line endings; `apply.sh` was run end to end on both; the edition
 validator was tested with valid and invalid configurations; actionlint and shellcheck are clean;
-two runs of the icon pipeline give identical files.
+two runs of the icon pipeline give identical files; on GitHub (Universal edition) the bridge jobs
+produced the bridge files and the patch series applied on the Linux and Windows runners.
 
-Not verified: every build. No workflow has been run, nothing has been compiled, no client has
-been started, and the Persian and right-to-left rendering has not been seen on any device.
+Not verified: every build. The first Linux and Windows runs on GitHub stopped before anything was
+compiled, the fixes for that have not run, and the macOS, Android and iOS workflows have not run.
+No client has been started, and the Persian and right-to-left rendering has not been seen on any
+device.
