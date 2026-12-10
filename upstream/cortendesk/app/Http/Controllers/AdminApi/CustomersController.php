@@ -112,16 +112,14 @@ class CustomersController extends AdminApiController
             $this->managerOf($data['account_manager_id'], TenantApi::organizationIdOf($customer));
         }
 
-        $customer->update([
-            'company' => $data['company'] ?? $customer->company,
-            'contact_person' => $data['contact_person'] ?? $customer->contact_person,
-            'email' => $data['email'] ?? $customer->email,
-            'phone' => $data['phone'] ?? $customer->phone,
-            'note' => $data['note'] ?? $customer->note,
-            'labels' => array_key_exists('labels', $data) ? self::labels($data['labels'] ?? []) : $customer->labels,
-            'account_manager_id' => $data['account_manager_id'] ?? $customer->account_manager_id,
-            'is_active' => $data['is_active'] ?? $customer->is_active,
-        ]);
+        // Only what was sent: an explicit null clears its field.
+        $changes = $this->changes($data, ['company', 'contact_person', 'email', 'phone', 'note', 'account_manager_id', 'is_active']);
+
+        if (array_key_exists('labels', $data)) {
+            $changes['labels'] = self::labels($data['labels'] ?? []);
+        }
+
+        $customer->update($changes);
 
         ConsoleAudit::record('customer.update', 'Updated customer '.$customer->displayName().' (API)', 'customer', (string) $customer->getKey());
 

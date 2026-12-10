@@ -1672,7 +1672,7 @@ paths:
     put:
       operationId: "updateUserGroup"
       summary: "Update a user group"
-      description: "Updates a user group: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a user group: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "User groups"
       security:
@@ -2143,7 +2143,7 @@ paths:
     put:
       operationId: "updateDeviceGroup"
       summary: "Update a device group"
-      description: "Updates a device group: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a device group: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Device groups"
       security:
@@ -2645,7 +2645,7 @@ paths:
     put:
       operationId: "updateAddressBook"
       summary: "Update an address book"
-      description: "Updates an address book: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates an address book: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Address books"
       security:
@@ -2981,7 +2981,7 @@ paths:
     post:
       operationId: "addAddressBookRule"
       summary: "Add a rule to an address book"
-      description: "With `subject_type` user or group, `subject_id` must be an account or a user group of the caller's organization."
+      description: "A rule about an account or a user group names it: with `subject_type` user or group, `subject_id` is required and must be a row of the caller's organization (422 otherwise). A rule about everyone has no subject."
       tags:
         - "Address books"
       security:
@@ -3191,7 +3191,7 @@ paths:
     put:
       operationId: "updatePeer"
       summary: "Update a peer"
-      description: "Updates a peer: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a peer: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Address books"
       security:
@@ -3330,7 +3330,7 @@ paths:
     put:
       operationId: "updateAddressBookRule"
       summary: "Update a rule"
-      description: "Updates a rule: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a rule: each field that is sent is set, and one that is left out keeps its value. When `subject_type` becomes user or group, send `subject_id` too. The subject is checked before anything is written, so a refused change leaves the rule as it was."
       tags:
         - "Address books"
       security:
@@ -3458,7 +3458,7 @@ paths:
     put:
       operationId: "updateTag"
       summary: "Update a tag"
-      description: "Updates a tag: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a tag: each field that is sent is set (null clears the colour), and one that is left out keeps its value."
       tags:
         - "Address books"
       security:
@@ -4511,7 +4511,7 @@ paths:
     put:
       operationId: "updateOrganization"
       summary: "Update an organization"
-      description: "Updates an organization: each field that is sent is set, and one that is left out keeps its value. `slug` cannot be changed. A `limits` that is sent replaces the four limits together; one below what the organization already has is answered 422."
+      description: "Updates an organization: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value. `slug` cannot be changed. A `limits` that is sent replaces the four limits together; one below what the organization already has is answered 422."
       tags:
         - "Organizations"
       security:
@@ -5027,7 +5027,7 @@ paths:
     put:
       operationId: "updateDepartment"
       summary: "Update a department"
-      description: "Updates a department: each field that is sent is set, and one that is left out keeps its value. A department cannot be moved under itself or under one of its own sub-departments (422 on `parent_id`)."
+      description: "Updates a department: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value. A department cannot be moved under itself or under one of its own sub-departments (422 on `parent_id`)."
       tags:
         - "Departments"
       security:
@@ -5374,7 +5374,7 @@ paths:
     put:
       operationId: "updateTeam"
       summary: "Update a team"
-      description: "Updates a team: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a team: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Teams"
       security:
@@ -6104,7 +6104,7 @@ paths:
     put:
       operationId: "updateCustomer"
       summary: "Update a customer"
-      description: "Updates a customer: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a customer: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Customers"
       security:
@@ -7002,7 +7002,7 @@ paths:
     put:
       operationId: "updateSupportCase"
       summary: "Update a support case"
-      description: "Updates a support case: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a support case: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Support cases"
       security:
@@ -7383,7 +7383,7 @@ paths:
     put:
       operationId: "updateWebhook"
       summary: "Update a webhook"
-      description: "Updates a webhook: each field that is sent is set, and one that is left out keeps its value."
+      description: "Updates a webhook: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
       tags:
         - "Webhooks"
       security:
@@ -11290,7 +11290,7 @@ components:
           enum: ["everyone", "user", "group"]
         subject_id:
           type: ["integer", "null"]
-          description: "The account or the user group; needed for user and group, and it must be of the caller's organization."
+          description: "The account or the user group the rule is about. Required for user and group, and it must be of the caller's organization; everyone has none."
         permission:
           type: "integer"
           enum: [1, 2, 3]
@@ -11304,7 +11304,7 @@ components:
           enum: ["everyone", "user", "group"]
         subject_id:
           type: ["integer", "null"]
-          description: "The account or the user group; needed for user and group, and it must be of the caller's organization."
+          description: "The account or the user group the rule is about, when subject_type is user or group; it must be of the caller's organization. Left out, the rule keeps its subject. A rule about everyone has none."
         permission:
           type: "integer"
           enum: [1, 2, 3]

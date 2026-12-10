@@ -224,8 +224,12 @@ class AddressBooksController extends AdminApiController
         };
     }
 
-    /** A rule's user or user group is a row the tenant scope shows the token's owner (ADR-006). */
-    private static function assertSubjectIsHere(?string $type, ?int $id): void
+    /**
+     * A rule about a user or a user group names one, and that row is one the
+     * tenant scope shows the token's owner (ADR-006). A rule about everyone
+     * has no subject.
+     */
+    private static function assertSubjectIsHere(string $type, ?int $id): void
     {
         $model = match ($type) {
             'user' => User::class,
@@ -233,7 +237,15 @@ class AddressBooksController extends AdminApiController
             default => null,
         };
 
-        if ($model !== null && $id !== null && ! $model::query()->whereKey($id)->exists()) {
+        if ($model === null) {
+            return;
+        }
+
+        if ($id === null) {
+            throw ValidationException::withMessages(['subject_id' => 'Name the user or the group the rule is about.']);
+        }
+
+        if (! $model::query()->whereKey($id)->exists()) {
             throw ValidationException::withMessages(['subject_id' => 'That row does not exist in this organization.']);
         }
     }
@@ -280,7 +292,7 @@ class AddressBooksController extends AdminApiController
         if ($data['subject_type'] === 'everyone') {
             $data['subject_id'] = null;
         }
-        self::assertSubjectIsHere($data['subject_type'], $data['subject_id']);
+        self::assertSubjectIsHere($data['subject_type'], $data['subject_id'] ?? null);
 
         $rule = AddressBookRule::create($data);
 
@@ -303,8 +315,21 @@ class AddressBooksController extends AdminApiController
             ])],
         ]);
 
-        $rule->update($data);
-        self::assertSubjectIsHere($rule->subject_type, $rule->subject_id);
+        // The subject the rule would have: a field that is left out keeps its
+        // value, and a rule about everyone has none. It is checked before
+        // anything is saved, so a refused change leaves no trace.
+        $changes = $data;
+
+        if (array_key_exists('subject_type', $data) || array_key_exists('subject_id', $data)) {
+            $changes['subject_type'] = $data['subject_type'] ?? $rule->subject_type;
+            $changes['subject_id'] = $changes['subject_type'] === 'everyone'
+                ? null
+                : ($data['subject_id'] ?? $rule->subject_id);
+
+            self::assertSubjectIsHere($changes['subject_type'], $changes['subject_id']);
+        }
+
+        $rule->update($changes);
 
         ConsoleAudit::record('address-book.rule-update', 'Updated AB rule (API)', 'address_book', $addressBook->guid);
 

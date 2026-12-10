@@ -178,7 +178,7 @@ it('refuses to file a row into another organization, or to join one to it, and w
         ['POST', '/api/v1/teams/{acmeTeam}/customers', ['customer_id' => $id('globexCustomer')], 422],
         ['POST', '/api/v1/customers/{acmeCustomer}/devices', ['device_id' => $id('globexDevice')], 422],
         ['POST', '/api/v1/address-books', ['name' => 'Sneaked', 'owner_user_id' => $id('globexAdmin')], 422],
-        ['POST', '/api/v1/address-books/{acmeBook}/rules', ['subject_type' => 'user', 'subject_id' => $id('globexAdmin')], 422],
+        ['POST', '/api/v1/address-books/{acmeBook}/rules', ['subject_type' => 'user', 'subject_id' => $id('globexAdmin'), 'permission' => AddressBookRule::PERM_READ], 422],
         ['POST', '/api/v1/devices/{acmeDevice}/assign', ['user_id' => $id('globexAdmin')], 404],
         ['POST', '/api/v1/devices/{acmeDevice}/assign', ['device_group_id' => $id('globexDeviceGroup')], 404],
         ['POST', '/api/v1/invitations', ['email' => 'sneak@example.com', 'username' => 'sneak', 'organization_id' => $id('globex')], 403],

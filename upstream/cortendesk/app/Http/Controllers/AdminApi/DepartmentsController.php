@@ -78,11 +78,8 @@ class DepartmentsController extends AdminApiController
             $this->assertParentIsHere($data['parent_id'], TenantApi::organizationIdOf($department), $department);
         }
 
-        $department->update([
-            'name' => $data['name'] ?? $department->name,
-            'note' => $data['note'] ?? $department->note,
-            'parent_id' => $data['parent_id'] ?? $department->parent_id,
-        ]);
+        // Only what was sent: an explicit null clears its field.
+        $department->update($this->changes($data, ['name', 'note', 'parent_id']));
 
         ConsoleAudit::record('department.update', 'Updated department '.$department->name.' (API)', 'department', (string) $department->getKey());
 

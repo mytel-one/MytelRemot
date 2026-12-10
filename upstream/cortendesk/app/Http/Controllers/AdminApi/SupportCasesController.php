@@ -119,21 +119,17 @@ class SupportCasesController extends AdminApiController
         $customer = array_key_exists('customer_id', $data)
             ? tap(Customer::findOrFail($data['customer_id']), fn (Customer $named) => $this->assertCustomerIsHere($request, $named, $organizationId))
             : $supportCase->customer;
-        $this->assertDeviceIsOfCustomer($data['device_id'] ?? $supportCase->device_id, $customer);
+        // The device the case would have: a null clears it, so it is not the stored one that is checked.
+        $this->assertDeviceIsOfCustomer(array_key_exists('device_id', $data) ? $data['device_id'] : $supportCase->device_id, $customer);
 
         if (array_key_exists('assignee_id', $data)) {
             $this->assertAssigneeIsHere($data['assignee_id'], $organizationId);
         }
 
-        $supportCase->update([
-            'customer_id' => $customer?->getKey(),
-            'device_id' => $data['device_id'] ?? $supportCase->device_id,
-            'ticket_ref' => $data['ticket_ref'] ?? $supportCase->ticket_ref,
-            'subject' => $data['subject'] ?? $supportCase->subject,
-            'note' => $data['note'] ?? $supportCase->note,
-            'status' => $data['status'] ?? $supportCase->status,
-            'assignee_id' => $data['assignee_id'] ?? $supportCase->assignee_id,
-        ]);
+        // Only what was sent: an explicit null clears its field.
+        $supportCase->update($this->changes($data, [
+            'customer_id', 'device_id', 'ticket_ref', 'subject', 'note', 'status', 'assignee_id',
+        ]));
 
         ConsoleAudit::record('support_case.update', 'Updated support case '.$supportCase->subject.' (API)', 'support_case', (string) $supportCase->getKey());
 

@@ -315,6 +315,10 @@ row. Under it: `/peers` (the whole book), `/peers/{peer}`, `/tags`,
 `/tags/{tag}`, `/rules` and `/rules/{rule}`. A rule is
 `{"subject_type": "user", "subject_id": 277, "permission": 2}` — for everyone,
 one account or one user group; 1 reads, 2 reads and writes, 3 owns the book.
+A rule about an account or a group names it with `subject_id`, and that row
+must be of the caller's organization (422 otherwise); a rule about everyone
+has no subject. On an update the subject is checked before anything is
+written, so a refused change leaves the rule as it was.
 
 Adding a peer is also open to a token without `address_book:rw` that holds an
 add-only grant for that book (the `add` in the permission

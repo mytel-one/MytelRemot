@@ -65,10 +65,8 @@ class TeamsController extends AdminApiController
             'organization_id' => ['prohibited'],
         ]);
 
-        $team->update([
-            'name' => $data['name'] ?? $team->name,
-            'note' => $data['note'] ?? $team->note,
-        ]);
+        // Only what was sent: an explicit null clears its field.
+        $team->update($this->changes($data, ['name', 'note']));
 
         ConsoleAudit::record('team.update', 'Updated team '.$team->name.' (API)', 'team', (string) $team->getKey());
 

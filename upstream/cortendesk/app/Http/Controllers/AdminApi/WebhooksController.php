@@ -60,12 +60,10 @@ class WebhooksController extends AdminApiController
     {
         $data = $request->validate($this->rules(true) + ['organization_id' => ['prohibited']]);
 
-        $webhook->update([
-            'name' => $data['name'] ?? $webhook->name,
-            'url' => $data['url'] ?? $webhook->url,
-            'events' => array_key_exists('events', $data) ? array_values(array_unique($data['events'])) : $webhook->events,
-            'is_active' => $data['is_active'] ?? $webhook->is_active,
-        ]);
+        // Only what was sent; the events lose their repeats.
+        $webhook->update($this->changes($data, ['name', 'url', 'is_active']) + (
+            array_key_exists('events', $data) ? ['events' => array_values(array_unique($data['events']))] : []
+        ));
 
         ConsoleAudit::record('webhook.update', 'Updated webhook '.$webhook->name.' (API)', 'webhook', (string) $webhook->getKey());
 

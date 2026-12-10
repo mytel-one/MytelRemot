@@ -94,6 +94,46 @@ it('never mints a token above the one that asks', function () {
         ->and($response->json('data.permissions.token'))->toBe('rw');
 });
 
+it('never hands on an address-book grant the token that asks does not hold', function () {
+    $world = ApiWorld::world();
+    $acmeBook = (int) $world['acmeBook']->getKey();
+    $globexBook = (int) $world['globexBook']->getKey();
+
+    // The owner may manage every address book. The token may not change them,
+    // and may add entries to Acme's book only.
+    $caller = ApiToken::issue($world['platform'], 'caller', ['token' => 'rw'], null, [$acmeBook])[1];
+
+    $minted = ApiWorld::call($this, 'POST', '/api/v1/tokens', $caller, [
+        'name' => 'Field agent', 'permissions' => ['address_book' => 'rw'], 'address_book_add' => [$acmeBook, $globexBook],
+    ])->assertCreated();
+
+    // The level asked for is brought down to the caller's, and the grant for Globex's book is dropped.
+    expect($minted->json('data.permissions.address_book'))->toBe('none')
+        ->and($minted->json('data.address_book_add'))->toBe([$acmeBook]);
+
+    // What the token got is what it can do: Acme's book yes, Globex's no.
+    $plain = $minted->json('data.token');
+
+    ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$acmeBook.'/peers', $plain, ['rustdesk_id' => '710000009'])->assertCreated();
+    ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$globexBook.'/peers', $plain, ['rustdesk_id' => '710000009'])->assertForbidden();
+
+    // A token that holds no grant hands on none; asking for nothing else, it
+    // asks for a token that could do nothing.
+    $bare = ApiToken::issue($world['platform'], 'bare', ['token' => 'rw'])[1];
+
+    ApiWorld::call($this, 'POST', '/api/v1/tokens', $bare, ['name' => 'Nothing to give', 'address_book_add' => [$acmeBook]])
+        ->assertStatus(422)->assertJsonValidationErrors('permissions');
+
+    // A token that may change address books gives the grant for any book its owner manages.
+    $writer = ApiToken::issue($world['platform'], 'writer', ['token' => 'rw', 'address_book' => 'rw'])[1];
+
+    ApiWorld::call($this, 'POST', '/api/v1/tokens', $writer, ['name' => 'Both', 'address_book_add' => [$acmeBook, $globexBook]])
+        ->assertCreated()->assertJsonPath('data.address_book_add', [$acmeBook, $globexBook]);
+
+    // The owner's spare token and the three of this test, and the two the API made: nothing more.
+    expect(ApiToken::count())->toBe(6);
+});
+
 it("revokes one of the caller's tokens: refused from then on, and on record", function () {
     $platform = User::factory()->admin()->create();
     $caller = ApiWorld::issue($platform, ['token' => 'rw'])[1];

@@ -55,7 +55,14 @@ class TokensController extends AdminApiController
             }
         }
 
-        $addBooks = $data['address_book_add'] ?? [];
+        // The add-only grants of address books are capped the same way: a token
+        // that may not change address books hands on only what it holds itself.
+        // (ApiToken::issue() then keeps the books the owner manages.)
+        $addBooks = array_map('intval', $data['address_book_add'] ?? []);
+
+        if (! $caller->allows('address_book', 'rw')) {
+            $addBooks = array_values(array_intersect($addBooks, array_map('intval', $caller->address_book_add ?? [])));
+        }
 
         // A token that could do nothing is refused, as on the token page.
         if (! in_array('r', $permissions, true) && ! in_array('rw', $permissions, true)

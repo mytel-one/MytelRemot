@@ -90,6 +90,21 @@ abstract class AdminApiController extends Controller
         return TenantApi::organizationFilter($request, $query);
     }
 
+    /**
+     * The validated fields an update sends, as sent. A field that was left out
+     * is absent here too, so the row keeps its value; an explicit null is kept
+     * as the null that clears it. (`$data['x'] ?? $row->x` would not tell the
+     * two apart.)
+     *
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $fields
+     * @return array<string, mixed>
+     */
+    protected function changes(array $data, array $fields): array
+    {
+        return array_intersect_key($data, array_flip($fields));
+    }
+
     /** The ApiToken behind this request (guaranteed present once the token check, ApiAuth, has passed). */
     protected function token(Request $request): ApiToken
     {
