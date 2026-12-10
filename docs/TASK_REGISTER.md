@@ -32,4 +32,4 @@ Last updated: 2026-12-10
 | T-023 | Versioned API with OpenAPI specification and contract tests | Backend | T-012 | In progress | branch `wp/api` |
 | T-024 | Tenancy completion (DEF-009, DEF-010, DEF-011) | Backend | T-012 | Implemented (whole suite green locally; continuous integration pending) | DEF-009, DEF-010 and DEF-011 resolved; `IsolationTest` drives every surface with a manager of one organization and closed DEF-015 to DEF-017; `docs/TENANCY.md` |
 | T-025 | Performance, network impairment and soak tests | Quality | T-012, T-015 | Pending | — |
-| T-026 | Website integration package | Documentation | T-010 | Pending | — |
+| T-026 | Website integration package | Documentation | T-010 | Implemented (on the branch `wp/website`; not installed on the site, not reviewed) | `website/`: the plugin, the static preview, the guide in English and Persian, and the checks; a throwaway WordPress 7.2 with PHP 8.3 and with PHP 8.0, a headless browser and ShellCheck ran green; `website/README.md` lists what was not verified |
