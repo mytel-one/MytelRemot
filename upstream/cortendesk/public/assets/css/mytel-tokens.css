@@ -139,7 +139,8 @@
     --mytel-card-raised: var(--mytel-surface-alt);
     --mytel-card-raised-rgb: 16, 37, 60;
     --mytel-card-hover: #16304d;
-    --mytel-card-gradient: linear-gradient(150deg, #0c1e32, #071423);
+    --mytel-card-border: #223a53;
+    --mytel-card-gradient: linear-gradient(160deg, #0d2035, #091a2c);
 
     /* Lines */
     --mytel-rule: var(--mytel-line);
@@ -156,6 +157,7 @@
     --mytel-text-disabled: #5f7592;
     --mytel-on-accent: #020914;
     --mytel-on-brand: #ffffff;
+    --mytel-on-status: #020914;              /* on success, warning and danger fills */
     --mytel-inverse: var(--mytel-ink);
 
     /* Accent: MyTel orange is the primary action and the active state */
@@ -191,15 +193,21 @@
     --mytel-success: #00c2b8;
     --mytel-success-rgb: 0, 194, 184;
     --mytel-success-soft: rgba(0, 194, 184, 0.15);
+    --mytel-success-hover: #2fd3ca;
     --mytel-warning: #ffb020;
     --mytel-warning-rgb: 255, 176, 32;
     --mytel-warning-soft: rgba(255, 176, 32, 0.15);
+    --mytel-warning-hover: #ffc04a;
     --mytel-danger: #ff5c5c;
     --mytel-danger-rgb: 255, 92, 92;
     --mytel-danger-soft: rgba(255, 92, 92, 0.15);
+    --mytel-danger-hover: #ff7b7b;
     --mytel-neutral: #8fa6bf;
     --mytel-neutral-rgb: 143, 166, 191;
     --mytel-neutral-soft: rgba(143, 166, 191, 0.15);
+    --mytel-purple: #a78bfa;
+    --mytel-purple-rgb: 167, 139, 250;
+    --mytel-purple-soft: rgba(167, 139, 250, 0.15);
 
     /* Feedback surfaces */
     --mytel-info-bg: rgba(131, 199, 255, 0.10);
@@ -258,7 +266,8 @@
     --mytel-card-raised: #f4f7fb;
     --mytel-card-raised-rgb: 244, 247, 251;
     --mytel-card-hover: #e8eef6;
-    --mytel-card-gradient: linear-gradient(150deg, #ffffff, #f7fafd);
+    --mytel-card-border: #dfe8f1;
+    --mytel-card-gradient: linear-gradient(180deg, #ffffff, #fcfdff);
 
     /* Lines: the brand line lightened for a white card */
     --mytel-rule: #d3deea;
@@ -275,6 +284,7 @@
     --mytel-text-disabled: #8fa1b5;
     --mytel-on-accent: #020914;
     --mytel-on-brand: #ffffff;
+    --mytel-on-status: #ffffff;
     --mytel-inverse: var(--mytel-ink);
 
     --mytel-accent: #ff8a00;                  /* fills, bars, icons       */
@@ -300,15 +310,21 @@
     --mytel-success: #0a6a63;
     --mytel-success-rgb: 10, 106, 99;
     --mytel-success-soft: rgba(11, 125, 117, 0.12);
+    --mytel-success-hover: #0b7d75;
     --mytel-warning: #9a5b00;
     --mytel-warning-rgb: 154, 91, 0;
     --mytel-warning-soft: rgba(154, 91, 0, 0.12);
+    --mytel-warning-hover: #8a5200;
     --mytel-danger: #c8211a;
     --mytel-danger-rgb: 200, 33, 26;
     --mytel-danger-soft: rgba(200, 33, 26, 0.10);
+    --mytel-danger-hover: #d9342d;
     --mytel-neutral: #5b6f86;
     --mytel-neutral-rgb: 91, 111, 134;
     --mytel-neutral-soft: rgba(91, 111, 134, 0.12);
+    --mytel-purple: #6d28d9;
+    --mytel-purple-rgb: 109, 40, 217;
+    --mytel-purple-soft: rgba(109, 40, 217, 0.12);
 
     --mytel-info-bg: rgba(10, 103, 255, 0.08);
     --mytel-success-bg: rgba(11, 125, 117, 0.08);

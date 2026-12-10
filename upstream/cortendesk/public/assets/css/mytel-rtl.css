@@ -703,3 +703,35 @@ html[lang="fa"] *::before,
 html[lang="fa"] *::after {
     letter-spacing: normal !important;
 }
+
+/* The breadcrumb separator points the way the path goes. */
+:where([dir="rtl"]) .breadcrumb-item + .breadcrumb-item::before {
+    content: "\ea64";
+}
+
+/* Identifiers, addresses and code stay left-to-right; reset in the hand-written
+   theme so that a Persian string in a code chip cannot reorder its digits. */
+:where([dir="rtl"]) :is(.mytel-code, .rd-codechip, .mytel-quick-field .form-control) {
+    text-align: start;
+}
+
+/* Action gradients run from the leading corner. */
+:where([dir="rtl"]) .btn-primary {
+    background-image: linear-gradient(225deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
+}
+
+:where([dir="rtl"]) .btn-primary:hover,
+:where([dir="rtl"]) .btn-primary:focus,
+:where([dir="rtl"]) .btn-outline-primary:hover,
+:where([dir="rtl"]) .btn-outline-primary:focus {
+    background-image: linear-gradient(225deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
+}
+
+:where([dir="rtl"]) .btn-info {
+    background-image: linear-gradient(225deg, var(--mytel-action-blue-a), var(--mytel-action-blue-b));
+}
+
+:where([dir="rtl"]) .btn-info:hover,
+:where([dir="rtl"]) .btn-info:focus {
+    background-image: linear-gradient(225deg, var(--mytel-action-blue-hover-a), var(--mytel-action-blue-hover-b));
+}

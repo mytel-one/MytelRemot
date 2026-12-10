@@ -1,0 +1,1375 @@
+/* =========================================================================
+   MyTel Remote — console theme
+   -------------------------------------------------------------------------
+   Loaded after Bootstrap, spacing.css, shell.css and cortendesk.css, with
+   mytel-tokens.css and mytel-fonts.css before it. It does three things:
+
+     1. BRIDGE      points the console's own tokens (--rd-*, read by
+                    shell.css and cortendesk.css) at the MyTel tokens.
+     2. BASELINE    restyles Bootstrap's variables and the pieces the
+                    upstream sheets hard-coded (white text on the accent,
+                    rust-coloured wordmarks, physical left and right).
+     3. SHELL       the look of the sidebar, top bar, sign-in and client page.
+
+   Rules of the house: colours, radii, spacing and motion come from tokens;
+   direction comes from logical properties, so this file serves both
+   directions; nothing here is specific to one theme except where the two
+   themes genuinely differ. Contrast of every text pairing is measured by
+   design-system/tools/contrast.py and listed in DESIGN_SYSTEM.md.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. BRIDGE — console tokens from MyTel tokens
+   ------------------------------------------------------------------------- */
+:root,
+[data-bs-theme="dark"] {
+    --rd-bg: var(--mytel-page);
+    --rd-bg-rgb: var(--mytel-page-rgb);
+    --rd-surface: var(--mytel-card);
+    --rd-surface-rgb: var(--mytel-card-rgb);
+    --rd-surface-2: var(--mytel-card-raised);
+    --rd-surface-2-rgb: var(--mytel-card-raised-rgb);
+    --rd-surface-3: var(--mytel-card-hover);
+
+    --rd-border: var(--mytel-rule-soft);
+    --rd-border-strong: var(--mytel-rule);
+
+    --rd-ink: var(--mytel-text);
+    --rd-ink-rgb: var(--mytel-text-rgb);
+    --rd-ink-muted: var(--mytel-text-2);
+    --rd-ink-muted-rgb: var(--mytel-text-2-rgb);
+    --rd-ink-dim: var(--mytel-text-3);
+
+    --rd-accent: var(--mytel-accent);
+    --rd-accent-rgb: var(--mytel-accent-rgb);
+    --rd-accent-soft: var(--mytel-accent-soft);
+    --rd-accent-ink: var(--mytel-accent-ink);
+    --rd-accent-hover: var(--mytel-accent-hover-b);
+
+    --rd-blue: #168bff;
+    --rd-blue-rgb: 22, 139, 255;
+    --rd-green: var(--mytel-success);
+    --rd-green-rgb: var(--mytel-success-rgb);
+    --rd-amber: var(--mytel-warning);
+    --rd-amber-rgb: var(--mytel-warning-rgb);
+    --rd-teal: var(--mytel-success);
+    --rd-teal-rgb: var(--mytel-success-rgb);
+    --rd-purple: var(--mytel-purple);
+    --rd-purple-rgb: var(--mytel-purple-rgb);
+    --rd-red: var(--mytel-danger);
+    --rd-red-rgb: var(--mytel-danger-rgb);
+
+    --rd-radius: var(--mytel-radius-xl);
+    --rd-radius-sm: var(--mytel-radius-sm);
+    --rd-radius-pill: var(--mytel-radius-pill);
+    --rd-shadow: var(--mytel-shadow-1);
+
+    /* The sidebar is the brand navy in both themes; it carries the light mark. */
+    --rd-shell-bg: var(--mytel-shell-a);
+    --rd-shell-2: var(--mytel-card-raised);
+    --rd-shell-border: var(--mytel-shell-line);
+    --rd-shell-border-strong: rgba(237, 245, 255, 0.18);
+    --rd-shell-ink: var(--mytel-shell-text);
+    --rd-shell-ink-muted: var(--mytel-shell-text-2);
+    --rd-shell-ink-dim: var(--mytel-shell-text-3);
+    --rd-shell-accent: var(--mytel-shell-active-text);
+    --rd-shell-accent-soft: var(--mytel-shell-active-bg);
+    --rd-shell-green: #00c2b8;
+    --rd-shell-amber: #ffb020;
+    --rd-shell-amber-rgb: 255, 176, 32;
+}
+
+html[data-bs-theme="light"] {
+    --rd-bg: var(--mytel-page);
+    --rd-bg-rgb: var(--mytel-page-rgb);
+    --rd-surface: var(--mytel-card);
+    --rd-surface-rgb: var(--mytel-card-rgb);
+    --rd-surface-2: var(--mytel-card-raised);
+    --rd-surface-2-rgb: var(--mytel-card-raised-rgb);
+    --rd-surface-3: var(--mytel-card-hover);
+
+    --rd-border: var(--mytel-rule-soft);
+    --rd-border-strong: var(--mytel-rule);
+
+    --rd-ink: var(--mytel-text);
+    --rd-ink-rgb: var(--mytel-text-rgb);
+    --rd-ink-muted: var(--mytel-text-2);
+    --rd-ink-muted-rgb: var(--mytel-text-2-rgb);
+    --rd-ink-dim: var(--mytel-text-3);
+
+    --rd-accent: var(--mytel-accent);
+    --rd-accent-rgb: var(--mytel-accent-rgb);
+    --rd-accent-soft: var(--mytel-accent-soft);
+    --rd-accent-ink: var(--mytel-accent-ink);
+    --rd-accent-hover: var(--mytel-accent-hover-b);
+
+    --rd-blue: var(--mytel-info);
+    --rd-blue-rgb: var(--mytel-info-rgb);
+    --rd-green: var(--mytel-success);
+    --rd-green-rgb: var(--mytel-success-rgb);
+    --rd-amber: var(--mytel-warning);
+    --rd-amber-rgb: var(--mytel-warning-rgb);
+    --rd-teal: var(--mytel-success);
+    --rd-teal-rgb: var(--mytel-success-rgb);
+    --rd-purple: var(--mytel-purple);
+    --rd-purple-rgb: var(--mytel-purple-rgb);
+    --rd-red: var(--mytel-danger);
+    --rd-red-rgb: var(--mytel-danger-rgb);
+
+    --rd-shadow: var(--mytel-shadow-1);
+
+    --rd-shell-bg: var(--mytel-shell-a);
+    --rd-shell-2: var(--mytel-card-raised);
+    --rd-shell-border: var(--mytel-shell-line);
+    --rd-shell-border-strong: rgba(237, 245, 255, 0.18);
+    --rd-shell-ink: var(--mytel-shell-text);
+    --rd-shell-ink-muted: var(--mytel-shell-text-2);
+    --rd-shell-ink-dim: var(--mytel-shell-text-3);
+    --rd-shell-accent: var(--mytel-shell-active-text);
+    --rd-shell-accent-soft: var(--mytel-shell-active-bg);
+    --rd-shell-green: #00c2b8;
+    --rd-shell-amber: #ffb020;
+    --rd-shell-amber-rgb: 255, 176, 32;
+}
+
+/* -------------------------------------------------------------------------
+   2. BASELINE — Bootstrap variables and shared elements
+   ------------------------------------------------------------------------- */
+:root {
+    --bs-font-sans-serif: var(--mytel-font-body);
+    --bs-body-font-family: var(--mytel-font-body);
+    --bs-body-font-size: var(--mytel-text-md);
+    --bs-body-line-height: var(--mytel-leading-normal);
+    --bs-border-radius: var(--mytel-radius-xl);
+    --bs-border-radius-sm: var(--mytel-radius-sm);
+    --bs-border-radius-lg: var(--mytel-radius-lg);
+    --bs-border-radius-xl: var(--mytel-radius-xl);
+
+    /* Links are the brand blue; orange is reserved for actions and state. */
+    --bs-link-color: var(--mytel-link);
+    --bs-link-color-rgb: var(--mytel-link-rgb);
+    --bs-link-hover-color: var(--mytel-link-hover);
+    --bs-link-hover-color-rgb: var(--mytel-link-rgb);
+    --bs-focus-ring-color: var(--mytel-accent-soft);
+    --bs-code-color: var(--mytel-accent-ink);
+    --bs-highlight-bg: var(--mytel-accent-soft);
+
+    /* Tints: the measured alert and badge backgrounds. */
+    --bs-primary-bg-subtle: var(--mytel-accent-soft);
+    --bs-secondary-bg-subtle: var(--mytel-neutral-soft);
+    --bs-success-bg-subtle: var(--mytel-success-bg);
+    --bs-info-bg-subtle: var(--mytel-info-bg);
+    --bs-warning-bg-subtle: var(--mytel-warning-bg);
+    --bs-danger-bg-subtle: var(--mytel-danger-bg);
+    --bs-light-bg-subtle: var(--mytel-card-raised);
+    --bs-primary-border-subtle: var(--mytel-accent-border);
+    --bs-secondary-border-subtle: var(--mytel-rule-strong);
+    --bs-success-border-subtle: var(--mytel-success);
+    --bs-info-border-subtle: var(--mytel-info-border);
+    --bs-warning-border-subtle: var(--mytel-warning);
+    --bs-danger-border-subtle: var(--mytel-danger);
+    --bs-light-border-subtle: var(--mytel-rule);
+    --bs-light-text-emphasis: var(--mytel-text-2);
+    --bs-dark-text-emphasis: var(--mytel-text-2);
+}
+
+::selection {
+    background: var(--mytel-selection);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mytel-scrollbar) transparent;
+}
+
+/* --- typography --------------------------------------------------------- */
+body {
+    font-family: var(--mytel-font-body);
+    font-size: var(--mytel-text-md);
+    line-height: var(--mytel-leading-normal);
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image: radial-gradient(1100px 520px at 100% 0, rgba(var(--mytel-brand-rgb), 0.07), transparent 62%);
+    background-repeat: no-repeat;
+}
+
+html[lang="fa"] body {
+    font-family: var(--mytel-font-persian);
+    line-height: var(--mytel-leading-relaxed);
+}
+
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6,
+.fs-1, .fs-2, .fs-3, .fs-4, .fs-5, .fs-6 {
+    font-family: var(--mytel-font-head);
+    font-weight: var(--mytel-weight-bold);
+    line-height: var(--mytel-leading-tight);
+}
+
+h1, .h1, .fs-1 { font-size: var(--mytel-text-3xl); }
+h2, .h2, .fs-2 { font-size: var(--mytel-text-2xl); }
+h3, .h3, .fs-3 { font-size: 1.1875rem; }
+h4, .h4, .fs-4 { font-size: 1.0625rem; }
+h5, .h5, .fs-5 { font-size: var(--mytel-text-md); }
+h6, .h6, .fs-6 { font-size: var(--mytel-text-sm); }
+
+html[lang="fa"] :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, .fs-1, .fs-2, .fs-3, .fs-4, .fs-5, .fs-6) {
+    font-family: var(--mytel-font-head);
+    line-height: 1.5;
+    font-weight: var(--mytel-weight-bold);
+}
+
+html[lang="fa"] :is(.btn, .form-control, .form-select, .input-group-text, .badge, .dropdown-item, .page-link, .nav-link, .breadcrumb-item) {
+    line-height: 1.6;
+}
+
+strong, b, label, th, .rd-stat-value, .rd-stat-label, .card-title, .header-title, .rd-page-title,
+.rd-topbar-name, .rd-menu-name {
+    letter-spacing: 0;
+}
+
+code, kbd, pre,
+.rd-codechip, .rd-code, .mytel-code {
+    font-family: var(--mytel-font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Identifiers, addresses and versions are left-to-right islands. */
+.rd-codechip, .mytel-code {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.table, .rd-stat-value, .rd-stat-foot, .rd-legend-count, .rd-barlist-count, .mytel-num {
+    font-variant-numeric: tabular-nums;
+}
+
+small, .small, .form-text {
+    font-size: var(--mytel-text-xs);
+}
+
+hr {
+    border-top-color: var(--mytel-rule-soft);
+    opacity: 1;
+}
+
+/* --- focus: the brand ring, 2 px orange, 3 px away ----------------------- */
+:where(a, button, summary, [role="button"], [tabindex], .nav-link, .dropdown-item, .page-link):focus-visible {
+    outline: var(--mytel-focus-width) solid var(--mytel-focus);
+    outline-offset: var(--mytel-focus-offset);
+}
+
+/* --- buttons ------------------------------------------------------------ */
+.btn {
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-font-size: var(--mytel-text-md);
+    --bs-btn-font-weight: var(--mytel-weight-semibold);
+    --bs-btn-border-radius: var(--mytel-radius-md);
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
+    --bs-btn-active-shadow: var(--mytel-shadow-1);
+    transition: color var(--mytel-duration) var(--mytel-ease), background-color var(--mytel-duration) var(--mytel-ease),
+        border-color var(--mytel-duration) var(--mytel-ease), box-shadow var(--mytel-duration) var(--mytel-ease),
+        background-image var(--mytel-duration) var(--mytel-ease);
+}
+
+.btn-sm, .btn-group-sm > .btn {
+    --bs-btn-padding-x: 0.75rem;
+    --bs-btn-padding-y: 0.3rem;
+    --bs-btn-font-size: var(--mytel-text-sm);
+    --bs-btn-border-radius: var(--mytel-radius-sm);
+}
+
+.btn-lg, .btn-group-lg > .btn {
+    --bs-btn-padding-y: 0.625rem;
+    --bs-btn-font-size: var(--mytel-text-lg);
+    --bs-btn-border-radius: var(--mytel-radius-md);
+}
+
+/* Primary: the MyTel.one call to action — orange, navy text. */
+.btn-primary {
+    --bs-btn-color: var(--mytel-on-accent);
+    --bs-btn-bg: var(--mytel-gradient-orange-a);
+    --bs-btn-border-color: var(--mytel-gradient-orange-a);
+    --bs-btn-hover-color: var(--mytel-on-accent);
+    --bs-btn-hover-bg: var(--mytel-accent-hover-a);
+    --bs-btn-hover-border-color: var(--mytel-accent-hover-a);
+    --bs-btn-active-color: var(--mytel-on-accent);
+    --bs-btn-active-bg: var(--mytel-accent-active);
+    --bs-btn-active-border-color: var(--mytel-accent-active);
+    --bs-btn-disabled-color: var(--mytel-on-accent);
+    --bs-btn-disabled-bg: var(--mytel-gradient-orange-a);
+    --bs-btn-disabled-border-color: var(--mytel-gradient-orange-a);
+    --bs-btn-focus-box-shadow: 0 0 0 2px var(--mytel-on-accent), 0 0 0 5px var(--mytel-gradient-orange-a);
+    background-image: linear-gradient(135deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
+    box-shadow: var(--mytel-shadow-accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    color: var(--mytel-on-accent);
+    background-color: var(--mytel-accent-hover-a);
+    background-image: linear-gradient(135deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
+}
+
+.btn-primary:active,
+.btn-primary.active,
+.show > .btn-primary.dropdown-toggle {
+    color: var(--mytel-on-accent);
+    background-image: none;
+    box-shadow: var(--mytel-shadow-1);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-image: none;
+    box-shadow: none;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--mytel-accent-ink);
+    --bs-btn-border-color: var(--mytel-accent-border);
+    --bs-btn-hover-color: var(--mytel-on-accent);
+    --bs-btn-hover-bg: var(--mytel-gradient-orange-a);
+    --bs-btn-hover-border-color: var(--mytel-gradient-orange-a);
+    --bs-btn-active-color: var(--mytel-on-accent);
+    --bs-btn-active-bg: var(--mytel-accent-active);
+    --bs-btn-active-border-color: var(--mytel-accent-active);
+    --bs-btn-disabled-color: var(--mytel-accent-ink);
+    --bs-btn-disabled-border-color: var(--mytel-accent-border);
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-image: linear-gradient(135deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
+}
+
+/* Neutral: the quiet action next to the primary one. */
+.btn-secondary {
+    --bs-btn-color: var(--mytel-text);
+    --bs-btn-bg: var(--mytel-card-raised);
+    --bs-btn-border-color: var(--mytel-field-border);
+    --bs-btn-hover-color: var(--mytel-text);
+    --bs-btn-hover-bg: var(--mytel-card-hover);
+    --bs-btn-hover-border-color: var(--mytel-field-border-hover);
+    --bs-btn-active-color: var(--mytel-text);
+    --bs-btn-active-bg: var(--mytel-card-hover);
+    --bs-btn-active-border-color: var(--mytel-field-border-hover);
+    --bs-btn-disabled-color: var(--mytel-text-disabled);
+    --bs-btn-disabled-bg: var(--mytel-card-raised);
+    --bs-btn-disabled-border-color: var(--mytel-rule);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--mytel-text-2);
+    --bs-btn-border-color: var(--mytel-field-border);
+    --bs-btn-hover-color: var(--mytel-text);
+    --bs-btn-hover-bg: var(--mytel-card-hover);
+    --bs-btn-hover-border-color: var(--mytel-field-border-hover);
+    --bs-btn-active-color: var(--mytel-text);
+    --bs-btn-active-bg: var(--mytel-card-hover);
+    --bs-btn-active-border-color: var(--mytel-field-border-hover);
+}
+
+/* Info: the brand's blue action. Its light end gives white text only 3.4:1,
+   so a button that carries text uses the same hue one step deeper. */
+.btn-info {
+    --bs-btn-color: var(--mytel-on-brand);
+    --bs-btn-bg: var(--mytel-action-blue-a);
+    --bs-btn-border-color: var(--mytel-action-blue-a);
+    --bs-btn-hover-color: var(--mytel-on-brand);
+    --bs-btn-hover-bg: var(--mytel-action-blue-hover-a);
+    --bs-btn-hover-border-color: var(--mytel-action-blue-hover-a);
+    --bs-btn-active-color: var(--mytel-on-brand);
+    --bs-btn-active-bg: var(--mytel-action-blue-a);
+    --bs-btn-active-border-color: var(--mytel-action-blue-a);
+    --bs-btn-disabled-color: var(--mytel-on-brand);
+    --bs-btn-disabled-bg: var(--mytel-action-blue-a);
+    --bs-btn-disabled-border-color: var(--mytel-action-blue-a);
+    --bs-btn-focus-box-shadow: 0 0 0 2px var(--mytel-on-brand), 0 0 0 5px var(--mytel-action-blue-a);
+    background-image: linear-gradient(135deg, var(--mytel-action-blue-a), var(--mytel-action-blue-b));
+    box-shadow: var(--mytel-shadow-brand);
+}
+
+.btn-info:hover,
+.btn-info:focus {
+    color: var(--mytel-on-brand);
+    background-color: var(--mytel-action-blue-hover-a);
+    background-image: linear-gradient(135deg, var(--mytel-action-blue-hover-a), var(--mytel-action-blue-hover-b));
+}
+
+.btn-info:active,
+.btn-info.active,
+.btn-info:disabled,
+.btn-info.disabled {
+    color: var(--mytel-on-brand);
+    background-image: none;
+    box-shadow: none;
+}
+
+/* Success, warning and danger: the text on the fill is the one measured for
+   that fill — navy on the bright hues of the dark theme, white in the light. */
+.btn-success, .btn-warning, .btn-danger {
+    --bs-btn-color: var(--mytel-on-status);
+    --bs-btn-hover-color: var(--mytel-on-status);
+    --bs-btn-active-color: var(--mytel-on-status);
+    --bs-btn-disabled-color: var(--mytel-on-status);
+    --bs-btn-focus-box-shadow: 0 0 0 2px var(--mytel-on-status), 0 0 0 5px var(--mytel-shadow-brand);
+}
+
+.btn-success { --bs-btn-hover-bg: var(--mytel-success-hover); --bs-btn-hover-border-color: var(--mytel-success-hover); --bs-btn-active-bg: var(--mytel-success-hover); --bs-btn-active-border-color: var(--mytel-success-hover); }
+.btn-warning { --bs-btn-hover-bg: var(--mytel-warning-hover); --bs-btn-hover-border-color: var(--mytel-warning-hover); --bs-btn-active-bg: var(--mytel-warning-hover); --bs-btn-active-border-color: var(--mytel-warning-hover); }
+.btn-danger { --bs-btn-hover-bg: var(--mytel-danger-hover); --bs-btn-hover-border-color: var(--mytel-danger-hover); --bs-btn-active-bg: var(--mytel-danger-hover); --bs-btn-active-border-color: var(--mytel-danger-hover); }
+
+.btn-outline-success, .btn-outline-info, .btn-outline-warning, .btn-outline-danger {
+    --bs-btn-hover-color: var(--mytel-on-status);
+    --bs-btn-active-color: var(--mytel-on-status);
+}
+
+.btn-outline-info {
+    --bs-btn-hover-bg: var(--mytel-action-blue-a);
+    --bs-btn-hover-border-color: var(--mytel-action-blue-a);
+    --bs-btn-active-bg: var(--mytel-action-blue-a);
+    --bs-btn-active-border-color: var(--mytel-action-blue-a);
+}
+
+.btn-light {
+    --bs-btn-color: var(--mytel-text);
+    --bs-btn-hover-color: var(--mytel-text);
+    --bs-btn-active-color: var(--mytel-text);
+}
+
+.btn-dark {
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-color: #ffffff;
+}
+
+.btn-link {
+    --bs-btn-color: var(--mytel-link);
+    --bs-btn-hover-color: var(--mytel-link-hover);
+    --bs-btn-active-color: var(--mytel-link-hover);
+    --bs-btn-font-weight: var(--mytel-weight-medium);
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
+}
+
+.btn:disabled, .btn.disabled {
+    box-shadow: none;
+}
+
+/* --- forms -------------------------------------------------------------- */
+.form-control, .form-select {
+    min-height: var(--mytel-control-h);
+    padding: 0.4375rem 0.875rem;
+    font-size: var(--mytel-text-md);
+    color: var(--mytel-text);
+    background-color: var(--mytel-field-bg);
+    border-color: var(--mytel-field-border);
+    border-radius: var(--mytel-radius-sm);
+    transition: border-color var(--mytel-duration) var(--mytel-ease), box-shadow var(--mytel-duration) var(--mytel-ease);
+}
+
+/* The arrow and the check mark are drawn in a colour that fits each theme:
+   a data URL cannot read a variable, so the light theme restates it. */
+.form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23edf5ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --bs-form-select-bg-size: 14px 10px;
+}
+
+html[data-bs-theme="light"] .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235b6f86' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-control:not(.form-floating > .form-control)::placeholder {
+    color: var(--mytel-field-placeholder);
+    opacity: 1;
+}
+
+.form-control:hover:not(:disabled):not([readonly]),
+.form-select:hover:not(:disabled) {
+    border-color: var(--mytel-field-border-hover);
+}
+
+.form-control:disabled, .form-select:disabled {
+    color: var(--mytel-text-disabled);
+    background-color: var(--mytel-field-bg-disabled);
+    border-color: var(--mytel-rule);
+    opacity: 1;
+}
+
+/* A gap in the field colour, then the ring: the ring never touches the text. */
+.form-control:focus, .form-select:focus {
+    color: var(--mytel-text);
+    background-color: var(--mytel-field-bg);
+    border-color: var(--mytel-focus);
+    box-shadow: 0 0 0 2px var(--mytel-field-bg), 0 0 0 4px var(--mytel-focus);
+}
+
+.form-control.is-invalid, .was-validated .form-control:invalid,
+.form-select.is-invalid, .was-validated .form-select:invalid {
+    border-color: var(--mytel-field-invalid);
+    background-image: none;
+}
+
+.form-control.is-valid, .was-validated .form-control:valid,
+.form-select.is-valid, .was-validated .form-select:valid {
+    border-color: var(--mytel-field-valid);
+    background-image: none;
+}
+
+.form-label, .col-form-label {
+    font-weight: var(--mytel-weight-medium);
+    color: var(--mytel-text-2);
+}
+
+.form-text {
+    color: var(--mytel-text-3);
+}
+
+.input-group-text {
+    color: var(--mytel-text-2);
+    background-color: var(--mytel-card-raised);
+    border-color: var(--mytel-field-border);
+    border-radius: var(--mytel-radius-sm);
+}
+
+.form-check-input {
+    width: 1.125em;
+    height: 1.125em;
+    background-color: var(--mytel-field-bg);
+    border-color: var(--mytel-field-border);
+    /* Navy tick on the orange fill, as on the primary button. */
+    --bs-form-check-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23020914' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+.form-check-input:focus {
+    border-color: var(--mytel-focus);
+    box-shadow: 0 0 0 2px var(--mytel-card), 0 0 0 4px var(--mytel-focus);
+}
+
+.form-check-input:checked {
+    background-color: var(--mytel-accent);
+    border-color: var(--mytel-accent);
+}
+
+.form-check-input:disabled {
+    background-color: var(--mytel-field-bg-disabled);
+    border-color: var(--mytel-rule);
+    opacity: 1;
+}
+
+.valid-feedback, .valid-tooltip { color: var(--mytel-success); }
+.invalid-feedback, .invalid-tooltip { color: var(--mytel-danger); }
+.is-valid ~ .form-label, .was-validated :valid ~ .form-label { color: var(--mytel-text-2); }
+.is-invalid ~ .form-label, .was-validated :invalid ~ .form-label { color: var(--mytel-danger); }
+
+/* --- surfaces ----------------------------------------------------------- */
+:where(.card:not([class*="bg-"])) {
+    --bs-card-spacer-y: 1.25rem;
+    --bs-card-spacer-x: 1.5rem;
+    --bs-card-title-spacer-y: 0.75rem;
+    --bs-card-border-radius: var(--mytel-radius-xl);
+    --bs-card-border-color: var(--mytel-card-border);
+    --bs-card-cap-padding-y: 1rem;
+    --bs-card-cap-padding-x: 1.5rem;
+    --bs-card-bg: var(--mytel-card);
+    --bs-card-color: var(--mytel-text);
+    background-image: var(--mytel-card-gradient);
+    box-shadow: var(--mytel-shadow-1);
+}
+
+.card-title, .card-header .header-title {
+    font-family: var(--mytel-font-head);
+    font-size: var(--mytel-text-lg);
+    font-weight: var(--mytel-weight-bold);
+    color: var(--mytel-text);
+}
+
+.card-header, .card-footer {
+    border-color: var(--mytel-rule-soft);
+    color: var(--mytel-text-2);
+}
+
+.card-link {
+    color: var(--mytel-link);
+}
+
+/* Stat tiles: icon chip, label, big tabular number, foot line. */
+.rd-stat {
+    gap: 0.625rem;
+}
+
+.rd-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--mytel-radius-md);
+    font-size: 1.25rem;
+}
+
+.rd-stat-label {
+    font-size: var(--mytel-text-xs);
+    font-weight: var(--mytel-weight-medium);
+    line-height: 1.45;
+    white-space: normal;
+    color: var(--mytel-text-2);
+}
+
+.rd-stat-value {
+    font-family: var(--mytel-font-head);
+    font-size: 1.75rem;
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+html[lang="fa"] .rd-stat-value {
+    font-family: var(--mytel-font-persian);
+    line-height: 1.4;
+}
+
+.rd-stat-foot {
+    font-size: var(--mytel-text-xs);
+    color: var(--mytel-text-3);
+    line-height: 1.5;
+}
+
+/* --- data --------------------------------------------------------------- */
+.badge {
+    --bs-badge-font-size: 0.75rem;
+    --bs-badge-font-weight: var(--mytel-weight-semibold);
+    --bs-badge-padding-x: 0.65em;
+    --bs-badge-padding-y: 0.35em;
+    --bs-badge-border-radius: var(--mytel-radius-pill);
+    letter-spacing: 0;
+    line-height: 1.35;
+}
+
+.rd-dot {
+    margin-inline-end: 6px;
+    margin-right: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--mytel-radius-pill);
+}
+
+.table {
+    --bs-table-color: var(--mytel-text);
+    --bs-table-bg: transparent;
+    --bs-table-hover-color: var(--mytel-text);
+    font-size: var(--mytel-text-sm);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.75rem 1rem;
+}
+
+.table > thead > tr > th,
+.table thead th {
+    font-size: var(--mytel-text-xs);
+    font-weight: var(--mytel-weight-semibold);
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--mytel-text-3);
+    background-color: var(--mytel-card-raised);
+    white-space: nowrap;
+}
+
+html[lang="fa"] .table > thead > tr > th {
+    white-space: normal;
+}
+
+.table > tbody > tr > td {
+    color: var(--mytel-text);
+}
+
+.progress, .progress-stacked {
+    --bs-progress-bg: var(--mytel-chart-track);
+    --bs-progress-border-radius: var(--mytel-radius-pill);
+    --bs-progress-bar-border-radius: var(--mytel-radius-pill);
+    box-shadow: none;
+}
+
+code {
+    background: var(--mytel-code-bg);
+    color: var(--mytel-accent-ink);
+    padding: 0.125em 0.4em;
+    border-radius: var(--mytel-radius-xs);
+}
+
+/* --- feedback ----------------------------------------------------------- */
+.alert {
+    --bs-alert-border-width: 1px;
+    --bs-alert-border-radius: var(--mytel-radius-lg);
+    --bs-alert-border-color: transparent;
+    font-size: var(--mytel-text-sm);
+    border: var(--bs-alert-border-width) solid var(--bs-alert-border-color);
+}
+
+.alert-primary { --bs-alert-color: var(--mytel-accent-ink); --bs-alert-bg: var(--mytel-accent-soft); }
+.alert-secondary { --bs-alert-color: var(--mytel-text-2); --bs-alert-bg: var(--mytel-neutral-soft); }
+.alert-success { --bs-alert-color: var(--mytel-success); --bs-alert-bg: var(--mytel-success-bg); }
+.alert-info { --bs-alert-color: var(--mytel-info); --bs-alert-bg: var(--mytel-info-bg); }
+.alert-warning { --bs-alert-color: var(--mytel-warning); --bs-alert-bg: var(--mytel-warning-bg); }
+.alert-danger { --bs-alert-color: var(--mytel-danger); --bs-alert-bg: var(--mytel-danger-bg); }
+.alert-light { --bs-alert-color: var(--mytel-text); --bs-alert-bg: var(--mytel-card-raised); }
+
+.alert-link, .alert a {
+    color: inherit;
+    font-weight: var(--mytel-weight-semibold);
+    text-decoration: underline;
+}
+
+.placeholder {
+    background-color: var(--mytel-card-hover);
+    opacity: 1;
+    border-radius: var(--mytel-radius-xs);
+}
+
+.rd-empty-title {
+    font-family: var(--mytel-font-head);
+    color: var(--mytel-text);
+}
+
+.rd-empty-text {
+    color: var(--mytel-text-3);
+}
+
+/* --- overlays ----------------------------------------------------------- */
+.dropdown-menu {
+    --bs-dropdown-bg: var(--mytel-card-raised);
+    --bs-dropdown-border-color: var(--mytel-rule);
+    --bs-dropdown-border-radius: var(--mytel-radius-md);
+    --bs-dropdown-box-shadow: var(--mytel-shadow-2);
+    --bs-dropdown-link-color: var(--mytel-text-2);
+    --bs-dropdown-link-hover-color: var(--mytel-text);
+    --bs-dropdown-link-hover-bg: var(--mytel-neutral-soft);
+    --bs-dropdown-link-active-color: var(--mytel-accent-ink);
+    --bs-dropdown-link-active-bg: var(--mytel-accent-soft);
+    --bs-dropdown-header-color: var(--mytel-text-3);
+    --bs-dropdown-divider-bg: var(--mytel-rule-soft);
+    padding: 0.375rem;
+    border: 1px solid var(--bs-dropdown-border-color);
+    box-shadow: var(--bs-dropdown-box-shadow);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--mytel-radius-sm);
+    font-weight: var(--mytel-weight-medium);
+    text-align: start;
+}
+
+html[lang="fa"] .dropdown-item {
+    font-weight: var(--mytel-weight-medium);
+}
+
+:root .rd-profile-menu .dropdown-item {
+    text-align: start;
+}
+
+.modal {
+    --bs-modal-bg: var(--mytel-card);
+    --bs-modal-border-color: var(--mytel-card-border);
+    --bs-modal-border-radius: var(--mytel-radius-xl);
+    --bs-modal-inner-border-radius: calc(var(--mytel-radius-xl) - 1px);
+    --bs-modal-box-shadow: var(--mytel-shadow-3);
+    --bs-modal-header-border-color: var(--mytel-rule-soft);
+    --bs-modal-footer-border-color: var(--mytel-rule-soft);
+    --bs-modal-title-color: var(--mytel-text);
+    --bs-modal-padding-x: 1.5rem;
+    --bs-modal-padding-y: 1.25rem;
+}
+
+.modal-title, .modal-header .header-title {
+    font-family: var(--mytel-font-head);
+    font-weight: var(--mytel-weight-bold);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: var(--mytel-page);
+    --bs-backdrop-opacity: 0.78;
+}
+
+.btn-close {
+    --bs-btn-close-color: var(--mytel-text-2);
+    --bs-btn-close-hover-opacity: 1;
+    --bs-btn-close-focus-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
+}
+
+.tooltip {
+    --bs-tooltip-bg: var(--mytel-text);
+    --bs-tooltip-color: var(--mytel-page);
+    --bs-tooltip-border-radius: var(--mytel-radius-sm);
+    --bs-tooltip-opacity: 1;
+}
+
+.popover {
+    --bs-popover-bg: var(--mytel-card-raised);
+    --bs-popover-border-color: var(--mytel-rule);
+    --bs-popover-header-bg: var(--mytel-card-hover);
+    --bs-popover-header-color: var(--mytel-text);
+    --bs-popover-body-color: var(--mytel-text-2);
+    --bs-popover-border-radius: var(--mytel-radius-md);
+}
+
+/* --- tabs, pills, pagination, breadcrumbs ------------------------------- */
+.nav-tabs {
+    --bs-nav-tabs-link-hover-color: var(--mytel-text);
+    --bs-nav-tabs-link-active-color: var(--mytel-text);
+    --bs-nav-tabs-border-color: var(--mytel-rule-soft);
+    --bs-nav-tabs-link-active-border-color: var(--mytel-text);
+    gap: 0.25rem;
+}
+
+.nav-tabs > li > a, .nav-pills > li > a {
+    font-weight: var(--mytel-weight-medium);
+    color: var(--mytel-text-2);
+}
+
+.nav-tabs.nav-bordered {
+    gap: 0;
+    border-bottom-width: 1px;
+}
+
+.nav-tabs.nav-bordered li a.active {
+    color: var(--mytel-text);
+    border-bottom-color: var(--mytel-accent);
+}
+
+.nav-pills {
+    --bs-nav-pills-border-radius: var(--mytel-radius-sm);
+    --bs-nav-pills-link-active-color: var(--mytel-on-accent);
+    --bs-nav-pills-link-active-bg: var(--mytel-accent);
+}
+
+.pagination {
+    --bs-pagination-bg: var(--mytel-card-raised);
+    --bs-pagination-color: var(--mytel-text-2);
+    --bs-pagination-border-color: var(--mytel-rule);
+    --bs-pagination-hover-color: var(--mytel-text);
+    --bs-pagination-hover-bg: var(--mytel-card-hover);
+    --bs-pagination-hover-border-color: var(--mytel-rule);
+    --bs-pagination-active-color: var(--mytel-on-accent);
+    --bs-pagination-active-bg: var(--mytel-accent);
+    --bs-pagination-active-border-color: var(--mytel-accent);
+    --bs-pagination-disabled-color: var(--mytel-text-disabled);
+    --bs-pagination-disabled-bg: var(--mytel-card-raised);
+    --bs-pagination-focus-box-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
+}
+
+.breadcrumb {
+    --bs-breadcrumb-item-padding-x: 0.5rem;
+    font-size: var(--mytel-text-sm);
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.list-group {
+    --bs-list-group-color: var(--mytel-text-2);
+    --bs-list-group-bg: var(--mytel-card);
+    --bs-list-group-border-color: var(--mytel-rule-soft);
+    --bs-list-group-action-hover-color: var(--mytel-text);
+    --bs-list-group-action-hover-bg: var(--mytel-card-hover);
+    --bs-list-group-action-active-color: var(--mytel-text);
+    --bs-list-group-action-active-bg: var(--mytel-card-raised);
+    --bs-list-group-active-color: var(--mytel-on-accent);
+    --bs-list-group-active-bg: var(--mytel-accent);
+    --bs-list-group-active-border-color: var(--mytel-accent);
+}
+
+.accordion-button {
+    font-weight: var(--mytel-weight-medium);
+    color: var(--mytel-text);
+}
+
+/* -------------------------------------------------------------------------
+   3. SHELL — metrics, brand, sidebar, top bar, page head
+   ------------------------------------------------------------------------- */
+:root {
+    --rd-topbar-height: 60px;
+    --rd-sidebar-width: 256px;
+    --rd-sidebar-width-sm: 72px;
+    --rd-sidebar-foot-height: 116px;
+    --rd-nav-font-size: var(--mytel-text-md);
+    --rd-nav-icon-size: 1.125rem;
+    --rd-nav-icon-width: 34px;
+    --rd-nav-pad-x: 10px;
+    --rd-nav-pad-y: 8px;
+}
+
+html[data-rd-sidebar="condensed"] {
+    --rd-sidebar-foot-height: 62px;
+}
+
+/* --- brand lock-up: the app icon and the product name from configuration -- */
+.mytel-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.mytel-brand-icon {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 36px;
+}
+
+.mytel-brand-word {
+    font-family: var(--mytel-font-head);
+    font-size: 1.0625rem;
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--mytel-shell-text);
+}
+
+.mytel-brand-word em {
+    font-style: normal;
+    color: var(--mytel-accent);
+}
+
+html[lang="fa"] .mytel-brand-word {
+    font-family: var(--mytel-font-head);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* --- sidebar ------------------------------------------------------------ */
+:root .rd-sidebar {
+    border: 0;
+    border-inline-end: 1px solid var(--mytel-shell-line);
+    background: linear-gradient(180deg, var(--mytel-shell-a) 0%, var(--mytel-shell-b) 100%);
+    box-shadow: none;
+}
+
+:root .rd-sidebar-logo {
+    padding: 0 1.25rem;
+    text-align: start;
+}
+
+.rd-sidebar-logo .rd-logo-lg img,
+.rd-sidebar-logo .rd-logo-sm img {
+    width: auto;
+}
+
+.rd-sidebar-logo .rd-logo-lg img {
+    height: 36px;
+}
+
+.rd-sidebar-logo .rd-logo-sm img {
+    height: 30px;
+}
+
+.rd-topbar-logo img {
+    width: 28px;
+    height: 28px;
+}
+
+.rd-sidebar-scroll {
+    padding-block: 0 0.75rem;
+    scrollbar-color: rgba(237, 245, 255, 0.16) transparent;
+}
+
+.rd-sidebar-close {
+    color: var(--mytel-shell-text-2);
+    font-size: 1.375rem;
+}
+
+:root .rd-nav-title {
+    padding: 1.25rem 0.875rem 0.5rem;
+    color: var(--mytel-shell-text-3);
+    font-size: var(--mytel-text-xs);
+    font-weight: var(--mytel-weight-medium);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[lang="fa"] .rd-nav-title {
+    line-height: 1.6;
+}
+
+:root .rd-nav .rd-nav-link {
+    margin: 2px 10px;
+    padding: 9px 10px;
+    border-radius: var(--mytel-radius-md);
+    color: var(--mytel-shell-text-2);
+    font-weight: var(--mytel-weight-medium);
+    transition: background-color var(--mytel-duration) var(--mytel-ease), color var(--mytel-duration) var(--mytel-ease);
+}
+
+.rd-nav-link i {
+    margin-inline-end: 10px;
+    color: var(--mytel-shell-text-3);
+}
+
+:root .rd-nav .rd-nav-link:hover,
+:root .rd-nav .rd-nav-link:focus {
+    background-color: var(--mytel-shell-hover);
+    color: var(--mytel-shell-text);
+}
+
+:root .rd-nav .rd-nav-link:hover i,
+:root .rd-nav .rd-nav-link:focus i {
+    color: var(--mytel-shell-text);
+}
+
+:root .rd-nav .rd-current > .rd-nav-link,
+:root .rd-nav .rd-current > .rd-nav-link:hover,
+:root .rd-nav .rd-current > .rd-nav-link:focus {
+    background-color: var(--mytel-shell-active-bg);
+    color: var(--mytel-shell-active-text);
+}
+
+:root .rd-nav .rd-current > .rd-nav-link i,
+:root .rd-nav .rd-current > .rd-nav-link:hover i {
+    color: var(--mytel-shell-active-text);
+}
+
+:root .rd-nav .rd-current > .rd-nav-link::before {
+    inset-inline-start: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: var(--mytel-radius-pill);
+    background-color: var(--mytel-accent);
+    background-image: var(--mytel-shell-indicator);
+}
+
+:root .rd-nav-arrow {
+    color: var(--mytel-shell-text-3);
+}
+
+:root .rd-nav-arrow::before {
+    content: "\ea4e";
+}
+
+:root .rd-nav-item > a[aria-expanded="true"] > .rd-nav-arrow {
+    transform: translate(0, -50%) rotate(-90deg);
+}
+
+:root .rd-nav-item.rd-current > a:not(.collapsed) > .rd-nav-arrow {
+    transform: translate(0, -50%) rotate(-90deg);
+}
+
+:root .rd-nav-sub {
+    margin-block: 2px 6px;
+    padding-inline-start: calc(var(--rd-nav-icon-width) + var(--rd-nav-pad-x) + 10px) !important;
+}
+
+:root .rd-nav-sub li a {
+    padding-block: 6px;
+    border-radius: var(--mytel-radius-sm);
+    color: var(--mytel-shell-text-3);
+    font-size: var(--mytel-text-sm);
+}
+
+:root .rd-nav-sub li a:hover,
+:root .rd-nav-sub li a:focus {
+    color: var(--mytel-shell-text);
+}
+
+:root .rd-nav-sub li.rd-current > a,
+:root .rd-nav-sub li a.active {
+    color: var(--mytel-shell-active-text);
+}
+
+.rd-nav-link .badge,
+.rd-nav .badge {
+    background-color: var(--mytel-shell-badge-bg);
+    color: var(--mytel-shell-text-2);
+    font-size: 0.6875rem;
+}
+
+/* Condensed rail: icons only; the label returns in the fly-out. */
+html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
+    padding: 12px 0 0;
+}
+
+html[data-rd-sidebar="condensed"] .rd-nav-item:hover .rd-nav-link {
+    background: var(--mytel-shell-a);
+    color: var(--mytel-shell-text);
+}
+
+html[data-rd-sidebar="condensed"] .rd-nav-item:hover .rd-nav-link i {
+    color: var(--mytel-shell-text);
+}
+
+html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapse > ul,
+html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
+    background: var(--mytel-shell-a);
+    border-radius: var(--mytel-radius-md);
+    box-shadow: var(--mytel-shadow-2);
+}
+
+/* Sidebar foot: product version and release status. */
+:root .rd-sidebar-foot {
+    padding: 0.875rem 1rem 1rem;
+    background: transparent;
+    border-top: 1px solid var(--mytel-shell-line);
+}
+
+.rd-sidebar-version {
+    color: var(--mytel-shell-text-3);
+    font-size: var(--mytel-text-xs);
+}
+
+.rd-sidebar-version-num {
+    color: var(--mytel-shell-text-2);
+    font-weight: var(--mytel-weight-medium);
+    transition: color var(--mytel-duration) var(--mytel-ease);
+}
+
+.rd-sidebar-version-num:hover {
+    color: var(--mytel-shell-active-text);
+}
+
+.rd-sidebar-status {
+    background: rgba(237, 245, 255, 0.06);
+    color: var(--mytel-shell-text-3);
+    font-size: 0.6875rem;
+}
+
+.rd-sidebar-status-ok {
+    background: rgba(0, 194, 184, 0.14);
+    color: #00e0d5;
+}
+
+.rd-sidebar-status-label {
+    color: var(--mytel-shell-text-2);
+}
+
+/* --- top bar: follows the theme ----------------------------------------- */
+:root .rd-topbar {
+    background: var(--mytel-topbar);
+    border-bottom: 1px solid var(--mytel-rule-soft);
+    box-shadow: none;
+}
+
+.rd-topbar-inner {
+    gap: 1rem;
+    padding-inline: 1rem 1.5rem;
+}
+
+.rd-topbar-menu {
+    gap: 0.375rem;
+}
+
+.rd-topbar-menu .nav-link,
+.rd-menu-toggle {
+    color: var(--mytel-text-2);
+}
+
+.rd-topbar-menu .nav-link:hover,
+.rd-topbar-menu .nav-link.show,
+.rd-menu-toggle:hover {
+    color: var(--mytel-text);
+}
+
+.rd-topbar-menu .nav-link.rd-topbar-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--mytel-radius-md);
+    transition: background-color var(--mytel-duration) var(--mytel-ease), color var(--mytel-duration) var(--mytel-ease);
+}
+
+.rd-topbar-menu .nav-link.rd-topbar-btn:hover,
+.rd-topbar-menu .nav-link.rd-topbar-btn:focus-visible {
+    background-color: var(--mytel-card-raised);
+    color: var(--mytel-text);
+}
+
+.rd-topbar-menu .nav-link.rd-user-chip {
+    height: 40px;
+    gap: 0.625rem;
+    padding-inline: 0.625rem 0.875rem;
+    border-color: var(--mytel-rule);
+    border-radius: var(--mytel-radius-md);
+    background-color: var(--mytel-card-raised);
+}
+
+.rd-topbar-menu .nav-link.rd-user-chip:hover,
+.rd-topbar-menu .nav-link.rd-user-chip.show {
+    border-color: var(--mytel-rule-strong);
+}
+
+.rd-topbar-menu .nav-link.rd-user-chip.show {
+    color: var(--mytel-text);
+}
+
+:root .rd-topbar .rd-avatar {
+    --rd-tone: var(--mytel-brand);
+    --rd-tone-rgb: var(--mytel-brand-rgb);
+}
+
+.rd-topbar-name {
+    color: var(--mytel-text);
+    font-size: var(--mytel-text-sm);
+    line-height: 1.4;
+}
+
+.rd-topbar-role {
+    color: var(--mytel-text-3);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+/* Quick connect: type an ID, connect. Uses the existing client route. */
+.mytel-quick {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 34rem;
+    min-width: 0;
+    margin-inline: 0.5rem auto;
+}
+
+.mytel-quick-field {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.mytel-quick-field > .mytel-quick-icon {
+    position: absolute;
+    inset-inline-start: 0.875rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--mytel-text-3);
+    font-size: 1.125rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.mytel-quick-field .form-control {
+    min-height: 40px;
+    padding-inline-start: 2.5rem;
+    font-family: var(--mytel-font-mono);
+    font-size: var(--mytel-text-md);
+    letter-spacing: 0.02em;
+}
+
+.mytel-quick .btn {
+    flex: none;
+    min-height: 40px;
+}
+
+/* --- page head ---------------------------------------------------------- */
+.rd-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem 1.25rem;
+}
+
+:root .rd-page-title {
+    margin: 0;
+    padding: 0;
+    font-family: var(--mytel-font-head);
+    font-size: var(--mytel-text-xl);
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1.3;
+    color: var(--mytel-text);
+}
+
+html[lang="fa"] .rd-page-title {
+    line-height: 1.5;
+}
+
+:root .rd-page-crumbs {
+    float: none;
+    margin: 0;
+}
+
+.rd-page-head .breadcrumb {
+    margin: 0;
+    padding: 0;
+    font-size: var(--mytel-text-sm);
+}
+
+.rd-page-head .breadcrumb,
+.rd-page-head .breadcrumb a {
+    color: var(--mytel-text-3);
+}
+
+.rd-page-head .breadcrumb a:hover {
+    color: var(--mytel-link);
+}
+
+.rd-page-head .breadcrumb .active {
+    color: var(--mytel-text-2);
+}
+
+:root .rd-main {
+    padding: 0 1.5rem 2.5rem;
+}
+
+/* -------------------------------------------------------------------------
+   4. Phones and small tablets
+   ------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+    :root .rd-main {
+        padding-inline: 0.875rem;
+    }
+
+    .rd-topbar-inner {
+        padding-inline: 0.75rem;
+    }
+
+    :root .rd-page-title {
+        display: block;
+        font-size: var(--mytel-text-lg);
+    }
+
+    .rd-page-head {
+        padding-block: 0.875rem 1rem;
+    }
+
+    /* 16 px keeps iOS from zooming into the field. */
+    .form-control, .form-select, .mytel-quick-field .form-control {
+        font-size: var(--mytel-text-lg);
+        min-height: var(--mytel-control-h-lg);
+    }
+
+    .mytel-quick {
+        order: 10;
+        flex: 1 0 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .mytel-quick .btn {
+        min-height: var(--mytel-control-h-lg);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mytel-quick .btn-start-label {
+        display: none;
+    }
+
+    .rd-stat-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+    }
+}
