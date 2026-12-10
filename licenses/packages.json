@@ -1,7 +1,49 @@
 {
-  "note": "Packages whose registry record states no licence. Packagist, npm and crates.io copy the licence field of the package manifest; when a package has none, the tree is not told what the terms are. Here is what was read instead, bound to the exact package (name, version, and the integrity hash of the npm tarball where there is one). A new version of the package needs a new entry: the check fails until then. An entry with \"unverified: true\" states that no licence statement was found anywhere; it fails the check.",
+  "note": "Evidence read by hand, package by package, on the day named in each entry. (1) Packages whose registry record states no licence: Packagist, npm and crates.io copy the licence field of the package manifest, and when a package has none the tree is not told what the terms are. (2) The copyright lines of the packages the browser client bundles: a minified bundle drops them, so they are written here from the licence file inside the npm tarball. Every entry is bound to the exact package: name, version and the integrity hash of the npm tarball. A new version needs a new entry; a licence an entry states must be the one the registry states. An entry with \"unverified: true\" states that no licence statement was found anywhere, and fails the check.",
   "read": "2026-12-10",
   "packages": [
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "@xterm/xterm",
+        "version": "6.0.0",
+        "identity": "sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg=="
+      },
+      "license": "MIT",
+      "unverified": false,
+      "basis": "LICENSE inside the npm tarball (the registry states MIT)",
+      "finding": "Bundled into the browser client. The notice file esbuild writes beside the chunk (chunks/xterm-*.js.LEGAL.txt and app.css.LEGAL.txt) carries the copyright lines of the source headers (2014-2024 The xterm.js authors; 2012-2013 Christopher Jeffrey; 2011 Fabrice Bellard); the lines of the package's licence file are written here.",
+      "copyright": [
+        "Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)",
+        "Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)",
+        "Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)"
+      ],
+      "copyright_source": "LICENSE in xterm-6.0.0.tgz",
+      "evidence": [
+        "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "@xterm/addon-fit",
+        "version": "0.11.0",
+        "identity": "sha512-jYcgT6xtVYhnhgxh3QgYDnnNMYTcf8ElbxxFzX0IZo+vabQqSPAjC3c1wJrKB5E19VwQei89QCiZZP86DCPF7g=="
+      },
+      "license": "MIT",
+      "unverified": false,
+      "basis": "LICENSE inside the npm tarball (the registry states MIT)",
+      "finding": "Bundled into the browser client. The notice file esbuild writes beside the chunk (chunks/addon-fit-*.js.LEGAL.txt) carries the copyright lines of the source headers (2014-2024 The xterm.js authors; 2012-2013 Christopher Jeffrey; 2011 Fabrice Bellard); the line of the package's licence file is written here.",
+      "copyright": [
+        "Copyright (c) 2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)"
+      ],
+      "copyright_source": "LICENSE in addon-fit-0.11.0.tgz",
+      "evidence": [
+        "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz"
+      ],
+      "read": "2026-12-10"
+    },
     {
       "package": {
         "ecosystem": "npm",
@@ -11,14 +53,103 @@
       },
       "license": "MIT",
       "unverified": false,
-      "basis": "the LICENSE file of the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence",
-      "finding": "the LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text. jmuxer is a runtime dependency of the browser client and is bundled into the committed build in public/rdclient.",
-      "copyright": "Copyright (c) 2018 Samir Das <cse.samir@gmail.com>",
-      "copyright_source": "LICENSE of samirkumardas/jmuxer (the repository is now webstream-labs/jmuxer) at commit 382a8d2302a81d12fed79483e1fa965245c61e74",
+      "basis": "the LICENSE file inside the npm tarball, and the same file in the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence",
+      "finding": "A runtime dependency of the browser client, bundled into the committed build in public/rdclient; the bundle carries no notice of it. The LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text.",
+      "copyright": [
+        "Copyright (c) 2018 Samir Das <cse.samir@gmail.com>"
+      ],
+      "copyright_source": "LICENSE in jmuxer-2.1.1.tgz",
       "evidence": [
         "https://registry.npmjs.org/jmuxer/2.1.1",
+        "https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz",
         "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/LICENSE",
         "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/package.json"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "libsodium-wrappers",
+        "version": "0.7.16",
+        "identity": "sha512-Gtr/WBx4dKjvRL1pvfwZqu7gO6AfrQ0u9vFL+kXihtHf6NfkROR8pjYWn98MFDI3jN19Ii1ZUfPR9afGiPyfHg=="
+      },
+      "license": "ISC",
+      "unverified": false,
+      "basis": "LICENSE inside the npm tarball (the registry states ISC)",
+      "finding": "Bundled into the browser client and its session worker; the bundles carry no notice of it.",
+      "copyright": [
+        "Copyright (c) 2015-2026",
+        "Ahmad Ben Mrad <batikhsouri at gmail dot org>",
+        "Frank Denis <j at pureftpd dot org>",
+        "Ryan Lester <ryan at cyph dot com>"
+      ],
+      "copyright_source": "LICENSE in libsodium-wrappers-0.7.16.tgz",
+      "evidence": [
+        "https://registry.npmjs.org/libsodium-wrappers/-/libsodium-wrappers-0.7.16.tgz"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "libsodium",
+        "version": "0.7.16",
+        "identity": "sha512-3HrzSPuzm6Yt9aTYCDxYEG8x8/6C0+ag655Y7rhhWZM9PT4NpdnbqlzXhGZlDnkgR6MeSTnOt/VIyHLs9aSf+Q=="
+      },
+      "license": "ISC",
+      "unverified": false,
+      "basis": "LICENSE inside the npm tarball (the registry states ISC)",
+      "finding": "A dependency of libsodium-wrappers. The build of the browser client bundles the CommonJS build of the wrapper, which does not import this package (esbuild.mjs), so nothing of it reaches the browser client.",
+      "copyright": [
+        "Copyright (c) 2015-2026",
+        "Ahmad Ben Mrad <batikhsouri at gmail dot org>",
+        "Frank Denis <j at pureftpd dot org>",
+        "Ryan Lester <ryan at cyph dot com>"
+      ],
+      "copyright_source": "LICENSE in libsodium-0.7.16.tgz",
+      "evidence": [
+        "https://registry.npmjs.org/libsodium/-/libsodium-0.7.16.tgz",
+        "upstream/cortendesk/webclient/esbuild.mjs (the alias and the comment beside it)"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "tweetnacl",
+        "version": "1.0.3",
+        "identity": "sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw=="
+      },
+      "license": "Unlicense",
+      "unverified": false,
+      "basis": "LICENSE inside the npm tarball (the registry states Unlicense)",
+      "finding": "Bundled into the browser client. The licence file is the Unlicense, a dedication to the public domain: it asks for no notice.",
+      "copyright": [],
+      "copyright_source": "LICENSE in tweetnacl-1.0.3.tgz carries no copyright line",
+      "evidence": [
+        "https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz"
+      ],
+      "read": "2026-12-10"
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "zstddec",
+        "version": "0.1.0",
+        "identity": "sha512-w2NTI8+3l3eeltKAdK8QpiLo/flRAr2p8AGeakfMZOXBxOg9HIu4LVDxBi81sYgVhFhdJjv1OrB5ssI8uFPoLg=="
+      },
+      "license": "MIT AND BSD-3-Clause",
+      "unverified": false,
+      "basis": "LICENSE and the header of zstddec.ts and of the files in dist/ inside the npm tarball (the registry states MIT AND BSD-3-Clause)",
+      "finding": "Bundled into the browser client's session worker; the bundle carries no notice of it. Two notices apply: the MIT licence of the package and the BSD licence of the Zstandard decoder it contains.",
+      "copyright": [
+        "Copyright (c) 2020 Don McCurdy",
+        "Copyright (c) 2016-present, Yann Collet, Facebook, Inc. All rights reserved."
+      ],
+      "copyright_source": "LICENSE and the header of zstddec.ts in zstddec-0.1.0.tgz",
+      "evidence": [
+        "https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz"
       ],
       "read": "2026-12-10"
     },

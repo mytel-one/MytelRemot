@@ -4053,7 +4053,11 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "copyright": "Copyright (c) 2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)",
+   "copyright_source": "LICENSE in addon-fit-0.11.0.tgz",
+   "evidence": [
+    "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz"
+   ]
   },
   {
    "component": "browser-client",
@@ -4070,7 +4074,11 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "copyright": "Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js); Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com); Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)",
+   "copyright_source": "LICENSE in xterm-6.0.0.tgz",
+   "evidence": [
+    "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz"
+   ]
   },
   {
    "component": "browser-client",
@@ -4331,7 +4339,7 @@
    "version": "2.1.1",
    "role": "runtime",
    "license": "MIT",
-   "license_source": "the LICENSE file of the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence (licenses/packages.json, read 2026-12-10)",
+   "license_source": "the LICENSE file inside the npm tarball, and the same file in the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence (licenses/packages.json, read 2026-12-10)",
    "relied_on": [
     "MIT"
    ],
@@ -4340,10 +4348,11 @@
    "reasons": [],
    "source": "https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz",
    "copyright": "Copyright (c) 2018 Samir Das <cse.samir@gmail.com>",
-   "copyright_source": "LICENSE of samirkumardas/jmuxer (the repository is now webstream-labs/jmuxer) at commit 382a8d2302a81d12fed79483e1fa965245c61e74",
-   "note": "licence not stated by the registry: the LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text. jmuxer is a runtime dependency of the browser client and is bundled into the committed build in public/rdclient.",
+   "copyright_source": "LICENSE in jmuxer-2.1.1.tgz",
+   "note": "licence not stated by the registry: A runtime dependency of the browser client, bundled into the committed build in public/rdclient; the bundle carries no notice of it. The LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text.",
    "evidence": [
     "https://registry.npmjs.org/jmuxer/2.1.1",
+    "https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz",
     "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/LICENSE",
     "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/package.json"
    ],
@@ -4364,7 +4373,12 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/libsodium/-/libsodium-0.7.16.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "copyright": "Copyright (c) 2015-2026; Ahmad Ben Mrad <batikhsouri at gmail dot org>; Frank Denis <j at pureftpd dot org>; Ryan Lester <ryan at cyph dot com>",
+   "copyright_source": "LICENSE in libsodium-0.7.16.tgz",
+   "evidence": [
+    "https://registry.npmjs.org/libsodium/-/libsodium-0.7.16.tgz",
+    "upstream/cortendesk/webclient/esbuild.mjs (the alias and the comment beside it)"
+   ]
   },
   {
    "component": "browser-client",
@@ -4381,7 +4395,11 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/libsodium-wrappers/-/libsodium-wrappers-0.7.16.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "copyright": "Copyright (c) 2015-2026; Ahmad Ben Mrad <batikhsouri at gmail dot org>; Frank Denis <j at pureftpd dot org>; Ryan Lester <ryan at cyph dot com>",
+   "copyright_source": "LICENSE in libsodium-wrappers-0.7.16.tgz",
+   "evidence": [
+    "https://registry.npmjs.org/libsodium-wrappers/-/libsodium-wrappers-0.7.16.tgz"
+   ]
   },
   {
    "component": "browser-client",
@@ -4944,7 +4962,9 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "evidence": [
+    "https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz"
+   ]
   },
   {
    "component": "browser-client",
@@ -5088,7 +5108,11 @@
    "verdict": "allowed",
    "reasons": [],
    "source": "https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz",
-   "copyright_source": "not stated in the lock file nor by the npm registry"
+   "copyright": "Copyright (c) 2020 Don McCurdy; Copyright (c) 2016-present, Yann Collet, Facebook, Inc. All rights reserved.",
+   "copyright_source": "LICENSE and the header of zstddec.ts in zstddec-0.1.0.tgz",
+   "evidence": [
+    "https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz"
+   ]
   },
   {
    "component": "id-relay-servers",

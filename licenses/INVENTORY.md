@@ -294,8 +294,8 @@ Development-only packages are the ones the lock file marks `dev`.
 | @types/ws | 8.18.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz |
 | @vitest/mocker | 5.0.3 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@vitest/mocker/-/mocker-5.0.3.tgz |
 | @vitest/spy | 5.0.3 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@vitest/spy/-/spy-5.0.3.tgz |
-| @xterm/addon-fit | 0.11.0 | `MIT` | MIT | runtime | allowed | not stated | https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz |
-| @xterm/xterm | 6.0.0 | `MIT` | MIT | runtime | allowed | not stated | https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz |
+| @xterm/addon-fit | 0.11.0 | `MIT` | MIT | runtime | allowed | Copyright (c) 2019, The xterm.js authors (https://github.com/xtermjs/xterm.js) | https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz |
+| @xterm/xterm | 6.0.0 | `MIT` | MIT | runtime | allowed | Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js); Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com); Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/) | https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz |
 | assertion-error | 2.0.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz |
 | buffer-image-size | 0.6.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/buffer-image-size/-/buffer-image-size-0.6.4.tgz |
 | case-anything | 2.1.13 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/case-anything/-/case-anything-2.1.13.tgz |
@@ -310,9 +310,9 @@ Development-only packages are the ones the lock file marks `dev`.
 | fdir | 6.5.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz |
 | fsevents | 2.3.3 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz |
 | happy-dom | 21.0.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/happy-dom/-/happy-dom-21.0.4.tgz |
-| jmuxer | 2.1.1 | `MIT` | MIT | runtime | allowed | not stated | https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz |
-| libsodium | 0.7.16 | `ISC` | ISC | runtime | allowed | not stated | https://registry.npmjs.org/libsodium/-/libsodium-0.7.16.tgz |
-| libsodium-wrappers | 0.7.16 | `ISC` | ISC | runtime | allowed | not stated | https://registry.npmjs.org/libsodium-wrappers/-/libsodium-wrappers-0.7.16.tgz |
+| jmuxer | 2.1.1 | `MIT` | MIT | runtime | allowed | Copyright (c) 2018 Samir Das <cse.samir@gmail.com> | https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz |
+| libsodium | 0.7.16 | `ISC` | ISC | runtime | allowed | Copyright (c) 2015-2026; Ahmad Ben Mrad <batikhsouri at gmail dot org>; Frank Denis <j at pureftpd dot org>; Ryan Lester <ryan at cyph dot com> | https://registry.npmjs.org/libsodium/-/libsodium-0.7.16.tgz |
+| libsodium-wrappers | 0.7.16 | `ISC` | ISC | runtime | allowed | Copyright (c) 2015-2026; Ahmad Ben Mrad <batikhsouri at gmail dot org>; Frank Denis <j at pureftpd dot org>; Ryan Lester <ryan at cyph dot com> | https://registry.npmjs.org/libsodium-wrappers/-/libsodium-wrappers-0.7.16.tgz |
 | lightningcss | 1.33.0 | `MPL-2.0` | MPL-2.0 | development | not-distributed (would be allowed-with-note) | not stated | https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz |
 | lightningcss-android-arm64 | 1.33.0 | `MPL-2.0` | MPL-2.0 | development | not-distributed (would be allowed-with-note) | not stated | https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz |
 | lightningcss-darwin-arm64 | 1.33.0 | `MPL-2.0` | MPL-2.0 | development | not-distributed (would be allowed-with-note) | not stated | https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz |
@@ -350,7 +350,7 @@ Development-only packages are the ones the lock file marks `dev`.
 | whatwg-mimetype | 3.0.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-3.0.0.tgz |
 | why-is-node-running | 3.2.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz |
 | ws | 8.23.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/ws/-/ws-8.23.1.tgz |
-| zstddec | 0.1.0 | `MIT AND BSD-3-Clause` | BSD-3-Clause \| MIT | runtime | allowed | not stated | https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz |
+| zstddec | 0.1.0 | `MIT AND BSD-3-Clause` | BSD-3-Clause \| MIT | runtime | allowed | Copyright (c) 2020 Don McCurdy; Copyright (c) 2016-present, Yann Collet, Facebook, Inc. All rights reserved. | https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz |
 
 Licences of the runtime entries, as stated: `MIT` 3, `ISC` 2, `AGPL-3.0-only` 1, `MIT AND BSD-3-Clause` 1, `Unlicense` 1.
 

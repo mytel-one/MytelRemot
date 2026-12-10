@@ -583,28 +583,35 @@ def read_composer() -> list:
     return records
 
 
-def apply_evidence(record: dict, evidence: list, ecosystem: str, identity: str | None) -> None:
-    """Use the curated evidence for a package whose registry states no licence.
+def apply_evidence(record: dict, evidence: list, ecosystem: str, identity: str | None, problems: list) -> bool:
+    """Use the curated evidence of a package.
 
     Evidence is bound to the exact package: name, version and, where the lock
-    has one, the integrity hash or the commit.
+    has one, the integrity hash. It gives the licence when the registry states
+    none, and the copyright lines where they were read from the package's own
+    licence file. A licence it states must be the one the registry states.
     """
     for entry in evidence:
         match = entry["package"]
         if (match["ecosystem"] == ecosystem and match["name"] == record["name"]
                 and match["version"] == record["version"] and match.get("identity") == identity):
-            record["license"] = entry.get("license")
-            record["license_source"] = f"{entry['basis']} (licenses/packages.json, read {entry['read']})"
-            record["copyright"] = entry.get("copyright")
+            if record["license"] is not None and entry.get("license") != record["license"]:
+                problems.append(f"{record['name']} {record['version']}: the lock file states {record['license']} and the "
+                                f"evidence in licenses/packages.json {entry.get('license')}; read it again")
+            if record["license"] is None:
+                record["license"] = entry.get("license")
+                record["license_source"] = f"{entry['basis']} (licenses/packages.json, read {entry['read']})"
+                record["unverified_evidence"] = bool(entry.get("unverified"))
+                record["note"] = ("unverified: " if entry.get("unverified") else "licence not stated by the registry: ") + entry["finding"]
+            lines = entry.get("copyright") or []
+            record["copyright"] = "; ".join(lines) or None
             record["copyright_source"] = entry.get("copyright_source")
-            record["note"] = ("unverified: " if entry.get("unverified") else "licence not stated by the registry: ") + entry["finding"]
             record["evidence"] = entry["evidence"]
-            record["unverified_evidence"] = bool(entry.get("unverified"))
-            return
-    record["note"] = "no licence statement and no evidence in licenses/packages.json"
+            return True
+    return False
 
 
-def read_npm(evidence: list) -> list:
+def read_npm(evidence: list, problems: list) -> list:
     lock = read_json(CONSOLE / "webclient" / "package-lock.json", "the browser client's lock file")
     records = []
     for key, package in lock.get("packages", {}).items():
@@ -616,8 +623,11 @@ def read_npm(evidence: list) -> list:
             role="development" if package.get("dev") else "runtime",
             license=package.get("license"), license_source="package-lock.json (license)",
             source=package.get("resolved"), copyright_source="not stated in the lock file nor by the npm registry")
-        if not record["license"]:
-            apply_evidence(record, evidence, "npm", package.get("integrity"))
+        found = apply_evidence(record, evidence, "npm", package.get("integrity"), problems)
+        if not record["license"] and not found:
+            record["note"] = "no licence statement and no evidence in licenses/packages.json"
+        if found and record["copyright"] is None:
+            record["copyright_source"] = None
         records.append(record)
     return records
 
@@ -665,7 +675,7 @@ def read_cargo(crates: dict, git: dict, evidence: list, problems: list) -> tuple
                 if entry.get("license") is None:
                     record["note"] = "no license field in the Cargo.toml at the pinned commit"
         else:  # a path dependency: the submodule libs/hbb_common
-            apply_evidence(record, evidence, "cargo-path", None)
+            apply_evidence(record, evidence, "cargo-path", None, problems)
             check_pin(record, evidence, problems)
         records.append(record)
     return records, missing_crates, missing_git
@@ -1093,7 +1103,9 @@ def render_markdown(inventory: dict) -> str:
                 f"`{record['license']}`" if record.get("license") else "none stated",
                 " | ".join(record.get("relied_on") or []) or "—",
                 record.get("role"), verdict,
-                cell(record.get("copyright") or "not stated in the tree") if record.get("component") in ("assets", "brand-marks", "container-images", "product") or record.get("kind") == "tree" else "not stated",
+                cell(record["copyright"]) if record.get("copyright") else (
+                    "not stated in the tree" if record.get("component") in ("assets", "brand-marks", "container-images", "product")
+                    or record.get("kind") == "tree" else "not stated"),
                 cell(shorten(record.get("source") or record.get("homepage"))),
             ])
         out.append(table(["Name", "Version", "Licence as stated", "Relied on", "Role", "Verdict", "Copyright", "Source"], rows))
@@ -1168,7 +1180,7 @@ def main() -> int:
             print("The cache was written. Run without the fetch options to check.")
             return 0
 
-        records = (read_trees() + read_composer() + read_npm(evidence) + records
+        records = (read_trees() + read_composer() + read_npm(evidence, problems) + records
                    + read_images(curated_images, problems, notices) + read_assets(curated_assets, problems))
         for key in sorted(missing_crates):
             problems.append(f"crates.io: {key} is not in licenses/cache/crates-io.json for the checksum the lock states; run with --fetch-crates")
