@@ -759,6 +759,85 @@ if ( is_file( "$plugin/readme.txt" ) ) {
 	echo 'readme.txt: not written yet', PHP_EOL;
 }
 
+/* ---------------------------------------------------------------------- guide */
+// The guide is Markdown with code in fenced blocks. Its Persian half is wrapped
+// for right-to-left reading, and every fenced block in it has to sit in a block
+// of its own that is left-to-right: a fence that is displaced puts HTML into
+// the code a reader copies. Both halves carry the same code.
+echo 'Guide', PHP_EOL;
+$guide_lines = array();
+$blocks      = array( 'en' => array(), 'fa' => array() );
+$half        = 'en';
+$inside      = false;
+$opened      = 0;
+$displaced   = array();
+$wrapped     = 0;
+$wrappers    = 0;
+if ( is_file( "$website/README.md" ) ) {
+	$guide_lines = preg_split( '/\r\n|\n|\r/', read( "$website/README.md" ) );
+	$count       = count( $guide_lines );
+	for ( $number = 0; $number < $count; $number++ ) {
+		$line = $guide_lines[ $number ];
+		if ( ! $inside && '<div dir="rtl">' === trim( $line ) ) {
+			$half = 'fa';
+		}
+		if ( '<div dir="ltr">' === trim( $line ) && ! $inside ) {
+			$wrappers += 'fa' === $half ? 1 : 0;
+		}
+		if ( 0 !== strpos( $line, '```' ) ) {
+			if ( $inside ) {
+				$blocks[ $half ][ count( $blocks[ $half] ) - 1 ]['lines'][] = $line;
+			}
+			continue;
+		}
+		if ( ! $inside ) {
+			$inside = true;
+			$opened = $number + 1;
+			$blocks[ $half ][] = array( 'language' => trim( substr( $line, 3 ) ), 'lines' => array() );
+			// In the Persian half a blank line and the opening wrapper come before the fence.
+			if ( 'fa' === $half && array( '<div dir="ltr">', '' ) !== array( trim( $guide_lines[ $number - 2 ] ?? 'x' ), trim( $guide_lines[ $number - 1 ] ?? 'x' ) ) ) {
+				$displaced[] = $number + 1;
+			} elseif ( 'fa' === $half ) {
+				$wrapped++;
+			}
+		} else {
+			$inside = false;
+			// … and a blank line and the closing wrapper come after it.
+			if ( 'fa' === $half && array( '', '</div>' ) !== array( trim( $guide_lines[ $number + 1 ] ?? 'x' ), trim( $guide_lines[ $number + 2 ] ?? 'x' ) ) ) {
+				$displaced[] = $number + 1;
+			}
+		}
+	}
+	verify( ! $inside, "README.md: the code block opened on line $opened is never closed" );
+	verify( array() === $displaced, 'README.md: code fences of the Persian half that do not sit in a left-to-right block, on lines ' . implode( ', ', $displaced ) );
+	verify( $wrappers === count( $blocks['fa'] ), "README.md: the Persian half has $wrappers left-to-right blocks and " . count( $blocks['fa'] ) . ' code blocks' );
+	verify( 0 < count( $blocks['en'] ) && count( $blocks['en'] ) === count( $blocks['fa'] ), 'README.md: the English half has ' . count( $blocks['en'] ) . ' code blocks and the Persian half ' . count( $blocks['fa'] ) );
+
+	// What a reader may copy is the same in both languages: comments are prose, and translated.
+	$copyable = static function ( array $list ): array {
+		$out = array();
+		foreach ( $list as $block ) {
+			$lines = array();
+			foreach ( $block['lines'] as $line ) {
+				$line = trim( preg_replace( '/^(\s*)(?:#|\/\/)\s.*$/u', '', trim( $line ) ) );
+				$line = trim( preg_split( '/\s+(?:#|\/\/)\s/', $line, 2 )[0] );
+				if ( '' !== $line ) {
+					$lines[] = $line;
+				}
+			}
+			$out[] = $block['language'] . "\n" . implode( "\n", $lines );
+		}
+		return $out;
+	};
+	// What a reader may copy is the same in both languages: comments are prose,
+	// and translated. The first block is not compared: it is the tree of the
+	// contents, and its descriptions are written in the language of the reader.
+	verify( 1 < count( $blocks['en'] ) && array_slice( $copyable( $blocks['en'] ), 1 ) === array_slice( $copyable( $blocks['fa'] ), 1 ), 'README.md: the two halves do not hold the same code' );
+	echo '  ', count( $blocks['en'] ), " code blocks in each half, $wrapped of the Persian ones in a left-to-right block", PHP_EOL;
+} else {
+	echo 'README.md: not written yet', PHP_EOL;
+}
+
 /* --------------------------------------------------------------------- online */
 if ( $online ) {
 	echo 'Online', PHP_EOL;
