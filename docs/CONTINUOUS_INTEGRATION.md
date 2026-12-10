@@ -7,14 +7,17 @@ was triggered. The first push shows whether the workflow definitions are
 accepted as written.
 
 Four workflows under `.github/workflows/`, named `ci`, `security`, `image`
-and `release`. Two more belong to the test package and run by hand only:
-`e2e-wan.yml` and `e2e-session.yml`. All six are linted by the same script.
+and `release`. The operations kit adds `ops-e2e` (`ops-e2e.yml`). Two more belong
+to the test package and run by hand only: `e2e-wan.yml` and `e2e-session.yml`.
+The native client package adds the `clients-*` build workflows. All are linted
+by the same script.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS) |
+| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, `cargo test --locked` of the ID and relay servers (`scripts/ci/servers-test.sh`, with the patches of `docker/patches/hbb_common` applied), ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS) |
 | `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked` (through `scripts/ci/composer-audit.sh`), `npm audit`, the licence inventory (`scripts/ci/license-inventory.sh`), Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
+| `ops-e2e` (`ops-e2e.yml`) | push to `main` or `wp/**` that changes `docker/**`, `installer/**` or the two scripts the jobs run, weekly, by hand | `unit`: the unit tests of the installer and of the command-line tool on Debian 12 and Ubuntu 24.04; `image`: the product image, saved to a file; `smoke`: `scripts/dev/compose-smoke.sh` against it; `e2e`: `scripts/dev/test-installer.sh`, the documented installation path end to end |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
 
 Requirements covered (see `docs/acceptance/register-c.txt`): CI-001, CI-002
@@ -60,11 +63,13 @@ Measured on the tree of commit `5f31078` plus this package:
 | Pint, whole tree | 31 files differ (18 under `tests`, 11 under `app`, `routes/api.php`, `config/livewire.php`); CI checks changed files only |
 | PHPStan (Larastan), level 1 | no errors with six explained entries in `phpstan.neon` |
 | gitleaks | 0 findings on this branch with `.github/gitleaks.toml`; 17 false positives without it. A second exception covers one made-up password in the breach-check test that branch `wp/security-hardening` adds, in that file only |
-| ShellCheck | clean: the scripts of this package, `scripts/dev/test-php.sh`, and the four `tests/e2e` scripts of `main` |
-| actionlint | clean on the four workflows of this package and, since 2026-12-10, on the two `e2e` workflows of the test package (six files, exit 0) |
-| Trivy image scan | not run: `docker/Dockerfile` does not exist yet; the job ends with a notice until it does |
-| **Licence inventory** | **fails** on the tree of this package, as it must: two crates of the servers state no licence anywhere (`hbb_common`, `default_net`). The inventory holds 812 components; everything else is verified and admitted. It passes as soon as the owner settles those two (`docs/LICENSING.md`, section 6) |
-| `image` workflow | ends with a notice until `docker/Dockerfile` exists |
+| ShellCheck | clean on the integrated tree (2026-12-10, commit `a47a8ee`): 41 scripts under `installer/`, `docker/`, `scripts/` and `tests/`, 0 findings |
+| actionlint | clean on every workflow file of the integrated tree (`a47a8ee`) |
+| ID and relay servers | `cargo test --locked` of the whole tree with the patch that removes `default_net`: 105 passed, 0 failed, measured on 2026-12-10 in the image of the server stage |
+| Trivy image scan | `docker/Dockerfile` exists since the operations kit was merged; the job scans the image on the next push of `main` (not measured yet) |
+| **Licence inventory** | **fails** on the integrated tree, as it must: one crate of the servers states no licence anywhere (`hbb_common`; `default_net` was removed on 2026-12-10). The inventory holds 813 components; everything else is verified and admitted. It passes as soon as the owner settles that crate (`docs/LICENSING.md`, section 6) |
+| `image` workflow | builds on the next push of `main`; its arm64 job runs the servers under emulation and may not fit its timeout on a cold cache (not measured) |
+| `ops-e2e` workflow | its jobs were run as a runner runs them, on 2026-12-10, inside a private engine: 689 unit tests on each of Debian 12 and Ubuntu 24.04, 236 end-to-end checks and 100 smoke checks, all passed; the workflow itself has not run on GitHub |
 
 ## Workflows of other packages
 

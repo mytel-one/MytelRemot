@@ -365,20 +365,14 @@ to 6.3, in the two runs of this kind.
   inside some Docker-in-Docker setups) is refused with a message: the
   container that is the host cannot reach it there.
 
-## Settings not in the configuration contract
+## Settings of the deployment
 
-[CONFIGURATION_CONTRACT.md](CONFIGURATION_CONTRACT.md) does not list these
-yet. They are settings of the same `.env`, read by the entry point, the
-Compose files or the installer, and none of them is required.
-
-| Setting | Type | Default | Meaning |
-|---|---|---|---|
-| `MYTEL_REMOTE_TRUSTED_PROXIES` | IP addresses and networks, comma-separated | empty, which means loopback and the private networks: `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | the reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` the console honours; set it when a proxy reaches the console from a public address |
-| `MYTEL_REMOTE_HSTS` | `on`, or any other value for off | `off` | with built-in TLS: `on` tells browsers to use HTTPS only, for a year |
-| `MYTEL_REMOTE_DATA_DIR` | the name of a Docker volume, or an absolute path on the host | `mytel-remote-data` (a volume) | where `/data` is kept; the installer writes a host directory, `/var/lib/mytel-remote` |
-| `MYTEL_REMOTE_DB_ROOT_PASSWORD` | password | empty; required with `MYTEL_REMOTE_DB=mariadb` | the password of the root account of the private MariaDB service; only for maintenance by hand, and the installer generates it |
-| `MYTEL_REMOTE_SERVER_PUBLIC_KEY` | one line of text | empty; required with `MYTEL_REMOTE_ID_SERVER` | the public key of an ID server of your own ([above](#own-id-and-relay-servers)) |
-| `MYTEL_REMOTE_UPDATE_CHECK` | `true` turns it on; anything else, or empty, is off | off | whether the application's check for a newer version is allowed; off means the console makes no such request |
+[CONFIGURATION_CONTRACT.md](CONFIGURATION_CONTRACT.md) lists every setting of
+the same `.env`, read by the entry point, the Compose files or the installer,
+since 2026-12-10: the trusted proxies, the data directory, the root password of
+the private database, the public key of an ID server of your own
+([above](#own-id-and-relay-servers)) and the check for a newer version. None of
+them is required.
 
 Names that are not settings, although they begin the same way: what the
 bootstrap and the installer read from their environment
