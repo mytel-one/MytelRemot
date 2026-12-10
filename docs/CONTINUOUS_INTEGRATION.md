@@ -13,7 +13,7 @@ and `release`. Two more belong to the test package and run by hand only:
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
 | `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS) |
-| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked` (through `scripts/ci/composer-audit.sh`), `npm audit`, Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
+| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked` (through `scripts/ci/composer-audit.sh`), `npm audit`, the licence inventory (`scripts/ci/license-inventory.sh`), Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
 
@@ -21,7 +21,8 @@ Requirements covered (see `docs/acceptance/register-c.txt`): CI-001, CI-002
 (unit and integration part; browser tests run against a deployment, see
 `docs/TEST_MATRIX.md`), CI-003, CI-004 (container part; native builds are the
 `clients-*` workflows), CI-005, CI-006, CI-007, CI-008, LOC-010, SCL-001,
-SCL-002, SCL-003 and the provenance half of SCL-004. No artifact is signed.
+SCL-002, SCL-003 and the provenance half of SCL-004. No artifact is signed. The `Licence
+inventory` job serves LIC-001, which is not met yet: see `docs/LICENSING.md`.
 
 ## Rules every workflow follows
 
@@ -62,6 +63,7 @@ Measured on the tree of commit `5f31078` plus this package:
 | ShellCheck | clean: the scripts of this package, `scripts/dev/test-php.sh`, and the four `tests/e2e` scripts of `main` |
 | actionlint | clean on the four workflows of this package and, since 2026-12-10, on the two `e2e` workflows of the test package (six files, exit 0) |
 | Trivy image scan | not run: `docker/Dockerfile` does not exist yet; the job ends with a notice until it does |
+| **Licence inventory** | **fails** on the tree of this package, as it must: two crates of the servers state no licence anywhere (`hbb_common`, `default_net`). The inventory holds 812 components; everything else is verified and admitted. It passes as soon as the owner settles those two (`docs/LICENSING.md`, section 6) |
 | `image` workflow | ends with a notice until `docker/Dockerfile` exists |
 
 ## Workflows of other packages
@@ -132,6 +134,17 @@ scripts/ci/kit-bash32.sh             # the native client build kit under bash 3.
 scripts/ci/composer-audit.sh         # composer audit --locked, with the documented exception
 scripts/ci/gitleaks.sh               # secrets in the history (needs a Linux-side clone; see below)
 scripts/ci/image-scan.sh             # build docker/Dockerfile and scan it
+scripts/ci/license-inventory.sh      # the licence inventory: the committed files must match the tree
+```
+
+The licence inventory fails on the tree of this package by design (see the table above).
+It reads the lock files, the Dockerfiles and Compose files and the asset folders, needs no network
+and writes nothing; `docs/LICENSING.md` has the policy and what to do after a dependency changes:
+
+```bash
+scripts/ci/license-inventory.sh --write                  # regenerate licenses/, then run without --write
+scripts/ci/license-inventory.sh --write --fetch-crates   # after Cargo.lock changed: read crates.io for what moved
+scripts/ci/license-inventory.sh --write --fetch-git      # after a git dependency moved
 ```
 
 The console tree is copied into a Docker volume (`mytel-remote-tools-app-<hash>`)
@@ -186,6 +199,7 @@ does not update these.
 | Trivy | 0.77.0 | `scripts/ci/image-scan.sh`, `scripts/ci/release-attest.sh` |
 | ShellCheck | v0.12.0 | `scripts/ci/shellcheck.sh` |
 | actionlint | 1.7.12 | `scripts/ci/actionlint.sh` |
+| Python | 3.12.16 | `scripts/ci/license-inventory.sh` |
 | bash | 3.2.57 | `scripts/ci/kit-bash32.sh` |
 
 ## Release evidence
@@ -237,3 +251,5 @@ These are settings for the owner; a workflow cannot set them.
   secrets for a deployment; neither has run on GitHub yet.
 - The copy to the commercial registry was tested only against a throwaway
   registry inside WSL, never against Docker Hub: no credential exists.
+- The `Licence inventory` job fails on every revision until the owner settles
+  the two crates of the servers that state no licence (`docs/LICENSING.md`).

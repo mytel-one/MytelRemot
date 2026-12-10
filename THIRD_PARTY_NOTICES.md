@@ -99,7 +99,8 @@ MyTel Remote contributors changed five files after the import: `src/relay_server
 "Unreleased" part of `CHANGES.md`, which says what and when. The diff is
 `git diff upstream/cortendesk-server-v1.5.1 <release tag> -- upstream/cortendesk-server`.
 
-Packages (Cargo). `Cargo.lock` has 529 crates, all compiled into the servers:
+Packages (Cargo). `Cargo.lock` holds 528 crates besides the tree itself, all compiled into the
+servers:
 
 - 519 from crates.io: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense (alone or
   as a choice), 19 under the Unicode License v3, 3 under the Community Data License Agreement
@@ -120,7 +121,7 @@ Packages (Cargo). `Cargo.lock` has 529 crates, all compiled into the servers:
   with the owner before anything is distributed, not a pass.** The licence check fails until the
   owner acknowledges it in `licenses/acknowledgements.json` or the crates are replaced.
 
-Not available yet: the copyright line of each crate. Neither the lock file nor crates.io states
+Not available yet: the copyright line of each crate. Neither the lock file nor a registry states
 one; it is in each crate's own licence file. The list has to be generated from the crate sources
 at release time (docs/LICENSING.md).
 
@@ -304,7 +305,7 @@ The About box of the console links the source of the version that is running.
 | Give recipients a copy of the licence with the program (sections 4, 6) | `LICENSE` in the source tree; `/app/LICENSE` in the image; `licenses/texts/AGPL-3.0-only.txt` | Met for the image. **Open:** the client packages (docs/CLIENTS.md, section 5.1) |
 | Offer the Corresponding Source with the object code (section 6) | Section 11: the tag, the release page and its build information; the image labels | Mechanism in place; to be done for the first release |
 | Offer the source to users of the network service (section 13) | The About box links the release of the running version | Met for administrators; same open point as the legal notices |
-| Pass on the notices of the other licences (MIT, BSD, ISC, Apache-2.0, OFL, Unicode, CDLA) | Composer packages carry their files; the browser client's packages are listed above; the fonts, the icon set and the libraries keep their licence files; the licence texts are in `licenses/texts/` | **Open:** the copyright lines of the 519 crates of the servers |
+| Pass on the notices of the other licences (MIT, BSD, ISC, Apache-2.0, OFL, Unicode, CDLA) | Composer packages carry their files; the browser client's packages are listed above; the fonts, the icon set and the libraries keep their licence files; the licence texts are in `licenses/texts/` | **Open:** the copyright lines of the 528 crates of the servers |
 | No rights in upstream names and marks (section 7) | Names used only to state the origin | **Open:** the CortenDesk logos and icon are still shipped (section 8) |
 
 These points stay open until the change that closes them is on the default branch: `docs/LICENSING.md`

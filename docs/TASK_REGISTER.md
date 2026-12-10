@@ -33,3 +33,4 @@ Last updated: 2026-12-10
 | T-024 | Tenancy completion (DEF-009, DEF-010, DEF-011) | Backend | T-012 | Implemented (whole suite green locally; continuous integration pending) | DEF-009, DEF-010 and DEF-011 resolved; `IsolationTest` drives every surface with a manager of one organization and closed DEF-015 to DEF-017; `docs/TENANCY.md` |
 | T-025 | Performance, network impairment and soak tests | Quality | T-012, T-015 | Pending | — |
 | T-026 | Website integration package | Documentation | T-010 | Pending | — |
+| T-027 | Licence inventory | Release | T-009 | Implemented (release gate red: two crates of the servers state no licence) | `scripts/ci/license-inventory.sh` and the `Licence inventory` job of `security`; `licenses/inventory.json`, `licenses/INVENTORY.md` (812 components; 2 unverified: `hbb_common`, `default_net`); `THIRD_PARTY_NOTICES.md`; `licenses/texts/`; `docs/LICENSING.md` |
