@@ -157,6 +157,10 @@ jobs:
           out="$RUNNER_TEMP/$ARTEFACT"
           mkdir -p "$out"
           cp "${ipas[0]}" "$out/$ARTEFACT.ipa"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform ios --arch arm64 --artefact "$ARTEFACT" --tree . \
+            --tool "flutter=$FLUTTER_VERSION" --tool "rust=$RUST_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out/$ARTEFACT.ipa"
           (cd "$out" && shasum -a 256 ./* > SHA256SUMS && cat SHA256SUMS)
       - name: Upload (unsigned)

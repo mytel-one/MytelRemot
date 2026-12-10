@@ -215,6 +215,10 @@ jobs:
           cp "$fedora" "$out/$ARTEFACT.rpm"
           cp "$suse" "$out/$ARTEFACT-suse.rpm"
           cp "${images[0]}" "$out/$ARTEFACT.AppImage"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform linux --arch x86_64 --artefact "$ARTEFACT" \
+            --tree . --tool "flutter=$FLUTTER_VERSION" --tool "rust=$RUST_TOOLCHAIN_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           # The unpacked program files, then the packages (compressed containers: the name is
           # not expected to be visible in them). A forbidden identifier fails the job here,
           # after everything was built.

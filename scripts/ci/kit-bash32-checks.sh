@@ -29,7 +29,7 @@ case $(bash -c 'echo $BASH_VERSION') in
     *) echo "this image has bash $(bash -c 'echo $BASH_VERSION'), not 3.2" >&2; exit 1 ;;
 esac
 
-for script in validate-edition.sh apply.sh inspect-artifact.sh; do
+for script in validate-edition.sh apply.sh inspect-artifact.sh ci/build-info.sh; do
     if bash -n "/kit/$script"; then
         echo "syntax ok: $script"
     else
@@ -87,6 +87,30 @@ check 'the Official edition with every value' 0 \
 sed -i 's#https://remot.example.com#http://remot.example.com#' "$tmp/official.conf"
 check 'the API server must be https' 1 \
     bash /kit/validate-edition.sh --edition official --conf "$tmp/official.conf"
+
+# The build info of an artefact says what it is. It is read line by line: this image has no
+# JSON parser. The call without --tool matters: bash 3.2 reports an empty array as an unbound
+# variable, which the first local run of the build info on this shell came across.
+# shellcheck disable=SC2329  # invoked by name, as the command argument of check
+build_info() { # <line that the build info must contain>
+    MYTEL_EDITION=universal MYTEL_PRODUCT_VERSION=2.0.0 MYTEL_BUILD_NUMBER=3 \
+        bash /kit/ci/build-info.sh --platform android --arch arm64-v8a --arch x86_64 --artefact x \
+        | grep -F -- "$1" >/dev/null
+}
+check 'the build info names the product' 0 build_info '"product": "MyTel Remote",'
+check 'the build info names the edition' 0 build_info '"edition": "universal",'
+check 'the build info names the version and the build number' 0 build_info '"build_number": "3",'
+check 'the build info lists every architecture' 0 build_info '"arch": ["arm64-v8a", "x86_64"],'
+check 'the build info of a build without a recorded tool' 0 build_info '"tools": {},'
+check 'the build info refuses an unknown platform' 1 \
+    env MYTEL_EDITION=universal MYTEL_PRODUCT_VERSION=2.0.0 MYTEL_BUILD_NUMBER=3 \
+    bash /kit/ci/build-info.sh --platform phonos --arch x86_64 --artefact x
+check 'the build info needs the build environment' 1 \
+    env MYTEL_PRODUCT_VERSION=2.0.0 MYTEL_BUILD_NUMBER=3 \
+    bash /kit/ci/build-info.sh --platform linux --arch x86_64 --artefact x
+check 'the build info records the tools' 0 \
+    env MYTEL_EDITION=universal MYTEL_PRODUCT_VERSION=2.0.0 MYTEL_BUILD_NUMBER=3 \
+    bash -c 'bash /kit/ci/build-info.sh --platform linux --arch x86_64 --artefact x --tool flutter=3.24.5 --tool rust=1.75 | grep -F "\"tools\": {\"flutter\": \"3.24.5\", \"rust\": \"1.75\"}" >/dev/null'
 
 echo "checks failed: $fails"
 exit "$fails"

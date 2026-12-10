@@ -191,6 +191,10 @@ jobs:
           done
           cp dist/mytel-remote-universal.apk "$out/$ARTEFACT-universal.apk"
           cp dist/mytel-remote-universal.aab "$out/$ARTEFACT-universal.aab"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform android --arch arm64-v8a --arch armeabi-v7a \
+            --arch x86_64 --artefact "$ARTEFACT" --tree . --tool "flutter=$FLUTTER_VERSION" --tool "rust=$RUST_VERSION" \
+            --tool "android-ndk=$NDK_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" > "$out/build-info.json"
           bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out"/*.apk "$out"/*.aab
           (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
       - name: Upload (unsigned)

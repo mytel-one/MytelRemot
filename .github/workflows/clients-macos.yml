@@ -222,6 +222,10 @@ jobs:
           out="$RUNNER_TEMP/$ARTEFACT"
           mkdir -p "$out"
           mv "$RUNNER_TEMP/$ARTEFACT.dmg" "$out/"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform macos --arch "${{ matrix.job.arch }}" --artefact "$ARTEFACT" \
+            --tree . --tool "flutter=${{ matrix.job.flutter }}" --tool "rust=$RUST_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           # The property list and the Rust library carry the identity strings. The launcher, the
           # Dart snapshot and the compressed disk image are only checked for forbidden ones: a
           # check that is not certain must not cost the build. It runs here, after the build.

@@ -75,6 +75,7 @@ jobs:
             os: windows-2022
             arch: x86_64
             flutter-arch: x64
+            flutter: "3.24.5"
             vcpkg-triplet: x64-windows-static
             build-args: "--vram"
             bridge: mytel-bridge-3.22
@@ -83,6 +84,7 @@ jobs:
             os: windows-11-arm
             arch: aarch64
             flutter-arch: arm64
+            flutter: "3.44.9"
             vcpkg-triplet: arm64-windows-static
             build-args: ""
             bridge: mytel-bridge-3.44
@@ -129,7 +131,7 @@ jobs:
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
           channel: stable
-          flutter-version: ${{ matrix.job.arch == 'aarch64' && '3.44.9' || '3.24.5' }}
+          flutter-version: ${{ matrix.job.flutter }}
           architecture: x64
       - name: Force the arm64 Dart SDK and engine (ARM64)
         if: matrix.job.arch == 'aarch64'
@@ -254,6 +256,9 @@ jobs:
           python3 ./generate.py -f ../../mytel-remote/ -o . -e ../../mytel-remote/mytel-remote.exe
       - name: Collect, inspect and checksum the artefacts
         shell: bash
+        env:
+          ARCH: ${{ matrix.job.arch }}
+          FLUTTER_TOOL: ${{ matrix.job.flutter }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/$ARTEFACT"
@@ -261,6 +266,10 @@ jobs:
           msi=$(ls rustdesk/res/msi/Package/bin/*/Release/en-us/Package.msi)
           cp "$msi" "$out/$ARTEFACT.msi"
           cp rustdesk/target/release/rustdesk-portable-packer.exe "$out/$ARTEFACT-portable.exe"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash mytel/clients/mytel-remote/ci/build-info.sh --platform windows --arch "$ARCH" --artefact "$ARTEFACT" \
+            --tree rustdesk --tool "flutter=$FLUTTER_TOOL" --tool "rust=$RUST_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           # The unpacked program files first: the installer and the self-extracting executable
           # keep their content compressed. A forbidden identifier fails the job here, after the
           # build, not before it.
