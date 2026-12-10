@@ -38,8 +38,8 @@ It serves four pages of the MyTel Remote product on the company site, in Persian
 - Each address is a real document with its own `<title>`, description, canonical address, Open Graph and Twitter tags, the `hreflang` pair and structured data (`Organization` everywhere, `SoftwareApplication` on the overview, `FAQPage` on the help page). Only facts are in it: no rating, no price, no offer.
 - Persian pages are `<html lang="fa-IR" dir="rtl">`, English ones `<html lang="en-US" dir="ltr">`. The heading direction comes from the document, so nothing is mirrored by hand.
 - **The download center reads the public GitHub Releases API** of the repository that is set, from the server, without a token. It keeps the answer for fifteen minutes (five after a failure). It shows the latest release with its files, names as they are, grouped by platform only where the file name says the platform. When there is no release, when GitHub is limiting the requests, when the repository does not exist or when GitHub does not answer, the page says exactly that and links to the releases page. It never shows a file that is not in the answer of GitHub.
-- Only the download page waits for GitHub (eight seconds at most). The other pages read the cached answer and never wait.
-- It creates no post, no table, no term, no capability and no REST route; it loads no JavaScript of its own; it writes no file. Uninstalling removes its settings and its cached answer. Deactivating removes its addresses.
+- Only the download page waits for GitHub (eight seconds at most). The other pages read the cached answer and never wait. What they may say depends on that answer: **a stable release** is listed (or was listed before), **pre-releases only** are listed, **there is no release** (only while GitHub answered so), or **nothing is known** (no answer yet, or GitHub did not answer). "There is no release", "there is nothing to install" and "no version is supported" are said in the third case only. The caution for production is said in every case but the first.
+Uninstalling removes its settings, its cached answer and what it keeps in mind about releases.
 - Standalone pages print their own document. The theme, Elementor, other plugins, analytics and cookie banners are **not** loaded on them; the pages have their own header (the brand, the language switch, the product navigation) and footer.
 
 ## Install
@@ -60,7 +60,7 @@ Then **Plugins > Add New > Upload Plugin**, activate.
 **After activation, three steps:**
 
 1. **Settings > MyTel Remote**: check the addresses (see "Settings").
-2. Open `/remote/download/` once, so that the answer of GitHub is cached. Until then the other pages say "Downloads and release notes are on the download page" and do not claim that there is no release.
+and do not claim that there is no release. The caution for production stays until the day a release that is not a pre-release is seen; from then on it does not come back, not with a cold cache and not when GitHub does not answer.
 3. If `/remote/` answers 404: open **Settings > Permalinks** and save, so that the addresses are rebuilt. The same after the site language is changed: WordPress 7.2 empties the stored addresses when the site language changes, and the next request rebuilds them.
 
 ## Addresses
@@ -80,7 +80,7 @@ define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // then /mytel-remote/ and /mytel
 
 | Setting | Default | Note |
 |---|---|---|
-| GitHub repository | `mytel-one/MytelRemot` | owner and name of a public repository |
+| GitHub repository | `mytel-one/MytelRemot` | owner and name of a public repository; the cached answer belongs to it and is dropped when it changes |
 | Official service | `https://remot.mytel.one` | |
 | Documentation | `https://github.com/mytel-one/MytelRemot` | |
 | Installation guide | `https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md` | on the public default branch since 2026-12-10 |
@@ -155,7 +155,7 @@ They write nothing in the package, except `wp-lab.sh export` (the folder `previe
 | Tool | What it does | Needs |
 |---|---|---|
 | `tools/check.sh` | syntax of every PHP file, then `check.php` | PHP 8.0+ with dom, mbstring, json; an image is enough |
-| `tools/check.php` | the plugin (nothing newer than PHP 8.0, a guard at the top of every file, no dangerous call, the text domain everywhere), the translations without gettext, the preview (every address, one `h1` and one `title`, language and direction, canonical, `hreflang`, structured data, both languages the same page), the assets, the stylesheet | PHP |
+the assets, the stylesheet, and the structure of this guide (the same code in both halves, each code block of the Persian half in a left-to-right block of its own) | PHP |
 | `tools/contrast.py` | 68 colour pairs from the tokens of the stylesheet; with `--design-system` compared with the record of the design system | Python 3.8+ |
 | `tools/preview-check.mjs` | opens the eight pages at 360, 768, 1024 and 1440 px in headless Chromium: overflow, console, contrast of every text at rest, hovered and focused, focus ring by keyboard, underline of every link, one `h1`; writes the screenshots | a Playwright installation (none is downloaded) |
 | `tools/wp-lab.sh` | a throwaway WordPress in Docker: `up`, `smoke`, `export`, `down` | Docker and curl |
@@ -198,37 +198,42 @@ The browser check can be shown to fail: `EXTRA_CSS` adds a style sheet to every 
 
 ## What was verified, and how
 
-All of it on 2026-12-10, on the final state of the package. After the last change to the code, on 2026-12-10 and 2026-12-11, the runs of items 1 to 6 and the addresses of item 10 were made again on exactly the committed files, with the same result (the export of the lab and the screenshots reproduced the committed ones byte for byte); the stylesheet, the eight pages and the catalog that the lints of items 7 and 8 read had not changed by then.
+All of it on 2026-12-10 and 2026-12-11, on the final state of the package. After the last change to the code, the runs of items 1 to 6 and the addresses of item 10 were made again on exactly the committed files, with the same result (the export of the lab and the screenshots reproduced the committed ones byte for byte). The two lints of the skills (items 7 and 8) ran on the files they read.
 
 1. **Syntax.** PHP 8.0.30 (image `php:8.0-cli-alpine`) and PHP 8.5.13 (image `mytel-remote-php-dev:local`), every file with `error_reporting=-1`: 13 files, no error.
-2. **The package.** `tools/check.sh`: 1454 checks, 0 failed. It is not a formality: while it was written it found two real defects of the package, which are fixed (a lost placeholder in a Persian sentence, and a preview page written with a cold cache).
-3. **A real WordPress.** `tools/wp-lab.sh`: WordPress 7.2 (image `wordpress@sha256:cad5666ec7ba…`, PHP 8.3.37, Apache 2.4.71) with MariaDB 10.6.28 (`mariadb@sha256:75079c0fb968…`), bound to 127.0.0.1 only, removed afterwards.
-   - `lab-unit.php` through WP-CLI: **453 checks** on the pure functions (the calendars, the sizes, the digits, the settings, the markup).
-   - `wp-lab.sh smoke`: **334 checks** in 16 steps. Activation on a clean site registers the four addresses; the eight addresses answer 200 with the right language and direction, one title, one `h1`, the canonical address, the `hreflang` pair and structured data that parses; the same in a site whose own language is Persian; the download page in every state (no release, a release from a synthetic fixture, repository not found, network down, and whatever the live API of GitHub answered at that moment: "No release has been published yet"); dates in both calendars; the other default language; the settings page for an administrator and for nobody else; the shortcode in the content and in Elementor data; another base address; redirects, 404, a query string that reaches nothing; deactivation and uninstall; and `debug.log` stays empty.
-   - **The same on PHP 8.0.30**: WordPress 7.2 on a throwaway image (the WordPress of `wordpress:latest` on the base of `wordpress:php8.0-apache`): again **453 unit checks and 334 checks passed**, `debug.log` empty. The image was removed afterwards. The official image `wordpress:php8.0-apache` carries WordPress 6.4.1 and refuses to activate the plugin, as intended: it is older than the declared minimum.
+2. **The package.** `tools/check.sh`: 1481 checks, 0 failed (1488 with `CHECK_ONLINE=1`). It is not a formality: while it was written it found two real defects of the package, which are fixed (a lost placeholder in a Persian sentence, and a preview page written with a cold cache), and later the displaced code fences of the Persian half of this guide.
+3. **A real WordPress.** `tools/wp-lab.sh`: WordPress 7.2 (image `wordpress@sha256:cad5666ec7ba…`, PHP 8.3.37, Apache 2.4.71), WordPress 6.6.2 (`wordpress@sha256:04be81de8538…`, PHP 8.3.13) and WordPress 6.5.5 (`wordpress@sha256:a9ea04325159…`, PHP 8.3.9), the oldest version the plugin declares, each with MariaDB 10.6.28 (`mariadb@sha256:75079c0fb968…`), bound to 127.0.0.1 only, removed afterwards.
+   - `lab-unit.php` through WP-CLI: **485 checks** on the pure functions (the calendars, the sizes, the digits, the settings, the markup, and what a page may say about releases).
+   - `wp-lab.sh smoke`: **382 checks** in 20 steps, with the same result on each of the three versions. Activation on a clean site registers the four addresses; the eight addresses answer 200 with the right language and direction, one title, one `h1`, the canonical address, the `hreflang` pair and structured data that parses; the same in a site whose own language is Persian; the download page in every state (no release, a pre-release, a stable release, repository not found, network down, and whatever the live API of GitHub answered at that moment: "No release has been published yet"), the releases being synthetic fixtures that exist nowhere; the other pages with no cached answer (no claim that there is no release, the caution stays), with a pre-release only (the caution stays), with a stable release (the caution goes), and with a cold cache after a stable release was seen (it does not come back); an answer that arrives late about a repository that is no longer set; a catalog that WordPress keeps for the language of the site; dates in both calendars; the other default language; the settings page for an administrator and for nobody else; the shortcode in the content and in Elementor data; another base address; redirects, 404, a query string that reaches nothing; deactivation and uninstall; and `debug.log` stays empty.
+   - **The same with PHP 8.0.30**: WordPress 7.2 on a throwaway image (the WordPress of `wordpress:latest` on the base of `wordpress:php8.0-apache`), and WordPress 6.5.5 the same way: again **485 unit checks and 382 checks passed** on each, `debug.log` empty. The images were removed afterwards. The official image `wordpress:php8.0-apache` carries WordPress 6.4.1 and refuses to activate the plugin, as intended: it is older than the declared minimum.
+   - **The catalog check was shown to fail.** With the catalog loader of the first candidate of this package, WordPress 6.5.5 and 6.6.2 show the Persian page in English as soon as WordPress keeps a catalog for the language of the site; with the loader as it is now, the page is Persian.
 4. **A browser.** `tools/preview-check.mjs` with Playwright 1.65.2 and Chromium 159.0.8154.6, the eight pages at 360, 768, 1024 and 1440 px, with the Vazirmatn files of the repository: **32 of 32 pass**. No sideways scrolling, no console error, no failed request, one `h1`, no heading level skipped, no link without a name, every link painted with its underline, every text at 4.5:1 or more at rest and hovered, and a focus ring of 2 px with 3:1 on every element the keyboard reaches. The 16 screenshots in `preview/screenshots/` come from the same run.
 5. **Contrast from the tokens.** `tools/contrast.py`: 68 pairs, 57 required, none below its threshold; 17 pairs have a namesake in `design-system/CONTRAST.md` with the same minimum and ratio, which shows that the palette of the design system is used unchanged. The record is `CONTRAST.md`.
 6. **ShellCheck** v0.12.0 (the image pinned by digest, as `scripts/ci/shellcheck.sh` does): three scripts, no finding. It found one real defect on the way (a cleanup that could never run, because a shell function was passed to `xargs`), which is fixed and now tested.
 7. **The RTL detector** of the `rtl-design` skill on the stylesheet and the eight pages: 0 errors, 5 warnings, each read (the `dir="ltr"` of the four English documents, and Latin digits inside structured data).
-8. **The Persian catalog** through the lint of the `persian-writing` skill: 232 strings, no Arabic letter, no Arabic-Indic digit, no dash; 13 findings, each read (placeholders such as `%s` at the start of a sentence, and version numbers that stay Latin).
+8. **The Persian catalog** through the lint of the `persian-writing` skill: 239 strings,
 9. **Every check was shown to fail** before it was trusted. With `EXTRA_CSS`, which the browser tool injects for that purpose only: an underline made transparent (32 of 32 pages fail), a text made as dark as its surface (32 of 32), the focus ring removed (32 of 32), a ring in a colour too close to the surface (8 of 8: the overview pages, the ones with a primary button), a primary button that takes a colour too close to its surface when hovered (8 of 8), a box inside a link transformed (32 of 32), a footer wider than a phone (24 of 32: at 1440 px it fits). The same check had reported the transformed boxes of the first stylesheet, which is why nothing inside a link is transformed now. With a damaged copy of the stylesheet, `tools/contrast.py` exits with 1 for: a token below its threshold, a focus colour too weak, a token that no pair measures, a literal colour outside the token block, a token that is defined but never used.
 10. **Public pages, read only.** The home page of mytel.one (200) and its Vazirmatn stylesheet (200, nine faces from 100 to 900, `font-display: swap`), which is the default of the setting; and on GitHub the pages of `docs/INSTALLATION.md`, `docs/KNOWN_LIMITATIONS.md`, `SECURITY.md`, `LICENSE` and the releases (each 200). With `CHECK_ONLINE=1`, every one of the 7 external addresses of the preview answered 200; the 8 addresses of the pages of the plugin are not asked, because they exist only once it is installed.
 
-Two defects are worth knowing about, because a screenshot did not show them:
+Several defects are worth knowing about, because no screenshot showed them:
 
 - The rule `.mr a` outranked the rules of the buttons and of the skip link, so the primary button and the skip link painted light-blue text on orange: **1.13:1**. The static table passed, because it measures the tokens, not the cascade. The check in the browser found it; the selectors of the controls now name the link.
-- The sentence "there is nothing to install, and it should not be used in production" depended on the cached answer of GitHub: with a cold cache, or when GitHub did not answer, the warning disappeared from the overview. The caution now stays whenever no release is known; only the claim about downloads needs the answer of GitHub.
+- The sentence "there is nothing to install, and it should not be used in production" depended on the cached answer of GitHub: with a cold cache, or when GitHub did not answer, the warning disappeared from the overview. Only the claim about downloads needs the answer of GitHub now; the caution stays until a stable release was seen.
+- The security page said "No version is published yet" whenever nothing was cached, also after releases existed. "There is no release" is said now only while the cached answer of GitHub says so; with no answer the page states the policy and claims nothing.
+- A pre-release removed the caution: any release counted as "published". A pre-release is listed with its label and keeps the caution; only a release that is not a pre-release makes it go, and that is kept in mind beyond the cache.
+- The cached answer was not tied to its repository: an answer that arrived late could show the downloads of a repository that was no longer set. The answer now carries its repository and counts for nothing when another one is set.
+- On WordPress 6.5 and 6.6 the Persian pages fell back to English as soon as WordPress kept a catalog for the language of the site, because `load_plugin_textdomain()` there returns before it registers the folder of the plugin. The pages now load their catalogs by file.
+- In the Persian half of this guide three code fences were displaced, so that a `<div>` stood inside the PHP a reader was meant to copy. `tools/check.sh` now compares the code of both halves and checks every fence.
 
 ## What was not verified
 
 - **The live site.** Nothing was installed on mytel.one and no access was asked for.
 - **Embedding in a real Elementor page**, with the real theme and its global `!important` rules. The embed was tested in the lab only (the shortcode in the content and in `_elementor_data`, with the default theme).
 - **Other browsers and real devices**: Chromium headless only. No Safari, no Firefox, no phone, no screen reader.
-- **A real release.** No release exists; the "release" state was tested with a synthetic fixture only. The first real release is the first real test of the download list.
+- **A real release.** No release exists; the states with a release were tested with synthetic fixtures only. The first real release is the first real test of the download list, and the first pre-release is the first real test of the caution that stays.
 - **The cache and the CDN** of the site in front of `/remote/`.
 - **The server-side call to GitHub from the real server** (a firewall or a security plugin may block it; the page would then say that the list could not be loaded).
-- **WordPress 6.5**: the lab ran WordPress 7.2 only. The official image with PHP 8.0 carries WordPress 6.4.1, which refuses the plugin as intended, because it is older than the declared minimum.
-- **WordPress 6.5 to 7.1 at runtime.** They were not started on any PHP. What ran is WordPress 7.2 with PHP 8.3 and with PHP 8.0 (see above).
+- **WordPress 6.7 to 7.1** were not started on any PHP. What ran is WordPress 6.5.5, 6.6.2 and 7.2 with PHP 8.3, and 6.5.5 and 7.2 with PHP 8.0 (see above).
 - **A second Persian reader.** The Persian text follows the glossary of the project and passed the tools; it was not proofread by a native reader.
 - **The address of the official service** was not opened; the default state of the pages does not link to it.
 - **The REST API of mytel.one** answered 502 on the day; the package does not use it.
@@ -245,12 +250,14 @@ Made alone, as the brief allowed; each one is the safest choice that was in reac
 5. **Vazirmatn through the stylesheet the site already serves.** No font file is bundled, nothing is fetched from a third party; an empty setting means the fonts of the system.
 6. **The preview is made by the real plugin** in the lab (`wp-lab.sh export`), in the state "no release", with the addresses rewritten to `https://mytel.one`. It is not a hand-written mock.
 7. **Only the download page waits for GitHub.** A slow or failing GitHub must not slow the overview.
-8. **Nothing is claimed that GitHub did not answer.** With no cached answer the pages stay neutral about releases; the caution for production stays.
+8. **Nothing is claimed that GitHub did not answer.** "There is no release" is said only while the cached answer of GitHub says so; with no answer the pages stay neutral and keep the caution for production.
 9. **Brand files are copies of `branding/svg`**, not drawn again. They are the artwork of the MyTel.one brand, not covered by the AGPL of the code (`branding/LICENSES.md`).
 10. **The Persian date is the Jalali calendar**, with Persian digits and Persian separators, from an algorithm of the public domain (Borkowski; the reference implementation `jalaali-js` is MIT). Sizes in Persian are «مگابایت» and «کیلوبایت»; platform names and file names stay as they are.
 11. **No JavaScript, no REST route, no filter of the plugin's own.** What has to be changed is a setting or a translation.
 12. **One stylesheet with logical properties only**, from 360 px, with a focus ring that is never removed, `prefers-reduced-motion` and print styles. `CONTRAST.md` holds the measurements.
 13. **External links carry an arrow that is drawn twice**, once per direction, instead of mirrored with a transform. One capture once showed short Persian links without their underline; it was never reproduced, not even with the old code, so the cause is unknown. The browser check now measures the underline of every link.
+14. **A pre-release is listed, but is not the stable release.** It appears on the download page with its label and the caution for production. That caution goes only after a release that is not a pre-release was seen once, and that is kept in mind beyond the cache: a cold cache or a failure of GitHub does not bring it back. Only an answer that there is no release at all makes it forgotten.
+15. **The pages load their catalogs by file, not through the registry of WordPress.** On WordPress 6.5 and 6.6 `load_plugin_textdomain()` returns before it registers the folder of the plugin when WordPress keeps a catalog for the language of the site.
 
 ## Sources
 
@@ -319,8 +326,8 @@ website/
 - هر نشانی یک سند واقعی است با تیتر، توضیح کوتاه، نشانی یکتا، برچسب‌های Open Graph و Twitter، جفت `hreflang` و دادهٔ ساخت‌یافته (در همهٔ صفحه‌ها `Organization`، در صفحهٔ معرفی `SoftwareApplication` و در صفحهٔ راهنما `FAQPage`). در آن فقط واقعیت هست: هیچ امتیاز، قیمت یا پیشنهادی نیست.
 - صفحهٔ فارسی با `<html lang="fa-IR" dir="rtl">` و صفحهٔ انگلیسی با `<html lang="en-US" dir="ltr">` ساخته می‌شود. جهت از خودِ سند می‌آید و چیزی با دست آینه نمی‌شود.
 - **مرکز دانلود از سمت سرور، بدون توکن، فهرست انتشارهای عمومی گیت‌هاب را می‌خواند.** پاسخ را پانزده دقیقه نگه می‌دارد (پنج دقیقه پس از یک شکست). آخرین انتشار را با فایل‌هایش نشان می‌دهد؛ نام فایل‌ها همان است که هست و فقط وقتی نام فایل، سکو را می‌گوید، فایل‌ها بر اساس سکو گروه می‌شوند. وقتی نسخه‌ای نیست، وقتی گیت‌هاب درخواست‌ها را محدود کرده، وقتی مخزن وجود ندارد یا وقتی گیت‌هاب پاسخ نمی‌دهد، صفحه دقیقاً همین را می‌گوید و به صفحهٔ انتشارها لینک می‌دهد. هیچ فایلی که در پاسخ گیت‌هاب نباشد نمایش داده نمی‌شود.
-- فقط صفحهٔ دانلود منتظر گیت‌هاب می‌ماند (حداکثر هشت ثانیه). بقیهٔ صفحه‌ها پاسخ نگه‌داشته‌شده را می‌خوانند و هرگز منتظر نمی‌مانند.
-- هیچ نوشته، جدول، دسته، دسترسی یا مسیر REST نمی‌سازد؛ هیچ جاوااسکریپتی بارگیری نمی‌کند؛ هیچ فایلی نمی‌نویسد. حذف افزونه، تنظیمات و پاسخِ نگه‌داشته‌شده را پاک می‌کند. غیرفعال‌کردن، نشانی‌ها را برمی‌دارد.
+- فقط صفحهٔ دانلود منتظر گیت‌هاب می‌ماند (حداکثر هشت ثانیه). بقیهٔ صفحه‌ها پاسخ نگه‌داشته‌شده را می‌خوانند و هرگز منتظر نمی‌مانند. آنچه می‌توانند بگویند به همان پاسخ بستگی دارد: **نسخهٔ پایدار** فهرست شده (یا پیش‌تر فهرست شده بود)، **فقط پیش‌انتشار** فهرست شده، **هیچ نسخه‌ای نیست** (فقط تا وقتی گیت‌هاب خودش این را گفته)، یا **چیزی دانسته نیست** (هنوز پاسخی نیست، یا گیت‌هاب پاسخ نداد). «هیچ نسخه‌ای نیست»، «چیزی برای نصب نیست» و «هیچ نسخه‌ای پشتیبانی نمی‌شود» فقط در حالت سوم گفته می‌شود. هشدار محیط تولیدی در هر حالت جز حالت نخست گفته می‌شود.
+- هیچ نوشته، جدول، دسته، دسترسی یا مسیر REST نمی‌سازد؛ هیچ جاوااسکریپتی بارگیری نمی‌کند؛ هیچ فایلی نمی‌نویسد. حذف افزونه، تنظیمات، پاسخِ نگه‌داشته‌شده و آنچه از انتشارها به یاد دارد را پاک می‌کند. غیرفعال‌کردن، نشانی‌ها را برمی‌دارد.
 - صفحه‌های مستقل، سند خودشان را چاپ می‌کنند. قالب، المنتور، افزونه‌های دیگر، آمارگیر و بنر کوکی روی آن‌ها **بارگیری نمی‌شوند**؛ هر صفحه سربرگ (نشان، تغییر زبان، ناوبری محصول) و پانویس خودش را دارد.
 
 ## نصب
@@ -346,7 +353,7 @@ zip -r mytel-remote-pages.zip mytel-remote-pages -x '*.DS_Store'
 **پس از فعال‌سازی، سه گام:**
 
 ۱. **تنظیمات > MyTel Remote**: نشانی‌ها را بررسی کنید (بخش «تنظیمات»).
-۲. یک بار `/remote/download/` را باز کنید تا پاسخ گیت‌هاب نگه داشته شود. تا آن وقت بقیهٔ صفحه‌ها می‌گویند «دانلودها و یادداشت‌های انتشار در صفحهٔ دانلود هستند» و ادعای «نسخه‌ای نیست» ندارند.
+۲. یک بار `/remote/download/` را باز کنید تا پاسخ گیت‌هاب نگه داشته شود. تا آن وقت بقیهٔ صفحه‌ها می‌گویند «دانلودها و یادداشت‌های انتشار در صفحهٔ دانلود هستند» و ادعای «نسخه‌ای نیست» ندارند. هشدار محیط تولیدی تا روزی می‌ماند که انتشارِ غیر از پیش‌انتشار دیده شود؛ از آن پس برنمی‌گردد، نه با کشِ خالی و نه وقتی گیت‌هاب پاسخ نمی‌دهد.
 ۳. اگر `/remote/` با خطای ۴۰۴ پاسخ داد: **تنظیمات > پیوندهای یکتا** را باز کنید و ذخیره کنید تا نشانی‌ها دوباره ساخته شوند. همین کار را پس از تغییر زبان سایت هم بکنید: وردپرس ۷٫۲ با تغییر زبان سایت، نشانی‌های ذخیره‌شده را خالی می‌کند و درخواست بعدی آن‌ها را دوباره می‌سازد.
 
 ## نشانی‌ها
@@ -356,11 +363,13 @@ zip -r mytel-remote-pages.zip mytel-remote-pages -x '*.DS_Store'
 - رشتهٔ پرس‌وجو به هیچ صفحه‌ای نمی‌رسد: `/?mytel_remote_page=download` صفحهٔ اصلی معمولی است.
 - نشانی پایه را می‌توان در `wp-config.php` عوض کرد:
 
-```php
-define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote/ و /mytel-remote/en/
 <div dir="ltr">
 
+```php
+define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote/ و /mytel-remote/en/
 ```
+
+</div>
 
 ## تنظیمات
 
@@ -368,7 +377,7 @@ define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote
 
 | تنظیم | مقدار پیش‌فرض | توضیح |
 |---|---|---|
-| مخزن GitHub | `mytel-one/MytelRemot` | مالک و نام یک مخزن عمومی |
+| مخزن GitHub | `mytel-one/MytelRemot` | مالک و نام یک مخزن عمومی؛ پاسخ نگه‌داشته‌شده از آنِ آن است و با تغییرش کنار گذاشته می‌شود |
 | سرویس رسمی | `https://remot.mytel.one` | |
 | مستندات | `https://github.com/mytel-one/MytelRemot` | |
 | راهنمای نصب | `https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md` | از امروز روی شاخهٔ عمومیِ پیش‌فرض هست |
@@ -388,15 +397,14 @@ define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote
 
 هر چهار صفحه به‌شکل شورت‌کد هم هستند، برای صفحه‌ای که با قالب ساخته می‌شود:
 
-```
-
-</div>
-
-[mytel_remote page="download" lang="fa"]
-[mytel_remote page="overview" lang="en" schema="yes"]
 <div dir="ltr">
 
 ```
+[mytel_remote page="download" lang="fa"]
+[mytel_remote page="overview" lang="en" schema="yes"]
+```
+
+</div>
 
 - صفحه با `page`: یکی از `overview`، `download`، `help` یا `security` (هر چیز دیگری به صفحهٔ معرفی می‌رود).
 - زبان با `lang`: `fa` یا `en` (هر چیز دیگری به زبان پیش‌فرض می‌رود).
@@ -405,6 +413,8 @@ define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote
 - بلوک جای‌گذاری‌شده `<div class="mr mr-embed">` است با سطح تیرهٔ خودش. سکشن را تمام‌عرض بگیرید و نه پس‌زمینهٔ اضافه و نه فاصلهٔ درونی اضافه برایش بگذارید. سطح تیترها یکی پایین می‌آید (تیتر صفحه یک `h2` است)، چون صفحهٔ میزبان `h1` خودش را دارد.
 - در هر صفحه فقط یک بلوک: شناسه‌های داخل بلوک (`mr-latest`، `mr-not-yet` و…) برای لنگر و `aria-labelledby` به کار می‌روند.
 - **قاعده‌های قالب با `!important` به داخل بلوک می‌رسند.** صفحهٔ اصلی mytel.one این سه قاعدهٔ سراسری را در شیوه‌نامهٔ خودش دارد (خوانده‌شده در همین روز):
+
+<div dir="ltr">
 
 ```css
 * { font-family: Vazirmatn, Tahoma, Arial, sans-serif !important }
@@ -456,7 +466,7 @@ docker run --rm -v "$PWD:/work" -w /work alpine:3.20 sh -c 'apk add --no-cache b
 | ابزار | چه می‌کند | چه لازم دارد |
 |---|---|---|
 | `tools/check.sh` | نحو همهٔ فایل‌های PHP و سپس `check.php` | PHP نسخهٔ ۸٫۰ یا تازه‌تر با dom، mbstring و json؛ یک ایمیج کافی است |
-| `tools/check.php` | افزونه (هیچ چیزی تازه‌تر از PHP نسخهٔ ۸٫۰، محافظ در ابتدای هر فایل، هیچ فراخوانی خطرناک، دامنهٔ متن همه‌جا)، ترجمه‌ها بدون gettext، پیش‌نمایش (هر نشانی، یک `h1` و یک `title`، زبان و جهت، نشانی یکتا، `hreflang`، دادهٔ ساخت‌یافته، یکسان‌بودن دو زبان)، دارایی‌ها و شیوه‌نامه | PHP |
+| `tools/check.php` | افزونه (هیچ چیزی تازه‌تر از PHP نسخهٔ ۸٫۰، محافظ در ابتدای هر فایل، هیچ فراخوانی خطرناک، دامنهٔ متن همه‌جا)، ترجمه‌ها بدون gettext، پیش‌نمایش (هر نشانی، یک `h1` و یک `title`، زبان و جهت، نشانی یکتا، `hreflang`، دادهٔ ساخت‌یافته، یکسان‌بودن دو زبان)، دارایی‌ها و شیوه‌نامه، و ساختار همین راهنما (یکسان‌بودن کد در دو نیمه، و نشستن هر بلوک کدِ نیمهٔ فارسی در یک بلوک چپ‌به‌راستِ خودش) | PHP |
 | `tools/contrast.py` | ۶۸ جفت رنگ از توکن‌های شیوه‌نامه؛ با `--design-system` در برابر سند سیستم طراحی | پایتون ۳٫۸ یا تازه‌تر |
 | `tools/preview-check.mjs` | هشت صفحه را در کروم بدون سر، در عرض ۳۶۰، ۷۶۸، ۱۰۲۴ و ۱۴۴۰ پیکسل باز می‌کند: سرریز، کنسول، کنتراست هر متن در حالت عادی و زیر نشانگر و در حالت کانون‌دار، حلقهٔ کانون با صفحه‌کلید، خط زیرین هر لینک، یک `h1`؛ تصویرها را می‌نویسد | یک نصب Playwright (چیزی دانلود نمی‌شود) |
 | `tools/wp-lab.sh` | یک وردپرس موقت در داکر: `up`، `smoke`، `export`، `down` | داکر و curl |
@@ -507,37 +517,42 @@ docker run --rm -v "$PWD:/work" -v /path/to/MytelRemote-main/branding/svg:/work/
 
 ## چه چیزی تأیید شد، و چگونه
 
-همه در ۱۹ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۱۰) و روی وضعیت نهایی بسته. پس از آخرین تغییر در کد، در ۱۹ و ۲۰ آذر (۲۰۲۶-۱۲-۱۰ و ۲۰۲۶-۱۲-۱۱)، اجراهای مورد‌های ۱ تا ۶ و نشانی‌های مورد ۱۰ دیگر بار دقیقاً روی فایل‌های کامیت‌شده انجام شد، با همان نتیجه (خروجیِ آزمایشگاه و تصویرها بایت‌به‌بایت همان چیزهایی بودند که کامیت شده بود)؛ شیوه‌نامه، هشت صفحه و فهرست واژگانی که لینت‌های مورد ۷ و ۸ می‌خوانند تا آن زمان تغییر نکرده بودند.
+همه در ۱۹ و ۲۰ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۱۰ و ۲۰۲۶-۱۲-۱۱) و روی وضعیت نهایی بسته. پس از آخرین تغییر در کد، اجراهای مورد‌های ۱ تا ۶ و نشانی‌های مورد ۱۰ دیگر بار دقیقاً روی فایل‌های کامیت‌شده انجام شد، با همان نتیجه (خروجیِ آزمایشگاه و تصویرها بایت‌به‌بایت همان چیزهایی بودند که کامیت شده بود). دو لینت اسکیل‌ها (مورد‌های ۷ و ۸) روی فایل‌هایی اجرا شدند که می‌خوانند.
 
 ۱. **نحو.** با PHP نسخهٔ ۸٫۰٫۳۰ (ایمیج `php:8.0-cli-alpine`) و ۸٫۵٫۱۳ (ایمیج `mytel-remote-php-dev:local`)، هر فایل با `error_reporting=-1`: ۱۳ فایل، بدون خطا.
-۲. **بسته.** `tools/check.sh`: ۱۴۵۴ بررسی، صفر شکست. این یک تشریفات نیست: در حال نوشتن، دو ایراد واقعیِ بسته را پیدا کرد که رفع شدند (جای‌نگهدار گم‌شده در یک جملهٔ فارسی، و صفحهٔ پیش‌نمایشِ نوشته‌شده با کشِ خالی).
-۳. **یک وردپرس واقعی.** `tools/wp-lab.sh`: وردپرس ۷٫۲ (ایمیج `wordpress@sha256:cad5666ec7ba…`، با PHP نسخهٔ ۸٫۳٫۳۷ و Apache نسخهٔ ۲٫۴٫۷۱) و MariaDB نسخهٔ ۱۰٫۶٫۲۸ (ایمیج `mariadb@sha256:75079c0fb968…`)، فقط روی ۱۲۷٫۰٫۰٫۱، و پس از کار برچیده شد.
-   - بررسی‌های واحدی با `lab-unit.php` و WP-CLI: **۴۵۳ بررسی** روی توابع خالص (گاه‌شماری‌ها، اندازه‌ها، ارقام، تنظیمات، نشانه‌گذاری).
-   - آزمون دود با `wp-lab.sh smoke`: **۳۳۴ بررسی** در ۱۶ گام. فعال‌سازی روی سایت پاک، چهار نشانی را ثبت می‌کند؛ هشت نشانی با کد ۲۰۰ و زبان و جهت درست پاسخ می‌دهند، هر کدام یک تیتر، یک `h1`، نشانی یکتا، جفت `hreflang` و دادهٔ ساخت‌یافتهٔ قابل‌تجزیه؛ همین‌ها در سایتی که زبان خودش فارسی است؛ صفحهٔ دانلود در هر حالت (بدون نسخه، یک انتشار از یک قطعهٔ ساختگی، مخزن ناموجود، شبکه از دست‌رس خارج، و هرچه API زندهٔ گیت‌هاب در همان لحظه پاسخ داد: «هنوز هیچ نسخه‌ای منتشر نشده است»)؛ تاریخ در هر دو گاه‌شماری؛ زبان پیش‌فرض دیگر؛ صفحهٔ تنظیمات برای مدیر و برای هیچ‌کس دیگر؛ شورت‌کد در محتوا و در دادهٔ المنتور؛ نشانی پایهٔ دیگر؛ تغییرمسیرها، خطای ۴۰۴ و رشتهٔ پرس‌وجویی که به جایی نمی‌رسد؛ غیرفعال‌سازی و حذف؛ و `debug.log` که خالی می‌ماند.
-   - **همین آزمون با PHP نسخهٔ ۸٫۰٫۳۰**: وردپرس ۷٫۲ روی یک ایمیج موقت (وردپرسِ `wordpress:latest` روی پایهٔ `wordpress:php8.0-apache`): باز هم **۴۵۳ بررسیِ واحدی و ۳۳۴ بررسی گذشت** و `debug.log` خالی ماند. ایمیج پس از کار حذف شد. ایمیج رسمیِ `wordpress:php8.0-apache` وردپرس ۶٫۴٫۱ دارد و افزونه را طبق انتظار فعال نمی‌کند، چون از حداقلِ اعلامی قدیمی‌تر است.
+۲. **بسته.** `tools/check.sh`: 1481 بررسی، صفر شکست (1488 بررسی با `CHECK_ONLINE=1`). این یک تشریفات نیست: در حال نوشتن، دو ایراد واقعیِ بسته را پیدا کرد که رفع شدند (جای‌نگهدار گم‌شده در یک جملهٔ فارسی، و صفحهٔ پیش‌نمایشِ نوشته‌شده با کشِ خالی)؛ بعدها هم جابه‌جاییِ خطوطِ آغاز و پایانِ بلوک‌های کد در نیمهٔ فارسیِ همین راهنما را پیدا کرد.
+۳. **یک وردپرس واقعی.** `tools/wp-lab.sh`: وردپرس ۷٫۲ (ایمیج `wordpress@sha256:cad5666ec7ba…`، با PHP نسخهٔ ۸٫۳٫۳۷ و Apache نسخهٔ ۲٫۴٫۷۱)، وردپرس ۶٫۶٫۲ (ایمیج `wordpress@sha256:04be81de8538…`، با PHP نسخهٔ ۸٫۳٫۱۳) و وردپرس ۶٫۵٫۵ (ایمیج `wordpress@sha256:a9ea04325159…`، با PHP نسخهٔ ۸٫۳٫۹)، که کهن‌ترین نسخه‌ای است که افزونه اعلام می‌کند؛ هر کدام با MariaDB نسخهٔ ۱۰٫۶٫۲۸ (ایمیج `mariadb@sha256:75079c0fb968…`)، فقط روی ۱۲۷٫۰٫۰٫۱، و پس از کار برچیده شدند.
+   - بررسی‌های واحدی با `lab-unit.php` و WP-CLI: **۴۸۵ بررسی** روی توابع خالص (گاه‌شماری‌ها، اندازه‌ها، ارقام، تنظیمات، نشانه‌گذاری، و آنچه یک صفحه می‌تواند دربارهٔ انتشارها بگوید).
+   - آزمون دود با `wp-lab.sh smoke`: **۳۸۲ بررسی** در ۲۰ گام، با همان نتیجه روی هر سه نسخه. فعال‌سازی روی سایت پاک، چهار نشانی را ثبت می‌کند؛ هشت نشانی با کد ۲۰۰ و زبان و جهت درست پاسخ می‌دهند، هر کدام یک تیتر، یک `h1`، نشانی یکتا، جفت `hreflang` و دادهٔ ساخت‌یافتهٔ قابل‌تجزیه؛ همین‌ها در سایتی که زبان خودش فارسی است؛ صفحهٔ دانلود در هر حالت (بدون نسخه، فقط پیش‌انتشار، نسخهٔ پایدار، مخزن ناموجود، شبکه از دست‌رس خارج، و هرچه API زندهٔ گیت‌هاب در همان لحظه پاسخ داد: «هنوز هیچ نسخه‌ای منتشر نشده است»)؛ انتشارها قطعه‌های ساختگی‌اند که هیچ‌جا وجود ندارند؛ بقیهٔ صفحه‌ها بدون پاسخ نگه‌داشته‌شده (بدون ادعای «نسخه‌ای نیست»، و هشدار می‌ماند)، با فقط پیش‌انتشار (هشدار می‌ماند)، با نسخهٔ پایدار (هشدار می‌رود)، و با کشِ خالی پس از دیده‌شدنِ یک نسخهٔ پایدار (برنمی‌گردد)؛ پاسخی که دیر می‌رسد و از مخزنی است که دیگر تنظیم نشده؛ فهرستی که وردپرس برای زبان خودش نگه می‌دارد؛ تاریخ در هر دو گاه‌شماری؛ زبان پیش‌فرض دیگر؛ صفحهٔ تنظیمات برای مدیر و برای هیچ‌کس دیگر؛ شورت‌کد در محتوا و در دادهٔ المنتور؛ نشانی پایهٔ دیگر؛ تغییرمسیرها، خطای ۴۰۴ و رشتهٔ پرس‌وجویی که به جایی نمی‌رسد؛ غیرفعال‌سازی و حذف؛ و `debug.log` که خالی می‌ماند.
+   - **همین آزمون با PHP نسخهٔ ۸٫۰٫۳۰**: وردپرس ۷٫۲ روی یک ایمیج موقت (وردپرسِ `wordpress:latest` روی پایهٔ `wordpress:php8.0-apache`)، و وردپرس ۶٫۵٫۵ به همین روش: باز هم روی هر کدام **۴۸۵ بررسیِ واحدی و ۳۸۲ بررسی گذشت** و `debug.log` خالی ماند. ایمیج‌ها پس از کار حذف شدند. ایمیج رسمیِ `wordpress:php8.0-apache` وردپرس ۶٫۴٫۱ دارد و افزونه را طبق انتظار فعال نمی‌کند، چون از حداقلِ اعلامی قدیمی‌تر است.
+   - **بررسی فهرست، شکستش دیده شد.** با بارکنندهٔ فهرستِ نخستین نامزدِ این بسته، وردپرس ۶٫۵٫۵ و ۶٫۶٫۲ صفحهٔ فارسی را انگلیسی نشان می‌دهند، به‌محض آنکه وردپرس فهرستی برای زبان خودش نگه دارد؛ با بارکننده‌ای که حالا هست، صفحه فارسی است.
 ۴. **یک مرورگر.** `tools/preview-check.mjs` با Playwright نسخهٔ ۱٫۶۵٫۲ و Chromium نسخهٔ ۱۵۹، هشت صفحه در عرض ۳۶۰، ۷۶۸، ۱۰۲۴ و ۱۴۴۰ پیکسل، با فایل‌های وزیرمتن مخزن: **۳۲ از ۳۲ می‌گذرد**. هیچ پیمایش افقی، هیچ خطای کنسول، هیچ درخواست ناموفق، یک `h1`، هیچ سطح تیتر جاافتاده، هیچ لینک بدون نام، هر لینک با خط زیرینِ رسم‌شده، هر متن با کنتراست دست‌کم ۴٫۵ به ۱ در حالت عادی و زیر نشانگر، و حلقهٔ کانونِ ۲ پیکسلی با نسبت ۳ به ۱ روی هر چیزی که صفحه‌کلید به آن می‌رسد. شانزده تصویرِ `preview/screenshots/` از همین اجراست.
 ۵. **کنتراست از توکن‌ها.** `tools/contrast.py`: ۶۸ جفت، ۵۷ الزامی، هیچ‌کدام زیر آستانه؛ ۱۷ جفت در `design-system/CONTRAST.md` همتایی با همان حداقل و همان نسبت دارند، که نشان می‌دهد پالت سیستم طراحی دست‌نخورده به کار رفته است. سندش `CONTRAST.md` است.
 ۶. **بررسی با ShellCheck** نسخهٔ ۰٫۱۲٫۰ (ایمیج قفل‌شده با digest، مثل `scripts/ci/shellcheck.sh`): سه اسکریپت، بدون هیچ یافته. در راه، یک ایراد واقعی پیدا کرد (پاک‌سازی‌ای که هرگز اجرا نمی‌شد، چون یک تابع پوسته به `xargs` داده شده بود) که رفع و حالا آزموده می‌شود.
 ۷. **آشکارساز RTL** اسکیل `rtl-design` روی شیوه‌نامه و هشت صفحه: صفر خطا، ۵ هشدار که هر کدام خوانده شد (مقدار `dir="ltr"` چهار سند انگلیسی، و ارقام لاتین داخل دادهٔ ساخت‌یافته).
-۸. **فهرست فارسی** با لینت اسکیل `persian-writing`: ۲۳۲ رشته، بدون حرف عربی، بدون رقم عربی، بدون خط تیره؛ ۱۳ یافته که هر کدام خوانده شد (جای‌نگهدارهایی مثل `%s` در ابتدای جمله، و شمارهٔ نسخه‌ها که لاتین می‌مانند).
+۸. **فهرست فارسی** با لینت اسکیل `persian-writing`: ۲۳۹ رشته، بدون حرف عربی، بدون رقم عربی، بدون خط تیره؛ ۱۳ یافته که هر کدام خوانده شد (جای‌نگهدارهایی مثل `%s` در ابتدای جمله، و شمارهٔ نسخه‌ها که لاتین می‌مانند).
 ۹. **هر بررسی، پیش از اعتماد، شکستش دیده شد.** با `EXTRA_CSS`، که ابزار مرورگر فقط برای همین کار در صفحه می‌نشاند: خط زیرینِ شفاف‌شده (۳۲ از ۳۲ صفحه می‌شکند)، متنی به‌اندازهٔ زمینه‌اش تیره (۳۲ از ۳۲)، حلقهٔ کانونِ برداشته‌شده (۳۲ از ۳۲)، حلقه‌ای با رنگی نزدیک به زمینه (۸ از ۸: صفحه‌های معرفی، که دکمهٔ اصلی دارند)، دکمهٔ اصلی‌ای که زیر نشانگر رنگی نزدیک به زمینه می‌گیرد (۸ از ۸)، جعبهٔ ترنسفورم‌شده داخل لینک (۳۲ از ۳۲)، و پانویسی پهن‌تر از گوشی (۲۴ از ۳۲: در عرض ۱۴۴۰ پیکسل جا می‌شود). همین بررسی، جعبه‌های ترنسفورم‌شدهٔ نخستین شیوه‌نامه را هم گزارش کرده بود؛ به همین دلیل حالا هیچ چیزی داخل لینک ترنسفورم نمی‌شود. با یک رونوشتِ آسیب‌دیده از شیوه‌نامه، `tools/contrast.py` برای این‌ها با کد ۱ بیرون می‌رود: توکنِ زیر آستانه، رنگ کانونِ بی‌رمق، توکنی که هیچ جفت اندازه نمی‌گیرد، رنگِ خام بیرون از بلوک توکن، و توکنی که تعریف شده و به کار نمی‌رود.
 ۱۰. **صفحه‌های عمومی، فقط‌خواندنی.** صفحهٔ اصلی mytel.one (کد ۲۰۰) و شیوه‌نامهٔ وزیرمتن آن (کد ۲۰۰، نُه وزن از ۱۰۰ تا ۹۰۰، با `font-display: swap`)، که مقدار پیش‌فرض تنظیمات است؛ و روی گیت‌هاب، صفحه‌های `docs/INSTALLATION.md`، `docs/KNOWN_LIMITATIONS.md`، `SECURITY.md`، `LICENSE` و انتشارها (هر کدام کد ۲۰۰). با `CHECK_ONLINE=1` هر یک از ۷ نشانی بیرونیِ پیش‌نمایش کد ۲۰۰ داد؛ ۸ نشانیِ خودِ صفحه‌های افزونه پرسیده نمی‌شوند، چون فقط پس از نصب وجود دارند.
 
-دو ایراد را بد نیست بدانید، چون در تصویر دیده نمی‌شدند:
+چند ایراد را بد نیست بدانید، چون در هیچ تصویری دیده نمی‌شدند:
 
 - قاعدهٔ `.mr a` بر قاعده‌های دکمه‌ها و لینکِ پرش بر متن مقدم بود؛ دکمهٔ اصلی و لینک پرش، متنِ آبیِ روشن روی نارنجی چاپ می‌کردند: **۱٫۱۳ به ۱**. جدول ایستا پاس می‌شد، چون توکن‌ها را اندازه می‌گیرد نه آبشار را. بررسی در مرورگر آن را پیدا کرد؛ انتخاب‌گرهای کنترل‌ها حالا خودِ لینک را نام می‌برند.
-- جملهٔ «چیزی برای نصب وجود ندارد و نباید در محیط تولیدی به کار رفت» به پاسخ نگه‌داشته‌شدهٔ گیت‌هاب وابسته بود: با کشِ خالی یا وقتی گیت‌هاب پاسخ نمی‌داد، این هشدار از صفحهٔ معرفی پاک می‌شد. حالا هر وقت نسخه‌ای شناخته نیست، هشدار می‌ماند؛ فقط ادعا دربارهٔ دانلودها به پاسخ گیت‌هاب نیاز دارد.
+- جملهٔ «چیزی برای نصب وجود ندارد و نباید در محیط تولیدی به کار رفت» به پاسخ نگه‌داشته‌شدهٔ گیت‌هاب وابسته بود: با کشِ خالی یا وقتی گیت‌هاب پاسخ نمی‌داد، این هشدار از صفحهٔ معرفی پاک می‌شد. حالا فقط ادعا دربارهٔ دانلودها به پاسخ گیت‌هاب نیاز دارد؛ هشدار تا دیده‌شدنِ یک نسخهٔ پایدار می‌ماند.
+- صفحهٔ امنیت هر وقت چیزی در کش نبود می‌گفت «هنوز هیچ نسخه‌ای منتشر نشده است»، حتی پس از وجودِ انتشارها. حالا «هیچ نسخه‌ای نیست» فقط تا وقتی گفته می‌شود که پاسخ نگه‌داشته‌شدهٔ گیت‌هاب همین را بگوید؛ بدون پاسخ، صفحه خط‌مشی را بیان می‌کند و ادعایی نمی‌کند.
+- یک پیش‌انتشار هشدار را برمی‌داشت: هر انتشار «منتشرشده» به حساب می‌آمد. پیش‌انتشار با برچسبش فهرست می‌شود و هشدار را نگه می‌دارد؛ فقط انتشاری که پیش‌انتشار نیست هشدار را می‌برد، و آن فراتر از کش به یاد می‌ماند.
+- پاسخ نگه‌داشته‌شده به مخزنش بسته نبود: پاسخی که دیر می‌رسید می‌توانست دانلودهای مخزنی را نشان دهد که دیگر تنظیم نشده بود. پاسخ حالا مخزنش را با خود دارد و با تنظیمِ مخزنی دیگر هیچ به حساب نمی‌آید.
+- روی وردپرس ۶٫۵ و ۶٫۶ صفحه‌های فارسی، به‌محض آنکه وردپرس فهرستی برای زبان خودش نگه می‌داشت، انگلیسی می‌شدند، چون `load_plugin_textdomain()` آنجا پیش از ثبتِ پوشهٔ افزونه برمی‌گردد. صفحه‌ها حالا فهرست‌هایشان را فایل‌به‌فایل بار می‌کنند.
+- در نیمهٔ فارسیِ همین راهنما، خطوطِ آغاز و پایانِ سه بلوک کد جابه‌جا بود، تا آنجا که یک `<div>` داخل کدی نشسته بود که خواننده باید کپی می‌کرد. `tools/check.sh` حالا کد دو نیمه را مقایسه می‌کند و هر بلوک کد را بررسی می‌کند.
 
 ## چه چیزی تأیید نشد
 
 - **سایت زنده.** چیزی روی mytel.one نصب نشد و هیچ دسترسی‌ای خواهش نشد.
 - **جای‌گذاری در یک صفحهٔ واقعی المنتور**، با قالب واقعی و قاعده‌های `!important` آن. جای‌گذاری فقط در آزمایشگاه آزموده شد (شورت‌کد در محتوا و در `_elementor_data`، با قالب پیش‌فرض).
 - **مرورگرهای دیگر و دستگاه واقعی**: فقط کرومِ بدون سر. نه Safari، نه Firefox، نه گوشی، نه صفحه‌خوان.
-- **یک انتشار واقعی.** نسخه‌ای نیست؛ حالت «انتشار» فقط با یک قطعهٔ ساختگی آزموده شد. نخستین انتشار واقعی، نخستین آزمون واقعی فهرست دانلود است.
+- **یک انتشار واقعی.** نسخه‌ای نیست؛ حالت‌های همراه با انتشار فقط با قطعه‌های ساختگی آزموده شدند. نخستین انتشار واقعی، نخستین آزمون واقعی فهرست دانلود است، و نخستین پیش‌انتشار نخستین آزمون واقعیِ هشداری است که می‌ماند.
 - **کش و CDN** سایت در برابر `/remote/`.
 - **فراخوانی گیت‌هاب از سرور واقعی** (فایروال یا یک افزونهٔ امنیتی ممکن است مانع شود؛ صفحه در آن حالت می‌گوید فهرست بارگیری نشد).
-- **وردپرس ۶٫۵**: آزمایشگاه فقط وردپرس ۷٫۲ را دید. ایمیج رسمی با PHP نسخهٔ ۸٫۰ وردپرس ۶٫۴٫۱ دارد که افزونه را طبق انتظار رد می‌کند، چون از حداقلِ اعلامی قدیمی‌تر است.
-- **وردپرس ۶٫۵ تا ۷٫۱ در اجرا.** روی هیچ PHP اجرا نشدند.
+- **وردپرس ۶٫۷ تا ۷٫۱** روی هیچ PHP اجرا نشدند. آنچه اجرا شد: وردپرس ۶٫۵٫۵، ۶٫۶٫۲ و ۷٫۲ با PHP نسخهٔ ۸٫۳، و ۶٫۵٫۵ و ۷٫۲ با PHP نسخهٔ ۸٫۰ (بالا را ببینید).
 - **خوانندهٔ دوم فارسی.** متن فارسی واژه‌نامهٔ پروژه را رعایت می‌کند و از ابزارها گذشت؛ بازخوانیِ یک فارسی‌زبانِ مادرزاد را نداشته است.
 - **نشانی سرویس رسمی** باز نشد؛ حالت پیش‌فرض صفحه‌ها به آن لینک نمی‌دهد.
 - **رابط REST سایت mytel.one** در همان روز خطای ۵۰۲ داد؛ بسته به آن نیاز ندارد.
@@ -554,12 +569,14 @@ docker run --rm -v "$PWD:/work" -v /path/to/MytelRemote-main/branding/svg:/work/
 ۵. **وزیرمتن از شیوه‌نامه‌ای که سایت همین حالا سرو می‌کند.** هیچ فایل قلمی همراه بسته نیست و چیزی از شخص ثالث گرفته نمی‌شود؛ تنظیم خالی یعنی قلم‌های سیستم.
 ۶. **پیش‌نمایش را خودِ افزونه می‌سازد**، در آزمایشگاه (`wp-lab.sh export`)، در حالت «بدون نسخه»، با نشانی‌های بازنویسی‌شده به `https://mytel.one`. یک ماکت دست‌ساز نیست.
 ۷. **فقط صفحهٔ دانلود منتظر گیت‌هاب می‌ماند.** یک گیت‌هابِ کُند یا از کار افتاده نباید صفحهٔ معرفی را کُند کند.
-۸. **هیچ چیزی ادعا نمی‌شود که گیت‌هاب پاسخ نداده.** بدون پاسخ نگه‌داشته‌شده، صفحه‌ها دربارهٔ انتشارها بی‌طرف می‌مانند؛ هشدار محیط تولید می‌ماند.
+۸. **هیچ چیزی ادعا نمی‌شود که گیت‌هاب پاسخ نداده.** «هیچ نسخه‌ای نیست» فقط تا وقتی گفته می‌شود که پاسخ نگه‌داشته‌شدهٔ گیت‌هاب همین را بگوید؛ بدون پاسخ، صفحه‌ها بی‌طرف می‌مانند و هشدار محیط تولیدی را نگه می‌دارند.
 ۹. **فایل‌های نشان رونوشت `branding/svg`‌اند**، نه ترسیم تازه. آن‌ها اثر هنری برند MyTel.one هستند و زیر مجوز AGPL کد نیستند (`branding/LICENSES.md`).
 ۱۰. **تاریخ فارسی با گاه‌شماری جلالی است**، با ارقام و جداکننده‌های فارسی، از الگوریتمی در مالکیت عمومی (بورکوفسکی؛ پیاده‌سازی مرجع `jalaali-js` با مجوز MIT). اندازه‌ها به «مگابایت» و «کیلوبایت» نوشته می‌شوند؛ نام سکوها و نام فایل‌ها همان‌طور می‌مانند که هستند.
 ۱۱. **هیچ جاوااسکریپت، هیچ مسیر REST و هیچ فیلترِ مخصوصِ افزونه.** آنچه باید تغییر کند، یک تنظیم یا یک ترجمه است.
 ۱۲. **یک شیوه‌نامه فقط با ویژگی‌های منطقی**، از ۳۶۰ پیکسل، با حلقهٔ کانونی که هرگز برداشته نمی‌شود، `prefers-reduced-motion` و شیوه‌های چاپ. اندازه‌گیری‌ها در `CONTRAST.md` است.
 ۱۳. **لینک‌های بیرونی فلش‌شان دو بار ترسیم شده**، یک بار برای هر جهت، به‌جای آینه‌کردن با ترنسفورم. در یک تصویر، لینک‌های کوتاهِ فارسی بدون خط زیرین دیده شدند؛ دیگر تکرار نشد، حتی با کد قبلی، و علتش نامعلوم است. بررسی مرورگر حالا خط زیرینِ هر لینک را اندازه می‌گیرد.
+۱۴. **پیش‌انتشار فهرست می‌شود، اما نسخهٔ پایدار نیست.** با برچسبش و هشدار محیط تولیدی در صفحهٔ دانلود می‌آید. این هشدار فقط پس از دیده‌شدنِ انتشاری که پیش‌انتشار نیست می‌رود، و آن فراتر از کش به یاد می‌ماند: کشِ خالی یا شکستِ گیت‌هاب آن را برنمی‌گرداند. فقط پاسخی که بگوید هیچ انتشاری وجود ندارد آن را فراموش می‌کند.
+۱۵. **صفحه‌ها فهرست‌هایشان را فایل‌به‌فایل بار می‌کنند، نه از راه فهرست‌راهِ وردپرس.** روی وردپرس ۶٫۵ و ۶٫۶، `load_plugin_textdomain()` وقتی وردپرس فهرستی برای زبان خودش نگه دارد، پیش از ثبتِ پوشهٔ افزونه برمی‌گردد.
 
 ## سرچشمهٔ واقعیت‌ها
 

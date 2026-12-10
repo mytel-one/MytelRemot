@@ -24,7 +24,7 @@ The English pages are under `/remote/en/`. The base address can be changed with 
 
 Each page can also be embedded with the shortcode `[mytel_remote page="download" lang="fa" schema="no"]`.
 
-**What it does not do:** it creates no post, no table, no REST route; it loads no script; it has no settings besides its own addresses. Uninstalling removes the settings and the cached answer.
+**What it does not do:** it creates no post, no table, no REST route; it loads no script; it has no settings besides its own addresses. Uninstalling removes the settings, the cached answer and what the plugin keeps in mind about releases.
 
 **Download center:** the download page reads the public GitHub Releases API of the repository that is set, once every fifteen minutes, without a token. While no release exists it says so and links to the releases page.
 
