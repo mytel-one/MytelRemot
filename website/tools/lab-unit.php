@@ -235,30 +235,138 @@ $expect( false, str_contains( $filtered, '<span></span>' ), 'no empty span is le
 // The answer of GitHub, reduced to what a page may say. The two private
 // methods are called through reflection: no request leaves the lab.
 $read     = new \ReflectionMethod( Releases::class, 'read' );
+$fetch    = new \ReflectionMethod( Releases::class, 'fetch' );
 $remember = new \ReflectionMethod( Releases::class, 'remember' );
 if ( PHP_VERSION_ID < 80500 ) {
 	$read->setAccessible( true );      // Needed before PHP 8.1; deprecated from 8.5.
+	$fetch->setAccessible( true );
 	$remember->setAccessible( true );
 }
 $one = static function ( string $tag, bool $prerelease ): array {
 	return array( 'tag_name' => $tag, 'name' => 'Lab fixture, not a real release', 'html_url' => 'https://github.com/mytel-one/MytelRemot/releases/tag/' . $tag, 'prerelease' => $prerelease, 'assets' => array() );
 };
-$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( $one( 'v1.0.0-rc.1', true ) ) ) );
+$body = static function ( array $releases ): string {
+	return (string) wp_json_encode( $releases );
+};
+$answer = $read->invoke( null, 200, array(), $body( array( $one( 'v1.0.0-rc.1', true ) ) ) );
 $expect( 'ok', $answer['state'], 'a pre-release is listed' );
 $expect( false, $answer['stable'], 'a pre-release alone is not a stable release' );
 $pre = $answer;
-$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( $one( 'v2.0.0-rc.1', true ), $one( 'v1.0.0', false ) ) ) );
-$expect( 'v2.0.0-rc.1', $answer['release']['tag'], 'the first release of the list is the one shown' );
+$answer = $read->invoke( null, 200, array(), $body( array( $one( 'v2.0.0-rc.1', true ), $one( 'v1.0.0', false ) ) ) );
+$expect( 'v1.0.0', $answer['release']['tag'], 'a newer pre-release above it: the release that is not a pre-release is the one shown' );
 $expect( true, $answer['stable'], 'a stable release further down the list counts' );
-$expect( 'v1.0.0', $answer['stable_tag'], 'the tag of the first stable release is kept' );
+$expect( 'v1.0.0', $answer['stable_tag'], 'the tag of the newest stable release is kept' );
 $stable = $answer;
-$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( array( 'tag_name' => 'v3.0.0', 'draft' => true, 'html_url' => 'https://github.com/mytel-one/MytelRemot/releases/tag/v3.0.0' ) ) ) );
+$answer = $read->invoke( null, 200, array(), $body( array( $one( 'v1.2.0-rc.1', true ), $one( 'v1.1.0', false ), $one( 'v1.0.0', false ) ) ) );
+$expect( 'v1.1.0', $answer['release']['tag'], 'of several releases that are not pre-releases, the newest is shown' );
+$answer = $read->invoke( null, 200, array(), $body( array( array( 'tag_name' => 'v3.0.0', 'draft' => true, 'html_url' => 'https://github.com/mytel-one/MytelRemot/releases/tag/v3.0.0' ) ) ) );
 $expect( 'empty', $answer['state'], 'a draft is no release' );
 $expect( 'empty', $read->invoke( null, 200, array(), '[]' )['state'], 'an empty list means: there is no release' );
 $expect( 'unavailable', $read->invoke( null, 200, array(), '<html>not JSON</html>' )['state'], 'a body that is not the API means: unavailable' );
 $expect( 'not_found', $read->invoke( null, 404, array(), '' )['state'], '404 means: not found' );
 $expect( 'rate_limited', $read->invoke( null, 403, array( 'x-ratelimit-remaining' => '0' ), '' )['state'], 'a spent quota is recognised' );
 $expect( 'unavailable', $read->invoke( null, 500, array(), '' )['state'], 'another status means: unavailable' );
+
+// Two requests at most. GitHub is answered here by the filter that WordPress
+// has for every request of its HTTP layer (pre_http_request), so the real
+// fetch() runs; what it asked for, in which order, says which requests it
+// makes. Nothing leaves the lab.
+$reply = static function ( string $body, int $code = 200, array $headers = array() ): array {
+	return array( 'headers' => $headers, 'body' => $body, 'response' => array( 'code' => $code, 'message' => 'the lab' ), 'cookies' => array(), 'filename' => null );
+};
+$down   = new \WP_Error( 'http_request_failed', 'The lab says: GitHub cannot be reached.' );
+$wire   = array( 'list' => null, 'latest' => null );
+$asked  = array();
+$github = static function ( $preempt, $arguments, $url ) use ( &$wire, &$asked ) {
+	if ( 0 !== strpos( $url, 'https://api.github.com/repos/' ) ) {
+		return $preempt;
+	}
+	$kind    = false !== strpos( $url, '/releases/latest' ) ? 'latest' : 'list';
+	$asked[] = substr( $url, strlen( 'https://api.github.com/repos/' ) );
+	return null === $wire[ $kind ] ? new \WP_Error( 'http_request_failed', 'The lab has no answer for this request.' ) : $wire[ $kind ];
+};
+add_filter( 'pre_http_request', $github, 10, 3 );
+$ask_github = static function ( $list, $latest = null ) use ( $fetch, &$wire, &$asked ): array {
+	Releases::forget();
+	Releases::forget_stable();
+	$wire     = array( 'list' => $list, 'latest' => $latest );
+	$asked    = array();
+	$state    = $fetch->invoke( null );
+	$requests = $asked;
+	$asked    = array();
+	return array( $state, $requests );
+};
+$list_address   = 'mytel-one/MytelRemot/releases?per_page=10';
+$latest_address = 'mytel-one/MytelRemot/releases/latest';
+$key            = Releases::STABLE_PREFIX . md5( Releases::repository() );
+$ten            = array();
+for ( $i = 10; $i >= 1; $i-- ) {
+	$ten[] = $one( "v2.0.0-rc.$i", true );
+}
+
+// The ten newest are pre-releases, and the stable one is older than all of them.
+list( $state, $requests ) = $ask_github( $reply( $body( $ten ) ), $reply( $body( $one( 'v1.0.0', false ) ) ) );
+$expect( array( $list_address, $latest_address ), $requests, 'ten pre-releases: the list, and then the latest release' );
+$expect( 'ok', $state['state'], 'ten pre-releases and an older stable release: a release is listed' );
+$expect( 'v1.0.0', $state['release']['tag'], 'ten pre-releases and an older stable release: the stable one is shown' );
+$expect( true, $state['stable'], 'ten pre-releases and an older stable release: it counts as stable' );
+$expect( false, $state['no_stable'], 'ten pre-releases and an older stable release: GitHub does not say that there is none' );
+$expect( Releases::STABLE, Releases::stable_state(), 'ten pre-releases and an older stable release: stable, as GitHub itself says' );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'ten pre-releases and an older stable release: kept in mind' );
+
+// The ten newest are pre-releases, and GitHub has no other release.
+list( $state, $requests ) = $ask_github( $reply( $body( $ten ) ), $reply( '{"message":"Not Found"}', 404 ) );
+$expect( array( $list_address, $latest_address ), $requests, 'ten pre-releases and no other one: two requests as well' );
+$expect( 'v2.0.0-rc.10', $state['release']['tag'], 'pre-releases only: the newest pre-release is shown' );
+$expect( true, $state['no_stable'], 'pre-releases only: GitHub says that it has no other release' );
+$expect( Releases::PRERELEASE, Releases::stable_state(), 'pre-releases only: the caution stays' );
+$expect( false, get_option( $key, false ), 'pre-releases only: nothing is kept in mind' );
+$remember->invoke( null, $stable + array( 'repository' => Releases::repository(), 'requested' => 1 ) );
+set_transient( Releases::TRANSIENT, $state, 3600 );
+$expect( Releases::PRERELEASE, Releases::stable_state(), 'a stable release was seen before, and GitHub says now that it has none: GitHub wins' );
+
+// The list has no plain release, and the second request says nothing usable:
+// the answer of the list stands, and nothing is claimed either way.
+$failures = array(
+	'no answer at all'                    => $down,
+	'a status that is neither 200 nor 404' => $reply( '', 500 ),
+	'a spent quota'                       => $reply( '', 403, array( 'x-ratelimit-remaining' => '0' ) ),
+	'a body that names no release'        => $reply( '{"message":"Not a release"}', 200 ),
+	'a pre-release, which the request never names' => $reply( $body( $one( 'v9.9.9-rc.1', true ) ), 200 ),
+);
+foreach ( $failures as $what => $failure ) {
+	list( $state, $requests ) = $ask_github( $reply( $body( array( $one( 'v1.0.0-rc.1', true ) ) ) ), $failure );
+	$expect( array( $list_address, $latest_address ), $requests, "the second request gets $what: two requests were made" );
+	$expect( 'ok', $state['state'], "the second request gets $what: the answer of the list stands" );
+	$expect( 'v1.0.0-rc.1', $state['release']['tag'], "the second request gets $what: with the newest pre-release shown" );
+	$expect( false, $state['stable'], "the second request gets $what: which is not a stable release" );
+	$expect( false, isset( $state['no_stable'] ), "the second request gets $what: nothing is claimed about a release elsewhere" );
+	$expect( Releases::PRERELEASE, Releases::stable_state(), "the second request gets $what: so the caution stays" );
+}
+$remember->invoke( null, $stable + array( 'repository' => Releases::repository(), 'requested' => 1 ) );
+set_transient( Releases::TRANSIENT, $state, 3600 );
+$expect( Releases::STABLE, Releases::stable_state(), 'a stable release was seen before, and the latest release could not be asked for: what was seen stands' );
+
+// One request, when the first says all there is to say.
+list( $state, $requests ) = $ask_github( $reply( $body( array( $one( 'v2.0.0-rc.1', true ), $one( 'v1.0.0', false ) ) ) ), $down );
+$expect( array( $list_address ), $requests, 'a plain release among the ten newest: one request' );
+$expect( 'v1.0.0', $state['release']['tag'], 'a plain release among the ten newest: that one is shown' );
+list( $state, $requests ) = $ask_github( $reply( '[]' ), $down );
+$expect( array( $list_address ), $requests, 'no release: one request' );
+$expect( 'empty', $state['state'], 'no release: the state says so' );
+$expect( Releases::NONE, Releases::stable_state(), 'no release: only that answer lets a page say so' );
+list( $state, $requests ) = $ask_github( $reply( '', 404 ), $down );
+$expect( array( $list_address ), $requests, 'a repository that does not exist: one request' );
+$expect( 'not_found', $state['state'], 'a repository that does not exist: the state says so' );
+list( $state, $requests ) = $ask_github( $reply( '', 403, array( 'x-ratelimit-remaining' => '0' ) ), $down );
+$expect( array( $list_address ), $requests, 'a spent quota on the first request: one request' );
+$expect( 'rate_limited', $state['state'], 'a spent quota on the first request: the state says so' );
+list( $state, $requests ) = $ask_github( $down, $down );
+$expect( array( $list_address ), $requests, 'GitHub cannot be reached: one request' );
+$expect( 'unavailable', $state['state'], 'GitHub cannot be reached: the state says so' );
+$expect( 0, $state['status'], 'GitHub cannot be reached: with the HTTP status 0' );
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'GitHub cannot be reached: nothing is known' );
+remove_filter( 'pre_http_request', $github, 10 );
 
 Releases::forget();
 Releases::forget_stable();
@@ -282,40 +390,163 @@ $expect( null, Releases::cached(), 'an answer about another repository is not us
 $expect( false, get_transient( Releases::TRANSIENT ), 'an answer about another repository is dropped' );
 $expect( Releases::UNKNOWN, Releases::stable_state(), 'so nothing is known after such an answer' );
 
-// What was seen once is remembered beyond the cache, until GitHub says that there is no release at all.
-$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
-$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'a stable answer is remembered' );
+// What was seen once is kept in mind beyond the cache, in a row of its own
+// for each repository, until GitHub says that there is no plain release.
+$wpdb       = $GLOBALS['wpdb'];
+$repository = Releases::repository();
+$other      = 'mytel-one/another-repository';
+$key_other  = Releases::STABLE_PREFIX . md5( $other );
+$row        = static function ( string $name ) use ( $wpdb ) {
+	$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+	return null === $value ? false : maybe_unserialize( $value );
+};
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 100 ) );
+$expect( array( 'tag' => 'v1.0.0', 'requested' => 100.0 ), get_option( $key ), 'a stable answer is kept in mind, under the name of its repository, with the moment its request started' );
 Releases::forget();
 $expect( Releases::STABLE, Releases::stable_state(), 'a cold cache after a stable answer changes nothing' );
 $store( $pre );
 $expect( Releases::STABLE, Releases::stable_state(), 'pre-releases in the answer, a stable release seen before: stable' );
-$remember->invoke( null, $pre + array( 'repository' => Releases::repository() ) );
-$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'an answer without a stable release leaves the memory alone' );
-$remember->invoke( null, array( 'state' => 'unavailable', 'checked' => 5, 'status' => 0, 'release' => null, 'repository' => Releases::repository() ) );
-$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'a failed answer leaves the memory alone' );
-$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => Releases::repository() ) );
-$expect( false, get_option( Releases::STABLE_OPTION, false ), 'an answer that there is no release at all makes it forgotten' );
+$remember->invoke( null, $pre + array( 'repository' => $repository, 'requested' => 101 ) );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'an answer that does not say whether there is a plain release leaves the memory alone' );
+$remember->invoke( null, array( 'state' => 'unavailable', 'checked' => 5, 'status' => 0, 'release' => null, 'repository' => $repository, 'requested' => 102 ) );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'a failed answer leaves the memory alone' );
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => $repository, 'requested' => 99 ) );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'an answer to a request that started earlier is ignored' );
+// The same when this request looked for the row before another one wrote it:
+// WordPress keeps the names it found no row for, for the rest of the request.
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => $repository, 'requested' => 600 ) );
+$expect( false, get_option( $key, false ), 'no row yet, as this request sees it' );
+$wpdb->insert( $wpdb->options, array( 'option_name' => $key, 'option_value' => maybe_serialize( array( 'tag' => 'v1.0.0', 'requested' => 700.0 ) ), 'autoload' => 'no' ) );
+$expect( false, get_option( $key, false ), 'another request wrote the row meanwhile, behind the back of the cache of this one' );
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => $repository, 'requested' => 650 ) );
+$expect( array( 'tag' => 'v1.0.0', 'requested' => 700.0 ), $row( $key ), 'an older answer is ignored also then: the row of the newer one stands' );
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", $key ) );
+wp_cache_delete( $key, 'options' );
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => $repository, 'requested' => 103 ) );
+$expect( false, get_option( $key, false ), 'an answer that there is no release at all makes it forgotten' );
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 200 ) );
+$remember->invoke( null, $pre + array( 'no_stable' => true, 'repository' => $repository, 'requested' => 201 ) );
+$expect( false, get_option( $key, false ), 'an answer that GitHub has no plain release makes it forgotten as well' );
 
-// The memory is about one repository, and so is what the settings forget.
-$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
+// Each repository has a row of its own.
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 300 ) );
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 8, 'status' => 200, 'release' => null, 'repository' => $other, 'requested' => 301 ) );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'an answer about another repository leaves the memory of this one alone' );
+$remember->invoke( null, $stable + array( 'repository' => $other, 'requested' => 302 ) );
+$expect( 'v1.0.0', get_option( $key_other )['tag'], 'another repository is kept in mind under its own name' );
+Releases::forget_stable_of( $other );
+$expect( false, get_option( $key_other, false ), 'the memory of one repository can be forgotten alone' );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'and it leaves the memory of the others' );
+Releases::forget_stable();
+$expect( false, $row( $key ) || $row( $key_other ), 'every row can be forgotten at once, in the database too' );
+
+// The settings forget the cached answer, and the memory of a repository that is left behind.
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 400 ) );
 $store( $stable );
-Settings::forget_releases( array( 'github_repository' => 'mytel-one/MytelRemot' ), array( 'github_repository' => 'mytel-one/MytelRemot' ) );
+Settings::forget_releases( array( 'github_repository' => $repository ), array( 'github_repository' => $repository ) );
 $expect( false, get_transient( Releases::TRANSIENT ), 'saved settings make the cached answer outdated' );
-$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'the same repository: the memory stays' );
+$expect( 'v1.0.0', get_option( $key )['tag'], 'the same repository: the memory stays' );
+$remember->invoke( null, $stable + array( 'repository' => $other, 'requested' => 401 ) );
 $store( $stable );
-Settings::forget_releases( array( 'github_repository' => 'mytel-one/MytelRemot' ), array( 'github_repository' => 'mytel-one/another-repository' ) );
-$expect( false, get_option( Releases::STABLE_OPTION, false ), 'another repository: the memory goes' );
-$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
+Settings::forget_releases( array( 'github_repository' => $repository ), array( 'github_repository' => $other ) );
+$expect( false, get_transient( Releases::TRANSIENT ), 'another repository: the cached answer is outdated too' );
+$expect( false, get_option( $key, false ), 'another repository: the memory of the old one goes' );
+$expect( 'v1.0.0', get_option( $key_other )['tag'], 'another repository: the memory of the new one stays' );
+// Settings that name no repository, as on a site that was never saved: the default one is the one left behind.
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 401.5 ) );
+Settings::forget_releases( false, array( 'default_language' => 'en', 'github_repository' => $other ) );
+$expect( false, get_option( $key, false ), 'a first save that leaves the default repository behind forgets its memory' );
+// A real save, through update_option() and the action it fires.
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 402 ) );
 $saved_settings = get_option( Settings::OPTION, array() );
-update_option( Settings::OPTION, array_merge( is_array( $saved_settings ) ? $saved_settings : array(), array( 'github_repository' => 'mytel-one/another-repository' ) ) );
+update_option( Settings::OPTION, array_merge( is_array( $saved_settings ) ? $saved_settings : array(), array( 'github_repository' => $other ) ) );
 $expect( false, get_transient( Releases::TRANSIENT ), 'saving another repository forgets the cached answer' );
-$expect( false, get_option( Releases::STABLE_OPTION, false ), 'saving another repository forgets the memory' );
-// An answer that arrives late, for the repository that was left behind.
-$remember->invoke( null, $stable + array( 'repository' => 'mytel-one/MytelRemot' ) );
+$expect( false, get_option( $key, false ), 'saving another repository forgets what was seen for the old one' );
+$expect( 'v1.0.0', get_option( $key_other )['tag'], 'saving another repository keeps what was seen for the new one' );
+// What was seen for another repository counts for nothing here.
+$remember->invoke( null, $stable + array( 'repository' => $repository, 'requested' => 403 ) );
+Releases::forget_stable_of( $other );
 $expect( Releases::UNKNOWN, Releases::stable_state(), 'a memory about another repository counts for nothing' );
-set_transient( Releases::TRANSIENT, $stable + array( 'repository' => 'mytel-one/MytelRemot' ), 3600 );
+set_transient( Releases::TRANSIENT, $stable + array( 'repository' => $repository ), 3600 );
 $expect( Releases::UNKNOWN, Releases::stable_state(), 'an answer that arrives late for another repository counts for nothing' );
+// What was seen for the repository that is set now counts from its first page on.
+$remember->invoke( null, $stable + array( 'repository' => $other, 'requested' => 404 ) );
+$expect( Releases::STABLE, Releases::stable_state(), 'a memory about the repository that is set now counts, also while nothing is cached' );
 update_option( Settings::OPTION, $saved_settings );
+
+// Two requests that overlap. The first is inside its call to GitHub when the
+// administrator chooses another repository; a page of the new repository is
+// asked and answered before the first gets its answer. WordPress serves a
+// request the settings it started with, so the first request still reads the
+// old repository when its answer arrives. That is imitated here: the new
+// settings are written to the database behind the back of the cache of this
+// request, as another process writes them, and only the request that is
+// nested in the first one is given them.
+$write_settings = static function ( array $settings ) use ( $wpdb ): void {
+	$values = array( 'option_value' => maybe_serialize( $settings ) );
+	$where  = array( 'option_name' => Settings::OPTION );
+	if ( null === $wpdb->get_var( $wpdb->prepare( "SELECT option_id FROM {$wpdb->options} WHERE option_name = %s", Settings::OPTION ) ) ) {
+		$wpdb->insert( $wpdb->options, $values + $where + array( 'autoload' => 'yes' ) );
+	} else {
+		$wpdb->update( $wpdb->options, $values, $where );
+	}
+};
+$view = static function ( array $settings ): void {
+	$all = wp_load_alloptions();
+	$all[ Settings::OPTION ] = maybe_serialize( $settings );
+	wp_cache_set( 'alloptions', $all, 'options' );
+	wp_cache_set( Settings::OPTION, $settings, 'options' );
+};
+$settings_before = get_option( Settings::OPTION, array() );
+$settings_before = is_array( $settings_before ) ? $settings_before : array();
+$old_settings    = array_merge( Settings::DEFAULTS, $settings_before, array( 'github_repository' => $repository ) );
+$new_settings    = array_merge( Settings::DEFAULTS, $settings_before, array( 'github_repository' => $other ) );
+$stable_body     = $body( array( $one( 'v0.0.1-other', false ) ) );
+foreach ( array( 'a stable release', 'no release at all' ) as $late ) {
+	Releases::forget();
+	Releases::forget_stable();
+	$write_settings( $old_settings );
+	$view( $old_settings );
+	$late_body = 'a stable release' === $late ? $body( array( $one( 'v1.0.0', false ) ) ) : '[]';
+	$depth     = 0;
+	$kept      = null;
+	$overlap   = static function ( $preempt, $arguments, $url ) use ( &$depth, &$kept, $reply, $late_body, $stable_body, $fetch, $write_settings, $view, $old_settings, $new_settings, $key_other ) {
+		if ( 0 !== strpos( $url, 'https://api.github.com/repos/' ) ) {
+			return $preempt;
+		}
+		if ( 0 === $depth ) {
+			$depth = 1;
+			// Meanwhile, in other requests: the administrator chooses another
+			// repository, and a page of that one is asked and answered.
+			$write_settings( $new_settings );
+			Settings::forget_releases( $old_settings, $new_settings );
+			$view( $new_settings );
+			$fetch->invoke( null );
+			$kept = get_option( $key_other );
+			// Back in the first request, which still knows the old settings only.
+			$depth = 0;
+			$view( $old_settings );
+		}
+		return $reply( 0 === $depth ? $late_body : $stable_body );
+	};
+	add_filter( 'pre_http_request', $overlap, 10, 3 );
+	$state = $fetch->invoke( null );
+	remove_filter( 'pre_http_request', $overlap, 10 );
+	$expect( $repository, $state['repository'], "a late answer ($late): is about the repository its request started with" );
+	$expect( $kept, $row( $key_other ), "a late answer ($late): leaves the memory of the new repository as its own request wrote it" );
+	$expect( 'v0.0.1-other', is_array( $kept ) ? ( $kept['tag'] ?? '' ) : '', "a late answer ($late): which names the stable release of the new repository" );
+	$expect( 'a stable release' === $late ? 'v1.0.0' : false, is_array( $row( $key ) ) ? ( $row( $key )['tag'] ?? '' ) : $row( $key ), "a late answer ($late): goes to the row of its own repository" );
+	// A page of the new repository, asked after the late answer arrived.
+	$view( $new_settings );
+	$expect( null, Releases::cached(), "a late answer ($late): is not used for the repository that is set now" );
+	$expect( Releases::STABLE, Releases::stable_state(), "a late answer ($late): the caution stays away from the pages of the new repository" );
+	$view( $old_settings );
+}
+// The settings of the lab again, in the database and in the cache.
+$write_settings( $settings_before );
+wp_cache_delete( 'alloptions', 'options' );
+wp_cache_delete( Settings::OPTION, 'options' );
+wp_cache_delete( 'notoptions', 'options' );
 Releases::forget();
 Releases::forget_stable();
 $expect( Releases::UNKNOWN, Releases::stable_state(), 'the lab starts its pages with nothing known' );

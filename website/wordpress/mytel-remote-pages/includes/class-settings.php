@@ -320,17 +320,21 @@ final class Settings {
 	/**
 	 * After the settings were saved the cached answer is outdated. When the
 	 * repository is another one now, what was known about a stable release of
-	 * the old one goes as well.
+	 * the old one goes as well; what is known about any other repository stays.
+	 * Settings that name no repository are read as naming the default, as they
+	 * are everywhere else: the first save of a site may well leave the default
+	 * repository behind.
 	 *
 	 * @param mixed $old The settings before the save.
 	 * @param mixed $new The settings after it.
 	 */
 	public static function forget_releases( $old, $new ): void {
+		$default = (string) self::DEFAULTS['github_repository'];
+		$old     = is_array( $old ) && is_string( $old['github_repository'] ?? null ) ? $old['github_repository'] : $default;
+		$new     = is_array( $new ) && is_string( $new['github_repository'] ?? null ) ? $new['github_repository'] : $default;
 		Releases::forget();
-		$old = is_array( $old ) ? (string) ( $old['github_repository'] ?? '' ) : '';
-		$new = is_array( $new ) ? (string) ( $new['github_repository'] ?? '' ) : '';
-		if ( $old !== $new ) {
-			Releases::forget_stable();
+		if ( ! hash_equals( $old, $new ) ) {
+			Releases::forget_stable_of( $old );
 		}
 	}
 

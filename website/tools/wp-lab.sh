@@ -10,7 +10,9 @@
 #   website/tools/wp-lab.sh down     remove the containers, the network and the temporary files
 #
 # "smoke" and "export" install the plugin first, so each works on a fresh "up".
-# Needs Docker (Linux host or WSL) and curl; python3 only to read JSON. Nothing
+# MR_LAB_PLUGIN names another copy of the plugin folder, to show that the
+# checks fail on it; MR_LAB_PORT is the port of the web server.
+# Needs Docker (Linux host or WSL) and curl; python3 to read and to write JSON. Nothing
 # here touches a real site: no volume survives "down", the database lives in
 # memory, and the site is reachable from this machine only. The site answers to
 # the name "mr.preview", which does not exist.
@@ -23,6 +25,15 @@
 #   - the download page shows each state: no release, a pre-release, a stable
 #     release (synthetic fixtures that exist nowhere), repository not found,
 #     network down, and whatever the live GitHub API answers at that moment;
+#   - when the ten newest releases are pre-releases, the plugin asks GitHub
+#     for its latest release too (two requests at most, and one whenever the
+#     first says all): "stable" when that is an older one, "pre-release only"
+#     when GitHub has none. The answers of GitHub come from a plan here
+#     (mu-plugin of the lab, filter pre_http_request), and what the plugin
+#     asked for is read back;
+#   - a request about a repository that was left behind, which finishes after
+#     the administrator chose another one and a page of that one was answered
+#     (two web requests that really overlap), changes nothing of the new one;
 #   - the other pages say "there is no release" only while GitHub says so,
 #     keep the caution for production until a stable release was seen, and
 #     never show an answer about another repository;
@@ -36,7 +47,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 website="$(cd "$here/.." && pwd)"
-package="$website/wordpress/mytel-remote-pages"
+package="${MR_LAB_PLUGIN:-$website/wordpress/mytel-remote-pages}"
 preview="$website/preview"
 plugin='mytel-remote-pages/mytel-remote-pages.php'
 option='mytel_remote_pages_settings'
@@ -62,8 +73,10 @@ fail() { printf '\nFAIL: %s\n' "$*" >&2; exit 1; }
 # ----------------------------------------------------------------- requests
 # page <path> -> BODY, HTTP (the status code), LOCATION (the target of a redirect)
 page() {
-    local reply line nl=$'\n'
-    reply="$(curl -s -H "Host: $site" -w '\n__STATUS__%{http_code} %{redirect_url}' "http://127.0.0.1:$port$1")"
+    local reply line nl=$'\n' code
+    # A request that fails at the level of curl (the web server did not answer) is a failure with a name, not a silent end.
+    reply="$(curl -s -H "Host: $site" -w '\n__STATUS__%{http_code} %{redirect_url}' "http://127.0.0.1:$port$1")" && code=0 || code=$?
+    [ "$code" = 0 ] || fail "$1: the web server of the lab could not be asked (curl exit $code)"
     line="${reply##*"$nl"__STATUS__}"
     HTTP="${line%% *}"
     LOCATION="${line#* }"
@@ -126,6 +139,60 @@ remember() { # remember <json file>: what the plugin keeps of an answer of GitHu
     docker cp "$1" "$wp:/tmp/answer.json"
     wpx eval "\$s = json_decode( file_get_contents( '/tmp/answer.json' ), true ); \$m = new ReflectionMethod( 'MyTelRemotePages\Releases', 'remember' ); PHP_VERSION_ID < 80100 && \$m->setAccessible( true ); \$m->invoke( null, \$s );"
 }
+# What the plugin keeps in mind about a stable release of one repository: a row of its own, named by the repository.
+memory_row() { # memory_row <repository> -> the row as JSON, or "false"
+    wpx eval "echo wp_json_encode( get_option( 'mytel_remote_pages_stable_' . md5( '$1' ) ) );"
+}
+memory_is() { # memory_is <repository> <tag> <what>
+    wpx eval "exit( '$2' === ( get_option( 'mytel_remote_pages_stable_' . md5( '$1' ) )['tag'] ?? '' ) ? 0 : 1 );" || fail "$3"
+    ok
+}
+memory_gone() { # memory_gone <repository> <what>
+    wpx eval "exit( false === get_option( 'mytel_remote_pages_stable_' . md5( '$1' ), false ) ? 0 : 1 );" || fail "$2"
+    ok
+}
+# ------------------------------------------------------- GitHub, as the lab answers it
+# A must-use plugin of the lab answers the requests of the plugin to the API
+# of GitHub from a plan (see write_states). Without a plan a request goes out.
+# Its name carries a digest of its content: PHP keeps what it compiled of a
+# file for some seconds, and a changed file under another name is never the old one.
+lab_http() {
+    local digest
+    digest="$(md5sum "$state/mrwebsite-lab-github.php" | cut -c1-12)"
+    docker exec "$wp" sh -c 'mkdir -p /var/www/html/wp-content/mu-plugins; rm -f /var/www/html/wp-content/mu-plugins/mrwebsite-lab-github*.php'
+    docker cp "$state/mrwebsite-lab-github.php" "$wp:/var/www/html/wp-content/mu-plugins/mrwebsite-lab-github-$digest.php"
+}
+plan() { # plan <repository> <list: a file | error> <latest: a file | error | none> <code of the list> <code of the latest> [hold]
+    python3 - "$state/plan.json" "$@" <<'PY'
+import json, sys
+
+out, repository, body_list, body_latest, code_list, code_latest = sys.argv[1:7]
+
+
+def read(path):
+    return '' if path == 'none' else open(path, encoding='utf-8').read()
+
+
+plan = {
+    'repository': repository,
+    'list': 'error' if body_list == 'error' else {'code': int(code_list), 'body': read(body_list)},
+    'latest': None if body_latest == 'none' else 'error' if body_latest == 'error' else {'code': int(code_latest), 'body': read(body_latest)},
+    'hold': len(sys.argv) > 7 and sys.argv[7] == 'hold',
+}
+open(out, 'w', encoding='utf-8').write(json.dumps(plan))
+PY
+    docker cp "$state/plan.json" "$wp:/var/www/html/wp-content/mrwebsite-lab-github.json"
+    docker exec "$wp" sh -c 'chmod 644 /var/www/html/wp-content/mrwebsite-lab-github.json; rm -f /tmp/mrwebsite-lab-requests.log /tmp/mrwebsite-lab-holding /tmp/mrwebsite-lab-release'
+}
+no_plan() {
+    docker exec "$wp" sh -c 'rm -f /var/www/html/wp-content/mrwebsite-lab-github.json /tmp/mrwebsite-lab-requests.log /tmp/mrwebsite-lab-holding /tmp/mrwebsite-lab-release'
+}
+requests_were() { # requests_were <what was asked for, one per line> <what>
+    local asked
+    asked="$(docker exec "$wp" sh -c 'cat /tmp/mrwebsite-lab-requests.log 2>/dev/null || true')"
+    [ "$asked" = "$1" ] || fail "$2: GitHub was asked for \"$(printf '%s' "$asked" | tr '\n' ' ')\""
+    ok
+}
 install_plugin() {
     docker exec "$wp" sh -c "rm -rf /var/www/html/wp-content/plugins/mytel-remote-pages"
     docker cp "$package/." "$wp:/var/www/html/wp-content/plugins/mytel-remote-pages"
@@ -157,9 +224,100 @@ write_states() {
 JSON
     sed 's#"stable":true,"stable_tag":"v9.9.9-lab"#"stable":false,"stable_tag":""#; s#"prerelease":false#"prerelease":true#' "$state/stable.json" >"$state/prerelease.json"
     sed 's#"repository":"mytel-one/MytelRemot"#"repository":"mytel-one/another-repository"#; s#v9.9.9-lab#v0.0.1-other#g' "$state/stable.json" >"$state/other.json"
-    for fixture in "$state"/*.json; do
+    # Answers of the API of GitHub itself, as the lab hands them to the plugin
+    # through plan(): lists (releases?per_page=10) and "the latest release".
+    # The same synthetic release as above, in the shape GitHub sends.
+    mkdir -p "$state/api"
+    python3 - "$state/api" <<'PY'
+import json, sys
+
+
+def one(tag, prerelease, repository='mytel-one/MytelRemot'):
+    base = 'https://github.com/%s/releases' % repository
+    return {
+        'tag_name': tag, 'name': 'Lab fixture, not a real release', 'draft': False, 'prerelease': prerelease,
+        'html_url': base + '/tag/DOES-NOT-EXIST', 'published_at': '2026-12-10T09:08:07Z',
+        'assets': [{'name': 'lab-%s-x86_64.exe' % tag, 'size': 25165824,
+                    'browser_download_url': base + '/download/DOES-NOT-EXIST/lab-%s-x86_64.exe' % tag}],
+    }
+
+
+def write(name, data):
+    open('%s/%s' % (sys.argv[1], name), 'w', encoding='utf-8').write(json.dumps(data))
+
+
+write('list-empty.json', [])
+write('list-one-pre.json', [one('v1.0.0-rc.1', True)])
+write('list-stable.json', [one('v1.0.0', False)])
+write('list-mixed.json', [one('v2.0.0-rc.1', True), one('v1.0.0', False)])
+write('list-ten-pre.json', [one('v2.0.0-rc.%d' % i, True) for i in range(10, 0, -1)])
+write('latest-stable.json', one('v1.0.0', False))
+write('latest-404.json', {'message': 'Not Found'})
+write('list-other-stable.json', [one('v0.0.1-other', False, 'mytel-one/another-repository')])
+PY
+    for fixture in "$state"/*.json "$state"/api/*.json; do
         python3 -m json.tool "$fixture" >/dev/null || fail "a fixture is not JSON: $fixture"
     done
+    # The must-use plugin of the lab, which answers the API of GitHub from a plan.
+    cat >"$state/mrwebsite-lab-github.php" <<'PHP'
+<?php
+/**
+ * Only for the lab of website/tools/wp-lab.sh: answers what the plugin asks
+ * the API of GitHub, from a plan, so that steps do not depend on the network.
+ * Without a plan, or for a repository the plan does not name, a request goes
+ * out as usual.
+ *
+ * The plan is JSON in wp-content/mrwebsite-lab-github.json:
+ *   repository  the repository the plan is about
+ *   list        {code, body}: the answer to "releases?per_page=10", or "error"
+ *   latest      {code, body}: the answer to "releases/latest", "error", or absent
+ *   hold        true: the request for the list makes /tmp/mrwebsite-lab-holding
+ *              and then waits, up to 90 seconds, for /tmp/mrwebsite-lab-release
+ * Every request that is answered is appended to /tmp/mrwebsite-lab-requests.log.
+ */
+add_filter(
+	'pre_http_request',
+	static function ( $preempt, $arguments, $url ) {
+		if ( false !== $preempt || 1 !== preg_match( '~^https://api\.github\.com/repos/([^/?#]+/[^/?#]+)/(releases\?per_page=10|releases/latest)$~', $url, $parts ) ) {
+			return $preempt;
+		}
+		$file = WP_CONTENT_DIR . '/mrwebsite-lab-github.json';
+		if ( ! is_file( $file ) ) {
+			return $preempt;
+		}
+		$plan = json_decode( (string) file_get_contents( $file ), true );
+		if ( ! is_array( $plan ) || $parts[1] !== ( $plan['repository'] ?? '' ) ) {
+			return $preempt;
+		}
+		$kind  = 'releases/latest' === $parts[2] ? 'latest' : 'list';
+		$entry = $plan[ $kind ] ?? null;
+		if ( null === $entry ) {
+			return $preempt;
+		}
+		file_put_contents( '/tmp/mrwebsite-lab-requests.log', substr( $url, strlen( 'https://api.github.com/repos/' ) ) . "\n", FILE_APPEND | LOCK_EX );
+		if ( 'error' === $entry ) {
+			return new WP_Error( 'http_request_failed', 'The lab says: GitHub cannot be reached.' );
+		}
+		if ( 'list' === $kind && ! empty( $plan['hold'] ) ) {
+			touch( '/tmp/mrwebsite-lab-holding' );
+			$until = microtime( true ) + 90;
+			while ( ! is_file( '/tmp/mrwebsite-lab-release' ) && microtime( true ) < $until ) {
+				usleep( 50000 );
+				clearstatcache();
+			}
+		}
+		return array(
+			'headers'  => array( 'content-type' => 'application/json' ),
+			'body'     => (string) $entry['body'],
+			'response' => array( 'code' => (int) $entry['code'], 'message' => 'the lab' ),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	},
+	10,
+	3
+);
+PHP
 }
 
 # wait_for <what> <command...>: up to two minutes; then the lab stops with a message.
@@ -186,9 +344,9 @@ database_answers() {
 
 # ---------------------------------------------------------------------- up
 up() {
-    write_states
     step "removing what an earlier run left"
     down >/dev/null 2>&1 || true
+    write_states
 
     step "starting MariaDB 10.6 and WordPress"
     docker network create "$net" >/dev/null
@@ -210,6 +368,7 @@ up() {
     wpx config set WP_DEBUG true --raw
     wpx config set WP_DEBUG_LOG true --raw
     wpx config set WP_DEBUG_DISPLAY false --raw
+    lab_http
     say "WordPress $(wpx core version), PHP $(wpx eval 'echo PHP_VERSION;') in the web container"
     say "images: WordPress $(docker inspect -f '{{.Image}}' "$wp"), MariaDB $(docker inspect -f '{{.Image}}' "$db")"
 }
@@ -225,6 +384,9 @@ smoke() {
     wpx site switch-language en_US >/dev/null 2>&1 || true
     wpx config delete MYTEL_REMOTE_SLUG >/dev/null 2>&1 || true
     docker exec "$wp" sh -c "$hosts_without_github"
+    # An interrupted earlier run may have left a plan for the answers of GitHub, or what a page kept in mind.
+    no_plan
+    wpx eval 'MyTelRemotePages\Releases::forget_stable();'
     # Posts of an interrupted earlier run (the page with id 1 is the site's own).
     wpx post list --post_type=post --post_status=any --field=ID | awk '$0 != "1"' | while IFS= read -r leftover; do
         wpx post delete "$leftover" --force >/dev/null
@@ -431,8 +593,7 @@ smoke() {
     step "once a stable release was seen, a cold cache does not bring the caution back"
     # remember() runs when GitHub answered; the answer of the fixture stands in for it.
     remember "$state/stable.json"
-    wpx eval "exit( 'v9.9.9-lab' === ( get_option( 'mytel_remote_pages_stable' )['tag'] ?? '' ) ? 0 : 1 );" || fail 'a stable answer is not remembered'
-    ok
+    memory_is mytel-one/MytelRemot v9.9.9-lab 'a stable answer is not kept in mind'
     forget
     page '/remote/en/'
     has 'Downloads and release notes are on the download page.' 'cold cache after a stable release: no version tag, and no claim either'
@@ -443,11 +604,110 @@ smoke() {
     page '/remote/en/security/'
     has 'The supported versions are listed in the security policy.' 'cold cache after a stable release: the security page'
     remember "$state/empty.json"
-    wpx eval 'exit( false === get_option( "mytel_remote_pages_stable", false ) ? 0 : 1 );' || fail 'an answer that there is no release did not make the memory forgotten'
-    ok
+    memory_gone mytel-one/MytelRemot 'an answer that there is no release did not make the memory forgotten'
     forget
     page '/remote/en/'
     has 'work in progress toward version 1.0.0' 'after an answer that there is no release at all, the caution is back while nothing is known'
+    seed "$state/empty.json"
+
+    step "ten pre-releases, and a stable release older than all of them: GitHub is asked for its latest release"
+    lab_http
+    api="$state/api"
+    plan mytel-one/MytelRemot "$api/list-ten-pre.json" "$api/latest-stable.json" 200 200
+    forget
+    page '/remote/en/download/'
+    status_is 200 'ten pre-releases and an older stable release'
+    has '>v1.0.0</bdi>' 'ten pre-releases and an older stable release: the stable one is shown'
+    lacks 'v2.0.0-rc.' 'ten pre-releases and an older stable release: no pre-release is offered'
+    lacks 'Pre-release' 'ten pre-releases and an older stable release: no label, and no caution'
+    requests_were $'mytel-one/MytelRemot/releases?per_page=10\nmytel-one/MytelRemot/releases/latest' 'ten pre-releases and an older stable release: two requests, the list first'
+    page '/remote/en/'
+    has '>v1.0.0</bdi></a>' 'ten pre-releases and an older stable release: the overview names the stable one'
+    lacks 'work in progress toward version 1.0.0' 'ten pre-releases and an older stable release: the caution is gone'
+    page '/remote/en/security/'
+    has 'The supported versions are listed in the security policy.' 'ten pre-releases and an older stable release: the security page says that support has started'
+    memory_is mytel-one/MytelRemot v1.0.0 'ten pre-releases and an older stable release: kept in mind'
+
+    step "ten pre-releases and no other release: GitHub says so, and the caution comes back"
+    plan mytel-one/MytelRemot "$api/list-ten-pre.json" "$api/latest-404.json" 200 404
+    forget
+    page '/remote/en/download/'
+    status_is 200 'pre-releases only, wherever one looks'
+    has '>v2.0.0-rc.10</bdi>' 'pre-releases only: the newest pre-release is shown'
+    has 'Pre-release' 'pre-releases only: labelled'
+    has 'Pre-release only' 'pre-releases only: the caution on the download page'
+    page '/remote/en/'
+    has 'work in progress toward version 1.0.0' 'pre-releases only: the caution stays, although a stable release was seen before'
+    page '/remote/en/security/'
+    has 'Only a pre-release is published so far. The support policy starts with the first stable release.' 'pre-releases only: the security page'
+    requests_were $'mytel-one/MytelRemot/releases?per_page=10\nmytel-one/MytelRemot/releases/latest' 'pre-releases only: two requests'
+    memory_gone mytel-one/MytelRemot 'pre-releases only: nothing is kept in mind any more'
+
+    step "one request whenever the first says all"
+    plan mytel-one/MytelRemot "$api/list-mixed.json" error 200 500
+    forget
+    page '/remote/en/download/'
+    has '>v1.0.0</bdi>' 'a plain release among the ten newest: it is shown, not the newer pre-release above it'
+    lacks 'v2.0.0-rc.1' 'a plain release among the ten newest: the pre-release is not shown'
+    requests_were 'mytel-one/MytelRemot/releases?per_page=10' 'a plain release among the ten newest: one request'
+    plan mytel-one/MytelRemot "$api/list-empty.json" none 200 404
+    forget
+    page '/remote/en/download/'
+    has 'No release has been published yet' 'no release: the empty state'
+    requests_were 'mytel-one/MytelRemot/releases?per_page=10' 'no release: one request'
+
+    step "the latest release cannot be asked for: the answer of the list stands"
+    plan mytel-one/MytelRemot "$api/list-one-pre.json" error 200 0
+    forget
+    page '/remote/en/download/'
+    has '>v1.0.0-rc.1</bdi>' 'the latest release cannot be asked for: the pre-release of the list is shown'
+    has 'Pre-release only' 'the latest release cannot be asked for: with the caution'
+    requests_were $'mytel-one/MytelRemot/releases?per_page=10\nmytel-one/MytelRemot/releases/latest' 'the latest release cannot be asked for: it was tried'
+    wpx eval "\$s = get_transient( '$transient' ); exit( 'ok' === ( \$s['state'] ?? '' ) && 'v1.0.0-rc.1' === ( \$s['release']['tag'] ?? '' ) && empty( \$s['stable'] ) && ! isset( \$s['no_stable'] ) ? 0 : 1 );" || fail 'the latest release cannot be asked for: the cached answer claims more than GitHub said'
+    ok
+
+    step "a request about a repository that is left behind finishes late, after a page of the new one was answered"
+    # Two web requests that really overlap. The first is held inside its call to
+    # GitHub (plan "hold"); meanwhile the administrator chooses another
+    # repository and a page of that one is answered; then the first gets an
+    # answer about the repository it started with.
+    overlap() { # overlap <what the late answer lists> <what it says>
+        local late="$1" what="$2" row i=0
+        plan mytel-one/MytelRemot "$late" none 200 404 hold
+        forget
+        curl -s --max-time 120 -H "Host: $site" -o "$state/late.html" -w '%{http_code}' "http://127.0.0.1:$port/remote/en/download/" >"$state/late.status" &
+        until docker exec "$wp" test -f /tmp/mrwebsite-lab-holding; do
+            i=$((i + 1))
+            [ "$i" -lt 120 ] || fail "$what: the first request never reached GitHub"
+            sleep 0.5
+        done
+        plan mytel-one/another-repository "$api/list-other-stable.json" none 200 404
+        setting github_repository mytel-one/another-repository
+        page '/remote/en/download/'
+        status_is 200 "$what: the new repository is asked meanwhile"
+        has '>v0.0.1-other</bdi>' "$what: the new repository shows its stable release meanwhile"
+        memory_is mytel-one/another-repository v0.0.1-other "$what: the new repository keeps its stable release in mind"
+        row="$(memory_row mytel-one/another-repository)"
+        docker exec "$wp" touch /tmp/mrwebsite-lab-release # The first request gets its answer now.
+        wait || fail "$what: the first request did not finish"
+        [ "$(cat "$state/late.status")" = 200 ] || fail "$what: the first request answered HTTP $(cat "$state/late.status")"
+        ok
+        [ "$(memory_row mytel-one/another-repository)" = "$row" ] || fail "$what: the late answer changed what is kept in mind about the new repository"
+        ok
+        page '/remote/en/'
+        status_is 200 "$what: the overview of the new repository, afterwards"
+        lacks 'work in progress toward version 1.0.0' "$what: the caution stays away from the pages of the new repository"
+        lacks '>v1.0.0<' "$what: the release of the old repository is not shown"
+        has 'Downloads and release notes are on the download page.' "$what: nothing is claimed about a version"
+        page '/remote/en/download/'
+        has '>v0.0.1-other</bdi>' "$what: the download page asks GitHub again for the new repository, and shows its release"
+        setting github_repository mytel-one/MytelRemot
+        no_plan
+    }
+    overlap "$api/list-empty.json" 'a late answer that there is no release'
+    overlap "$api/list-stable.json" 'a late answer with a stable release'
+    wpx eval 'MyTelRemotePages\Releases::forget_stable();'
+    forget
     seed "$state/empty.json"
 
     step "a catalog for the language of the site, kept by WordPress"
@@ -619,9 +879,11 @@ smoke() {
     status_is 404 'after deactivation'
     wpx eval "if ( get_transient( '$transient' ) !== false ) { exit( 1 ); }"
     ok
-    wpx eval 'update_option( "mytel_remote_pages_stable", array( "repository" => "mytel-one/MytelRemot", "tag" => "v9.9.9-lab", "checked" => 1 ), false );'
+    # A row for each of two repositories: uninstall has to find them all.
+    wpx eval 'update_option( "mytel_remote_pages_stable_" . md5( "mytel-one/MytelRemot" ), array( "tag" => "v9.9.9-lab", "requested" => 1 ), false ); update_option( "mytel_remote_pages_stable_" . md5( "mytel-one/another-repository" ), array( "tag" => "v0.0.1-other", "requested" => 1 ), false );'
     wpx plugin uninstall "$plugin"
-    wpx eval "if ( get_option( '$option' ) !== false || get_option( 'mytel_remote_pages_stable', false ) !== false || get_transient( '$transient' ) !== false || is_dir( WP_PLUGIN_DIR . '/mytel-remote-pages' ) ) { exit( 1 ); }"
+    # Nothing whose name begins like the names of the plugin, in the whole table of options.
+    wpx eval "global \$wpdb; \$left = (int) \$wpdb->get_var( \$wpdb->prepare( 'SELECT COUNT(*) FROM ' . \$wpdb->options . ' WHERE option_name LIKE %s', \$wpdb->esc_like( 'mytel_remote_pages_' ) . '%' ) ); exit( 0 === \$left && false === get_transient( '$transient' ) && ! is_dir( WP_PLUGIN_DIR . '/mytel-remote-pages' ) ? 0 : 1 );" || fail 'uninstall left something behind'
     ok
 
     step "PHP wrote nothing to debug.log"
