@@ -232,4 +232,92 @@ $filtered = Html::safe( Html::link( 'https://example.invalid/', 'x' ) );
 $expect( true, str_contains( $filtered, 'class="mr-ext"' ) && str_contains( $filtered, '<svg' ) && str_contains( $filtered, '<path' ), 'the outward arrow survives the filter' );
 $expect( false, str_contains( $filtered, '<span></span>' ), 'no empty span is left behind' );
 
+// The answer of GitHub, reduced to what a page may say. The two private
+// methods are called through reflection: no request leaves the lab.
+$read     = new \ReflectionMethod( Releases::class, 'read' );
+$remember = new \ReflectionMethod( Releases::class, 'remember' );
+if ( PHP_VERSION_ID < 80500 ) {
+	$read->setAccessible( true );      // Needed before PHP 8.1; deprecated from 8.5.
+	$remember->setAccessible( true );
+}
+$one = static function ( string $tag, bool $prerelease ): array {
+	return array( 'tag_name' => $tag, 'name' => 'Lab fixture, not a real release', 'html_url' => 'https://github.com/mytel-one/MytelRemot/releases/tag/' . $tag, 'prerelease' => $prerelease, 'assets' => array() );
+};
+$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( $one( 'v1.0.0-rc.1', true ) ) ) );
+$expect( 'ok', $answer['state'], 'a pre-release is listed' );
+$expect( false, $answer['stable'], 'a pre-release alone is not a stable release' );
+$pre = $answer;
+$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( $one( 'v2.0.0-rc.1', true ), $one( 'v1.0.0', false ) ) ) );
+$expect( 'v2.0.0-rc.1', $answer['release']['tag'], 'the first release of the list is the one shown' );
+$expect( true, $answer['stable'], 'a stable release further down the list counts' );
+$expect( 'v1.0.0', $answer['stable_tag'], 'the tag of the first stable release is kept' );
+$stable = $answer;
+$answer = $read->invoke( null, 200, array(), (string) wp_json_encode( array( array( 'tag_name' => 'v3.0.0', 'draft' => true, 'html_url' => 'https://github.com/mytel-one/MytelRemot/releases/tag/v3.0.0' ) ) ) );
+$expect( 'empty', $answer['state'], 'a draft is no release' );
+$expect( 'empty', $read->invoke( null, 200, array(), '[]' )['state'], 'an empty list means: there is no release' );
+$expect( 'unavailable', $read->invoke( null, 200, array(), '<html>not JSON</html>' )['state'], 'a body that is not the API means: unavailable' );
+$expect( 'not_found', $read->invoke( null, 404, array(), '' )['state'], '404 means: not found' );
+$expect( 'rate_limited', $read->invoke( null, 403, array( 'x-ratelimit-remaining' => '0' ), '' )['state'], 'a spent quota is recognised' );
+$expect( 'unavailable', $read->invoke( null, 500, array(), '' )['state'], 'another status means: unavailable' );
+
+Releases::forget();
+Releases::forget_stable();
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'nothing cached and nothing remembered: nothing is claimed' );
+$store = static function ( array $state ): void {
+	set_transient( Releases::TRANSIENT, $state + array( 'repository' => Releases::repository() ), 3600 );
+};
+$store( $read->invoke( null, 200, array(), '[]' ) );
+$expect( Releases::NONE, Releases::stable_state(), 'GitHub says that there is no release' );
+$store( $pre );
+$expect( Releases::PRERELEASE, Releases::stable_state(), 'GitHub lists pre-releases only' );
+$store( $stable );
+$expect( Releases::STABLE, Releases::stable_state(), 'GitHub lists a stable release' );
+
+// An answer counts only while it is about the repository that is set.
+$other         = $stable;
+$other['repository'] = 'mytel-one/another-repository';
+$other['release']['tag'] = 'v9.9.9-other';
+set_transient( Releases::TRANSIENT, $other, 3600 );
+$expect( null, Releases::cached(), 'an answer about another repository is not used' );
+$expect( false, get_transient( Releases::TRANSIENT ), 'an answer about another repository is dropped' );
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'so nothing is known after such an answer' );
+
+// What was seen once is remembered beyond the cache, until GitHub says that there is no release at all.
+$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
+$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'a stable answer is remembered' );
+Releases::forget();
+$expect( Releases::STABLE, Releases::stable_state(), 'a cold cache after a stable answer changes nothing' );
+$store( $pre );
+$expect( Releases::STABLE, Releases::stable_state(), 'pre-releases in the answer, a stable release seen before: stable' );
+$remember->invoke( null, $pre + array( 'repository' => Releases::repository() ) );
+$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'an answer without a stable release leaves the memory alone' );
+$remember->invoke( null, array( 'state' => 'unavailable', 'checked' => 5, 'status' => 0, 'release' => null, 'repository' => Releases::repository() ) );
+$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'a failed answer leaves the memory alone' );
+$remember->invoke( null, array( 'state' => 'empty', 'checked' => 6, 'status' => 200, 'release' => null, 'repository' => Releases::repository() ) );
+$expect( false, get_option( Releases::STABLE_OPTION, false ), 'an answer that there is no release at all makes it forgotten' );
+
+// The memory is about one repository, and so is what the settings forget.
+$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
+$store( $stable );
+Settings::forget_releases( array( 'github_repository' => 'mytel-one/MytelRemot' ), array( 'github_repository' => 'mytel-one/MytelRemot' ) );
+$expect( false, get_transient( Releases::TRANSIENT ), 'saved settings make the cached answer outdated' );
+$expect( 'v1.0.0', get_option( Releases::STABLE_OPTION )['tag'], 'the same repository: the memory stays' );
+$store( $stable );
+Settings::forget_releases( array( 'github_repository' => 'mytel-one/MytelRemot' ), array( 'github_repository' => 'mytel-one/another-repository' ) );
+$expect( false, get_option( Releases::STABLE_OPTION, false ), 'another repository: the memory goes' );
+$remember->invoke( null, $stable + array( 'repository' => Releases::repository() ) );
+$saved_settings = get_option( Settings::OPTION, array() );
+update_option( Settings::OPTION, array_merge( is_array( $saved_settings ) ? $saved_settings : array(), array( 'github_repository' => 'mytel-one/another-repository' ) ) );
+$expect( false, get_transient( Releases::TRANSIENT ), 'saving another repository forgets the cached answer' );
+$expect( false, get_option( Releases::STABLE_OPTION, false ), 'saving another repository forgets the memory' );
+// An answer that arrives late, for the repository that was left behind.
+$remember->invoke( null, $stable + array( 'repository' => 'mytel-one/MytelRemot' ) );
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'a memory about another repository counts for nothing' );
+set_transient( Releases::TRANSIENT, $stable + array( 'repository' => 'mytel-one/MytelRemot' ), 3600 );
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'an answer that arrives late for another repository counts for nothing' );
+update_option( Settings::OPTION, $saved_settings );
+Releases::forget();
+Releases::forget_stable();
+$expect( Releases::UNKNOWN, Releases::stable_state(), 'the lab starts its pages with nothing known' );
+
 fwrite( STDOUT, "unit: $checked checks\n" );

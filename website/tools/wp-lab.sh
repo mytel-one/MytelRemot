@@ -20,9 +20,14 @@
 #   - the eight addresses answer 200 with the right language and direction, one
 #     title, one canonical address, the hreflang pair and structured data that
 #     parses, in a site whose own language is English and again in a Persian one;
-#   - the download page shows each state: no release, a release (a synthetic
-#     fixture that exists nowhere), repository not found, network down, and
-#     whatever the live GitHub API answers at that moment;
+#   - the download page shows each state: no release, a pre-release, a stable
+#     release (synthetic fixtures that exist nowhere), repository not found,
+#     network down, and whatever the live GitHub API answers at that moment;
+#   - the other pages say "there is no release" only while GitHub says so,
+#     keep the caution for production until a stable release was seen, and
+#     never show an answer about another repository;
+#   - the Persian page keeps its catalog while WordPress keeps one for the
+#     language of the site;
 #   - other spellings redirect, unknown paths are 404, a query string cannot
 #     reach a page, the shortcode embeds, deactivation removes the rules,
 #     uninstall removes the settings, and PHP writes no warning;
@@ -117,6 +122,10 @@ seed() { # seed <json file>: a release state, so that a state can be asked for w
     docker cp "$1" "$wp:/tmp/state.json"
     wpx eval "\$s = json_decode( file_get_contents( '/tmp/state.json' ), true ); set_transient( '$transient', \$s, 3600 );"
 }
+remember() { # remember <json file>: what the plugin keeps of an answer of GitHub, without asking GitHub
+    docker cp "$1" "$wp:/tmp/answer.json"
+    wpx eval "\$s = json_decode( file_get_contents( '/tmp/answer.json' ), true ); \$m = new ReflectionMethod( 'MyTelRemotePages\Releases', 'remember' ); PHP_VERSION_ID < 80100 && \$m->setAccessible( true ); \$m->invoke( null, \$s );"
+}
 install_plugin() {
     docker exec "$wp" sh -c "rm -rf /var/www/html/wp-content/plugins/mytel-remote-pages"
     docker cp "$package/." "$wp:/var/www/html/wp-content/plugins/mytel-remote-pages"
@@ -132,17 +141,25 @@ hosts_without_github='grep -v api.github.com /etc/hosts >/tmp/hosts && cat /tmp/
 state_text() { printf '%s' "$BODY" | grep -oE 'No release has been published yet|GitHub is limiting the requests[^<]*|The list of releases could not be loaded|No public releases were found|Latest release' | head -1; }
 
 # ------------------------------------------------------------------- states
+# Every answer carries the repository it is about: the plugin uses an answer only while that is the repository that is set.
 write_states() {
     mkdir -p "$state"
-    printf '%s\n' '{"state":"empty","checked":1796920000,"status":200,"release":null}' >"$state/empty.json"
-    printf '%s\n' '{"state":"rate_limited","checked":1796920000,"status":403,"release":null}' >"$state/rate_limited.json"
-    printf '%s\n' '{"state":"not_found","checked":1796920000,"status":404,"release":null}' >"$state/not_found.json"
-    printf '%s\n' '{"state":"unavailable","checked":1796920000,"status":0,"release":null}' >"$state/unavailable.json"
-    # A synthetic release, for the rendering of the "release" state only. The tag
-    # says "lab" and the links lead to a tag that does not exist.
-    cat >"$state/release.json" <<'JSON'
-{"state":"ok","checked":1796920000,"status":200,"release":{"tag":"v9.9.9-lab","name":"Lab fixture, not a real release","url":"https://github.com/mytel-one/MytelRemot/releases/tag/DOES-NOT-EXIST","published":"2026-12-10T09:08:07Z","prerelease":true,"assets":[{"name":"lab-9.9.9-x86_64.exe","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-x86_64.exe","size":25165824,"platform":"windows","unsigned":false},{"name":"lab-9.9.9-x86_64.deb","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-x86_64.deb","size":25501368,"platform":"linux","unsigned":false},{"name":"lab-9.9.9-aarch64.dmg","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-aarch64.dmg","size":943718,"platform":"macos","unsigned":false},{"name":"lab-9.9.9-arm64.apk","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-arm64.apk","size":51200,"platform":"android","unsigned":false},{"name":"lab-9.9.9-unsigned.ipa","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-unsigned.ipa","size":1073741824,"platform":"ios","unsigned":true},{"name":"SHA256SUMS","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/SHA256SUMS","size":4096,"platform":"other","unsigned":false}]}}
+    printf '%s\n' '{"state":"empty","checked":1796920000,"status":200,"release":null,"repository":"mytel-one/MytelRemot"}' >"$state/empty.json"
+    printf '%s\n' '{"state":"rate_limited","checked":1796920000,"status":403,"release":null,"repository":"mytel-one/MytelRemot"}' >"$state/rate_limited.json"
+    printf '%s\n' '{"state":"not_found","checked":1796920000,"status":404,"release":null,"repository":"mytel-one/MytelRemot"}' >"$state/not_found.json"
+    printf '%s\n' '{"state":"unavailable","checked":1796920000,"status":0,"release":null,"repository":"mytel-one/MytelRemot"}' >"$state/unavailable.json"
+    # A synthetic stable release, for the rendering of the "release" state only.
+    # The tag says "lab" and the links lead to a tag that does not exist. From
+    # it come the same release as a pre-release, and the stable one as an
+    # answer about a repository that is not set.
+    cat >"$state/stable.json" <<'JSON'
+{"state":"ok","checked":1796920000,"status":200,"repository":"mytel-one/MytelRemot","stable":true,"stable_tag":"v9.9.9-lab","release":{"tag":"v9.9.9-lab","name":"Lab fixture, not a real release","url":"https://github.com/mytel-one/MytelRemot/releases/tag/DOES-NOT-EXIST","published":"2026-12-10T09:08:07Z","prerelease":false,"assets":[{"name":"lab-9.9.9-x86_64.exe","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-x86_64.exe","size":25165824,"platform":"windows","unsigned":false},{"name":"lab-9.9.9-x86_64.deb","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-x86_64.deb","size":25501368,"platform":"linux","unsigned":false},{"name":"lab-9.9.9-aarch64.dmg","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-aarch64.dmg","size":943718,"platform":"macos","unsigned":false},{"name":"lab-9.9.9-arm64.apk","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-arm64.apk","size":51200,"platform":"android","unsigned":false},{"name":"lab-9.9.9-unsigned.ipa","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/lab-9.9.9-unsigned.ipa","size":1073741824,"platform":"ios","unsigned":true},{"name":"SHA256SUMS","url":"https://github.com/mytel-one/MytelRemot/releases/download/DOES-NOT-EXIST/SHA256SUMS","size":4096,"platform":"other","unsigned":false}]}}
 JSON
+    sed 's#"stable":true,"stable_tag":"v9.9.9-lab"#"stable":false,"stable_tag":""#; s#"prerelease":false#"prerelease":true#' "$state/stable.json" >"$state/prerelease.json"
+    sed 's#"repository":"mytel-one/MytelRemot"#"repository":"mytel-one/another-repository"#; s#v9.9.9-lab#v0.0.1-other#g' "$state/stable.json" >"$state/other.json"
+    for fixture in "$state"/*.json; do
+        python3 -m json.tool "$fixture" >/dev/null || fail "a fixture is not JSON: $fixture"
+    done
 }
 
 # wait_for <what> <command...>: up to two minutes; then the lab stops with a message.
@@ -263,19 +280,48 @@ smoke() {
     check_head '/remote/en/security/' en-US ltr '/remote/en/security/' 'Security'
     has 'No version is published yet, so no version is supported.' '/remote/en/security/ no version without a release'
 
-    step "without a cached answer, the pages other than the download page do not wait for GitHub"
+    step "without a cached answer, no page waits for GitHub, and no page claims that there is no release"
     forget
     page '/remote/'
     has 'دانلودها و یادداشت‌های انتشار در صفحهٔ دانلود هستند.' '/remote/ neutral line while nothing is known'
     has 'نباید در محیط تولیدی از آن استفاده کرد' '/remote/ the caution for production stays while nothing is known'
     lacks 'چیزی برای نصب وجود ندارد' '/remote/ no claim about downloads while nothing is known'
+    lacks 'هنوز هیچ نسخه‌ای منتشر نشده است' '/remote/ no claim that there is no version while nothing is known'
+    page '/remote/help/'
+    has 'صفحهٔ دانلود را بررسی کنید' '/remote/help/ says where to look while nothing is known'
+    lacks 'فعلاً چیزی برای نصب نیست' '/remote/help/ no claim that there is nothing to install while nothing is known'
+    lacks 'blob/main/docs/INSTALLATION.md' '/remote/help/ no link to an installation guide while nothing is known'
+    page '/remote/security/'
+    has 'کدام نسخه‌ها پشتیبانی می‌شوند' '/remote/security/ the policy is stated while nothing is known'
+    lacks 'هنوز هیچ نسخه‌ای منتشر نشده است' '/remote/security/ no claim that there is no version while nothing is known'
     page '/remote/en/'
     has 'it should not be used in production.' 'overview in English while nothing is known: the caution stays'
     lacks 'there is nothing to install' 'overview in English while nothing is known: no claim about downloads'
+    lacks 'No version has been published yet' 'overview in English while nothing is known: no claim that there is no version'
     page '/remote/en/help/'
-    lacks 'Nothing to install yet' '/remote/en/help/ no release is assumed while nothing is known'
+    has 'Check the download page' 'help page in English while nothing is known: says where to look'
+    lacks 'Nothing to install yet' 'help page in English while nothing is known: no release state is assumed'
+    lacks 'blob/main/docs/INSTALLATION.md' 'help page in English while nothing is known: no link to an installation guide'
+    page '/remote/en/security/'
+    has 'Which versions are supported is laid down in the security policy' 'security page in English while nothing is known: the policy is stated'
+    lacks 'No version is published yet' 'security page in English while nothing is known: no claim that there is no version'
     wpx eval "if ( false !== get_transient( '$transient' ) ) { exit( 1 ); }" || fail 'a page other than the download page asked GitHub'
     ok
+
+    step "an answer that arrives late, about a repository that is no longer set"
+    seed "$state/other.json"
+    page '/remote/en/'
+    status_is 200 'the overview after a late answer about another repository'
+    lacks 'v0.0.1-other' 'the release of another repository is not shown'
+    has 'Downloads and release notes are on the download page.' 'a late answer about another repository leaves nothing known'
+    wpx eval "if ( false !== get_transient( '$transient' ) ) { exit( 1 ); }" || fail 'an answer about another repository was kept'
+    ok
+    page '/remote/en/download/'
+    status_is 200 'the download page after a late answer about another repository'
+    lacks 'v0.0.1-other' 'the download page does not show the files of another repository'
+    wpx eval "\$s = get_transient( '$transient' ); exit( false === \$s || 'mytel-one/MytelRemot' === ( \$s['repository'] ?? '' ) ? 0 : 1 );" || fail 'the download page kept an answer about another repository'
+    ok
+    seed "$state/empty.json"
 
     step "other spellings redirect, unknown paths are 404, a query string cannot reach a page"
     page '/remote'
@@ -315,8 +361,8 @@ smoke() {
     lacks 'Administrators: check the repository name' 'not found: no administrator hint for visitors'
     check_state not_found.json '/remote/download/' 'انتشار عمومی‌ای پیدا نشد'
 
-    step "a release: grouped by platform, names as they are, dates in each calendar"
-    check_state release.json '/remote/en/download/' 'Latest release'
+    step "a pre-release: listed with its files, and still not for production"
+    check_state prerelease.json '/remote/en/download/' 'Latest release'
     has 'v9.9.9-lab' 'release tag'
     has 'Pre-release' 'pre-release is labelled'
     has 'Published on 10 December 2026' 'Gregorian date'
@@ -337,7 +383,9 @@ smoke() {
     exactly 'Not code-signed' 1 'one unsigned file'
     has 'SHA256SUMS' 'checksums file'
     has 'All releases on GitHub' 'link to all releases'
-    check_state release.json '/remote/download/' 'آخرین انتشار'
+    has 'Pre-release only' 'a pre-release carries the caution on the download page'
+    has 'should not be used in production' 'a pre-release: the sentence that goes with the caution'
+    check_state prerelease.json '/remote/download/' 'آخرین انتشار'
     has 'تاریخ انتشار: ۱۹ آذر ۱۴۰۵' 'Jalali date'
     has '>۲۴ مگابایت<' 'Persian size'
     has '>۲۴٫۳ مگابایت<' 'Persian decimal separator'
@@ -345,19 +393,79 @@ smoke() {
     has 'نصب‌کننده‌ها امضای دیجیتال ندارند' 'the notice about unsigned installers, in Persian'
     has 'بدون امضای دیجیتال' 'a file without a signature is labelled, in Persian'
     exactly 'بدون امضای دیجیتال' 1 'one unsigned file, in Persian'
+    has 'فقط پیش‌انتشار' 'a pre-release carries the caution on the download page, in Persian'
     exactly 'dir="rtl"' 1 'direction on the document only'
     page '/remote/en/'
-    has 'Latest release: <a' 'overview shows the release'
-    lacks 'work in progress toward version 1.0.0' 'overview with a release: nothing about work in progress'
+    has 'Latest release: <a' 'overview shows the pre-release'
+    has 'work in progress toward version 1.0.0' 'overview with a pre-release only: the caution for production stays'
     page '/remote/'
-    has 'آخرین انتشار: <a' 'overview shows the release, in Persian'
-    lacks 'کار روی مای‌تل ریموت تا نسخهٔ پایدار' 'Persian overview with a release: nothing about work in progress'
+    has 'آخرین انتشار: <a' 'overview shows the pre-release, in Persian'
+    has 'کار روی مای‌تل ریموت تا نسخهٔ پایدار' 'Persian overview with a pre-release only: the caution stays'
     page '/remote/en/help/'
-    lacks 'Nothing to install yet' 'help page without the notice'
-    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md"' 'help page with a release: the installation guide'
-    has 'The step-by-step guide is part of the documentation' 'help page with a release: the sentence about the guide'
+    has 'Pre-release only' 'help page with a pre-release only: the caution'
+    has 'Only a pre-release has been published, so support for each platform is not confirmed.' 'help page with a pre-release only: the platforms are not confirmed'
+    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md"' 'help page with a pre-release: the installation guide'
+    has 'The step-by-step guide is part of the documentation' 'help page with a pre-release: the sentence about the guide'
     page '/remote/en/security/'
-    has 'The supported versions are listed in the security policy.' 'security page with a release'
+    has 'Only a pre-release is published so far. The support policy starts with the first stable release.' 'security page with a pre-release only'
+
+    step "a stable release: the caution goes, on every page"
+    check_state stable.json '/remote/en/download/' 'Latest release'
+    has 'v9.9.9-lab' 'the stable release is the same list of files'
+    lacks 'Pre-release' 'stable release: no label, and no caution on the download page'
+    page '/remote/en/'
+    has 'Latest release: <a' 'overview shows the stable release'
+    has 'mr-status--ok' 'overview marks the stable release'
+    lacks 'work in progress toward version 1.0.0' 'overview with a stable release: nothing about work in progress'
+    page '/remote/'
+    has 'آخرین انتشار: <a' 'overview shows the stable release, in Persian'
+    lacks 'کار روی مای‌تل ریموت تا نسخهٔ پایدار' 'Persian overview with a stable release: nothing about work in progress'
+    page '/remote/en/help/'
+    lacks 'Pre-release only' 'help page with a stable release: no caution'
+    lacks 'Nothing to install yet' 'help page with a stable release: no notice'
+    has 'href="https://github.com/mytel-one/MytelRemot/blob/main/docs/INSTALLATION.md"' 'help page with a stable release: the installation guide'
+    lacks 'support for each platform is not confirmed' 'help page with a stable release: nothing about unconfirmed platforms'
+    page '/remote/en/security/'
+    has 'The supported versions are listed in the security policy.' 'security page with a stable release'
+
+    step "once a stable release was seen, a cold cache does not bring the caution back"
+    # remember() runs when GitHub answered; the answer of the fixture stands in for it.
+    remember "$state/stable.json"
+    wpx eval "exit( 'v9.9.9-lab' === ( get_option( 'mytel_remote_pages_stable' )['tag'] ?? '' ) ? 0 : 1 );" || fail 'a stable answer is not remembered'
+    ok
+    forget
+    page '/remote/en/'
+    has 'Downloads and release notes are on the download page.' 'cold cache after a stable release: no version tag, and no claim either'
+    lacks 'work in progress toward version 1.0.0' 'cold cache after a stable release: the caution stays away'
+    page '/remote/en/help/'
+    lacks 'Check the download page' 'cold cache after a stable release: the help page does not tell visitors to check'
+    has 'blob/main/docs/INSTALLATION.md' 'cold cache after a stable release: the link to the guide stays'
+    page '/remote/en/security/'
+    has 'The supported versions are listed in the security policy.' 'cold cache after a stable release: the security page'
+    remember "$state/empty.json"
+    wpx eval 'exit( false === get_option( "mytel_remote_pages_stable", false ) ? 0 : 1 );' || fail 'an answer that there is no release did not make the memory forgotten'
+    ok
+    forget
+    page '/remote/en/'
+    has 'work in progress toward version 1.0.0' 'after an answer that there is no release at all, the caution is back while nothing is known'
+    seed "$state/empty.json"
+
+    step "a catalog for the language of the site, kept by WordPress"
+    # The Persian catalog, put where WordPress keeps the English one of this
+    # plugin. On WordPress 6.5 and 6.6 that is enough for load_plugin_textdomain()
+    # to stop before it names the folder of the plugin: the Persian page then
+    # has to find its catalog without that registry.
+    docker exec "$wp" mkdir -p /var/www/html/wp-content/languages/plugins
+    docker cp "$package/languages/mytel-remote-pages-fa_IR.mo" "$wp:/var/www/html/wp-content/languages/plugins/mytel-remote-pages-en_US.mo"
+    page '/remote/en/'
+    say "   the English page shows as its title: $(grep -o '<h1>[^<]*</h1>' <<<"$BODY" | head -1)"
+    page '/remote/'
+    status_is 200 'the Persian page while the site keeps a catalog of its own'
+    has '<h1>دسکتاپ از راه دور و پشتیبانی از راه دور، روی سرورهایی که خودتان کنترل می‌کنید</h1>' 'the Persian page keeps its own catalog'
+    lacks 'Remote desktop and remote support, on servers you control' 'the Persian page does not fall back to English'
+    page '/remote/help/'
+    has '<h1>راهنما و مستندات</h1>' 'the Persian help page keeps its own catalog'
+    docker exec "$wp" rm -f /var/www/html/wp-content/languages/plugins/mytel-remote-pages-en_US.mo
 
     step "the settings: the other default language trades the two addresses"
     setting default_language en
@@ -389,7 +497,7 @@ smoke() {
     lacks 'سرویس رسمی هنوز آغاز به کار نکرده است' 'no contradicting sentence, in Persian'
     setting official_service_live 0
     setting packages_signed 1
-    seed "$state/release.json"
+    seed "$state/stable.json"
     page '/remote/en/download/'
     lacks 'The installers are not code-signed' 'signed packages: no general notice'
     exactly 'Not code-signed' 1 'signed packages: only the file whose name says "unsigned" is labelled'
@@ -511,8 +619,9 @@ smoke() {
     status_is 404 'after deactivation'
     wpx eval "if ( get_transient( '$transient' ) !== false ) { exit( 1 ); }"
     ok
+    wpx eval 'update_option( "mytel_remote_pages_stable", array( "repository" => "mytel-one/MytelRemot", "tag" => "v9.9.9-lab", "checked" => 1 ), false );'
     wpx plugin uninstall "$plugin"
-    wpx eval "if ( get_option( '$option' ) !== false || get_transient( '$transient' ) !== false || is_dir( WP_PLUGIN_DIR . '/mytel-remote-pages' ) ) { exit( 1 ); }"
+    wpx eval "if ( get_option( '$option' ) !== false || get_option( 'mytel_remote_pages_stable', false ) !== false || get_transient( '$transient' ) !== false || is_dir( WP_PLUGIN_DIR . '/mytel-remote-pages' ) ) { exit( 1 ); }"
     ok
 
     step "PHP wrote nothing to debug.log"
