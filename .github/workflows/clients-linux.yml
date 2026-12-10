@@ -65,7 +65,7 @@ jobs:
     name: Linux x86_64 (unsigned)
     needs: bridge
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - name: Check out the MyTel Remote build kit
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -129,8 +129,11 @@ jobs:
           vcpkgDirectory: /opt/artifacts/vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           doNotCache: true
+      # vcpkg works in manifest mode here: the command must run in the directory of the tree
+      # that holds vcpkg.json, as it does in the upstream workflow where the tree is the root.
       - name: Install vcpkg dependencies
         shell: bash
+        working-directory: rustdesk
         env:
           VCPKG_BINARY_SOURCES: clear
         run: |
@@ -161,9 +164,12 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/workspace" \
             --volume /opt/artifacts:/opt/artifacts \
+            --workdir /workspace/rustdesk \
             --env MYTEL_EDITION --env MYTEL_PRODUCT_VERSION --env MYTEL_BUILD_NUMBER \
-            --env MYTEL_DEFAULT_ID_SERVER --env MYTEL_DEFAULT_RELAY_SERVER \
-            --env MYTEL_DEFAULT_API_SERVER --env MYTEL_DEFAULT_PUBLIC_KEY \
+            --env "MYTEL_DEFAULT_ID_SERVER=${MYTEL_DEFAULT_ID_SERVER-}" \
+            --env "MYTEL_DEFAULT_RELAY_SERVER=${MYTEL_DEFAULT_RELAY_SERVER-}" \
+            --env "MYTEL_DEFAULT_API_SERVER=${MYTEL_DEFAULT_API_SERVER-}" \
+            --env "MYTEL_DEFAULT_PUBLIC_KEY=${MYTEL_DEFAULT_PUBLIC_KEY-}" \
             --env RUST_TOOLCHAIN_VERSION --env RUST_SHA256 \
             --env FLUTTER_VERSION --env FLUTTER_SHA256 \
             ubuntu:18.04 bash /workspace/mytel/clients/mytel-remote/ci/build-linux.sh
@@ -179,11 +185,6 @@ jobs:
           grep -q 'usr/lib/mytel-remote/libdrmtap.so.0 ->' <<<"$contents" || { echo "::error::no libdrmtap.so.0 symlink in the deb"; exit 1; }
           rm -rf /tmp/deb && dpkg-deb -R "${debs[0]}" /tmp/deb
           grep -qF /usr/lib/mytel-remote/libdrmtap.so.0 /tmp/deb/usr/share/mytel-remote/lib/librustdesk.so || { echo "::error::the deb was not built with the drm feature"; exit 1; }
-      - name: Inspect the unpacked program files
-        shell: bash
-        run: |
-          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" \
-            /tmp/deb/usr/share/mytel-remote/mytel-remote /tmp/deb/usr/share/mytel-remote/lib/librustdesk.so
       - name: Build the AppImage
         working-directory: rustdesk
         shell: bash
@@ -214,8 +215,12 @@ jobs:
           cp "$fedora" "$out/$ARTEFACT.rpm"
           cp "$suse" "$out/$ARTEFACT-suse.rpm"
           cp "${images[0]}" "$out/$ARTEFACT.AppImage"
-          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (packages)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$RUNNER_TEMP/INSPECTION.txt" "$out"/*.rpm "$out"/*.AppImage
-          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
+          # The unpacked program files, then the packages (compressed containers: the name is
+          # not expected to be visible in them). A forbidden identifier fails the job here,
+          # after everything was built.
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" \
+            /tmp/deb/usr/share/mytel-remote/mytel-remote /tmp/deb/usr/share/mytel-remote/lib/librustdesk.so
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (packages)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$out/INSPECTION.txt" "$out"/*.rpm "$out"/*.AppImage
           (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
       - name: Upload (unsigned)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
