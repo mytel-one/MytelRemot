@@ -26,7 +26,7 @@ Each page can also be embedded with the shortcode `[mytel_remote page="download"
 
 **What it does not do:** it creates no post, no table, no REST route; it loads no script; it has no settings besides its own addresses. Uninstalling removes the settings, the cached answer and what the plugin keeps in mind about releases.
 
-**Download center:** the download page reads the public GitHub Releases API of the repository that is set, once every fifteen minutes, without a token. While no release exists it says so and links to the releases page.
+**Download center:** the download page reads the public GitHub Releases API of the repository that is set, at most two requests every fifteen minutes, without a token. "Latest release" is the newest release that is not a pre-release, however old it is; a pre-release is shown, with its label, only while there is none. While no release exists it says so and links to the releases page.
 
 == Installation ==
 
@@ -39,7 +39,7 @@ Each page can also be embedded with the shortcode `[mytel_remote page="download"
 
 = The pages show "The list of releases could not be loaded" =
 
-GitHub did not answer within eight seconds, or it is limiting the requests of the server. The plugin tries again after five minutes; nothing is shown that is not in the answer of GitHub.
+GitHub did not answer within eight seconds altogether (two requests at most), or it is limiting the requests of the server. The plugin tries again after five minutes; nothing is shown that is not in the answer of GitHub.
 
 = Where do the translations come from? =
 
