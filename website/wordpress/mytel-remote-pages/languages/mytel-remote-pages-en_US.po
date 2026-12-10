@@ -81,6 +81,9 @@ msgstr "Automated tests, formatting and static analysis run on every change."
 msgid "Can I use it with the public RustDesk servers?"
 msgstr "Can I use it with the public RustDesk servers?"
 
+msgid "Check the download page"
+msgstr "Check the download page"
+
 #. translators: 1: Time since the last check. 2: HTTP status code.
 #, php-format
 msgid "Checked %1$s ago, HTTP status %2$s."
@@ -340,6 +343,15 @@ msgstr "On"
 msgid "On Windows, remote printing and the virtual display are not available."
 msgstr "On Windows, remote printing and the virtual display are not available."
 
+msgid "Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production."
+msgstr "Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production."
+
+msgid "Only a pre-release has been published, so support for each platform is not confirmed."
+msgstr "Only a pre-release has been published, so support for each platform is not confirmed."
+
+msgid "Only a pre-release is published so far. The support policy starts with the first stable release."
+msgstr "Only a pre-release is published so far. The support policy starts with the first stable release."
+
 msgid "Open source"
 msgstr "Open source"
 
@@ -365,6 +377,9 @@ msgstr "Persian and English"
 
 msgid "Pre-release"
 msgstr "Pre-release"
+
+msgid "Pre-release only"
+msgstr "Pre-release only"
 
 msgid "Prepare the server: a Linux host with Docker, and a domain name if you want a certificate."
 msgstr "Prepare the server: a Linux host with Docker, and a domain name if you want a certificate."
@@ -711,8 +726,14 @@ msgstr "Where to continue"
 msgid "Where to start"
 msgstr "Where to start"
 
+msgid "Whether an installer has been published is shown on the download page. These steps only show what the installation involves."
+msgstr "Whether an installer has been published is shown on the download page. These steps only show what the installation involves."
+
 msgid "Which edition do you need?"
 msgstr "Which edition do you need?"
+
+msgid "Which versions are supported is laid down in the security policy; it starts with the first stable release."
+msgstr "Which versions are supported is laid down in the security policy; it starts with the first stable release."
 
 msgid "While this is off, the download page warns that the packages are not signed. The list of releases itself always follows GitHub."
 msgstr "While this is off, the download page warns that the packages are not signed. The list of releases itself always follows GitHub."

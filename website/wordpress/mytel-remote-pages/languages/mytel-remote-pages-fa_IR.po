@@ -76,6 +76,9 @@ msgstr "آزمون‌های خودکار، قالب‌بندی و تحلیل ا�
 msgid "Can I use it with the public RustDesk servers?"
 msgstr "می‌توانم آن را با سرورهای عمومی RustDesk به کار ببرم؟"
 
+msgid "Check the download page"
+msgstr "صفحهٔ دانلود را بررسی کنید"
+
 msgid "Checked %1$s ago, HTTP status %2$s."
 msgstr "%1$s پیش بررسی شد؛ وضعیت HTTP: %2$s."
 
@@ -319,6 +322,15 @@ msgstr "روشن"
 msgid "On Windows, remote printing and the virtual display are not available."
 msgstr "در ویندوز، چاپ از راه دور و نمایشگر مجازی در دسترس نیستند."
 
+msgid "Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production."
+msgstr "تا اینجا فقط یک پیش‌انتشار منتشر شده است. تا انتشار نخستین نسخهٔ پایدار نباید از مای‌تل ریموت در محیط تولیدی استفاده کرد."
+
+msgid "Only a pre-release has been published, so support for each platform is not confirmed."
+msgstr "فقط یک پیش‌انتشار منتشر شده است؛ بنابراین پشتیبانی از هر پلتفرم تأیید نشده است."
+
+msgid "Only a pre-release is published so far. The support policy starts with the first stable release."
+msgstr "تا اینجا فقط یک پیش‌انتشار منتشر شده است. خط‌مشی پشتیبانی با نخستین نسخهٔ پایدار آغاز می‌شود."
+
 msgid "Open source"
 msgstr "متن‌باز"
 
@@ -342,6 +354,9 @@ msgstr "فارسی و انگلیسی"
 
 msgid "Pre-release"
 msgstr "پیش‌انتشار"
+
+msgid "Pre-release only"
+msgstr "فقط پیش‌انتشار"
 
 msgid "Prepare the server: a Linux host with Docker, and a domain name if you want a certificate."
 msgstr "سرور را آماده کنید: یک میزبان لینوکس با Docker و، در صورت نیاز به گواهی، یک نام دامنه."
@@ -670,8 +685,14 @@ msgstr "از کجا ادامه بدهیم؟"
 msgid "Where to start"
 msgstr "از کجا شروع کنم؟"
 
+msgid "Whether an installer has been published is shown on the download page. These steps only show what the installation involves."
+msgstr "اینکه نصب‌کننده‌ای منتشر شده یا نه را صفحهٔ دانلود نشان می‌دهد. این گام‌ها فقط نشان می‌دهند نصب چه مراحلی دارد."
+
 msgid "Which edition do you need?"
 msgstr "کدام ویرایش مناسب شماست؟"
+
+msgid "Which versions are supported is laid down in the security policy; it starts with the first stable release."
+msgstr "اینکه کدام نسخه‌ها پشتیبانی می‌شوند در خط‌مشی امنیت آمده است؛ این خط‌مشی با نخستین نسخهٔ پایدار آغاز می‌شود."
 
 msgid "While this is off, the download page warns that the packages are not signed. The list of releases itself always follows GitHub."
 msgstr "تا وقتی این گزینه خاموش است، صفحهٔ دانلود هشدار می‌دهد که بسته‌ها امضا ندارند. فهرست انتشارها همیشه از GitHub خوانده می‌شود."

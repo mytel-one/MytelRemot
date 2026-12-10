@@ -229,6 +229,10 @@ final class Content {
 				'<p>' . esc_html__( 'Windows SmartScreen and macOS Gatekeeper show a warning when you run them. Compare the file name with the release page before you continue.', 'mytel-remote-pages' ) . '</p>'
 			) . $notices;
 		}
+		// A pre-release is listed, but it is not the stable release the pages wait for.
+		if ( Releases::PRERELEASE === Releases::stable_state() ) {
+			$notices = $this->notice( 'warning', esc_html__( 'Pre-release only', 'mytel-remote-pages' ), '<p>' . $this->prerelease_text() . '</p>' ) . $notices;
+		}
 
 		return $this->hero(
 			esc_html__( 'Download MyTel Remote', 'mytel-remote-pages' ),
@@ -252,7 +256,25 @@ final class Content {
 	}
 
 	private function help(): string {
-		$nothing_published = $this->nothing_published();
+		$stable     = Releases::stable_state();
+		$something  = Releases::STABLE === $stable || Releases::PRERELEASE === $stable;
+		$before_install = '';
+
+		if ( Releases::NONE === $stable ) {
+			$before_install = $this->notice(
+				'neutral',
+				esc_html__( 'Nothing to install yet', 'mytel-remote-pages' ),
+				'<p>' . esc_html__( 'The installer and the server image have not been published. These steps only show what the installation involves.', 'mytel-remote-pages' ) . '</p>'
+			);
+		} elseif ( Releases::UNKNOWN === $stable ) {
+			$before_install = $this->notice(
+				'neutral',
+				esc_html__( 'Check the download page', 'mytel-remote-pages' ),
+				'<p>' . esc_html__( 'Whether an installer has been published is shown on the download page. These steps only show what the installation involves.', 'mytel-remote-pages' ) . '</p>'
+			);
+		} elseif ( Releases::PRERELEASE === $stable ) {
+			$before_install = $this->notice( 'warning', esc_html__( 'Pre-release only', 'mytel-remote-pages' ), '<p>' . $this->prerelease_text() . '</p>' );
+		}
 
 		$guide = Html::safe( sprintf(
 			/* translators: %s: Link to the installation guide. */
@@ -260,13 +282,20 @@ final class Content {
 			Html::link( Settings::url( 'installation_guide_url' ), esc_html__( 'Installation guide', 'mytel-remote-pages' ) )
 		) );
 
-		$before_install = $nothing_published
-			? $this->notice(
-				'neutral',
-				esc_html__( 'Nothing to install yet', 'mytel-remote-pages' ),
-				'<p>' . esc_html__( 'The installer and the server image have not been published. These steps only show what the installation involves.', 'mytel-remote-pages' ) . '</p>'
-			)
-			: '';
+		// The guide is pointed at only once there is something to install, or
+		// once that was the case: a failure of GitHub hides no link.
+		$guide_link = $something ? Html::safe( sprintf(
+			/* translators: %s: Link to the installation guide. */
+			esc_html__( '%s: what the server needs and what the installer does, step by step.', 'mytel-remote-pages' ),
+			Html::link( Settings::url( 'installation_guide_url' ), esc_html__( 'Installation guide', 'mytel-remote-pages' ) )
+		) ) : '';
+
+		$platforms = '';
+		if ( Releases::NONE === $stable ) {
+			$platforms = esc_html__( 'No client package has been published yet, so support for each platform is not confirmed.', 'mytel-remote-pages' );
+		} elseif ( Releases::PRERELEASE === $stable ) {
+			$platforms = esc_html__( 'Only a pre-release has been published, so support for each platform is not confirmed.', 'mytel-remote-pages' );
+		}
 
 		return $this->hero(
 			esc_html__( 'Help and documentation', 'mytel-remote-pages' ),
@@ -282,12 +311,7 @@ final class Content {
 						esc_html__( '%s: where the documentation of the product starts.', 'mytel-remote-pages' ),
 						Html::link( Settings::url( 'documentation_url' ), esc_html__( 'Documentation', 'mytel-remote-pages' ) )
 					) ),
-					// The guide is only pointed at once there is something to install.
-					$nothing_published ? '' : Html::safe( sprintf(
-						/* translators: %s: Link to the installation guide. */
-						esc_html__( '%s: what the server needs and what the installer does, step by step.', 'mytel-remote-pages' ),
-						Html::link( Settings::url( 'installation_guide_url' ), esc_html__( 'Installation guide', 'mytel-remote-pages' ) )
-					) ),
+					$guide_link,
 					Html::safe( sprintf(
 						/* translators: %s: Link to the security policy. */
 						esc_html__( '%s: how to report a vulnerability, and which versions are supported.', 'mytel-remote-pages' ),
@@ -339,7 +363,7 @@ final class Content {
 			. '<li>' . esc_html__( 'Install the client on the computers and phones you want to reach, and enter the ID server, the relay server and the public key of your installation.', 'mytel-remote-pages' ) . '</li>'
 			. '<li>' . esc_html__( 'Approve each new device in the console before it is used.', 'mytel-remote-pages' ) . '</li>'
 			. '</ol>'
-			. ( $nothing_published ? '' : '<p>' . $guide . '</p>' )
+			. ( $something ? '<p>' . $guide . '</p>' : '' )
 		)
 		. $this->section(
 			'mr-client',
@@ -352,7 +376,7 @@ final class Content {
 			$this->bullets(
 				array(
 					esc_html__( 'The client targets Windows, macOS, Linux, Android and iOS.', 'mytel-remote-pages' ),
-					$nothing_published ? esc_html__( 'No client package has been published yet, so support for each platform is not confirmed.', 'mytel-remote-pages' ) : '',
+					$platforms,
 					esc_html__( 'Official RustDesk clients can connect to a MyTel Remote server.', 'mytel-remote-pages' ),
 					esc_html__( 'The MyTel Remote client does not connect to the public servers of RustDesk.', 'mytel-remote-pages' ),
 					esc_html__( 'On Windows, remote printing and the virtual display are not available.', 'mytel-remote-pages' ),
@@ -394,11 +418,18 @@ final class Content {
 	}
 
 	private function security(): string {
-		$has_release = $this->release_published();
+		$stable = Releases::stable_state();
 
-		$versions = $has_release
-			? esc_html__( 'The supported versions are listed in the security policy.', 'mytel-remote-pages' )
-			: esc_html__( 'No version is published yet, so no version is supported. The support policy starts with the first stable release.', 'mytel-remote-pages' );
+		if ( Releases::STABLE === $stable ) {
+			$versions = esc_html__( 'The supported versions are listed in the security policy.', 'mytel-remote-pages' );
+		} elseif ( Releases::PRERELEASE === $stable ) {
+			$versions = esc_html__( 'Only a pre-release is published so far. The support policy starts with the first stable release.', 'mytel-remote-pages' );
+		} elseif ( Releases::NONE === $stable ) {
+			$versions = esc_html__( 'No version is published yet, so no version is supported. The support policy starts with the first stable release.', 'mytel-remote-pages' );
+		} else {
+			// Nothing is known right now: the policy is stated, and no claim is made about releases.
+			$versions = esc_html__( 'Which versions are supported is laid down in the security policy; it starts with the first stable release.', 'mytel-remote-pages' );
+		}
 
 		$unsigned = Settings::flag( 'packages_signed' ) ? '' : $this->bullets(
 			array(
@@ -505,53 +536,49 @@ final class Content {
 	 * Pieces that depend on data
 	 * ------------------------------------------------------------------- */
 
-	/** True when the cached answer of GitHub says that there is no release. Reads the cache only; never waits for the network. */
-	private function nothing_published(): bool {
-		$cached = Releases::cached();
-		return null !== $cached && 'empty' === $cached['state'];
+	/** The sentence that goes with a pre-release, on the download page and on the help page. */
+	private function prerelease_text(): string {
+		return esc_html__( 'Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production.', 'mytel-remote-pages' );
 	}
 
 	/**
-	 * The first paragraph of "What it is not yet", as far as the cached answer of GitHub allows:
-	 * "there is nothing to install" only while GitHub reports no release; the caution for
-	 * production also while nothing is known (no answer yet, or GitHub did not answer), so that
-	 * a failure of GitHub never removes a warning from the page. Nothing once a release exists.
+	 * The first paragraph of "What it is not yet". The caution for production
+	 * stays until a release that is not a pre-release has been seen, also
+	 * while nothing is known (no answer yet, or GitHub did not answer), so
+	 * that a failure of GitHub never removes a warning from the page.
+	 * "There is nothing to install" is said only while GitHub reports no
+	 * release at all.
 	 */
 	private function progress_paragraph(): string {
-		if ( $this->release_published() ) {
+		$stable = Releases::stable_state();
+		if ( Releases::STABLE === $stable ) {
 			return '';
 		}
-		if ( $this->nothing_published() ) {
+		if ( Releases::NONE === $stable ) {
 			return '<p>' . esc_html__( 'MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production.', 'mytel-remote-pages' ) . '</p>';
 		}
 		return '<p>' . esc_html__( 'MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production.', 'mytel-remote-pages' ) . '</p>';
 	}
 
-	/** True when the cached answer of GitHub holds a release. Reads the cache only. */
-	private function release_published(): bool {
-		$cached = Releases::cached();
-		return null !== $cached && 'ok' === $cached['state'] && is_array( $cached['release'] );
-	}
-
-	/** One line on the overview: the latest release, or that there is none. Reads the cache only. */
+	/** One line on the overview: the latest release, or where it is listed. */
 	private function status_line(): string {
 		$cached = Releases::cached();
-		$state  = null !== $cached ? (string) $cached['state'] : 'unavailable';
+		$stable = Releases::stable_state();
 
-		if ( $this->release_published() ) {
-			$tag  = '<bdi dir="ltr">' . esc_html( (string) $cached['release']['tag'] ) . '</bdi>';
+		if ( null !== $cached && 'ok' === $cached['state'] && is_array( $cached['release'] ) ) {
+			$tag  = '<bdi dir="ltr">' . esc_html( (string) ( $cached['release']['tag'] ?? '' ) ) . '</bdi>';
 			$text = sprintf(
 				/* translators: %s: Link to the download page with the version tag. */
 				esc_html__( 'Latest release: %s', 'mytel-remote-pages' ),
 				'<a href="' . esc_url( Routes::link( 'download', $this->language ) ) . '">' . $tag . '</a>'
 			);
-		} elseif ( 'empty' === $state ) {
+		} elseif ( Releases::NONE === $stable ) {
 			$text = esc_html__( 'No version has been published yet.', 'mytel-remote-pages' );
 		} else {
 			$text = esc_html__( 'Downloads and release notes are on the download page.', 'mytel-remote-pages' );
 		}
 
-		return '<p class="mr-status' . ( 'ok' === $state ? ' mr-status--ok' : '' ) . '">' . Html::safe( $text ) . '</p>';
+		return '<p class="mr-status' . ( Releases::STABLE === $stable ? ' mr-status--ok' : '' ) . '">' . Html::safe( $text ) . '</p>';
 	}
 
 	/** Whether the official service is open is a fact only the owner knows; the setting says it. */

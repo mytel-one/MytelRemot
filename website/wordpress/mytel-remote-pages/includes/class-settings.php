@@ -37,8 +37,8 @@ final class Settings {
 		add_action( 'admin_menu', array( self::class, 'add_page' ) );
 		add_action( 'admin_init', array( self::class, 'register' ) );
 		add_action( 'admin_post_' . self::REFRESH_ACTION, array( self::class, 'refresh' ) );
-		// A new repository must not answer with the releases of the old one.
-		add_action( 'update_option_' . self::OPTION, array( self::class, 'forget_releases' ) );
+		// Saved settings make the cached answer of GitHub outdated.
+		add_action( 'update_option_' . self::OPTION, array( self::class, 'forget_releases' ), 10, 2 );
 	}
 
 	/** The saved settings on top of the defaults; keys that are unknown are dropped. */
@@ -317,8 +317,21 @@ final class Settings {
 		exit;
 	}
 
-	public static function forget_releases(): void {
+	/**
+	 * After the settings were saved the cached answer is outdated. When the
+	 * repository is another one now, what was known about a stable release of
+	 * the old one goes as well.
+	 *
+	 * @param mixed $old The settings before the save.
+	 * @param mixed $new The settings after it.
+	 */
+	public static function forget_releases( $old, $new ): void {
 		Releases::forget();
+		$old = is_array( $old ) ? (string) ( $old['github_repository'] ?? '' ) : '';
+		$new = is_array( $new ) ? (string) ( $new['github_repository'] ?? '' ) : '';
+		if ( $old !== $new ) {
+			Releases::forget_stable();
+		}
 	}
 
 	/** @return array<string, array{title: string}> Section id => title. */

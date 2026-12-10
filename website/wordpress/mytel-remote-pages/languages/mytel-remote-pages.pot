@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MyTel Remote Pages 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/mytel-one/MytelRemot\n"
-"POT-Creation-Date: 2026-12-10 19:30+0000\n"
+"POT-Creation-Date: 2026-12-10 20:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -213,6 +213,9 @@ msgstr ""
 msgid "Windows SmartScreen and macOS Gatekeeper show a warning when you run them. Compare the file name with the release page before you continue."
 msgstr ""
 
+msgid "Pre-release only"
+msgstr ""
+
 msgid "Download MyTel Remote"
 msgstr ""
 
@@ -233,6 +236,18 @@ msgstr ""
 msgid "this repository"
 msgstr ""
 
+msgid "Nothing to install yet"
+msgstr ""
+
+msgid "The installer and the server image have not been published. These steps only show what the installation involves."
+msgstr ""
+
+msgid "Check the download page"
+msgstr ""
+
+msgid "Whether an installer has been published is shown on the download page. These steps only show what the installation involves."
+msgstr ""
+
 #. translators: %s: Link to the installation guide.
 #, php-format
 msgid "The step-by-step guide is part of the documentation: %s."
@@ -241,10 +256,15 @@ msgstr ""
 msgid "Installation guide"
 msgstr ""
 
-msgid "Nothing to install yet"
+#. translators: %s: Link to the installation guide.
+#, php-format
+msgid "%s: what the server needs and what the installer does, step by step."
 msgstr ""
 
-msgid "The installer and the server image have not been published. These steps only show what the installation involves."
+msgid "No client package has been published yet, so support for each platform is not confirmed."
+msgstr ""
+
+msgid "Only a pre-release has been published, so support for each platform is not confirmed."
 msgstr ""
 
 msgid "Help and documentation"
@@ -262,11 +282,6 @@ msgid "%s: where the documentation of the product starts."
 msgstr ""
 
 msgid "Documentation"
-msgstr ""
-
-#. translators: %s: Link to the installation guide.
-#, php-format
-msgid "%s: what the server needs and what the installer does, step by step."
 msgstr ""
 
 #. translators: %s: Link to the security policy.
@@ -340,9 +355,6 @@ msgstr ""
 msgid "The client targets Windows, macOS, Linux, Android and iOS."
 msgstr ""
 
-msgid "No client package has been published yet, so support for each platform is not confirmed."
-msgstr ""
-
 msgid "Official RustDesk clients can connect to a MyTel Remote server."
 msgstr ""
 
@@ -377,7 +389,13 @@ msgstr ""
 msgid "The supported versions are listed in the security policy."
 msgstr ""
 
+msgid "Only a pre-release is published so far. The support policy starts with the first stable release."
+msgstr ""
+
 msgid "No version is published yet, so no version is supported. The support policy starts with the first stable release."
+msgstr ""
+
+msgid "Which versions are supported is laid down in the security policy; it starts with the first stable release."
 msgstr ""
 
 msgid "The release artifacts are not signed: no Authenticode signature, no Apple notarization, no Play Store signing. Windows, macOS and Android show a warning."
@@ -486,6 +504,9 @@ msgid "Read %s for the private reporting channel."
 msgstr ""
 
 msgid "the security policy of the repository"
+msgstr ""
+
+msgid "Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production."
 msgstr ""
 
 msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."

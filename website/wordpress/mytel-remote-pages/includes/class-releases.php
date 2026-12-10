@@ -10,12 +10,19 @@ defined( 'ABSPATH' ) || exit;
  * fifteen minutes (five after a failure), and reduced to the few fields that
  * are printed. Everything a page shows about releases comes from that answer.
  */
-final class Releases {
-	public const TRANSIENT     = 'mytel_remote_pages_releases';
-	public const CACHE_SECONDS = 15 * MINUTE_IN_SECONDS;
-	public const RETRY_SECONDS = 5 * MINUTE_IN_SECONDS;
-	public const API           = 'https://api.github.com/repos/%s/releases?per_page=10';
-	public const MAX_ASSETS    = 80;
+	final class Releases {
+		public const TRANSIENT     = 'mytel_remote_pages_releases';
+		public const STABLE_OPTION = 'mytel_remote_pages_stable';
+		public const CACHE_SECONDS = 15 * MINUTE_IN_SECONDS;
+		public const RETRY_SECONDS = 5 * MINUTE_IN_SECONDS;
+		public const API           = 'https://api.github.com/repos/%s/releases?per_page=10';
+		public const MAX_ASSETS    = 80;
+
+		/** What a page may say about a stable release; see stable_state(). */
+		public const STABLE     = 'stable';
+		public const PRERELEASE = 'prerelease';
+		public const NONE       = 'none';
+		public const UNKNOWN    = 'unknown';
 
 	/** The order of the download groups. Only “other” is translated; systems keep their names. */
 	public const PLATFORMS = array( 'windows', 'macos', 'linux', 'android', 'ios', 'other' );
@@ -47,11 +54,22 @@ final class Releases {
 		return null !== $cached ? $cached : self::fetch();
 	}
 
-	/** The cached state, or null; never asks GitHub. @return array{state: string, checked: int, status: int, release: ?array}|null */
+	/**
+	 * The cached answer, or null; never asks GitHub. An answer counts only
+	 * while it is about the repository that is set now, so the downloads of a
+	 * repository that was left behind can never be shown. A damaged answer, or
+	 * one about another repository, is dropped.
+	 *
+	 * @return array{state: string, checked: int, status: int, release: ?array, repository: string, stable?: bool}|null
+	 */
 	public static function cached(): ?array {
 		$cached = get_transient( self::TRANSIENT );
-		if ( is_array( $cached ) && isset( $cached['state'], $cached['checked'], $cached['status'] ) ) {
+		if ( is_array( $cached ) && isset( $cached['state'], $cached['checked'], $cached['status'], $cached['repository'] )
+			&& is_string( $cached['repository'] ) && hash_equals( self::repository(), $cached['repository'] ) ) {
 			return $cached;
+		}
+		if ( false !== $cached ) {
+			self::forget();
 		}
 		return null;
 	}
@@ -60,10 +78,37 @@ final class Releases {
 		delete_transient( self::TRANSIENT );
 	}
 
-	/** @return array{state: string, checked: int, status: int, release: ?array} */
+	public static function forget_stable(): void {
+		delete_option( self::STABLE_OPTION );
+	}
+
+	/**
+	 * What a page may say about a stable release. Reads the cache and the
+	 * memory only; never waits for the network.
+	 *
+	 * STABLE when the answer of GitHub lists a release that is not a
+	 * pre-release, or when one was listed before and no later answer said
+	 * otherwise. PRERELEASE when it lists pre-releases only. NONE when it says
+	 * that there is no release at all: only that answer allows a page to say
+	 * so. UNKNOWN otherwise (no answer yet, or GitHub did not answer).
+	 */
+	public static function stable_state(): string {
+		$cached = self::cached();
+		if ( null !== $cached && 'ok' === $cached['state'] ) {
+			$stable = ! empty( $cached['stable'] ) || ( is_array( $cached['release'] ?? null ) && empty( $cached['release']['prerelease'] ) );
+			return $stable || self::stable_seen() ? self::STABLE : self::PRERELEASE;
+		}
+		if ( null !== $cached && 'empty' === $cached['state'] ) {
+			return self::NONE;
+		}
+		return self::stable_seen() ? self::STABLE : self::UNKNOWN;
+	}
+
+	/** @return array{state: string, checked: int, status: int, release: ?array, repository: string, stable?: bool} */
 	private static function fetch(): array {
-		$response = wp_remote_get(
-			sprintf( self::API, self::repository() ),
+		$repository = self::repository();
+		$response   = wp_remote_get(
+			sprintf( self::API, $repository ),
 			array(
 				'timeout' => 8,
 				'headers' => array(
@@ -83,10 +128,58 @@ final class Releases {
 				(string) wp_remote_retrieve_body( $response )
 			);
 		}
+		$state['repository'] = $repository;
 
+		// The administrator may have chosen another repository while this
+		// request ran. The answer is then about a repository that is no longer
+		// set: this request gets it, nobody else does.
+		if ( ! hash_equals( self::repository(), $repository ) ) {
+			return $state;
+		}
+
+		self::remember( $state );
 		$seconds = in_array( $state['state'], array( 'ok', 'empty' ), true ) ? self::CACHE_SECONDS : self::RETRY_SECONDS;
 		set_transient( self::TRANSIENT, $state, $seconds );
 		return $state;
+	}
+
+	/**
+	 * Remembers, beyond the fifteen minutes of the cache, that GitHub listed a
+	 * release that is not a pre-release. Once that was seen, a cold cache or a
+	 * failure of GitHub never makes a page say again that the product should
+	 * not be used in production. Only an answer that says that there is no
+	 * release at all makes it forgotten. Nothing is stored for another
+	 * repository: the memory is read only while that repository is set.
+	 */
+	private static function remember( array $state ): void {
+		if ( 'empty' === $state['state'] ) {
+			self::forget_stable();
+			return;
+		}
+		if ( 'ok' !== $state['state'] || empty( $state['stable'] ) ) {
+			return;
+		}
+		$tag    = (string) ( $state['stable_tag'] ?? '' );
+		$memory = get_option( self::STABLE_OPTION );
+		if ( is_array( $memory ) && ( $memory['repository'] ?? '' ) === $state['repository'] && ( $memory['tag'] ?? '' ) === $tag ) {
+			return;
+		}
+		$memory = array(
+			'repository' => $state['repository'],
+			'tag'        => $tag,
+			'checked'    => (int) $state['checked'],
+		);
+		if ( false === get_option( self::STABLE_OPTION, false ) ) {
+			add_option( self::STABLE_OPTION, $memory, '', 'no' );
+		} else {
+			update_option( self::STABLE_OPTION, $memory );
+		}
+	}
+
+	/** Whether a release that is not a pre-release was seen for the repository that is set now. */
+	private static function stable_seen(): bool {
+		$memory = get_option( self::STABLE_OPTION );
+		return is_array( $memory ) && is_string( $memory['repository'] ?? null ) && hash_equals( self::repository(), $memory['repository'] );
 	}
 
 	/**
@@ -109,22 +202,38 @@ final class Releases {
 			return self::result( 'unavailable', $code );
 		}
 
+		$release    = null;
+		$stable     = false;
+		$stable_tag = '';
 		foreach ( $decoded as $raw ) {
 			if ( ! is_array( $raw ) || ! empty( $raw['draft'] ) ) {
 				continue;
 			}
-			$release = self::release( $raw );
-			if ( null !== $release ) {
-				return array(
-					'state'   => 'ok',
-					'checked' => time(),
-					'status'  => $code,
-					'release' => $release,
-				);
+			$one = self::release( $raw );
+			if ( null === $one ) {
+				continue;
 			}
+			// The first one that can be shown is "the release"; whether any
+			// release is not a pre-release is read from all of them.
+			if ( ! $one['prerelease'] ) {
+				$stable     = true;
+				$stable_tag = '' === $stable_tag ? $one['tag'] : $stable_tag;
+			}
+			$release = null === $release ? $one : $release;
 		}
 
-		return self::result( 'empty', $code );
+		if ( null === $release ) {
+			return self::result( 'empty', $code );
+		}
+
+		return array(
+			'state'      => 'ok',
+			'checked'    => time(),
+			'status'     => $code,
+			'release'    => $release,
+			'stable'     => $stable,
+			'stable_tag' => $stable_tag,
+		);
 	}
 
 	/** GitHub announces a spent quota with a remaining count of zero, or with a retry delay. */
