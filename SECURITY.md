@@ -29,7 +29,7 @@ vulnerability, and do not test it against a deployment you do not own.
 - `ci`: the PHP suite on MariaDB 10.6 and MySQL 8.4, the translation check,
   formatting of changed files, PHPStan (Larastan), the web client's type check
   and tests, ShellCheck and actionlint.
-- `security`: gitleaks over the whole history, `composer audit --locked`,
+- `security`: gitleaks over the history of the ref, `composer audit --locked`,
   `npm audit`, a Trivy scan of the image built from the commit (HIGH and
   CRITICAL with a fix fail the run), and a dependency review on pull requests.
 - `release`: the tests again on the tagged commit, then `SHA256SUMS`, SBOMs

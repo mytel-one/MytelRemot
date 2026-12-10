@@ -12,7 +12,7 @@ and `release`. `e2e-wan.yml` belongs to another package.
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
 | `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, ShellCheck, actionlint |
-| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history, `composer audit --locked`, `npm audit`, Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
+| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked`, `npm audit`, Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
 
@@ -57,7 +57,7 @@ Measured on the tree of commit `5f31078` plus this package:
 | **`composer audit --locked`** | **1 advisory: `spomky-labs/otphp`** (runtime dependency, reported 2026-12-05, fixed in 11.4.5 / 11.5.2). The `security` workflow will be red until `composer update spomky-labs/otphp` is run and committed. This package did not change that entry of the lock file. |
 | Pint, whole tree | 31 files differ (18 under `tests`, 11 under `app`, `routes/api.php`, `config/livewire.php`); CI checks changed files only |
 | PHPStan (Larastan), level 1 | no errors with six explained entries in `phpstan.neon` |
-| gitleaks | 0 findings with `.github/gitleaks.toml`; 17 false positives without it |
+| gitleaks | 0 findings on this branch with `.github/gitleaks.toml`; 17 false positives without it. A second exception covers one made-up password in the breach-check test that branch `wp/security-hardening` adds, in that file only |
 | ShellCheck | clean: the scripts of this package, `scripts/dev/test-php.sh`, and the four `tests/e2e` scripts of `main` |
 | actionlint | clean on the four workflows of this package; `e2e-wan.yml` is not linted (see below) |
 | Trivy image scan | not run: `docker/Dockerfile` does not exist yet; the job ends with a notice until it does |
@@ -140,7 +140,7 @@ so the working tree is not touched; `fix` writes the changed PHP files back.
 (its `.git` link is a Windows path). Scan a clone inside WSL instead:
 
 ```bash
-git clone /mnt/c/<path>/MytelRemote-main ~/mytel-clone
+git clone --branch <branch> /mnt/c/<path>/MytelRemote-main ~/mytel-clone
 GITLEAKS_REPO_DIR=~/mytel-clone scripts/ci/gitleaks.sh
 ```
 

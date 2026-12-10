@@ -20,7 +20,7 @@ Requirement identifiers refer to `docs/acceptance/requirements-*.txt`.
 | Static analysis (PHPStan + Larastan, level 1) | CI-001 | `scripts/dev/stanal.sh` | yes | — | no | no errors, six explained entries in `phpstan.neon` |
 | ShellCheck on `installer/`, `docker/`, `scripts/`, `tests/` | CI-001 | `scripts/ci/shellcheck.sh` | yes | — | no | clean |
 | actionlint on workflows | CI-007 | `scripts/ci/actionlint.sh` | yes | — | no | clean |
-| Secrets in the Git history (gitleaks) | CI-003, SEC-006 | `scripts/ci/gitleaks.sh` | — | yes | no | 0 findings with the explained exceptions |
+| Secrets in the Git history of the ref (gitleaks) | CI-003, SEC-006 | `scripts/ci/gitleaks.sh` | — | yes | no | 0 findings with the explained exceptions |
 | Composer advisories (`composer audit --locked`) | CI-003 | `composer audit --locked` | — | yes | no | **1 advisory in `spomky-labs/otphp`** (to be updated) |
 | npm advisories (`npm audit`) | CI-003 | `npm audit` | — | yes | no | 0 vulnerabilities |
 | Vulnerabilities in the image (Trivy, fixable HIGH/CRITICAL) | CI-003, DOCK-001 | `scripts/ci/image-scan.sh` | — | yes | no | not run: `docker/Dockerfile` does not exist yet |

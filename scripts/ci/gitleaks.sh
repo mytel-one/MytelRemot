@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Scan the whole Git history for secrets with gitleaks: every commit, so a
-# key that was committed and removed is still found.
+# Scan the history of the checked-out ref for secrets with gitleaks: every
+# commit behind it, so a key that was committed and removed is still found.
+# Other branches are scanned by their own runs; a run's verdict is about the
+# ref it runs on, not about what another branch once contained.
 #
 #   scripts/ci/gitleaks.sh
 #
@@ -32,5 +34,8 @@ ci_require_docker
     exit 2
 }
 
+# --log-opts replaces gitleaks's default "--full-history --all": only the
+# history of HEAD is scanned, not every branch in the repository.
 exec docker run --rm -w /repo -v "$repo_dir:/repo:ro" "$image" \
-    git /repo --config /repo/.github/gitleaks.toml --no-banner --verbose --redact=100 --exit-code 1
+    git /repo --config /repo/.github/gitleaks.toml --log-opts=--full-history \
+    --no-banner --verbose --redact=100 --exit-code 1
