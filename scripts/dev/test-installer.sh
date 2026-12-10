@@ -178,7 +178,15 @@ run_e2e() {
         *)
             # Another engine: E2E_CONSOLE_HOST says where its ports are reached
             # from the container, E2E_DOCKER_HOST where the container reaches
-            # the engine (DOCKER_HOST itself when not given).
+            # the engine (DOCKER_HOST itself when not given). A loopback
+            # address of this machine is no use to the container: it is the
+            # container's own.
+            if [ -z "${E2E_DOCKER_HOST:-}" ]; then
+                case "$endpoint" in
+                    tcp://127.* | tcp://localhost:* | tcp://\[::1\]:*)
+                        die "DOCKER_HOST names the loopback address of this machine ($endpoint), which the container that is the host cannot reach. Leave DOCKER_HOST out to use the engine's socket, or set E2E_DOCKER_HOST to the address the container reaches." ;;
+                esac
+            fi
             run+=(-e DOCKER_HOST="${E2E_DOCKER_HOST:-$endpoint}" -e E2E_CONSOLE_HOST="${E2E_CONSOLE_HOST:-127.0.0.1}"
                 -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG)
             ;;
