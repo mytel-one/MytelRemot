@@ -1,0 +1,54 @@
+# Real remote-desktop session from outside.
+#
+# A browser on a GitHub-hosted runner (a network outside the server's own) signs in to
+# the console, opens the browser client, controls a registered device and uploads real
+# screenshots. The device itself verifies the typed text afterwards, because only the
+# device can prove that the keystrokes arrived.
+#
+# Repository variables: E2E_CONSOLE_URL, E2E_DEVICE_ID.
+# Repository secrets: E2E_CONSOLE_USERNAME, E2E_CONSOLE_PASSWORD, E2E_DEVICE_PASSWORD
+# (a technician account without administrator rights, and the device's password).
+name: e2e-session
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  session:
+    name: Browser session from an external network
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the browser automation
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e"
+          cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Open the session
+        env:
+          E2E_CONSOLE_URL: ${{ vars.E2E_CONSOLE_URL }}
+          E2E_CONSOLE_USERNAME: ${{ secrets.E2E_CONSOLE_USERNAME }}
+          E2E_CONSOLE_PASSWORD: ${{ secrets.E2E_CONSOLE_PASSWORD }}
+          E2E_DEVICE_ID: ${{ vars.E2E_DEVICE_ID }}
+          E2E_DEVICE_PASSWORD: ${{ secrets.E2E_DEVICE_PASSWORD }}
+          E2E_TEXT: echo MyTel Remote external session ok
+        run: |
+          cp "$GITHUB_WORKSPACE/tests/e2e/wan/session.mjs" "$RUNNER_TEMP/e2e/session.mjs"
+          cd "$RUNNER_TEMP/e2e"
+          node session.mjs "$RUNNER_TEMP/e2e-shots"
+
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-session-screenshots
+          path: ${{ runner.temp }}/e2e-shots
+          if-no-files-found: ignore

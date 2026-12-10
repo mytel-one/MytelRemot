@@ -100,7 +100,7 @@ it('passes the complete Turkish catalog to the web client', function () {
     $user = User::factory()->create(['locale' => 'tr']);
     $this->actingAs($user)->get('/webclient')->assertOk()
         ->assertSee('<html lang="tr"', false)
-        ->assertSee('<title>CortenDesk Web istemcisi</title>', false)
+        ->assertSee('<title>'.config('brand.name').' Web istemcisi</title>', false)
         ->assertViewHas('messages', fn (array $messages) => $messages === require lang_path('tr/webclient.php'));
 });
 
