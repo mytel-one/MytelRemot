@@ -34,7 +34,8 @@ final class ApiSpec
             getenv('MYTEL_OPENAPI_SPEC') ?: null,
             // A checkout: the application is upstream/cortendesk, the document at the repository root.
             dirname(__DIR__, 6).'/'.self::RELATIVE,
-            dirname(__DIR__, 2).'/'.self::RELATIVE,
+            // The application tree alone, with the document copied into it.
+            dirname(__DIR__, 4).'/docs/api/openapi.yaml',
         ];
 
         foreach ($candidates as $candidate) {
