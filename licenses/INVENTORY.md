@@ -6,23 +6,15 @@ this file or `inventory.json` differs from what the tree produces. Policy and ob
 
 ## Result
 
-The check **fails** on this revision with 2 finding(s):
+The check **fails** on this revision with 1 finding(s):
 
-- id-relay-servers: default_net 0.1.0 is unverified: no licence statement, or not an SPDX expression. no license field in the Cargo.toml at the pinned commit
 - id-relay-servers: hbb_common 0.1.0 is unverified: no licence statement, or not an SPDX expression. unverified: no licence statement. At commit 229b904508364c8997aad0fb5af57effac859f60 the tree has no file named like a licence (root: .gitignore, Cargo.toml, build.rs, examples, protos, src; nothing matching licen[cs]e, copying or notice anywhere in the tree), Cargo.toml has no license or license-file field (authors "open-trade <info@opentradesolutions.com>"), and the GitHub API reports no licence for the repository. It is compiled into hbbs, hbbr and cortendesk-utils and is distributed only as part of the AGPL-3.0 work. A risk to confirm with the owner before distribution.
 
 Notes (none of these fails the run):
 
-- php:8.5-fpm-alpine: declared in docker/Dockerfile, which is not on this revision
-- composer:2: declared in docker/Dockerfile, which is not on this revision
-- rust:1.100-alpine: declared in docker/Dockerfile, which is not on this revision
-- node:24-alpine: declared in docker/Dockerfile, which is not on this revision
-- mariadb:11.4: declared in docker/compose.mariadb.yml, which is not on this revision
-- caddy:2.11-alpine: declared in docker/compose.tls.yml, which is not on this revision
-- debian:12: declared in installer/tests/Dockerfile.sandbox, which is not on this revision
 - Debian GNU/Linux, official image the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release): development, not distributed; its verdict would be unverified: no licence statement, or not an SPDX expression
 
-Verdicts: 598 allowed, 38 allowed-with-note, 174 not-distributed, 2 unverified.
+Verdicts: 598 allowed, 40 allowed-with-note, 174 not-distributed, 1 unverified.
 
 ## Policy
 
@@ -446,7 +438,6 @@ Every crate of the lock file is a runtime entry: Cargo.lock (format 4) does not 
 | curve25519-dalek-derive | 0.1.1 | `MIT/Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/dalek-cryptography/curve25519-dalek |
 | data-encoding | 2.11.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/ia0/data-encoding |
 | deadpool | 0.8.2 | `MIT/Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/bikeshedder/deadpool |
-| default_net | 0.1.0 | none stated | — | runtime | unverified | not stated | https://github.com/rustdesk-org/default_net |
 | defmt | 1.1.1 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/knurling-rs/defmt |
 | defmt-macros | 1.1.1 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/knurling-rs/defmt |
 | defmt-parser | 1.0.0 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/knurling-rs/defmt |
@@ -892,7 +883,7 @@ Every crate of the lock file is a runtime entry: Cargo.lock (format 4) does not 
 | zstd-safe | 7.3.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
 | zstd-sys | 2.1.2+zstd.1.5.7 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
 
-Licences of the runtime entries, as stated: `MIT OR Apache-2.0` 285, `MIT` 83, `Apache-2.0 OR MIT` 43, `MIT/Apache-2.0` 35, `Unicode-3.0` 18, `BSD-3-Clause` 8, `Unlicense OR MIT` 8, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 7, `Apache-2.0` 5, `Apache-2.0/MIT` 5, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `ISC` 3, `(none)` 2, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `BSD-2-Clause OR Apache-2.0 OR MIT` 2, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 2, `Unlicense/MIT` 2, `Zlib` 2, `(MIT OR Apache-2.0) AND Unicode-3.0` 1, `0BSD OR MIT OR Apache-2.0` 1, `AGPL-3.0-only` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR Zlib` 1, `MIT OR Zlib OR Apache-2.0` 1, `MIT/X11 OR Apache-2.0` 1, `Zlib OR Apache-2.0 OR MIT` 1.
+Licences of the runtime entries, as stated: `MIT OR Apache-2.0` 285, `MIT` 83, `Apache-2.0 OR MIT` 43, `MIT/Apache-2.0` 35, `Unicode-3.0` 18, `BSD-3-Clause` 8, `Unlicense OR MIT` 8, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 7, `Apache-2.0` 5, `Apache-2.0/MIT` 5, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `ISC` 3, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `BSD-2-Clause OR Apache-2.0 OR MIT` 2, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 2, `Unlicense/MIT` 2, `Zlib` 2, `(MIT OR Apache-2.0) AND Unicode-3.0` 1, `(none)` 1, `0BSD OR MIT OR Apache-2.0` 1, `AGPL-3.0-only` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR Zlib` 1, `MIT OR Zlib OR Apache-2.0` 1, `MIT/X11 OR Apache-2.0` 1, `Zlib OR Apache-2.0 OR MIT` 1.
 
 Relied on: `MIT` 411, `Apache-2.0` 61, `Unicode-3.0` 19, `Unlicense` 10, `BSD-3-Clause` 8, `Apache-2.0 WITH LLVM-exception` 7, `ISC` 4, `CDLA-Permissive-2.0` 3, `Zlib` 3, `BSD-2-Clause` 2, `AGPL-3.0-only` 1.
 
@@ -902,19 +893,21 @@ An image is an aggregate: its row states the licence of its principal software, 
 
 | Name | Version | Licence as stated | Relied on | Role | Verdict | Copyright | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Caddy, official image on Alpine | v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10) | `Apache-2.0` | Apache-2.0 | runtime | allowed | not stated in the tree | https://github.com/caddyserver/caddy |
+| Composer, official image | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | build | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
 | Composer, official image | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | development | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
+| MyTel Remote image | dashsaman/mytel-remote:1.0.0 | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/mytel-one/MytelRemot |
+| Debian GNU/Linux, official image | the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release) | none stated | — | development | not-distributed (would be unverified) | not stated in the tree | https://www.debian.org |
+| MariaDB Server, official image | 11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10) | `GPL-2.0-only` | GPL-2.0-only | runtime | allowed-with-note | Copyright (c) 2008, 2026, MariaDB plc. | https://github.com/MariaDB/server |
+| MyTel Remote image | mytel-remote:1.0.0 | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/mytel-one/MytelRemot |
+| Node.js, official image on Alpine | Node.js 24.24.0 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | build | not-distributed (would be allowed) | Copyright Node.js contributors. All rights reserved. | https://github.com/nodejs/node |
 | PHP (command line), official image on Alpine | PHP 8.5.13 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `PHP-3.01` | PHP-3.01 | development | not-distributed (would be allowed-with-note) | Copyright (c) 1999 - 2024 The PHP Group. All rights reserved. | https://github.com/php/php-src |
-| PHP (php-fpm), official image on Alpine (declared in docker/Dockerfile, not on this revision) | PHP 8.5.13 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `PHP-3.01` | PHP-3.01 | runtime | allowed-with-note | Copyright (c) 1999 - 2024 The PHP Group. All rights reserved. | https://github.com/php/php-src |
-| Composer, official image (declared in docker/Dockerfile, not on this revision) | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | build | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
-| Rust toolchain, official image on Alpine (declared in docker/Dockerfile, not on this revision) | Rust 1.100.1 on Alpine 3.24.4 (the tag moves; resolved 2026-12-10) | `MIT OR Apache-2.0` | MIT | build | not-distributed (would be allowed) | Copyright (c) The Rust Project Contributors | https://github.com/rust-lang/rust |
-| Node.js, official image on Alpine (declared in docker/Dockerfile, not on this revision) | Node.js 24.24.0 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | build | not-distributed (would be allowed) | Copyright Node.js contributors. All rights reserved. | https://github.com/nodejs/node |
-| MariaDB Server, official image (declared in docker/compose.mariadb.yml, not on this revision) | 11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10) | `GPL-2.0-only` | GPL-2.0-only | runtime | allowed-with-note | Copyright (c) 2008, 2026, MariaDB plc. | https://github.com/MariaDB/server |
-| Caddy, official image on Alpine (declared in docker/compose.tls.yml, not on this revision) | v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10) | `Apache-2.0` | Apache-2.0 | runtime | allowed | not stated in the tree | https://github.com/caddyserver/caddy |
-| Debian GNU/Linux, official image (declared in installer/tests/Dockerfile.sandbox, not on this revision) | the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release) | none stated | — | development | not-distributed (would be unverified) | not stated in the tree | https://www.debian.org |
+| PHP (php-fpm), official image on Alpine | PHP 8.5.13 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `PHP-3.01` | PHP-3.01 | runtime | allowed-with-note | Copyright (c) 1999 - 2024 The PHP Group. All rights reserved. | https://github.com/php/php-src |
+| Rust toolchain, official image on Alpine | Rust 1.100.1 on Alpine 3.24.4 (the tag moves; resolved 2026-12-10) | `MIT OR Apache-2.0` | MIT | build | not-distributed (would be allowed) | Copyright (c) The Rust Project Contributors | https://github.com/rust-lang/rust |
 
-Licences of the runtime entries, as stated: `Apache-2.0` 1, `GPL-2.0-only` 1, `PHP-3.01` 1.
+Licences of the runtime entries, as stated: `AGPL-3.0-only` 2, `Apache-2.0` 1, `GPL-2.0-only` 1, `PHP-3.01` 1.
 
-Relied on: `Apache-2.0` 1, `GPL-2.0-only` 1, `PHP-3.01` 1.
+Relied on: `AGPL-3.0-only` 2, `Apache-2.0` 1, `GPL-2.0-only` 1, `PHP-3.01` 1.
 
 ## Fonts, icon sets, libraries and graphics in the tree (licenses/assets.json)
 

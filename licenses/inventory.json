@@ -191,12 +191,12 @@
    },
    "id-relay-servers": {
     "by_role": {
-     "runtime": 529
+     "runtime": 528
     },
     "by_verdict": {
      "allowed-with-note": 23,
      "allowed": 504,
-     "unverified": 2
+     "unverified": 1
     },
     "licences": {
      "AGPL-3.0-only": 1,
@@ -210,10 +210,10 @@
      "Apache-2.0/MIT": 5,
      "Apache-2.0": 5,
      "MIT/X11 OR Apache-2.0": 1,
-     "(none)": 2,
      "MIT OR Apache-2.0 OR BSD-1-Clause": 1,
      "Apache-2.0 / MIT": 1,
      "Zlib": 2,
+     "(none)": 1,
      "Apache-2.0 OR ISC OR MIT": 3,
      "Unicode-3.0": 18,
      "ISC": 3,
@@ -246,24 +246,26 @@
    },
    "container-images": {
     "by_role": {
-     "development": 3,
-     "runtime": 3,
-     "build": 3
+     "runtime": 5,
+     "build": 3,
+     "development": 3
     },
     "by_verdict": {
+     "allowed": 1,
      "not-distributed": 6,
-     "allowed-with-note": 2,
-     "allowed": 1
+     "allowed-with-note": 4
     },
     "licences": {
-     "PHP-3.01": 1,
+     "Apache-2.0": 1,
+     "AGPL-3.0-only": 2,
      "GPL-2.0-only": 1,
-     "Apache-2.0": 1
+     "PHP-3.01": 1
     },
     "relied_on": {
-     "PHP-3.01": 1,
+     "Apache-2.0": 1,
+     "AGPL-3.0-only": 2,
      "GPL-2.0-only": 1,
-     "Apache-2.0": 1
+     "PHP-3.01": 1
     }
    },
    "assets": {
@@ -306,23 +308,15 @@
   },
   "verdicts": {
    "allowed": 598,
-   "allowed-with-note": 38,
+   "allowed-with-note": 40,
    "not-distributed": 174,
-   "unverified": 2
+   "unverified": 1
   }
  },
  "problems": [
-  "id-relay-servers: default_net 0.1.0 is unverified: no licence statement, or not an SPDX expression. no license field in the Cargo.toml at the pinned commit",
   "id-relay-servers: hbb_common 0.1.0 is unverified: no licence statement, or not an SPDX expression. unverified: no licence statement. At commit 229b904508364c8997aad0fb5af57effac859f60 the tree has no file named like a licence (root: .gitignore, Cargo.toml, build.rs, examples, protos, src; nothing matching licen[cs]e, copying or notice anywhere in the tree), Cargo.toml has no license or license-file field (authors \"open-trade <info@opentradesolutions.com>\"), and the GitHub API reports no licence for the repository. It is compiled into hbbs, hbbr and cortendesk-utils and is distributed only as part of the AGPL-3.0 work. A risk to confirm with the owner before distribution."
  ],
  "notices": [
-  "php:8.5-fpm-alpine: declared in docker/Dockerfile, which is not on this revision",
-  "composer:2: declared in docker/Dockerfile, which is not on this revision",
-  "rust:1.100-alpine: declared in docker/Dockerfile, which is not on this revision",
-  "node:24-alpine: declared in docker/Dockerfile, which is not on this revision",
-  "mariadb:11.4: declared in docker/compose.mariadb.yml, which is not on this revision",
-  "caddy:2.11-alpine: declared in docker/compose.tls.yml, which is not on this revision",
-  "debian:12: declared in installer/tests/Dockerfile.sandbox, which is not on this revision",
   "Debian GNU/Linux, official image the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release): development, not distributed; its verdict would be unverified: no licence statement, or not an SPDX expression"
  ],
  "native_client": {
@@ -6642,23 +6636,6 @@
    "source": "https://github.com/bikeshedder/deadpool",
    "copyright_source": "not stated in the lock file nor by crates.io",
    "yanked": false
-  },
-  {
-   "component": "id-relay-servers",
-   "kind": "package",
-   "name": "default_net",
-   "version": "0.1.0",
-   "role": "runtime",
-   "license_source": "Cargo.toml (license) at commit 78f8f70cd851, cached in licenses/cache/git-sources.json",
-   "relied_on": [],
-   "verdict": "unverified",
-   "reasons": [
-    "no licence statement, or not an SPDX expression"
-   ],
-   "source": "https://github.com/rustdesk-org/default_net",
-   "copyright_source": "not stated in the lock file nor by crates.io",
-   "note": "no license field in the Cargo.toml at the pinned commit",
-   "license_files": []
   },
   {
    "component": "id-relay-servers",
@@ -14888,6 +14865,67 @@
   {
    "component": "container-images",
    "kind": "image",
+   "name": "Caddy, official image on Alpine",
+   "version": "v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10)",
+   "role": "runtime",
+   "license": "Apache-2.0",
+   "license_source": "org.opencontainers.image.licenses=Apache-2.0 in the image; LICENSE of caddyserver/caddy is the Apache License 2.0.",
+   "relied_on": [
+    "Apache-2.0"
+   ],
+   "normalized": "Apache-2.0",
+   "verdict": "allowed",
+   "reasons": [],
+   "homepage": "https://caddyserver.com",
+   "source": "https://github.com/caddyserver/caddy",
+   "copyright_source": "not stated: the licence file carries its template line only",
+   "note": "The optional variant with built-in TLS. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it or redistribute it.",
+   "image": "caddy:2.11-alpine",
+   "declaration": {
+    "file": "docker/compose.tls.yml",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "https://github.com/caddyserver/caddy/blob/master/LICENSE",
+    "https://github.com/caddyserver/caddy-docker",
+    "labels of the image, read 2026-12-10"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
+   "name": "Composer, official image",
+   "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+   "role": "build",
+   "license": "MIT",
+   "license_source": "LICENSE of composer/composer. The image carries no licence label.",
+   "relied_on": [
+    "MIT"
+   ],
+   "normalized": "MIT",
+   "verdict": "not-distributed",
+   "would_be": "allowed",
+   "reasons": [],
+   "homepage": "https://getcomposer.org",
+   "source": "https://github.com/composer/composer",
+   "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
+   "copyright_source": "LICENSE of composer/composer",
+   "note": "Build stage of the dependencies of the console. Nothing of the image reaches the product image; in the development image only its composer binary is copied.",
+   "image": "composer:2",
+   "declaration": {
+    "file": "docker/Dockerfile",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "https://github.com/composer/composer/blob/main/LICENSE",
+    "COMPOSER_VERSION in the image config, read 2026-12-10"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
    "name": "Composer, official image",
    "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
    "role": "development",
@@ -14913,6 +14951,148 @@
    "evidence": [
     "https://github.com/composer/composer/blob/main/LICENSE",
     "COMPOSER_VERSION in the image config, read 2026-12-10"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image-product",
+   "name": "MyTel Remote image",
+   "version": "dashsaman/mytel-remote:1.0.0",
+   "role": "runtime",
+   "license": "AGPL-3.0-only",
+   "license_source": "LICENSE at the root of the repository; the image declares org.opencontainers.image.licenses",
+   "relied_on": [
+    "AGPL-3.0-only"
+   ],
+   "normalized": "AGPL-3.0-only",
+   "verdict": "allowed-with-note",
+   "reasons": [
+    "The licence of the product and of the upstream trees it is built from."
+   ],
+   "source": "https://github.com/mytel-one/MytelRemot",
+   "copyright_source": "not stated in the tree",
+   "image": "dashsaman/mytel-remote:1.0.0",
+   "declaration": {
+    "file": "docker/compose.yml",
+    "on_this_revision": true
+   },
+   "evidence": []
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
+   "name": "Debian GNU/Linux, official image",
+   "version": "the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release)",
+   "role": "development",
+   "license_source": "none stated: an operating-system distribution has no single licence; every package of it carries its own",
+   "relied_on": [],
+   "verdict": "not-distributed",
+   "would_be": "unverified",
+   "reasons": [
+    "no licence statement, or not an SPDX expression"
+   ],
+   "homepage": "https://www.debian.org",
+   "copyright_source": "not stated",
+   "note": "The sandbox in which the end-to-end tests of the installer run. Development only: nothing of it is distributed, so no licence is gated.",
+   "image": "debian:12",
+   "declaration": {
+    "file": "installer/tests/Dockerfile.sandbox",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "ARG BASE=debian:12 and FROM $BASE in installer/tests/Dockerfile.sandbox"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
+   "name": "MariaDB Server, official image",
+   "version": "11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10)",
+   "role": "runtime",
+   "license": "GPL-2.0-only",
+   "license_source": "org.opencontainers.image.licenses=GPL-2.0 in the image; MariaDB/server: COPYING is the GNU GPL version 2 and README.md says \"GPLv2\" without the \"any later version\" clause (tag mariadb-11.4.14).",
+   "relied_on": [
+    "GPL-2.0-only"
+   ],
+   "normalized": "GPL-2.0-only",
+   "verdict": "allowed-with-note",
+   "reasons": [
+    "Admitted only as the licence of an unmodified third-party service image that a Compose file pulls from its publisher. Not admitted for anything distributed inside the product or linked into it."
+   ],
+   "homepage": "https://mariadb.org",
+   "source": "https://github.com/MariaDB/server",
+   "copyright": "Copyright (c) 2008, 2026, MariaDB plc.",
+   "copyright_source": "header of sql/mysqld.cc at tag mariadb-11.4.14 of MariaDB/server",
+   "note": "The optional variant with MariaDB as a private service instead of SQLite. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it, link into it or redistribute it. It is admitted for that use only (see the policy). Its THIRDPARTY file lists the components of the server.",
+   "image": "mariadb:11.4",
+   "declaration": {
+    "file": "docker/compose.mariadb.yml",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/README.md",
+    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/COPYING",
+    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/sql/mysqld.cc",
+    "https://github.com/MariaDB/mariadb-docker",
+    "labels of the image, read 2026-12-10"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image-product",
+   "name": "MyTel Remote image",
+   "version": "mytel-remote:1.0.0",
+   "role": "runtime",
+   "license": "AGPL-3.0-only",
+   "license_source": "LICENSE at the root of the repository; the image declares org.opencontainers.image.licenses",
+   "relied_on": [
+    "AGPL-3.0-only"
+   ],
+   "normalized": "AGPL-3.0-only",
+   "verdict": "allowed-with-note",
+   "reasons": [
+    "The licence of the product and of the upstream trees it is built from."
+   ],
+   "source": "https://github.com/mytel-one/MytelRemot",
+   "copyright_source": "not stated in the tree",
+   "image": "mytel-remote:1.0.0",
+   "declaration": {
+    "file": "docker/compose.build.yml",
+    "on_this_revision": true
+   },
+   "evidence": []
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
+   "name": "Node.js, official image on Alpine",
+   "version": "Node.js 24.24.0 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+   "role": "build",
+   "license": "MIT",
+   "license_source": "LICENSE of nodejs/node at tag v24.24.0: Node.js under the MIT License. The 44 components the distribution bundles are listed in that file, each under its own licence. The image carries no licence label.",
+   "relied_on": [
+    "MIT"
+   ],
+   "normalized": "MIT",
+   "verdict": "not-distributed",
+   "would_be": "allowed",
+   "reasons": [],
+   "homepage": "https://nodejs.org",
+   "source": "https://github.com/nodejs/node",
+   "copyright": "Copyright Node.js contributors. All rights reserved.",
+   "copyright_source": "LICENSE of nodejs/node at tag v24.24.0",
+   "note": "Build stage of the browser client. Not distributed: nothing of the image reaches the product image. Node.js itself bundles components under other licences, Artistic-2.0 among them, which the allow-list does not admit for a distributed component.",
+   "image": "node:24-alpine",
+   "declaration": {
+    "file": "docker/Dockerfile",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "https://github.com/nodejs/node/blob/v24.24.0/LICENSE",
+    "NODE_VERSION in the image config, read 2026-12-10"
    ],
    "read": "2026-12-10"
   },
@@ -14968,47 +15148,16 @@
    "source": "https://github.com/php/php-src",
    "copyright": "Copyright (c) 1999 - 2024 The PHP Group. All rights reserved.",
    "copyright_source": "LICENSE of php/php-src at tag php-8.5.13",
-   "note": "Base of the product image (ARG PHP_IMAGE). The licence of PHP changed on the development branch after 8.5 (a BSD-3-Clause text); the 8.5 releases carry the PHP License 3.01. Declared in docker/Dockerfile on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
+   "note": "Base of the product image (ARG PHP_IMAGE). The licence of PHP changed on the development branch after 8.5 (a BSD-3-Clause text); the 8.5 releases carry the PHP License 3.01.",
    "image": "php:8.5-fpm-alpine",
    "declaration": {
     "file": "docker/Dockerfile",
-    "on_this_revision": false
+    "on_this_revision": true
    },
    "evidence": [
     "https://github.com/php/php-src/blob/php-8.5.13/LICENSE",
     "https://hub.docker.com/_/php",
     "PHP_VERSION in the image config, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "Composer, official image",
-   "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
-   "role": "build",
-   "license": "MIT",
-   "license_source": "LICENSE of composer/composer. The image carries no licence label.",
-   "relied_on": [
-    "MIT"
-   ],
-   "normalized": "MIT",
-   "verdict": "not-distributed",
-   "would_be": "allowed",
-   "reasons": [],
-   "homepage": "https://getcomposer.org",
-   "source": "https://github.com/composer/composer",
-   "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
-   "copyright_source": "LICENSE of composer/composer",
-   "note": "Build stage of the dependencies of the console. Nothing of the image reaches the product image; in the development image only its composer binary is copied. Declared in docker/Dockerfile on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
-   "image": "composer:2",
-   "declaration": {
-    "file": "docker/Dockerfile",
-    "on_this_revision": false
-   },
-   "evidence": [
-    "https://github.com/composer/composer/blob/main/LICENSE",
-    "COMPOSER_VERSION in the image config, read 2026-12-10"
    ],
    "read": "2026-12-10"
   },
@@ -15031,138 +15180,16 @@
    "source": "https://github.com/rust-lang/rust",
    "copyright": "Copyright (c) The Rust Project Contributors",
    "copyright_source": "LICENSE-MIT of rust-lang/rust",
-   "note": "Build stage of the ID and relay servers. The product relies on the MIT licence. Nothing of the image reaches the product image. Declared in docker/Dockerfile on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
+   "note": "Build stage of the ID and relay servers. The product relies on the MIT licence. Nothing of the image reaches the product image.",
    "image": "rust:1.100-alpine",
    "declaration": {
     "file": "docker/Dockerfile",
-    "on_this_revision": false
+    "on_this_revision": true
    },
    "evidence": [
     "https://github.com/rust-lang/rust/blob/main/LICENSE-MIT",
     "https://github.com/rust-lang/rust/blob/main/LICENSE-APACHE",
     "RUST_VERSION in the image config, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "Node.js, official image on Alpine",
-   "version": "Node.js 24.24.0 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
-   "role": "build",
-   "license": "MIT",
-   "license_source": "LICENSE of nodejs/node at tag v24.24.0: Node.js under the MIT License. The 44 components the distribution bundles are listed in that file, each under its own licence. The image carries no licence label.",
-   "relied_on": [
-    "MIT"
-   ],
-   "normalized": "MIT",
-   "verdict": "not-distributed",
-   "would_be": "allowed",
-   "reasons": [],
-   "homepage": "https://nodejs.org",
-   "source": "https://github.com/nodejs/node",
-   "copyright": "Copyright Node.js contributors. All rights reserved.",
-   "copyright_source": "LICENSE of nodejs/node at tag v24.24.0",
-   "note": "Build stage of the browser client. Not distributed: nothing of the image reaches the product image. Node.js itself bundles components under other licences, Artistic-2.0 among them, which the allow-list does not admit for a distributed component. Declared in docker/Dockerfile on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
-   "image": "node:24-alpine",
-   "declaration": {
-    "file": "docker/Dockerfile",
-    "on_this_revision": false
-   },
-   "evidence": [
-    "https://github.com/nodejs/node/blob/v24.24.0/LICENSE",
-    "NODE_VERSION in the image config, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "MariaDB Server, official image",
-   "version": "11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10)",
-   "role": "runtime",
-   "license": "GPL-2.0-only",
-   "license_source": "org.opencontainers.image.licenses=GPL-2.0 in the image; MariaDB/server: COPYING is the GNU GPL version 2 and README.md says \"GPLv2\" without the \"any later version\" clause (tag mariadb-11.4.14).",
-   "relied_on": [
-    "GPL-2.0-only"
-   ],
-   "normalized": "GPL-2.0-only",
-   "verdict": "allowed-with-note",
-   "reasons": [
-    "Admitted only as the licence of an unmodified third-party service image that a Compose file pulls from its publisher. Not admitted for anything distributed inside the product or linked into it."
-   ],
-   "homepage": "https://mariadb.org",
-   "source": "https://github.com/MariaDB/server",
-   "copyright": "Copyright (c) 2008, 2026, MariaDB plc.",
-   "copyright_source": "header of sql/mysqld.cc at tag mariadb-11.4.14 of MariaDB/server",
-   "note": "The optional variant with MariaDB as a private service instead of SQLite. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it, link into it or redistribute it. It is admitted for that use only (see the policy). Its THIRDPARTY file lists the components of the server. Declared in docker/compose.mariadb.yml on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
-   "image": "mariadb:11.4",
-   "declaration": {
-    "file": "docker/compose.mariadb.yml",
-    "on_this_revision": false
-   },
-   "evidence": [
-    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/README.md",
-    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/COPYING",
-    "https://github.com/MariaDB/server/blob/mariadb-11.4.14/sql/mysqld.cc",
-    "https://github.com/MariaDB/mariadb-docker",
-    "labels of the image, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "Caddy, official image on Alpine",
-   "version": "v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10)",
-   "role": "runtime",
-   "license": "Apache-2.0",
-   "license_source": "org.opencontainers.image.licenses=Apache-2.0 in the image; LICENSE of caddyserver/caddy is the Apache License 2.0.",
-   "relied_on": [
-    "Apache-2.0"
-   ],
-   "normalized": "Apache-2.0",
-   "verdict": "allowed",
-   "reasons": [],
-   "homepage": "https://caddyserver.com",
-   "source": "https://github.com/caddyserver/caddy",
-   "copyright_source": "not stated: the licence file carries its template line only",
-   "note": "The optional variant with built-in TLS. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it or redistribute it. Declared in docker/compose.tls.yml on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
-   "image": "caddy:2.11-alpine",
-   "declaration": {
-    "file": "docker/compose.tls.yml",
-    "on_this_revision": false
-   },
-   "evidence": [
-    "https://github.com/caddyserver/caddy/blob/master/LICENSE",
-    "https://github.com/caddyserver/caddy-docker",
-    "labels of the image, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "Debian GNU/Linux, official image",
-   "version": "the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release)",
-   "role": "development",
-   "license_source": "none stated: an operating-system distribution has no single licence; every package of it carries its own",
-   "relied_on": [],
-   "verdict": "not-distributed",
-   "would_be": "unverified",
-   "reasons": [
-    "no licence statement, or not an SPDX expression"
-   ],
-   "homepage": "https://www.debian.org",
-   "copyright_source": "not stated",
-   "note": "The sandbox in which the end-to-end tests of the installer run. Development only: nothing of it is distributed, so no licence is gated. Declared in installer/tests/Dockerfile.sandbox on another branch (branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b); that file is not on this revision. The check compares the entry with the file as soon as it is merged.",
-   "image": "debian:12",
-   "declaration": {
-    "file": "installer/tests/Dockerfile.sandbox",
-    "on_this_revision": false
-   },
-   "evidence": [
-    "ARG BASE=debian:12 and FROM $BASE in installer/tests/Dockerfile.sandbox"
    ],
    "read": "2026-12-10"
   },
@@ -15485,7 +15512,10 @@
     "branding/svg/mytel-remote-icon-square.svg": null,
     "branding/svg/mytel-remote-icon.svg": null,
     "branding/svg/mytel-remote-lockup-dark.svg": null,
+    "branding/svg/mytel-remote-lockup-fa-dark.svg": null,
+    "branding/svg/mytel-remote-lockup-fa-light.svg": null,
     "branding/svg/mytel-remote-lockup-light.svg": null,
+    "branding/svg/mytel-remote-mark.svg": null,
     "branding/png/apple-touch-icon-180.png": null,
     "branding/png/favicon.ico": null,
     "branding/png/icon-1024.png": null,
@@ -15498,7 +15528,10 @@
     "branding/png/icon-64.png": null,
     "branding/png/icon-square-1024.png": null,
     "branding/png/lockup-dark-2x.png": null,
+    "branding/png/lockup-fa-dark-2x.png": null,
+    "branding/png/lockup-fa-light-2x.png": null,
     "branding/png/lockup-light-2x.png": null,
+    "branding/product-icon-small.svg": null,
     "branding/product-icon.svg": null,
     "branding/tray-icon-mono.svg": null
    },
@@ -15531,6 +15564,8 @@
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-emblem.svg": null,
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-icon.svg": null,
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-dark.svg": null,
+    "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-fa-dark.svg": null,
+    "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-fa-light.svg": null,
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-light.svg": null,
     "upstream/cortendesk/public/favicon.ico": null
    },
@@ -15584,8 +15619,11 @@
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/mipmap-xxxhdpi/ic_stat_logo.png": null,
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/mipmap-xxxhdpi/launch_image.png": null,
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/values/ic_launcher_background.xml": null,
+    "clients/mytel-remote/icons/out/flutter/assets/icon.png": null,
     "clients/mytel-remote/icons/out/flutter/assets/icon.svg": null,
     "clients/mytel-remote/icons/out/flutter/assets/logo.png": null,
+    "clients/mytel-remote/icons/out/flutter/assets/logo_dark.png": null,
+    "clients/mytel-remote/icons/out/flutter/assets/logo_light.png": null,
     "clients/mytel-remote/icons/out/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png": null,
     "clients/mytel-remote/icons/out/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png": null,
     "clients/mytel-remote/icons/out/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png": null,
@@ -15606,14 +15644,15 @@
     "clients/mytel-remote/icons/out/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": null,
     "clients/mytel-remote/icons/out/flutter/macos/Runner/AppIcon.icns": null,
     "clients/mytel-remote/icons/out/flutter/windows/runner/resources/app_icon.ico": null,
-    "clients/mytel-remote/icons/out/res/128.png": null,
+    "clients/mytel-remote/icons/out/res/128x128.png": null,
     "clients/mytel-remote/icons/out/res/128x128@2x.png": null,
-    "clients/mytel-remote/icons/out/res/32.png": null,
-    "clients/mytel-remote/icons/out/res/64.png": null,
+    "clients/mytel-remote/icons/out/res/32x32.png": null,
+    "clients/mytel-remote/icons/out/res/64x64.png": null,
     "clients/mytel-remote/icons/out/res/icon.ico": null,
     "clients/mytel-remote/icons/out/res/icon.png": null,
     "clients/mytel-remote/icons/out/res/mac-icon.png": null,
     "clients/mytel-remote/icons/out/res/mac-tray-dark-x2.png": null,
+    "clients/mytel-remote/icons/out/res/mac-tray-light-x2.png": null,
     "clients/mytel-remote/icons/out/res/scalable.svg": null,
     "clients/mytel-remote/icons/out/res/tray-icon.ico": null
    },
