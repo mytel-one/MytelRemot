@@ -28,7 +28,7 @@
                     <label for="password" class="form-label">{{ __('common.new_password') }}</label>
                     <input type="password" id="password" name="password" class="form-control"
                            required autofocus autocomplete="new-password">
-                    <div class="form-text">{{ __('common.at_least_8_characters') }}</div>
+                    <div class="form-text">{{ __('common.password_min_length', ['min' => \App\Support\PasswordRules::minLength()]) }}</div>
                 </div>
 
                 <div class="mb-3">

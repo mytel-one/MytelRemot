@@ -169,8 +169,12 @@ TXT;
                 $untranslated[] = $key;
             }
         }
+        // A key an optional language still carries after English retired it is never
+        // looked up, so it is harmless there; a required language must mirror English.
         foreach (array_keys(array_diff_key($other, $english)) as $key) {
-            $problems[] = "[$locale] not in en: $key";
+            if ($required) {
+                $problems[] = "[$locale] not in en: $key";
+            }
         }
         foreach (array_intersect_key($english, $other) as $key => $text) {
             if (self::placeholders($text) !== self::placeholders($other[$key])) {

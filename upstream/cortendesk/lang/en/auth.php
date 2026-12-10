@@ -2,7 +2,6 @@
 
 return [
     'accept_invitation' => 'Accept Invitation',
-    'at_least_8_characters' => 'At least 8 characters',
     'authentication_code' => 'Authentication code',
     'back_to_sign_in' => 'Back to sign in',
     'check_your_email' => 'Check your email',

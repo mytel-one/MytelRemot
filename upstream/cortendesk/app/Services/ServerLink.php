@@ -92,15 +92,16 @@ class ServerLink
                 }
             });
 
+        // Tokens are stored hashed; the server looks devices up by the same hash.
         $tokens = [];
         ClientToken::query()
             ->whereNotNull('device_id')->where('device_id', '!=', '')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderBy('id')
-            ->select(['id', 'token', 'device_id'])
+            ->select(['id', 'token_hash', 'device_id'])
             ->chunk(2000, function ($rows) use (&$tokens) {
                 foreach ($rows as $row) {
-                    $tokens[hash('sha256', $row->token)] = (string) $row->device_id;
+                    $tokens[(string) $row->token_hash] = (string) $row->device_id;
                 }
             });
         ksort($tokens);

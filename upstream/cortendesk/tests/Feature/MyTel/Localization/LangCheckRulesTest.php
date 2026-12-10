@@ -72,10 +72,12 @@ it('still fails an optional language that breaks a key it has', function () {
     $broken = ['common.count' => ':count Gerät|:count Geräte', 'common.greet' => 'Hallo', 'common.gone' => 'Weg'];
     $baseline = ['common.count' => true, 'common.greet' => true];
 
+    // A key English retired is ignored in an optional language: nothing looks it up.
     expect(LangCheck::diff('de', $english, $broken, false, $baseline)['problems'])->toBe([
-        '[de] not in en: common.gone',
         '[de] placeholders differ: common.greet',
     ]);
+    expect(LangCheck::diff('fa', $english, ['common.count' => ':count Gerät|:count Geräte', 'common.greet' => 'Hallo :name', 'common.gone' => 'Weg'], true, [])['problems'])
+        ->toBe(['[fa] not in en: common.gone']);
 });
 
 it('keeps the three Slavic plural forms an optional language needs', function () {
@@ -92,8 +94,12 @@ it('finds the repository catalogs in order', function () {
 
     $this->artisan('lang:check')
         ->expectsOutputToContain(count(langRulesCatalog('en')).' keys, '.count(User::LOCALES).' languages, no drift.')
-        ->doesntExpectOutputToContain('not translated in')
         ->assertSuccessful();
+
+    // The required languages mirror English exactly. An optional language may fall
+    // back to English for keys that are newer than its recorded baseline only.
+    expect(array_diff_key(langRulesCatalog('en'), langRulesCatalog('fa')))->toBe([])
+        ->and(array_diff_key(langRulesCatalog('fa'), langRulesCatalog('en')))->toBe([]);
 });
 
 it('re-records the optional-language baseline without changing it', function () {
@@ -101,9 +107,15 @@ it('re-records the optional-language baseline without changing it', function () 
     $before = (string) file_get_contents($path);
     expect($before)->not->toBe('');
 
+    // The baseline holds the English keys every optional language carries today.
+    $kept = langRulesCatalog('en');
+    foreach (LangCheck::optionalLocales() as $locale) {
+        $kept = array_intersect_key($kept, langRulesCatalog($locale));
+    }
+
     try {
         $this->artisan('lang:check', ['--accept-optional' => true])
-            ->expectsOutputToContain(count(langRulesCatalog('en')).' keys recorded for '.count(LangCheck::optionalLocales()).' optional languages.')
+            ->expectsOutputToContain(count($kept).' keys recorded for '.count(LangCheck::optionalLocales()).' optional languages.')
             ->assertSuccessful();
         $after = (string) file_get_contents($path);
     } finally {

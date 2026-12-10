@@ -13,7 +13,7 @@ return [
     'alias' => 'نام مستعار',
     'all' => 'همه',
     'all_statuses' => 'همه‌ی وضعیت‌ها',
-    'at_least_8_characters' => 'دست‌کم ۸ نویسه.',
+    'password_min_length' => 'دست‌کم :min نویسه، با حروف بزرگ و کوچک و یک عدد.',
     'build_installers' => 'ساخت نصب‌کننده‌ها',
     'cancel' => 'لغو',
     'clear_filters' => 'پاک کردن فیلترها',

@@ -103,7 +103,7 @@
                                class="form-control @error('password') is-invalid @enderror"
                                wire:model="password">
                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        <div class="form-text">{{ __('common.at_least_8_characters') }}</div>
+                        <div class="form-text">{{ __('common.password_min_length', ['min' => \App\Support\PasswordRules::minLength()]) }}</div>
                     </div>
 
                     <div class="mb-3">

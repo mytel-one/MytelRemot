@@ -49,7 +49,7 @@
                     <label for="password" class="form-label">{{ __('common.password') }}</label>
                     <div class="input-group input-group-merge">
                         <input type="password" id="password" name="password" class="form-control"
-                               required autofocus autocomplete="new-password" placeholder="{{ __('auth.at_least_8_characters') }}">
+                               required autofocus autocomplete="new-password" placeholder="{{ __('common.password_min_length', ['min' => \App\Support\PasswordRules::minLength()]) }}">
                         <div class="input-group-text" data-password="false">
                             <span class="rd-password-eye"></span>
                         </div>

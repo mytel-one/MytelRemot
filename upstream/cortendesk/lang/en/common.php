@@ -13,7 +13,7 @@ return [
     'alias' => 'Alias',
     'all' => 'All',
     'all_statuses' => 'All statuses',
-    'at_least_8_characters' => 'At least 8 characters.',
+    'password_min_length' => 'At least :min characters, with upper-case and lower-case letters and a number.',
     'build_installers' => 'Build Installers',
     'cancel' => 'Cancel',
     'clear_filters' => 'Clear filters',

@@ -1,11 +1,14 @@
-# CortenDesk — self-hosted RustDesk console, ID server and relay in one image.
+# Upstream image of the console. The product image is built from docker/Dockerfile at
+# the repository root (hardened: unprivileged, no default account, database sessions).
+# This file stays for development and comparison of the upstream layout.
 #
-#   docker build -t cortendesk .
+#   docker build -t cortendesk-dev .
 #   docker run -p 8080:8080 -p 21115-21119:21115-21119 -p 21116:21116/udp \
-#     -v cortendesk-data:/data cortendesk
+#     -v cortendesk-data:/data cortendesk-dev
 #
-# Zero-config run uses SQLite in the /data volume, generates the server key on
-# first boot and creates admin/changeme. See docker-compose.yml for a MySQL
+# A run uses SQLite in the /data volume and generates the server key on first boot.
+# No administrator is created: the first one comes from the environment variables
+# named in docs/CONFIGURATION_CONTRACT.md. See docker-compose.yml for a MySQL
 # setup, and README.md for the reverse-proxy (TLS + wss) notes.
 
 # ---- stage 0: the ID and relay servers ---------------------------------------
@@ -81,7 +84,7 @@ ENV APP_ENV=production \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/data/cortendesk.sqlite \
-    SESSION_DRIVER=file \
+    SESSION_DRIVER=database \
     CACHE_STORE=file \
     QUEUE_CONNECTION=sync \
     CORTENDESK_NATIVE_WEBCLIENT=true \

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
  * The plaintext token exists only in the email; the row keeps its sha256 hash.
  */
 #[Fillable(['user_id', 'token_hash', 'requested_ip', 'expires_at'])]
+#[Hidden(['token_hash'])]
 class PasswordReset extends Model
 {
     /** Reset links are short-lived — long enough to reach an inbox, no more. */

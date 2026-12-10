@@ -2,7 +2,6 @@
 
 return [
     'accept_invitation' => 'پذیرش دعوت',
-    'at_least_8_characters' => 'دست‌کم ۸ نویسه',
     'authentication_code' => 'کد احراز هویت',
     'back_to_sign_in' => 'بازگشت به صفحه‌ی ورود',
     'check_your_email' => 'ایمیل خود را بررسی کنید',

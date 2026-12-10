@@ -39,6 +39,20 @@ built-in password.
 | `MYTEL_REMOTE_DB` | no | `sqlite` | `sqlite`, `mariadb` (managed by the deployment) or `external` |
 | `DB_HOST` `DB_PORT` `DB_DATABASE` `DB_USERNAME` `DB_PASSWORD` | with `external` | — | Connection to the external MySQL/MariaDB database |
 
+## Security policy
+
+Every value below ships with its safe default; an offline installation works with all of them empty.
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `MYTEL_REMOTE_PASSWORD_MIN_LENGTH` | no | `12` | Minimum password length; a value below 12 is raised to 12. Upper-case and lower-case letters and a number are always required |
+| `MYTEL_REMOTE_PASSWORD_BREACH_CHECK` | no | `false` | New passwords are compared with the public breach lookup; off means the installation makes no such request |
+| `MYTEL_REMOTE_REQUIRE_DEVICE_APPROVAL` | no | `true` | A newly registered device waits for approval before it can be used |
+| `MYTEL_REMOTE_CSP_ENFORCE` | no | `false` | Enforce the full Content-Security-Policy instead of reporting only. Enforcing needs the inline scripts removed from the views named in `docs/SECURITY_HARDENING.md` |
+| `MYTEL_REMOTE_CSP_REPORT_URI` | no | empty | Address that receives the policy violation reports |
+| `MYTEL_REMOTE_HSTS` | no | `true` | Send `Strict-Transport-Security` over HTTPS (30 days, this host only, no subdomains) |
+| `MYTEL_REMOTE_UPDATE_CHECK` | no | `false` | Let the console read the published version file to show an update notice; off means no outbound request |
+
 ## Rules
 
 - Names use `MYTEL_REMOTE_` followed by upper-case words. A variable documented here must exist in the application

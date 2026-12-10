@@ -205,10 +205,7 @@ return [
     |--------------------------------------------------------------------------
     | Update check
     |--------------------------------------------------------------------------
-    | The console reads the VERSION file from GitHub every ~6 hours to show an
-    | "update available" badge. CORTENDESK_UPDATE_CHECK=false stops the request
-    | and hides the badge and the release status line, for installs that must
-    | not call out or that get their updates from a packager.
+    | Moved to config/brand.php (update_check, update_check_url): the check is
+    | off unless the installation turns it on. The former key here had no reader.
     */
-    'update_check' => filter_var(env('CORTENDESK_UPDATE_CHECK', true), FILTER_VALIDATE_BOOL),
 ];
