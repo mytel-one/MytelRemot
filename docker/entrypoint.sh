@@ -259,6 +259,14 @@ export TRUSTED_PROXIES
 # No outbound update check unless the customer turns it on.
 export CORTENDESK_UPDATE_CHECK="${CORTENDESK_UPDATE_CHECK:-${MYTEL_REMOTE_UPDATE_CHECK:-false}}"
 
+# The version this installation runs is the product version the installer
+# wrote. The console reads it wherever it names its version: the sidebar, the
+# About box, the update check and GET /api/version. Without it the console would
+# report the version of the upstream tree it was built from.
+if [ -n "${MYTEL_REMOTE_VERSION:-}" ]; then
+    export CORTENDESK_API_VERSION="${CORTENDESK_API_VERSION:-$MYTEL_REMOTE_VERSION}"
+fi
+
 # --- administrator (first start only) -------------------------------------------
 # MYTEL_REMOTE_ADMIN_* are passed through unchanged for the seeder. Until the
 # seeder reads them, the same values are mirrored onto the upstream names it
