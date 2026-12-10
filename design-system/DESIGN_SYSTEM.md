@@ -82,21 +82,35 @@ Two deliberate departures, both for legibility:
 
 | Face | Used for | Loaded as |
 |---|---|---|
-| Estedad | Headings, the brand lock-up, display numbers | variable, 100–900 |
+| Estedad | Headings, the brand lock-up, display numbers; in Persian only the display headline of the sign-in page | variable, 100–900 |
 | Roboto | Latin body text, controls, tables | variable, Latin subset |
-| Vazirmatn | Persian text | 400, 500, 600, 700 |
+| Vazirmatn | Persian text, headings and page titles included | 400, 500, 600, 700 |
 
 Stacks: `--mytel-font-head`, `--mytel-font-body`, `--mytel-font-persian`,
-`--mytel-font-mono`. All faces load with `font-display: swap`. The Vazirmatn
-files are owned by the Persian package and are referenced by URL.
+`--mytel-font-persian-display`, `--mytel-font-mono`. All faces load with
+`font-display: swap`. The Vazirmatn files are owned by the Persian package and
+are referenced by URL.
 
-Scale: 11 / 12 / 13 / 14 / 16 / 18 / 22 / 28 / 36 px (`--mytel-text-2xs` …
-`-4xl`). Body is 14 px; inputs step up to 16 px on phones so iOS does not zoom.
+Estedad is a display face: at the sizes of a page its heavy weights close up
+and Persian loses its air. In Persian every heading, card title and page title
+is therefore Vazirmatn 700, and only the sign-in headline keeps Estedad, at a
+display size, as the MyTel.one site does. This follows a comparison of three
+specimens at the sizes of a page: headings in Vazirmatn 700, in Estedad 700,
+and the two mixed.
+
+Scale: 12 / 13 / 14 / 15 / 17 / 22 / 24 / 32 / 40 px (`--mytel-text-2xs` …
+`-4xl`). Body and controls are 15 px — Persian reads smaller than Latin at the
+same pixel size — and inputs step up to 17 px on phones (16 px is the least
+that keeps iOS from zooming into a field).
 
 Rules that are checked by tests and by the detector:
 
-- Latin body and controls use 1.5, Latin headings 1.25. Persian body uses 1.8
-  and Persian headings 1.45–1.6 (`html[lang="fa"]` rules in `mytel.css`).
+- Latin body and controls use 1.5, Latin headings 1.25. Persian body uses 1.9,
+  Persian headings and card titles 1.6 (`--mytel-leading-snug`), and the text
+  that can wrap inside a control (badges, menu and navigation items, table
+  cells) 1.7–1.8. A single-line control keeps the Latin leading in Persian, so
+  a button is as tall in Persian as it is in English (`html[lang="fa"]` rules
+  in `mytel.css`).
 - Persian is never letter-spaced: `html[lang="fa"] *` resets tracking to
   normal in `mytel-rtl.css`, because tracking tears the joined script.
 - Device IDs, IPs, ports and codes stay left-to-right inside right-to-left
@@ -107,9 +121,9 @@ Rules that are checked by tests and by the detector:
 - **Spacing** — 4 px base, `--mytel-space-1` (4) to `-9` (48).
 - **Shape** — cards 20 px (`--mytel-radius-xl`), inner panels 16, buttons 12,
   inputs and menu items 10, chips 6, pills round. The MyTel.one geometry.
-- **Controls** — 30 / 36 / 44 px high; 44 px on phones, which is also the
-  44 pt touch target. `--mytel-target-min` is 24 px (WCAG 2.2 2.5.8); not
-  every upstream control was audited against it.
+- **Controls** — 32 / 40 / 48 px high; 48 px on phones and on the sign-in
+  form, above the 44 pt touch target. `--mytel-target-min` is 24 px (WCAG 2.2
+  2.5.8); not every upstream control was audited against it.
 - **Motion** — 120 / 180 / 280 ms with one easing curve; all three become 0
   under `prefers-reduced-motion`.
 - **Elevation** — three shadows plus accent and brand glows used only on the
@@ -137,8 +151,13 @@ Rules that are checked by tests and by the detector:
 
 ## Shell (part 3)
 
-- **Metrics.** Top bar 60 px; sidebar 256 px, condensed rail 72 px; sidebar
+- **Metrics.** Top bar 64 px; sidebar 264 px, condensed rail 72 px; sidebar
   foot 116 px. Below `md` (768 px) the sidebar becomes an off-canvas drawer.
+- **Dashboard tiles and lists.** A row of stat tiles keeps the room for a
+  label of two lines, so the numbers of a row sit on one line; on phones the
+  row is two columns (one below 360 px). On wide screens every row of the
+  device list holds one line, except the two cells that carry a title over a
+  sub-line, so all the rows are as tall as each other.
 - **Brand.** `layouts/partials/brand` is the only lock-up: an icon (`sm` or
   `md`) and the word split into `MyTel` + an orange second word, read from
   `config('brand.name')`. Include it; never paste a logo path. Sizes come
@@ -168,6 +187,9 @@ Sign-in, invitation, password and two-factor pages share one layout: a navy
 that holds the form and follows the stored theme. The hero is the brand's
 constant; only the stage flips between dark and light. Below `lg` the hero
 hides and a centred lock-up moves above the card.
+
+The headline is the one Persian heading set in Estedad (`--mytel-font-persian-display`,
+700, 1.6): a display size of 30–44 px, as on the MyTel.one site.
 
 ## Theming
 
@@ -224,7 +246,7 @@ hides and a centred lock-up moves above the card.
   token change.
 - **Focus** is always visible (2 px orange ring, 3 px away) and is never
   removed.
-- **Persian** gets its line height and no tracking (above).
+- **Persian** gets its line height, one readable face and no tracking (above).
 - **Reduced motion** collapses all durations.
 - **Not verified:** a screen-reader pass, a complete keyboard-only walk
   through every screen, and an audit of every upstream screen's target sizes.
@@ -264,15 +286,25 @@ hides and a centred lock-up moves above the card.
   the stylesheets are balanced; the direction-carrying selectors are rooted at
   `html`; the four Persian weights and the brand faces are declared; the demo
   seeder's guards, record counts and addresses.
-- **Detector:** `rtl-design` on the owned stylesheets and views: 0 errors; 9
-  warnings in `mytel.css`, all reviewed — eight are the Persian heading and
-  control line-heights (1.4–1.6, intentional; Persian body is 1.8) and one is
-  the tracking on the Latin device-ID field, which the Persian reset cancels.
+- **Detector:** `rtl-design` on the owned stylesheets and views: 0 errors; 6
+  warnings in `mytel.css`, all reviewed — five are line-heights of headings,
+  of the brand word and of a stat number (1.4–1.6, intentional; Persian body
+  is 1.9) and one is the tracking on the Latin device-ID field, which the
+  Persian reset cancels. The views have 1 warning: the SMTP test field carries
+  no `dir` attribute; the stylesheet gives every e-mail field left-to-right
+  entry (`[type="email"]` in `mytel-rtl.css`), so nothing changes for the user.
 - **Screenshots** in `screenshots/` — dashboard in the full matrix
   (dark/light × en/fa × 1440×900 and 390×844), sign-in in the same matrix,
   plus the devices table, the About box and the phone drawer. They were
-  captured in the in-app browser (Chromium) from the demo server against the
-  final stylesheets of this branch, waiting for fonts and charts.
+  captured in the in-app browser (Chromium) from the demo server, waiting for
+  fonts and charts.
+
+  They show the console before the typography pass (2026-12-10: the larger
+  scale above and the Persian headings in Vazirmatn), and are taken again for
+  it. The pass itself was reviewed on captures of the dashboard, the devices
+  list, users, the account page and sign-in, in Persian and English, in the
+  dark and the light theme, at 1440×900 and 390×844; they are not in the
+  repository.
 
   Two honest notes on the `fa` files: the Persian catalog is not in this
   branch yet, so for the captures only the catalog, its fonts and the locale

@@ -213,14 +213,25 @@ h4, .h4, .fs-4 { font-size: 1.0625rem; }
 h5, .h5, .fs-5 { font-size: var(--mytel-text-md); }
 h6, .h6, .fs-6 { font-size: var(--mytel-text-sm); }
 
-html[lang="fa"] :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, .fs-1, .fs-2, .fs-3, .fs-4, .fs-5, .fs-6) {
-    font-family: var(--mytel-font-head);
-    line-height: 1.5;
+/* In Persian the interface keeps one face: Estedad closes up at the sizes of
+   a page (it stays for display sizes, see section 4), and Vazirmatn carries
+   a heading by weight. */
+html[lang="fa"] :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, .fs-1, .fs-2, .fs-3, .fs-4, .fs-5, .fs-6,
+    .card-title, .header-title, .rd-page-title, .rd-auth-title) {
+    font-family: var(--mytel-font-persian);
+    line-height: var(--mytel-leading-snug);
     font-weight: var(--mytel-weight-bold);
 }
 
-html[lang="fa"] :is(.btn, .form-control, .form-select, .input-group-text, .badge, .dropdown-item, .page-link, .nav-link, .breadcrumb-item) {
-    line-height: 1.6;
+/* Single-line controls keep the Latin leading so that a button is as tall in
+   Persian as it is in English; text that can wrap gets the Persian one. */
+html[lang="fa"] :is(.btn, .form-control, .form-select, .input-group-text) {
+    line-height: var(--mytel-leading-normal);
+}
+
+html[lang="fa"] textarea.form-control,
+html[lang="fa"] :is(.badge, .dropdown-item, .page-link, .nav-link, .breadcrumb-item) {
+    line-height: 1.7;
 }
 
 strong, b, label, th, .rd-stat-value, .rd-stat-label, .card-title, .header-title, .rd-page-title,
@@ -461,7 +472,7 @@ hr {
 /* --- forms -------------------------------------------------------------- */
 .form-control, .form-select {
     min-height: var(--mytel-control-h);
-    padding: 0.4375rem 0.875rem;
+    padding: 0.5625rem 0.875rem;
     font-size: var(--mytel-text-md);
     color: var(--mytel-text);
     background-color: var(--mytel-field-bg);
@@ -583,6 +594,7 @@ html[data-bs-theme="light"] .form-select {
     font-family: var(--mytel-font-head);
     font-size: var(--mytel-text-lg);
     font-weight: var(--mytel-weight-bold);
+    line-height: var(--mytel-leading-snug);
     color: var(--mytel-text);
 }
 
@@ -610,9 +622,19 @@ html[data-bs-theme="light"] .form-select {
 .rd-stat-label {
     font-size: var(--mytel-text-xs);
     font-weight: var(--mytel-weight-medium);
-    line-height: 1.45;
+    line-height: 1.6;
     white-space: normal;
     color: var(--mytel-text-2);
+}
+
+/* A label of two lines is the rule in a row of six, so every tile keeps the
+   room for it and the numbers of a row sit on one line. */
+.rd-stat-grid .rd-stat-label {
+    display: -webkit-box;
+    min-height: 3.2em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 .rd-stat-value {
@@ -625,24 +647,25 @@ html[data-bs-theme="light"] .form-select {
 
 html[lang="fa"] .rd-stat-value {
     font-family: var(--mytel-font-persian);
+    font-size: var(--mytel-text-3xl);
     line-height: 1.4;
 }
 
 .rd-stat-foot {
     font-size: var(--mytel-text-xs);
     color: var(--mytel-text-3);
-    line-height: 1.5;
+    line-height: 1.7;
 }
 
 /* --- data --------------------------------------------------------------- */
 .badge {
-    --bs-badge-font-size: 0.75rem;
+    --bs-badge-font-size: var(--mytel-text-xs);
     --bs-badge-font-weight: var(--mytel-weight-semibold);
-    --bs-badge-padding-x: 0.65em;
-    --bs-badge-padding-y: 0.35em;
+    --bs-badge-padding-x: 0.7em;
+    --bs-badge-padding-y: 0.4em;
     --bs-badge-border-radius: var(--mytel-radius-pill);
     letter-spacing: 0;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .rd-dot {
@@ -660,7 +683,12 @@ html[lang="fa"] .rd-stat-value {
 }
 
 .table > :not(caption) > * > * {
-    padding: 0.75rem 1rem;
+    padding: 0.8rem 1rem;
+}
+
+html[lang="fa"] .table > :not(caption) > * > * {
+    padding-block: 0.7rem;
+    line-height: 1.8;
 }
 
 .table > thead > tr > th,
@@ -681,6 +709,38 @@ html[lang="fa"] .table > thead > tr > th {
 
 .table > tbody > tr > td {
     color: var(--mytel-text);
+}
+
+/* On a wide screen every cell of the device list holds one line, except the
+   two that carry a title over a sub-line (and so wrap by design): all the rows
+   of a list are as tall as each other and nothing breaks in the middle of a
+   name or a time. The cells sit a little closer together to pay for it. */
+@media (min-width: 992px) {
+    .table:has(td.rd-rowact) > :not(caption) > * > * {
+        padding-inline: 0.75rem;
+    }
+
+    .table:has(td.rd-rowact) td:not(:has(.rd-cell-title)) {
+        white-space: nowrap;
+    }
+
+    .table .rd-cell-title {
+        white-space: nowrap;
+    }
+}
+
+.rd-cell-title {
+    font-size: var(--mytel-text-sm);
+    line-height: 1.5;
+}
+
+.rd-cell-sub {
+    font-size: var(--mytel-text-xs);
+    line-height: 1.6;
+}
+
+html[lang="fa"] :is(.rd-cell-sub, .rd-cell-title) {
+    line-height: 1.8;
 }
 
 .progress, .progress-stacked {
@@ -896,8 +956,8 @@ html[lang="fa"] .dropdown-item {
    3. SHELL — metrics, brand, sidebar, top bar, page head
    ------------------------------------------------------------------------- */
 :root {
-    --rd-topbar-height: 60px;
-    --rd-sidebar-width: 256px;
+    --rd-topbar-height: 64px;
+    --rd-sidebar-width: 264px;
     --rd-sidebar-width-sm: 72px;
     --rd-sidebar-foot-height: 116px;
     --rd-nav-font-size: var(--mytel-text-md);
@@ -1309,7 +1369,8 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
 }
 
 html[lang="fa"] .rd-page-title {
-    line-height: 1.5;
+    font-family: var(--mytel-font-persian);
+    line-height: var(--mytel-leading-snug);
 }
 
 :root .rd-page-crumbs {
@@ -1506,9 +1567,14 @@ body.rd-auth-bg::before {
     color: var(--mytel-ink);
 }
 
+/* The one heading of the product that keeps Estedad in Persian: a display
+   size, as on mytel.one, with the air Persian needs between its lines. */
 html[lang="fa"] .mytel-auth-copy h1 {
     max-width: 22ch;
-    line-height: 1.45;
+    font-family: var(--mytel-font-persian-display);
+    font-size: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem);
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1.6;
 }
 
 .mytel-auth-copy p {
@@ -1688,14 +1754,14 @@ html[lang="fa"] .rd-auth-title {
 
     :root .rd-page-title {
         display: block;
-        font-size: var(--mytel-text-lg);
+        font-size: var(--mytel-text-xl);
     }
 
     .rd-page-head {
         padding-block: 0.875rem 1rem;
     }
 
-    /* 16 px keeps iOS from zooming into the field. */
+    /* At least 16 px keeps iOS from zooming into the field. */
     .form-control, .form-select, .mytel-quick-field .form-control {
         font-size: var(--mytel-text-lg);
         min-height: var(--mytel-control-h-lg);
@@ -1741,9 +1807,35 @@ html[lang="fa"] .rd-auth-title {
         display: none;
     }
 
+    /* Two tiles on a line: a phone shows the numbers of the whole row without
+       scrolling past a column of cards. */
+    .rd-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .rd-stat-grid > .card > .card-body {
+        padding: 0.875rem;
+    }
+
+    .rd-stat-head {
+        gap: 0.5rem;
+    }
+
     .rd-stat-icon {
         width: 40px;
         height: 40px;
+    }
+
+    .rd-stat-value,
+    html[lang="fa"] .rd-stat-value {
+        font-size: 1.625rem;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .rd-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
