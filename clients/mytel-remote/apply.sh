@@ -84,7 +84,9 @@ version_line() { # <file> <old line without its end> <new line without its end>
   local count
   count=$(grep -cF -- "$2" "$1") || true
   [ "$count" = 1 ] || die "$1: expected one line '$2', found $count"
-  # The line end is kept, so that a checkout with CRLF line endings stays consistent.
+  # The line end is kept where the awk keeps it (Linux, macOS). The awk of Git for Windows
+  # reads a text file without its carriage returns, so there the edited file gets LF line
+  # endings, which cargo and Flutter read the same.
   awk -v old="$2" -v new="$3" '
     index($0, old) == 1 { print new substr($0, length(old) + 1); next }
     { print }' "$1" >"$1.mytel-new"
@@ -93,6 +95,29 @@ version_line() { # <file> <old line without its end> <new line without its end>
 version_line "$REPO/flutter/lib/mytel/brand.dart" "const String kMytelProductVersion = '0.0.0';" \
   "const String kMytelProductVersion = '$PRODUCT_VERSION';"
 version_line "$REPO/flutter/pubspec.yaml" 'version: 1.5.5+73' "version: $PRODUCT_VERSION+$BUILD_NUMBER"
+# The portable packer is a program of its own, and its crate version is the file version that
+# Windows shows for the portable executable. It is a leaf of the workspace, so nothing depends
+# on the number; the lock file of the workspace has to agree with it, because every build here
+# is --locked.
+lock_version_line() { # <file> <name line without its end> <old line without its end> <new line without its end>
+  # Cargo.lock has the version of a package on the line after its name; the same version
+  # number is on many lines of the file. Line ends as in version_line.
+  local count
+  count=$(awk -v name="$2" -v old="$3" '
+    { line = $0; sub(/\r$/, "", line) }
+    line == name { after_name = 1; next }
+    after_name { if (line == old) found++ ; after_name = 0 }
+    END { print found + 0 }' "$1")
+  [ "$count" = 1 ] || die "$1: expected one line '$3' after '$2', found $count"
+  awk -v name="$2" -v old="$3" -v new="$4" '
+    { line = $0; sub(/\r$/, "", line) }
+    line == name { after_name = 1; print; next }
+    after_name { after_name = 0; if (line == old) { print new substr($0, length(line) + 1); next } }
+    { print }' "$1" >"$1.mytel-new"
+  mv "$1.mytel-new" "$1"
+}
+version_line "$REPO/libs/portable/Cargo.toml" 'version = "1.5.5"' "version = \"$PRODUCT_VERSION\""
+lock_version_line "$REPO/Cargo.lock" 'name = "rustdesk-portable-packer"' 'version = "1.5.5"' "version = \"$PRODUCT_VERSION\""
 
 # ---- 6. The build environment.
 ENV_OUT=${ENV_OUT:-$REPO/mytel-remote-build-env.sh}
