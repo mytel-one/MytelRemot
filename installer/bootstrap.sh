@@ -31,7 +31,10 @@ set -eu
 VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.0}"
 BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download/v$VERSION}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-install.XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT HUP INT TERM
+# The directory goes when this ends, the installer included. A signal (Ctrl-C)
+# reaches the installer as well; it is waited for, then everything is removed.
+trap 'rm -rf "$WORK"' EXIT
+trap ':' HUP INT TERM
 chmod 700 "$WORK"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit "${2:-1}"; }
@@ -58,7 +61,8 @@ actual="$(sha256sum "$WORK/install.sh" | awk '{ print $1 }')"
     || fail "the installer does not match the checksum published with it ($actual, expected ${expected:-nothing}). Nothing was run; take both files again from $BASE." 11
 
 # The installer checks its own checksum again before it starts, so that what
-# was verified here is what runs.
+# was verified here is what runs. (It is started, not exec'd: the directory
+# made above is removed when it has ended.)
 MYTEL_REMOTE_INSTALL_SHA256="$actual"
 export MYTEL_REMOTE_INSTALL_SHA256
-exec bash "$WORK/install.sh" "$@"
+bash "$WORK/install.sh" "$@"

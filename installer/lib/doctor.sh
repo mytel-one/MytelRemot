@@ -63,7 +63,7 @@ dr_settings() {
 # 2. Docker.
 dr_docker() {
     if docker_usable; then
-        dr_ok "Docker $(dk version --format '{{.Server.Version}}') with Compose $(docker compose version --short 2>/dev/null)"
+        dr_ok "Docker $(dk version --format '{{.Server.Version}}') with Compose $(compose_version)"
     else
         dr_fail "Docker does not answer. Is the service running? See: systemctl status docker"
     fi
@@ -123,7 +123,7 @@ dr_console() {
 # 5. Database and administrator, read from inside the application.
 dr_application() {
     local out
-    out="$(dk container exec -T -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" state 2>/dev/null)"
+    out="$(dk container exec -T -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" state 2>/dev/null || true)"
     if [ -z "$out" ]; then
         dr_warn "the application's own state could not be read (the helper of this tool is missing in the running image?)."
         return 0
@@ -159,10 +159,10 @@ dr_keys() {
             pub="$(tr -d "\r\n" < /data/rustdesk/id_ed25519.pub 2>/dev/null)"
             if [ -n "$pub" ] && [ "$pub" = "$derived" ]; then printf "pubkey|match\n"; else printf "pubkey|mismatch\n"; fi
         fi
-        for d in /data /data/rustdesk /data/downloads /data/backups /app/bootstrap/cache /app/storage; do
-            if [ -d "$d" ] && [ -w "$d" ]; then printf "writable|%s\n" "$d"; else printf "unwritable|%s\n" "$d"; fi
-        done
-    ' 2>/dev/null)"
+            for d in /data /data/rustdesk /data/downloads /data/backups /app/bootstrap/cache /app/storage; do
+                if [ -d "$d" ] && [ -w "$d" ]; then printf "writable|%s\n" "$d"; else printf "unwritable|%s\n" "$d"; fi
+            done
+        ' 2>/dev/null || true)"
     [ -n "$out" ] || { dr_fail "the data volume could not be examined."; return 0; }
     while IFS='|' read -r kind a b owner; do
         case "$kind" in
@@ -189,7 +189,7 @@ dr_network() {
     local domain addrs mine match a end left msg port
     domain="$(env_get MYTEL_REMOTE_DOMAIN)"
     if [ -n "$domain" ]; then
-        addrs="$(getent ahostsv4 "$domain" 2>/dev/null | awk '{ print $1 }' | sort -u | tr '\n' ' ')"
+        addrs="$({ getent ahostsv4 "$domain" 2>/dev/null || true; } | awk '{ print $1 }' | sort -u | tr '\n' ' ')"
         if [ -z "${addrs// /}" ]; then
             dr_fail "$domain does not resolve. Point its address record at this host's public address."
         else
@@ -227,7 +227,7 @@ dr_network() {
         dr_fail "${msg#ERROR: }"
     fi
     if [ "$DOCTOR_TLS" = builtin ]; then
-        addrs="$(dk container port "$(ctr app)" 8080/tcp 2>/dev/null | tr '\n' ' ')"
+        addrs="$({ dk container port "$(ctr app)" 8080/tcp 2>/dev/null || true; } | tr '\n' ' ')"
         case "$addrs" in
             '' | '127.0.0.1:'*) dr_ok "the plain HTTP port of the console is on this host only; HTTPS is served by Caddy" ;;
             *) dr_fail "the console's plain HTTP port is published on all interfaces ($addrs) although TLS is built in. Apply the deployment again: $BIN_PATH start" ;;
@@ -260,7 +260,7 @@ dr_resources() {
         dr_ok "${total} MB of memory on this machine, ${available} MB available"
     fi
     for name in $(project_containers); do
-        usage="$(dk container stats --no-stream --format '{{.MemUsage}}' "$name" 2>/dev/null)"
+        usage="$(dk container stats --no-stream --format '{{.MemUsage}}' "$name" 2>/dev/null || true)"
         [ -n "$usage" ] && note "$name uses $usage"
     done
 }
@@ -270,6 +270,7 @@ doctor_run() {
     DR_WARNED=0
     if ! is_installed; then
         dr_fail "MyTel Remote is not installed in $INSTALL_DIR (no .env or compose.files)."
+        ERROR_REPORTED=1
         return 1
     fi
     say "MyTel Remote $(env_get MYTEL_REMOTE_VERSION) in $INSTALL_DIR"
@@ -285,6 +286,7 @@ doctor_run() {
     say
     if [ "$DR_FAILED" -gt 0 ]; then
         say "$DR_FAILED check(s) failed and $DR_WARNED raised a warning. The lines marked FAILED say what to do."
+        ERROR_REPORTED=1
         return 1
     fi
     say "All checks passed ($DR_WARNED warning(s))."

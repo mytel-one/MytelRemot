@@ -1,0 +1,25 @@
+# The machine the installer tests run on: a plain Debian or Ubuntu, as the
+# product is installed on, with what the tests need (curl for the bootstrap,
+# gpg for the key check, age and openssl for backups and doctor). Docker is
+# not in it: the unit tests use a stand-in, and the end-to-end test gets the
+# command line of the host or lets the installer install Docker for real.
+#
+# Built by scripts/dev/test-installer.sh from a temporary copy of this file
+# next to the certificate bundle of the machine that builds (ca-certificates.crt):
+# the package mirrors are then used over HTTPS, which also works where plain
+# HTTP is blocked. Without a bundle (an empty file) the mirror addresses stay
+# as the base image has them.
+ARG BASE=debian:12
+FROM $BASE
+
+ARG DEBIAN_FRONTEND=noninteractive
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN set -eu; \
+    if grep -q 'BEGIN CERTIFICATE' /etc/ssl/certs/ca-certificates.crt; then \
+        find /etc/apt -type f \( -name '*.sources' -o -name '*.list' \) -exec sed -i 's|http://|https://|g' {} +; \
+    fi; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg age openssl util-linux; \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work

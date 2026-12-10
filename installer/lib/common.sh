@@ -54,11 +54,14 @@ EXIT_CHECKSUM=11
 EXIT_CONFIG=12
 
 # ---- output -------------------------------------------------------------------
+# ERROR_REPORTED: set when a message was already printed, so that the exit
+# trap of the tool does not add a second one.
+ERROR_REPORTED=0
 say() { printf '%s\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
-die() { local code="$1"; shift; printf 'ERROR: %s\n' "$*" >&2; exit "$code"; }
-usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit "$EXIT_USAGE"; }
+die() { local code="$1"; shift; ERROR_REPORTED=1; printf 'ERROR: %s\n' "$*" >&2; exit "$code"; }
+usage_error() { ERROR_REPORTED=1; printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit "$EXIT_USAGE"; }
 
 is_yes() { case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in 1|true|yes|on|y) return 0 ;; esac; return 1; }
 
@@ -75,10 +78,16 @@ reveal() {
     return 1
 }
 
-# Asks a yes/no question on the terminal; without one, the default is used.
+# Asks a yes/no question on the terminal; without one (or when the command was
+# given --yes), the default is used.
+ASSUME_YES=0
 confirm() {
     local question="$1" default="${2:-no}" reply hint
     if is_yes "$default"; then hint='Y/n'; else hint='y/N'; fi
+    if [ "$ASSUME_YES" = 1 ]; then
+        is_yes "$default"
+        return
+    fi
     if ! { : </dev/tty; } 2>/dev/null; then
         is_yes "$default"
         return
@@ -125,6 +134,7 @@ new_password() {
 # Prints why a password cannot be used, or nothing when it can: the policy
 # (12 characters or more, letters in both cases, a number), and nothing that
 # could not be stored in .env and typed at a prompt: whitespace and quotes.
+# The installer carries the same rules (it runs before this file is at hand).
 password_problem() {
     local pw="$1"
     if [ "${#pw}" -lt 12 ]; then
@@ -133,7 +143,7 @@ password_problem() {
         say 'it needs upper-case and lower-case letters'
     elif ! printf '%s' "$pw" | grep -q '[0-9]'; then
         say 'it needs a number'
-    elif ! printf '%s' "$pw" | LC_ALL=C grep -q '^[!-~]*[A-Za-z][!-~]*$' || printf '%s' "$pw" | grep -q "[\"'\`]"; then
+    elif printf '%s' "$pw" | LC_ALL=C grep -q '[^ -~]' || printf '%s' "$pw" | grep -q "[[:space:]\"'\`]"; then
         say 'it may only contain printable characters without accents, and no whitespace or quotes'
     fi
 }
@@ -163,10 +173,14 @@ env_has() { [ -f "$(env_file)" ] && grep -q -E "^$1=" "$(env_file)"; }
 # Sets one setting in .env and leaves every other line as it is. The file is
 # replaced by a rename, so an interruption leaves either the old or the new
 # file. A value Compose would read differently (spaces, #, $, quotes) is stored
-# in single quotes, which Compose takes literally.
+# in single quotes, which Compose takes literally. What .env cannot hold at all
+# (a single quote, a line break, anything but printable ASCII) is refused.
 env_set() {
     local key="$1" value="$2" file
     check_key "$key"
+    case "$value" in
+        *$'\n'* | *$'\r'*) die "$EXIT_CONFIG" "$key cannot be stored in .env: a line break is not possible there." ;;
+    esac
     if [ -n "$value" ] && ! printf '%s' "$value" | grep -Eq '^[A-Za-z0-9_./:@+=-]+$'; then
         if printf '%s' "$value" | grep -q "'" || [ "$(printf '%s' "$value" | LC_ALL=C grep -c '[^ -~]')" -gt 0 ]; then
             die "$EXIT_CONFIG" "$key cannot be stored in .env: single quotes and characters outside printable ASCII are not possible there."
@@ -177,7 +191,7 @@ env_set() {
     mkdir -p "$INSTALL_DIR"
     (umask 077; : > "$file.tmp")
     {
-        [ -f "$file" ] && grep -v -E "^${key}=" "$file"
+        if [ -f "$file" ]; then grep -v -E "^${key}=" "$file" || true; fi
         printf '%s=%s\n' "$key" "$value"
     } > "$file.tmp"
     chmod 600 "$file.tmp"
@@ -216,7 +230,7 @@ state_set() {
     mkdir -p "$INSTALL_DIR"
     (umask 077; : > "$file.tmp")
     {
-        [ -f "$file" ] && grep -v -E "^${key}=" "$file"
+        if [ -f "$file" ]; then grep -v -E "^${key}=" "$file" || true; fi
         printf '%s=%s\n' "$key" "$value"
     } > "$file.tmp"
     chmod 600 "$file.tmp"
@@ -239,7 +253,16 @@ ctr() {
     printf '%s-%s' "$MYTEL_PROJECT" "$1"
 }
 
-is_project_container() { case "$1" in "$MYTEL_PROJECT"-*) return 0 ;; esac; return 1; }
+# True for exactly the container names of this installation's services
+# (mytel-remote-app, mytel-remote-db, mytel-remote-caddy) — a name that merely
+# begins the same is something else's.
+is_project_container() {
+    local service
+    for service in $SERVICES; do
+        [ "$1" = "$MYTEL_PROJECT-$service" ] && return 0
+    done
+    return 1
+}
 
 # Image references this installation has used: the running one and the one
 # before it. Only these may ever be removed.
@@ -255,40 +278,67 @@ project_image_refs() {
 # it: pruning, system-wide commands, and touching a container, volume or image
 # that is not this project's. Container forms are always written in full
 # (docker container inspect, not docker inspect).
+#
+# Options that take a value, per command (the value is not a container name).
+dk_value_options() {
+    case "$1" in
+        exec) printf '%s' '-e --env --env-file -n --name -p --publish -u --user -w --workdir' ;;
+        logs) printf '%s' '--tail -n --since --until' ;;
+        attach) printf '%s' '--detach-keys' ;;
+        stop | restart | kill) printf '%s' '-t --time --timeout -s --signal' ;;
+        inspect) printf '%s' '-f --format' ;;
+        stats) printf '%s' '--format' ;;
+        *) printf '%s' '' ;;
+    esac
+}
+
+# Prints the arguments that are left after the options: what names containers.
+# list holds the options that take a value, separated by spaces.
+dk_container_args() {
+    local list=" $1 "
+    shift
+    while [ $# -gt 0 ]; do
+        case "$1" in -*) ;; *) break ;; esac
+        case "$list" in
+            *" $1 "*) [ $# -ge 2 ] || break; shift 2 ;;
+            *) shift ;;
+        esac
+    done
+    printf '%s\n' "$@"
+}
+
 dk() {
+    local -a call=("$@")
     local group verb a
     case "${1:-}" in
         '' | prune | system)
             die "$EXIT_ERROR" "refused: docker ${1:-} is not something this tool does." ;;
     esac
-    for a in "$@"; do
-        [ "$a" = prune ] && die "$EXIT_ERROR" "refused: this tool never prunes Docker."
+    for a in "${call[@]}"; do
+        case "$a" in
+            prune) die "$EXIT_ERROR" "refused: this tool never prunes Docker." ;;
+            system) die "$EXIT_ERROR" "refused: docker system is not something this tool does." ;;
+        esac
     done
     group="$1"
     verb="$group"
     case "$group" in container | image | volume | network) verb="${2:-}"; shift ;; esac
     shift
     case "$group/$verb" in
-        container/exec)
-            # The first non-option argument is the container; the rest is the command.
-            for a in "$@"; do
-                case "$a" in -*) continue ;; esac
+        # The first name is the container; what follows is the command run
+        # in it or an argument of the call.
+        container/exec | container/logs | container/attach | container/port | container/top | container/wait)
+            a="$(dk_container_args "$(dk_value_options "$verb")" "$@" | head -n 1)"
+            [ -n "$a" ] && is_project_container "$a" || die "$EXIT_ERROR" "refused: this tool names only containers of this project."
+            ;;
+        # One or more containers, and nothing else.
+        container/stop | container/rm | container/kill | container/restart | container/start | container/pause | container/unpause | container/inspect | container/stats)
+            while IFS= read -r a; do
                 is_project_container "$a" || die "$EXIT_ERROR" "refused: '$a' is not a container of this project."
-                break
-            done
+            done < <(dk_container_args "$(dk_value_options "$verb")" "$@")
             ;;
-        container/*)
-            case "$verb" in
-                stop | rm | kill | restart | start | pause | unpause | wait | inspect | port | top | update | stats)
-                    for a in "$@"; do
-                        case "$a" in -*) continue ;; esac
-                        is_project_container "$a" || die "$EXIT_ERROR" "refused: '$a' is not a container of this project."
-                    done
-                    ;;
-                ps | logs | attach) ;;
-                *) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;;
-            esac
-            ;;
+        container/ps) ;;
+        container/*) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;;
         image/rm)
             for a in "$@"; do
                 case "$a" in -*) continue ;; esac
@@ -298,11 +348,12 @@ dk() {
         image/*)
             case "$verb" in inspect | ls | list | pull) ;; *) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;; esac
             ;;
+        # Compose names the volumes of a project "<project>_<name>".
         volume/rm)
             for a in "$@"; do
                 case "$a" in
                     -*) continue ;;
-                    "$MYTEL_PROJECT"-* | "$MYTEL_PROJECT"_*) ;;
+                    "$MYTEL_PROJECT"_*) ;;
                     *) die "$EXIT_ERROR" "refused: '$a' is not a volume of this project." ;;
                 esac
             done
@@ -314,10 +365,16 @@ dk() {
             case "$verb" in inspect | ls | list) ;; *) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;; esac
             ;;
         *)
-            case "$verb" in pull | ps | info | version | run) ;; *) die "$EXIT_ERROR" "refused: docker $verb is not something this tool does." ;; esac
+            case "$verb" in
+                pull | ps | info | version | run) ;;
+                # Which Compose is at hand: asked without a project.
+                compose) [ "${1:-}" = version ] || die "$EXIT_ERROR" "refused: docker compose goes through dc, with the project named." ;;
+                *) die "$EXIT_ERROR" "refused: docker $verb is not something this tool does." ;;
+            esac
             ;;
     esac
-    docker "$@"
+    # The call goes out exactly as it came in: the checks above only read it.
+    docker "${call[@]}"
 }
 
 # Every Compose call goes through here: the project name, the project
@@ -342,12 +399,16 @@ dc() {
 
 docker_usable() { docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; }
 
-# Names of the containers of this project (running or not).
-project_containers() { docker ps -a --filter "label=com.docker.compose.project=$MYTEL_PROJECT" --format '{{.Names}}' 2>/dev/null; }
+# The version of the Compose plugin, or nothing.
+compose_version() { dk compose version --short 2>/dev/null || true; }
+
+# Names of the containers of this project (running or not). Empty when Docker
+# does not answer; dr_docker reports that.
+project_containers() { docker ps -a --filter "label=com.docker.compose.project=$MYTEL_PROJECT" --format '{{.Names}}' 2>/dev/null || true; }
 
 # Prints "<container> <host port>" for every port a running container publishes.
 docker_published_ports() {
-    docker ps --format '{{.Names}}|{{.Ports}}' 2>/dev/null | awk -F'|' '
+    { docker ps --format '{{.Names}}|{{.Ports}}' 2>/dev/null || true; } | awk -F'|' '
         {
             n = split($2, items, ", ")
             for (i = 1; i <= n; i++) {
@@ -362,8 +423,9 @@ docker_published_ports() {
 }
 
 # Answers an HTTP request from inside the console container, which works in
-# every deployment mode. Prints the body, then the status code on a line.
+# every deployment mode. Prints the body, then the status code on a line (no
+# line at all when the console cannot be asked).
 http_probe() {
     local path="$1"
-    dk container exec "$(ctr app)" curl -s -o - -w '\n%{http_code}' --noproxy '*' --max-time 15 "http://127.0.0.1:8080$path" 2>/dev/null
+    dk container exec "$(ctr app)" curl -s -o - -w '\n%{http_code}' --noproxy '*' --max-time 15 "http://127.0.0.1:8080$path" 2>/dev/null || true
 }

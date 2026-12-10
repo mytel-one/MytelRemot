@@ -38,16 +38,22 @@ app_tool_run() {
     dk run --rm -i --network none --user "$RUN_UID:$RUN_GID" "${extra[@]}" "$(env_get MYTEL_REMOTE_IMAGE)" php "$APP_TOOL_IN_IMAGE" "$@"
 }
 
-# Prints the paths (relative to /data) that exist in the data volume.
+# Prints the paths (relative to /data) that exist in the data volume. Fails
+# when the volume cannot be read, so that a backup never silently lacks a part.
 data_list() {
     dk run --rm --network none --user "$RUN_UID:$RUN_GID" -v "$(data_mount):/data:ro" --entrypoint sh "$(env_get MYTEL_REMOTE_IMAGE)" \
-        -c 'cd /data && for p in "$@"; do [ -e "$p" ] && printf "%s\n" "$p"; done; exit 0' sh "$@" 2>/dev/null
+        -c 'cd /data && for p in "$@"; do [ -e "$p" ] && printf "%s\n" "$p"; done; exit 0' sh "$@"
 }
 
 # Streams the given paths of the data volume as a tar archive on stdout.
 data_tar() {
     dk run --rm --network none --user "$RUN_UID:$RUN_GID" -v "$(data_mount):/data:ro" --entrypoint tar "$(env_get MYTEL_REMOTE_IMAGE)" \
         -C /data -cf - "$@"
+}
+
+# data_list that refuses to go on when the volume cannot be read.
+data_list_or_die() {
+    data_list "$@" || die "$EXIT_ERROR" "the data volume could not be read; no backup was written."
 }
 
 # SQL dump of a MySQL or MariaDB console database. The password goes into the
@@ -98,24 +104,28 @@ backup_run() {
 
     # --- ID server, secrets, uploads ---
     if ! external_servers; then
-        if [ -n "$(data_list rustdesk/db_v2.sqlite3)" ]; then
+        if [ -n "$(data_list_or_die rustdesk/db_v2.sqlite3)" ]; then
             app_tool_run -v "$(data_mount):/data" -v "$work:/backup" -- db-snapshot /data/rustdesk/db_v2.sqlite3 /backup/backup/server/db_v2.sqlite3 >/dev/null ||
                 die "$EXIT_ERROR" "the peer database could not be copied; no backup was written."
         fi
-        listed="$(data_list rustdesk/id_ed25519 rustdesk/id_ed25519.pub)"
+        listed="$(data_list_or_die rustdesk/id_ed25519 rustdesk/id_ed25519.pub)"
         if [ -n "$listed" ]; then
+            mkdir -p "$work/x"
             # shellcheck disable=SC2086
-            data_tar $listed | tar -xf - -C "$work/x" --no-same-owner
+            data_tar $listed | tar -xf - -C "$work/x" --no-same-owner || die "$EXIT_ERROR" "the server keys could not be read; no backup was written."
             cp "$work/x/rustdesk/"* "$work/backup/server/"
         fi
     fi
-    listed="$(data_list .app_key .server_secret .initialized)"
-    if [ -n "$listed" ]; then
-        # shellcheck disable=SC2086
-        data_tar $listed | tar -xf - -C "$work/backup/secrets" --no-same-owner
-    fi
-    if [ -n "$(data_list downloads)" ]; then
-        data_tar downloads | tar -xf - -C "$work/backup/data" --no-same-owner
+    # Without these an installation cannot come back as itself: their absence
+    # is not an empty part but a broken backup.
+    listed="$(data_list_or_die .app_key .server_secret .initialized)"
+    for p in .app_key .server_secret; do
+        grep -qx "$p" <<<"$listed" || die "$EXIT_ERROR" "$p is missing from the data volume, so the installation never started completely (start it and run this again). No backup was written."
+    done
+    # shellcheck disable=SC2086
+    data_tar $listed | tar -xf - -C "$work/backup/secrets" --no-same-owner || die "$EXIT_ERROR" "the application key and server secret could not be read; no backup was written."
+    if [ -n "$(data_list_or_die downloads)" ]; then
+        data_tar downloads | tar -xf - -C "$work/backup/data" --no-same-owner || die "$EXIT_ERROR" "the uploaded installers could not be read; no backup was written."
     fi
     rm -rf "$work/x"
 
@@ -194,7 +204,9 @@ backup_decrypt() {
 backup_prune() {
     local keep="$1" name
     [ "${keep:-0}" -gt 0 ] || return 0
-    ls -1 "$BACKUP_DIR" 2>/dev/null | grep -E '^mytel-remote-.*\.tar\.gz(\.age)?$' | sort -r \
+    # Newest first by modification time: a rollback can put an older version
+    # into a newer file name, so the name is no measure of age.
+    ls -1t "$BACKUP_DIR" 2>/dev/null | grep -E '^mytel-remote-.*\.tar\.gz(\.age)?$' \
         | tail -n "+$((keep + 1))" | while read -r name; do
             rm -f -- "$BACKUP_DIR/$name" "$BACKUP_DIR/$name.sha256"
             say "Removed an old backup: $name"

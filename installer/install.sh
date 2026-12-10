@@ -38,6 +38,12 @@ say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit "$1"; }
 usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit 2; }
+cleanup() {
+    # The copy of the libraries taken out of the image, and what the
+    # deployment library staged (deploy.sh sets STAGE_DIR only later).
+    [ -z "${LIBS_DIR:-}" ] || rm -rf "$LIBS_DIR"
+    [ -z "${STAGE_DIR:-}" ] || rm -rf "$STAGE_DIR"
+}
 
 usage() {
     if [ -f "$0" ]; then
@@ -89,6 +95,17 @@ early_checks() {
     fi
 }
 
+# Docker's signing key is trusted only when its fingerprint is this one.
+DOCKER_SIGNING_KEY_FINGERPRINT=9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+
+# Prints the fingerprint of the primary key of a key file, or nothing.
+docker_key_fingerprint() {
+    gpg --show-keys --with-fingerprint "$1" 2>/dev/null | awk '/^pub / { getline; gsub(/[ \t]/, ""); print; exit }'
+}
+
+# True when a key file is Docker's signing key.
+is_docker_signing_key() { [ "$(docker_key_fingerprint "$1")" = "$DOCKER_SIGNING_KEY_FINGERPRINT" ]; }
+
 # Installs Docker from Docker's own repository when it is missing. Only the
 # engine, its command line and the Compose plugin are installed, without
 # recommended extras; nothing else on the host is changed. The repository is
@@ -112,17 +129,17 @@ pf_ensure_docker() {
 
     say "Installing Docker Engine and its Compose plugin from https://download.docker.com ..."
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq || die 10 "could not read the package lists of $id. This installer needs the package mirror of the distribution and https://download.docker.com to be reachable. Behind a proxy, set http_proxy and https_proxy for root and run it again."
+    apt-get update -qq || die 10 "could not read the package lists of $id: its package mirror is not reachable from here. Run 'apt-get update' to see why. Some networks refuse plain http, which the mirror addresses of the distribution use by default: switch them to their https addresses (the same names with https:// in /etc/apt/sources.list.d/). Behind a proxy, set http_proxy and https_proxy for root. Then run this again."
     apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg >/dev/null ||
         die 10 "could not install ca-certificates, curl and gnupg, which are needed to add a repository. Check the network or the package mirror and run this again."
 
     install -m 0755 -d /etc/apt/keyrings
     curl -fsSL "https://download.docker.com/linux/$id/gpg" -o /etc/apt/keyrings/docker.asc.new ||
         die 10 "could not download Docker's signing key from https://download.docker.com."
-    fingerprint="$(gpg --show-keys --with-fingerprint /etc/apt/keyrings/docker.asc.new 2>/dev/null | awk '/^pub / { getline; gsub(/[ \t]/, ""); print; exit }')"
-    if [ "$fingerprint" != "9DC858229FC7DD38854AE2D88D81803C0EBFCD88" ]; then
+    fingerprint="$(docker_key_fingerprint /etc/apt/keyrings/docker.asc.new)"
+    if [ "$fingerprint" != "$DOCKER_SIGNING_KEY_FINGERPRINT" ]; then
         rm -f /etc/apt/keyrings/docker.asc.new
-        die 8 "the key downloaded as Docker's does not have the expected fingerprint 9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88 (it is ${fingerprint:-missing}). Nothing was installed."
+        die 8 "the key downloaded as Docker's does not have the expected fingerprint 9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88 (it is ${fingerprint:-not a key}). Nothing was installed."
     fi
     mv -f /etc/apt/keyrings/docker.asc.new /etc/apt/keyrings/docker.asc
     chmod a+r /etc/apt/keyrings/docker.asc
@@ -147,6 +164,41 @@ valid_hostname() { printf '%s' "$1" | grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-
 valid_port() { printf '%s' "$1" | grep -Eq '^[0-9]+$' && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 valid_username() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._@-]{1,64}$'; }
 have_terminal() { { : </dev/tty; } 2>/dev/null; }
+
+# The product's password policy and what .env can hold, as in the image's
+# library (lib/common.sh): the two must stay the same.
+password_problem() {
+    local pw="$1"
+    if [ "${#pw}" -lt 12 ]; then
+        say 'it is shorter than 12 characters'
+    elif ! printf '%s' "$pw" | grep -q '[A-Z]' || ! printf '%s' "$pw" | grep -q '[a-z]'; then
+        say 'it needs upper-case and lower-case letters'
+    elif ! printf '%s' "$pw" | grep -q '[0-9]'; then
+        say 'it needs a number'
+    elif printf '%s' "$pw" | LC_ALL=C grep -q '[^ -~]' || printf '%s' "$pw" | grep -q "[[:space:]\"'\`]"; then
+        say 'it may only contain printable characters without accents, and no whitespace or quotes'
+    fi
+}
+
+# Before anything is downloaded or written: what cannot work at all is refused
+# here. The library of the image is not available yet, hence the same policy
+# once more above.
+early_settings_checks() {
+    local v problem
+    if [ ! -f "${MYTEL_REMOTE_CLI_INSTALL_DIR:-/opt/mytel-remote}/.env" ]; then
+        if [ "$PLAN_DB" = external ]; then
+            for v in DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do
+                [ -n "${!v:-}" ] || usage_error "--db external needs the connection in the environment of this installer: export DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD (DB_PORT defaults to 3306), then run it again."
+            done
+        fi
+        if [ -n "$PLAN_PASSWORD_FILE" ]; then
+            [ -r "$PLAN_PASSWORD_FILE" ] || usage_error "cannot read the password file $PLAN_PASSWORD_FILE"
+            password="$(head -n 1 "$PLAN_PASSWORD_FILE")"
+            problem="$(password_problem "$password")"
+            [ -z "$problem" ] || usage_error "the password in $PLAN_PASSWORD_FILE cannot be used: $problem"
+        fi
+    fi
+}
 
 # ask VARIABLE DEFAULT "question": on the terminal, or nothing to ask.
 ask() {
@@ -254,6 +306,7 @@ installer_main() {
         usage_error "there is no terminal to ask on: give every answer as an option and add --yes"
     fi
     early_checks
+    early_settings_checks
 
     # --- Docker ---
     if ! { docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; }; then
@@ -265,8 +318,10 @@ installer_main() {
     fi
 
     # --- the libraries of the image ---
-    STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-install.XXXXXX")"
-    trap 'rm -rf "${STAGE_DIR:-}" "${BACKUP_WORK:-}"' EXIT
+    # LIBS_DIR is this installer's own: the deployment library sets STAGE_DIR
+    # for something else once it is sourced.
+    LIBS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-install.XXXXXX")"
+    trap cleanup EXIT
     if [ "$PLAN_DRY_RUN" = 1 ] && ! docker image inspect "$PLAN_IMAGE" >/dev/null 2>&1; then
         # A dry run downloads nothing. Without the image, its checks cannot
         # run; the plan is shown with the first checks only.
@@ -281,12 +336,12 @@ installer_main() {
         say "Downloading the image $PLAN_IMAGE."
         docker pull --quiet "$PLAN_IMAGE" || die 10 "could not download $PLAN_IMAGE. Check that the address is right and that the registry can be reached, then run this again."
     fi
-    docker run --rm --network none --user 82:82 --entrypoint tar "$PLAN_IMAGE" -C /opt/mytel-remote -cf - cli | tar -xf - -C "$STAGE_DIR" \
+    docker run --rm --network none --user 82:82 --entrypoint tar "$PLAN_IMAGE" -C /opt/mytel-remote -cf - cli | tar -xf - -C "$LIBS_DIR" \
         || die 8 "could not read the files inside $PLAN_IMAGE: it is not a MyTel Remote image of version $MYTEL_REMOTE_VERSION or later."
     for f in common preflight deploy; do
-        [ -f "$STAGE_DIR/cli/lib/$f.sh" ] || die 8 "$PLAN_IMAGE is not a MyTel Remote image of version $MYTEL_REMOTE_VERSION or later: cli/lib/$f.sh is missing inside it."
-        # shellcheck source=lib/common.sh
-        . "$STAGE_DIR/cli/lib/$f.sh"
+        [ -f "$LIBS_DIR/cli/lib/$f.sh" ] || die 8 "$PLAN_IMAGE is not a MyTel Remote image of version $MYTEL_REMOTE_VERSION or later: cli/lib/$f.sh is missing inside it."
+        # shellcheck source=/dev/null
+        . "$LIBS_DIR/cli/lib/$f.sh"
     done
 
     # --- an existing installation: what was not given comes from its .env ---

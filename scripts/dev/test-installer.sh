@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Runs the tests of the installer inside containers. Meant for Linux, or for
+# Windows through WSL (bash /mnt/.../scripts/dev/test-installer.sh); no step
+# installs anything on the machine it is started from.
+#
+#   scripts/dev/test-installer.sh
+#       The unit tests, on Debian 12 and on Ubuntu 24.04: the Docker gate of
+#       the mytel-remote tool, the checks of the host, and the installer up to
+#       a whole installation. No engine is needed and nothing is published:
+#       Docker is a stand-in that records every call
+#       (installer/tests/docker-shim.sh) and the containers have no network.
+#   scripts/dev/test-installer.sh --distro debian:13
+#       The same on another Debian or Ubuntu (--distro may be repeated).
+#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0
+#       A real installation. A container is the "host" (Debian 12, with the
+#       Docker command line of this machine); the engine is the one DOCKER_HOST
+#       names, else the local one. installer/tests/e2e.sh installs, backs up,
+#       restores, updates, rolls back, resets the password and uninstalls, and
+#       checks after each step that nothing of another project was touched.
+#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0 --also-unit
+#       Both.   Other options: --scratch DIR, --rebuild, -h
+#
+# The end-to-end test publishes the ports of the product on the engine's host
+# (80, 443, 8080 and 21115-21119), so nothing else may use them there. It
+# binds four directories of --scratch DIR (default /var/tmp/mytel-remote-test)
+# into the "host" container at the product's default paths; the engine has to
+# see the same paths, which a local engine does.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TESTS="$ROOT/installer/tests"
+UNIT_TESTS=(10-common 20-preflight 30-install)
+DISTROS=()
+scratch=/var/tmp/mytel-remote-test
+mode=unit
+image=''
+rebuild=0
+rc=0
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "${BASH_SOURCE[0]}"; }
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --e2e) [ $# -ge 2 ] || die "--e2e needs an image reference"; image="$2"; mode=e2e; shift ;;
+        --also-unit) [ -n "$image" ] || die "--also-unit comes with --e2e IMAGE"; mode=both ;;
+        --distro) [ $# -ge 2 ] || die "--distro needs an image"; DISTROS+=("$2"); shift ;;
+        --scratch) [ $# -ge 2 ] || die "--scratch needs a directory"; scratch="$2"; shift ;;
+        --rebuild) rebuild=1 ;;
+        -h | --help) usage; exit 0 ;;
+        *) die "unknown option '$1'" ;;
+    esac
+    shift
+done
+if [ "${#DISTROS[@]}" -eq 0 ]; then
+    if [ "$mode" = unit ]; then DISTROS=(debian:12 ubuntu:24.04); else DISTROS=(debian:12); fi
+fi
+
+docker info >/dev/null 2>&1 || die "Docker does not answer. Start it (or set DOCKER_HOST) and run this again."
+[ -f "$TESTS/lib.sh" ] || die "the installer tests are not at $TESTS"
+if [ "$mode" != unit ]; then
+    docker image inspect "$image" >/dev/null 2>&1 || die "the image $image is not on the engine (load it there first)."
+fi
+
+# The image of the "host", one per distribution. It is built from a temporary
+# copy of installer/tests/Dockerfile.sandbox next to the certificate bundle of
+# this machine, so that the package mirrors can be used over HTTPS.
+sandbox_tag() { printf 'mytel-remote-installer-test:%s' "$(printf '%s' "$1" | tr '/:' '__')"; }
+build_sandbox() {
+    local tag context bundle='' b
+    tag="$(sandbox_tag "$1")"
+    if [ "$rebuild" = 1 ] || ! docker image inspect "$tag" >/dev/null 2>&1; then
+        for b in /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-bundle.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/cert.pem; do
+            if [ -s "$b" ]; then bundle="$b"; break; fi
+        done
+        context="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-installer-test.XXXXXX")"
+        cp "$TESTS/Dockerfile.sandbox" "$context/Dockerfile"
+        if [ -n "$bundle" ]; then cp "$bundle" "$context/ca-certificates.crt"; else : > "$context/ca-certificates.crt"; fi
+        say "Building the test machine for $1 ..."
+        docker build -q --build-arg BASE="$1" -t "$tag" "$context" >/dev/null
+        local r=$?
+        rm -rf "$context"
+        [ "$r" = 0 ] || die "could not build the test machine for $1 (the base image or the package mirror was not reachable?)."
+    fi
+}
+
+run_unit() {
+    local distro="$1" r
+    say
+    say "=== Unit tests on $distro ==="
+    docker run --rm --name "mytel-remote-installer-unit-$$" --network none \
+        -v "$ROOT:/src:ro" -e TESTS_DIR=/src/installer/tests -e UNIT_TESTS="${UNIT_TESTS[*]}" \
+        "$(sandbox_tag "$distro")" timeout 600 bash -c '
+            rc=0
+            for t in $UNIT_TESTS; do
+                # One suite that ends by the timeout counts as failed.
+                timeout 240 bash "$TESTS_DIR/$t.sh" || rc=1
+            done
+            exit $rc'
+    r=$?
+    if [ "$r" = 0 ]; then say "Unit tests on $distro: passed"; else say "Unit tests on $distro: FAILED"; fi
+    return $r
+}
+
+# The Docker command line of this machine, for the "host" container: where the
+# binary is, and where its Compose plugin is. Overrides: DOCKER_CLI, COMPOSE_BIN.
+host_docker_cli() {
+    local plugin
+    DOCKER_CLI="${DOCKER_CLI:-$(command -v docker || true)}"
+    [ -n "$DOCKER_CLI" ] && [ -x "$DOCKER_CLI" ] || die "no docker command line was found here; give it with DOCKER_CLI=/path/to/docker."
+    plugin="${COMPOSE_BIN:-}"
+    if [ -z "$plugin" ]; then
+        plugin="$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{"\n"}}{{end}}{{end}}' 2>/dev/null | head -n 1)"
+        plugin="${plugin%$'\r'}"
+        [ -n "$plugin" ] && [ -x "$plugin" ] || plugin=""
+    fi
+    if [ -z "$plugin" ]; then
+        for plugin in "${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins/docker-compose" /usr/libexec/docker/cli-plugins/docker-compose \
+            /usr/lib/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose; do
+            [ -x "$plugin" ] && break
+            plugin=""
+        done
+    fi
+    [ -n "$plugin" ] || die "the Compose plugin of this machine was not found; give it with COMPOSE_BIN=/path/to/docker-compose."
+    COMPOSE_BIN="$(readlink -f "$plugin")"
+    DOCKER_CLI="$(readlink -f "$DOCKER_CLI")"
+}
+
+run_e2e() {
+    local distro="$1" d r
+    host_docker_cli
+    mkdir -p "$scratch" && chmod 711 "$scratch"
+    for d in opt varlib varbackups tmp; do mkdir -p "$scratch/$d"; done
+    say
+    say "=== End to end on $distro: image $image, engine ${DOCKER_HOST:-local} ==="
+    docker run --rm --name "mytel-remote-installer-e2e-$$" \
+        -v "$ROOT:/src:ro" \
+        -v "$DOCKER_CLI:$DOCKER_CLI:ro" -v "$COMPOSE_BIN:/usr/libexec/docker/cli-plugins/docker-compose:ro" \
+        -v "$scratch/opt:/opt/mytel-remote" -v "$scratch/varlib:/var/lib/mytel-remote" \
+        -v "$scratch/varbackups:/var/backups/mytel-remote" -v "$scratch/tmp:/tmp" \
+        -e TESTS_DIR=/src/installer/tests -e E2E_IMAGE="$image" -e E2E_DOCKER_CLI="$DOCKER_CLI" \
+        -e DOCKER_HOST -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG \
+        "$(sandbox_tag "$distro")" bash /src/installer/tests/e2e.sh
+    r=$?
+    if [ "$r" = 0 ]; then say "End to end on $distro: passed"; else say "End to end on $distro: FAILED"; fi
+    return $r
+}
+
+for distro in "${DISTROS[@]}"; do
+    build_sandbox "$distro" || exit 2
+done
+# The unit tests take every --distro given; the end-to-end test the first.
+if [ "$mode" = unit ] || [ "$mode" = both ]; then
+    for distro in "${DISTROS[@]}"; do run_unit "$distro" || rc=1; done
+fi
+if [ "$mode" = e2e ] || [ "$mode" = both ]; then
+    run_e2e "${DISTROS[0]}" || rc=1
+fi
+say
+if [ "$rc" = 0 ]; then say "The installer tests passed."; else say "Installer tests FAILED (exit code $rc)."; fi
+exit $rc

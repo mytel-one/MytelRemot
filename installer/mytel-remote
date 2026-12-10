@@ -16,9 +16,18 @@
 set -euo pipefail
 umask 022
 
+# A failure that no check announced still gets a line: the exit code alone
+# would leave the operator guessing. The line names where it happened, never
+# the command (a command line can carry a password).
+LAST_AT='startup'
 cleanup() {
+    local rc=$?
     [ -z "${BACKUP_WORK:-}" ] || rm -rf "$BACKUP_WORK"
     [ -z "${STAGE_DIR:-}" ] || rm -rf "$STAGE_DIR"
+    if [ "$rc" -ne 0 ] && [ "${ERROR_REPORTED:-0}" != 1 ]; then
+        printf 'ERROR: stopped unexpectedly (exit code %s) at line %s of the tool.\n' "$rc" "$LAST_AT" >&2
+        printf 'Run it again; if this repeats, report the line above.\n' >&2
+    fi
 }
 trap cleanup EXIT
 
@@ -41,6 +50,7 @@ mytel-remote $MYTEL_PRODUCT_VERSION — manage the MyTel Remote installation in 
   version                    versions of the tool, the installation and the image
   update --version V         put version V in place: backup, download, switch
   update --image REF         the same with an explicit image reference
+      --yes                  do not ask; the answer is yes
   rollback                   go back to the image before the last update
   backup [options]           write a backup to $BACKUP_DIR
       --output DIR             where to write it
@@ -53,7 +63,7 @@ mytel-remote $MYTEL_PRODUCT_VERSION — manage the MyTel Remote installation in 
                              back up every day with a systemd timer
   backup --schedule off      remove the timer
   backup --list              the backups there are
-  restore FILE [--identity FILE] [--config]
+  restore FILE [--identity FILE] [--config] [--yes]
                              put a backup back (asks for confirmation); the
                              current data is backed up and moved aside first
   restore FILE --verify-only check and test a backup without restoring it
@@ -78,9 +88,9 @@ cmd_status() {
         say "   Nothing is running. Start with: $BIN_PATH start"
     fi
     for c in $(project_containers); do
-        state="$(dk container inspect --format '{{.State.Status}}' "$c")"
-        health="$(dk container inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' "$c")"
-        since="$(dk container inspect --format '{{.State.StartedAt}}' "$c" | cut -c1-19)"
+        state="$(dk container inspect --format '{{.State.Status}}' "$c" 2>/dev/null || echo '?')"
+        health="$(dk container inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' "$c" 2>/dev/null || echo '?')"
+        since="$(dk container inspect --format '{{.State.StartedAt}}' "$c" 2>/dev/null | cut -c1-19 || true)"
         say "   $c: $state (health: $health, since $since)"
     done
 }
@@ -132,6 +142,7 @@ cmd_health() {
         return 0
     fi
     say "unhealthy: ${body:-the console does not answer} (HTTP ${code:-none})"
+    ERROR_REPORTED=1
     return 1
 }
 
@@ -154,7 +165,7 @@ cmd_update() {
         case "$1" in
             --version) [ $# -ge 2 ] || usage_error "--version needs a version"; version="$2"; shift ;;
             --image) [ $# -ge 2 ] || usage_error "--image needs an image reference"; image="$2"; shift ;;
-            --yes | -y) : ;;
+            --yes | -y) ASSUME_YES=1 ;;
             -h | --help) usage; return 0 ;;
             *) usage_error "unknown option '$1' for update" ;;
         esac
@@ -174,6 +185,14 @@ cmd_update() {
 
 cmd_rollback() {
     local previous
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --yes | -y) ASSUME_YES=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for rollback" ;;
+        esac
+        shift
+    done
     require_installed
     previous="$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)"
     [ -n "$previous" ] || die "$EXIT_CONFIG" "no previous image is recorded, so there is nothing to go back to."
@@ -230,7 +249,7 @@ cmd_restore() {
             --identity) [ $# -ge 2 ] || usage_error "--identity needs a file"; BACKUP_IDENTITY="$2"; shift ;;
             --config) RESTORE_CONFIG=1 ;;
             --verify-only) verify_only=1 ;;
-            --yes | -y) : ;;
+            --yes | -y) ASSUME_YES=1 ;;
             -h | --help) usage; return 0 ;;
             -*) usage_error "unknown option '$1' for restore" ;;
             *) [ -z "$file" ] || usage_error "only one backup can be restored at a time"; file="$1" ;;
@@ -274,7 +293,7 @@ cmd_uninstall() {
     while [ $# -gt 0 ]; do
         case "$1" in
             --purge) purge=1 ;;
-            --yes | -y) : ;;
+            --yes | -y) ASSUME_YES=1 ;;
             -h | --help) usage; return 0 ;;
             *) usage_error "unknown option '$1' for uninstall" ;;
         esac
@@ -312,11 +331,10 @@ cmd_uninstall() {
     rm -f "$BIN_PATH"
     if [ "$purge" = 1 ]; then
         say "Removing the data and the settings."
-        # The volumes of this installation, by name and one by one.
+        # The volumes of this installation (Compose prefixes their names with
+        # the project), by name and one by one.
         for volume in $(dc config --volumes 2>/dev/null); do
-            case "$volume" in
-                "$MYTEL_PROJECT"_* | "$MYTEL_PROJECT"-*) dk volume rm "$volume" >/dev/null 2>&1 || true ;;
-            esac
+            dk volume rm "${MYTEL_PROJECT}_$volume" >/dev/null 2>&1 || true
         done
         data="$(env_get MYTEL_REMOTE_DATA_DIR)"
         # A host directory is deleted only when its name says it belongs to
@@ -348,6 +366,9 @@ cmd_main() {
         help | -h | --help) usage ;;
         version) cmd_version ;;
         status | start | stop | restart | logs | health | doctor | update | rollback | backup | restore | config | reset-password | uninstall)
+            # From here on a failure without a message of its own names the
+            # line it happened at.
+            trap 'LAST_AT="$LINENO"' DEBUG
             pf_require_root
             "cmd_${cmd//-/_}" "$@"
             ;;

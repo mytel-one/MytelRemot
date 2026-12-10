@@ -19,10 +19,11 @@ pf_architecture() {
 
 # Prints "<distribution> <version>". Written and tested for Ubuntu 22.04 and
 # 24.04 and Debian 12 and 13; other versions of the same two are allowed with
-# a warning, anything else is refused.
+# a warning, anything else is refused. (MYTEL_REMOTE_CLI_OS_RELEASE lets a
+# test present another system.)
 pf_distribution() (
-    [ -r /etc/os-release ] || die "$EXIT_UNSUPPORTED" "this system has no /etc/os-release; it is not Ubuntu or Debian."
-    . /etc/os-release
+    [ -r "${MYTEL_REMOTE_CLI_OS_RELEASE:-/etc/os-release}" ] || die "$EXIT_UNSUPPORTED" "this system has no /etc/os-release; it is not Ubuntu or Debian."
+    . "${MYTEL_REMOTE_CLI_OS_RELEASE:-/etc/os-release}"
     case "${ID:-}" in
         ubuntu)
             case "${VERSION_ID:-}" in
@@ -43,12 +44,14 @@ pf_distribution() (
     say "${ID} ${VERSION_ID:-}"
 )
 
-pf_free_disk_mb() { df -Pk "$1" 2>/dev/null | awk 'NR == 2 { print int($4 / 1024) }'; }
+pf_free_disk_mb() { { df -Pk "$1" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }'; }
 
 pf_check_disk() {
     local dir mb
     for dir in "$@"; do
-        [ -e "$dir" ] || dir="$(dirname "$dir")"
+        # A path that does not exist yet is judged by the nearest directory
+        # above it, which is where its space comes from.
+        while [ ! -e "$dir" ]; do dir="$(dirname "$dir")"; done
         mb="$(pf_free_disk_mb "$dir")"
         [ -n "$mb" ] || continue
         [ "$mb" -ge "$MIN_FREE_DISK_MB" ] || die "$EXIT_DISK" "only ${mb} MB are free on $dir; at least ${MIN_FREE_DISK_MB} MB (10 GB) are needed for the image, the data and an update. Free space, or put the data on another disk with --data-dir."

@@ -22,10 +22,11 @@ compose_files_for() {
     return 0
 }
 
-# Refuses settings that cannot work, with the reason. Also used by doctor.
+# Refuses settings that cannot work, with the reason. Also used by doctor and
+# by the installer, before the installation is complete (so it needs only .env).
 validate_settings() {
     local tls db domain ext=0 v problem
-    require_installed
+    [ -f "$(env_file)" ] || die "$EXIT_CONFIG" "$(env_file) does not exist."
     tls="$(env_get MYTEL_REMOTE_TLS)"; [ -n "$tls" ] || tls=none
     db="$(env_get MYTEL_REMOTE_DB)"; [ -n "$db" ] || db=sqlite
     domain="$(env_get MYTEL_REMOTE_DOMAIN)"
@@ -72,16 +73,20 @@ data_mount() {
 # STAGE_DIR.
 stage_image() {
     local image="$1" f
-    rm -rf "${STAGE_DIR:?}"
+    [ -z "$STAGE_DIR" ] || rm -rf "$STAGE_DIR"
     STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-stage.XXXXXX")"
     dk run --rm --network none --user "$RUN_UID:$RUN_GID" --entrypoint tar "$image" -C /opt/mytel-remote -cf - . |
         tar -xf - -C "$STAGE_DIR" || die "$EXIT_DOCKER" "could not read the deployment files from $image."
-    for f in $DEPLOY_FILES $STAGE_PATHS; do
+    for f in $DEPLOY_FILES; do
+        [ -f "$STAGE_DIR/deploy/$f" ] || die "$EXIT_DOCKER" "$image is not a MyTel Remote image of version $MYTEL_PRODUCT_VERSION or later: 'deploy/$f' is missing inside it."
+    done
+    for f in $STAGE_PATHS; do
         [ -f "$STAGE_DIR/$f" ] || die "$EXIT_DOCKER" "$image is not a MyTel Remote image of version $MYTEL_PRODUCT_VERSION or later: '$f' is missing inside it."
     done
 }
 
-image_version() { dk image inspect --format "{{ index .Config.Labels \"org.opencontainers.image.version\" }}" "$1" 2>/dev/null; }
+# Prints the version label of an image, or nothing.
+image_version() { dk image inspect --format "{{ index .Config.Labels \"org.opencontainers.image.version\" }}" "$1" 2>/dev/null || true; }
 
 pull_image() {
     local image="$1"
@@ -93,7 +98,8 @@ pull_image() {
 install_file() {
     local src="$1" dest="$2" mode="${3:-0644}"
     mkdir -p "$(dirname "$dest")"
-    cp "$src" "$dest.new" && chmod "$mode" "$dest.new" && mv -f "$dest.new" "$dest"
+    cp "$src" "$dest.new" && chmod "$mode" "$dest.new" && mv -f "$dest.new" "$dest" \
+        || die "$EXIT_ERROR" "could not write $dest."
 }
 
 # Prints what replacing the installed deployment files would change.
@@ -103,7 +109,7 @@ show_file_changes() {
     for f in $DEPLOY_FILES; do
         [ -f "$INSTALL_DIR/$f" ] || continue
         cmp -s "$staged/deploy/$f" "$INSTALL_DIR/$f" && continue
-        changes="$(diff -u "$INSTALL_DIR/$f" "$staged/deploy/$f" | sed '1,2d' | grep -E '^[+-]')"
+        changes="$(diff -u "$INSTALL_DIR/$f" "$staged/deploy/$f" | sed '1,2d' | grep -E '^[+-]' || true)"
         say "   $f changes:"
         head -n 60 <<<"$changes" | cut -c1-110 | sed 's/^/      /'
         [ "$(wc -l <<<"$changes")" -le 60 ] || say '      ...'
@@ -144,9 +150,11 @@ wait_healthy() {
     done
 }
 
+# Never fails: it is shown on the way to an error message.
 show_recent_logs() {
     say "Last lines of the console container's log:"
-    dk container logs --tail 30 "$(ctr app)" 2>&1 | tail -n 30 | cut -c1-160 | sed 's/^/   /'
+    { dk container logs --tail 30 "$(ctr app)" 2>&1 || true; } | tail -n 30 | cut -c1-160 | sed 's/^/   /'
+    return 0
 }
 
 console_url() {
@@ -174,6 +182,18 @@ password_retrieval_hint() {
     note "    grep '^MYTEL_REMOTE_ADMIN_PASSWORD=' $(env_file)"
 }
 
+# --db external on a new installation: the connection comes from the
+# environment of the installer (DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME,
+# DB_PASSWORD) and is stored in .env like the other settings. The installer
+# has checked that the values are there.
+database_settings_from_environment() {
+    env_set DB_HOST "$DB_HOST"
+    env_set DB_PORT "${DB_PORT:-3306}"
+    env_set DB_DATABASE "$DB_DATABASE"
+    env_set DB_USERNAME "$DB_USERNAME"
+    env_set DB_PASSWORD "$DB_PASSWORD"
+}
+
 # Installs or upgrades the deployment from the PLAN_* settings. The settings
 # are the installer's options; on an existing installation .env and the data
 # are kept, and only what the options explicitly change is touched.
@@ -186,32 +206,33 @@ mr_deploy() {
     # --- host ---
     pf_architecture
     pf_distribution
-    docker_root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || true)"
+    docker_root="$(dk info --format '{{.DockerRootDir}}' 2>/dev/null || true)"
     pf_check_disk "$INSTALL_DIR" "$PLAN_DATA_DIR" "${docker_root:-/var/lib/docker}"
     pf_check_memory
 
-    # --- what the change is ---
+    # --- what is there, and what cannot change ---
     say
     if [ -f "$(env_file)" ]; then
         existing=1
-        say "MyTel Remote is already installed in $INSTALL_DIR. This keeps .env and the data."
         current_db="$(env_get MYTEL_REMOTE_DB)"; [ -n "$current_db" ] || current_db=sqlite
         [ "$current_db" = "$db" ] || die "$EXIT_CONFIG" "this installation uses MYTEL_REMOTE_DB=$current_db; the installer cannot change the database type (the data would not follow). See docs/BACKUP_RESTORE.md for moving data to another database."
         current_data="$(env_get MYTEL_REMOTE_DATA_DIR)"
         if [ -n "$current_data" ] && [ "$current_data" != "$PLAN_DATA_DIR" ]; then
             die "$EXIT_CONFIG" "this installation keeps its data in $current_data; the installer cannot move it. To move the data: stop the stack, copy the directory, and change MYTEL_REMOTE_DATA_DIR in .env."
         fi
-        say "   version:   $(env_get MYTEL_REMOTE_VERSION) -> $version"
-        say "   image:     $(env_get MYTEL_REMOTE_IMAGE) -> $image"
-    else
-        say "Installing MyTel Remote $version in $INSTALL_DIR."
     fi
-    say "   database:  $db"
-    say "   TLS:       $tls${PLAN_DOMAIN:+, name $(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')}"
-    say "   data:      $PLAN_DATA_DIR"
-    say "   web port:  $PLAN_HTTP_PORT"
     if [ "$PLAN_DRY_RUN" = 1 ]; then
         docker_usable || warn "Docker is not usable on this host; without --dry-run it would be installed from download.docker.com."
+        say
+        if [ "$existing" = 1 ]; then
+            say "MyTel Remote is already installed in $INSTALL_DIR. A real run keeps .env and the data and would change:"
+        else
+            say "Dry run: installing MyTel Remote $version in $INSTALL_DIR."
+        fi
+        say "   database:  $db"
+        say "   TLS:       $tls${PLAN_DOMAIN:+, name $(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')}"
+        say "   data:      $PLAN_DATA_DIR"
+        say "   web port:  $PLAN_HTTP_PORT"
         say
         say "Dry run: nothing was changed. Without --dry-run the image would be downloaded and the stack started."
         return 0
@@ -219,11 +240,11 @@ mr_deploy() {
     pf_ensure_docker
     pf_check_ports "$tls" "$PLAN_HTTP_PORT" 0
 
-    # --- image ---
+    # --- image: the version is the one the image itself carries ---
     pull_image "$image"
     f="$(image_version "$image")"
     if [ -n "$f" ] && [ "$f" != "$version" ]; then
-        if [ -n "$PLAN_IMAGE_GIVEN" ]; then
+        if [ "$PLAN_IMAGE_GIVEN" = 1 ]; then
             warn "$image reports version $f, not $version; going with the image's own version."
             version="$f"
         else
@@ -232,19 +253,40 @@ mr_deploy() {
     fi
     [ -n "$f" ] || warn "the image does not carry a version label."
     stage_image "$image"
+
+    # --- what the change is ---
+    say
     if [ "$existing" = 1 ]; then
+        say "MyTel Remote is already installed in $INSTALL_DIR. This keeps .env and the data."
+        say "   version:   $(env_get MYTEL_REMOTE_VERSION) -> $version"
+        say "   image:     $(env_get MYTEL_REMOTE_IMAGE) -> $image"
         show_file_changes "$STAGE_DIR"
+    else
+        say "Installing MyTel Remote $version in $INSTALL_DIR."
     fi
+    say "   database:  $db"
+    say "   TLS:       $tls${PLAN_DOMAIN:+, name $(printf '%s' "$PLAN_DOMAIN" | tr 'A-Z' 'a-z')}"
+    say "   data:      $PLAN_DATA_DIR"
+    say "   web port:  $PLAN_HTTP_PORT"
 
     # --- administrator password ---
+    # The application creates the administrator account when it first starts on
+    # an empty database, from these two settings. Once the account exists the
+    # password in .env has no effect on it any more, so it is never replaced
+    # here: an account's password is changed with "mytel-remote reset-password".
     if [ -n "$PLAN_PASSWORD_FILE" ]; then
-        [ -r "$PLAN_PASSWORD_FILE" ] || usage_error "cannot read the password file $PLAN_PASSWORD_FILE"
-        password="$(head -n 1 "$PLAN_PASSWORD_FILE")"
+        if [ "$existing" = 1 ] && [ -n "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)" ]; then
+            note "The administrator account already exists, so the password file was not used."
+            note "To change the password of an account: $BIN_PATH reset-password USER"
+        else
+            [ -r "$PLAN_PASSWORD_FILE" ] || usage_error "cannot read the password file $PLAN_PASSWORD_FILE"
+            password="$(head -n 1 "$PLAN_PASSWORD_FILE")"
+        fi
     elif [ "$existing" = 0 ] || [ -z "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)" ]; then
         password="$(new_password)"
         generated=1
     fi
-    if [ "$generated" = 0 ] && [ -n "$PLAN_PASSWORD_FILE" ]; then
+    if [ "$generated" = 0 ] && [ -n "$password" ]; then
         f="$(password_problem "$password")"
         [ -z "$f" ] || usage_error "the password in $PLAN_PASSWORD_FILE cannot be used: $f"
     fi
@@ -263,14 +305,17 @@ mr_deploy() {
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
         env_set MYTEL_REMOTE_DATA_DIR "$PLAN_DATA_DIR"
         env_set MYTEL_REMOTE_ADMIN_USERNAME "$PLAN_ADMIN_USER"
-        [ "$db" != mariadb ] || {
-            env_set DB_HOST db
-            env_set DB_PORT 3306
-            env_set DB_DATABASE mytel_remote
-            env_set DB_USERNAME mytel
-            env_set DB_PASSWORD "$(new_password)"
-            env_set MYTEL_REMOTE_DB_ROOT_PASSWORD "$(new_password)"
-        }
+        case "$db" in
+            mariadb)
+                env_set DB_HOST db
+                env_set DB_PORT 3306
+                env_set DB_DATABASE mytel_remote
+                env_set DB_USERNAME mytel
+                env_set DB_PASSWORD "$(new_password)"
+                env_set MYTEL_REMOTE_DB_ROOT_PASSWORD "$(new_password)"
+                ;;
+            external) database_settings_from_environment ;;
+        esac
     elif [ "$PLAN_TLS_GIVEN" = 1 ] || [ "$PLAN_PORT_GIVEN" = 1 ] || [ "$PLAN_DOMAIN_GIVEN" = 1 ]; then
         env_set MYTEL_REMOTE_TLS "$tls"
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
@@ -280,11 +325,8 @@ mr_deploy() {
         env_set MYTEL_REMOTE_ADMIN_USERNAME "$PLAN_ADMIN_USER"
         env_set MYTEL_REMOTE_ADMIN_PASSWORD "$password"
     fi
-    if [ "$db" = external ] && [ -z "$(env_get DB_PASSWORD)" ] && [ "$existing" = 0 ]; then
-        warn "MYTEL_REMOTE_DB=external needs the connection to your database. Put DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD in $(env_file) (see $INSTALL_DIR/.env.example) and run this again."
-    fi
     validate_settings
-    external_servers && external=1
+    if external_servers; then external=1; fi
 
     # --- files and tool ---
     install_deployment_files "$STAGE_DIR"
@@ -303,7 +345,7 @@ mr_deploy() {
     fi
     state_set MYTEL_REMOTE_INSTALLED_VERSION "$version"
     state_set MYTEL_REMOTE_INSTALLED_AT "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    rm -rf "${STAGE_DIR:?}"; STAGE_DIR=""
+    rm -rf "$STAGE_DIR"; STAGE_DIR=""
 
     # --- summary ---
     say
@@ -366,7 +408,7 @@ switch_image() {
     fi
     state_set MYTEL_REMOTE_INSTALLED_VERSION "$version"
     state_set MYTEL_REMOTE_UPDATED_AT "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    rm -rf "${STAGE_DIR:?}"; STAGE_DIR=""
+    rm -rf "$STAGE_DIR"; STAGE_DIR=""
     say
     say "MyTel Remote $version is running."
     say "   To go back to the previous image: $BIN_PATH rollback"
