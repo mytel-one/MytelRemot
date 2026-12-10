@@ -133,10 +133,19 @@ class ApiToken extends Model
             ->whereIn('id', array_map('intval', $ids))->orderBy('id')->pluck('id')->all();
     }
 
-    /** May this token add entries to $bookId through its add-only grant? */
+    /**
+     * May this token add entries to $bookId through its add-only grant (#151)?
+     * The grant is read with its owner's standing, like every other level: it
+     * holds only while the owner may still change address books, so taking
+     * that from the owner takes the grant from the token with it.
+     */
     public function mayAddTo(int $bookId): bool
     {
-        return in_array($bookId, array_map('intval', $this->address_book_add ?? []), true);
+        if (! in_array($bookId, array_map('intval', $this->address_book_add ?? []), true)) {
+            return false;
+        }
+
+        return $this->user !== null && $this->user->consoleAllows('address_book', 'rw');
     }
 
     /**

@@ -47,19 +47,32 @@ final class JsonErrors
     /**
      * Why the JSON body of a write cannot be read as one object, or null when
      * it can (JsonObjectBody answers the 400).
+     *
+     * DELETE is held tighter than the other methods. Its body names a row to
+     * take out or a cleanup to do first, and nothing it asks for can be taken
+     * back: read as empty, a malformed body would delete a device without the
+     * address-book cleanup it asked for. So a DELETE body is read as one JSON
+     * object or refused, whatever its content type. For POST, PUT and PATCH a
+     * body that is not JSON at all is left to the framework, as ever: some
+     * routes take none, and a form post is read as a form post.
      */
     public static function bodyProblem(Request $request): ?string
     {
+        $body = trim((string) $request->getContent());
+
+        if ($request->method() === 'DELETE') {
+            return $body === '' ? null : self::objectProblem($body);
+        }
+
         if (! in_array($request->method(), ['POST', 'PUT', 'PATCH'], true) || ! $request->isJson()) {
             return null;
         }
 
-        $body = $request->getContent();
+        return $body === '' ? null : self::objectProblem($body);
+    }
 
-        if (trim($body) === '') {
-            return null;
-        }
-
+    private static function objectProblem(string $body): ?string
+    {
         try {
             $decoded = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {

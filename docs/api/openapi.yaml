@@ -740,6 +740,12 @@ paths:
                 code: 0
                 data: null
                 message: "User deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -1203,6 +1209,12 @@ paths:
                 code: 0
                 data: null
                 message: "Device deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -1761,6 +1773,12 @@ paths:
                 code: 0
                 data: null
                 message: "User group deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -1895,6 +1913,12 @@ paths:
                 code: 0
                 data: null
                 message: "Member removed."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -2232,6 +2256,12 @@ paths:
                 code: 0
                 data: null
                 message: "Device group deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -2368,6 +2398,12 @@ paths:
                 code: 0
                 data: null
                 message: "Device removed."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -2741,6 +2777,12 @@ paths:
                 code: 0
                 data: null
                 message: "Address book deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -3299,6 +3341,12 @@ paths:
                 code: 0
                 data: null
                 message: "Peer deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -3427,6 +3475,12 @@ paths:
                 code: 0
                 data: null
                 message: "Rule deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -3555,6 +3609,12 @@ paths:
                 code: 0
                 data: null
                 message: "Tag deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -4632,6 +4692,12 @@ paths:
                 code: 0
                 data: null
                 message: "Organization deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -5129,6 +5195,12 @@ paths:
                 code: 0
                 data: null
                 message: "Department deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -5485,6 +5557,12 @@ paths:
                 code: 0
                 data: null
                 message: "Team deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -5738,6 +5816,12 @@ paths:
                       username: "acme.tech"
                   customers: []
                 message: "Customer unassigned."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -5812,6 +5896,12 @@ paths:
                       company: null
                       contact_person: "Ann Acme"
                 message: "Member removed."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -6217,6 +6307,12 @@ paths:
                 code: 0
                 data: null
                 message: "Customer deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -6672,6 +6768,12 @@ paths:
                 code: 0
                 data: null
                 message: "Device unassigned."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -7117,6 +7219,12 @@ paths:
                 code: 0
                 data: null
                 message: "Support case deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -7489,6 +7597,12 @@ paths:
                 code: 0
                 data: null
                 message: "Webhook deleted."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -7871,6 +7985,12 @@ paths:
                   email: "invite@acme.example.com"
                   revoked: true
                 message: "Invitation revoked."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -8144,6 +8264,12 @@ paths:
                   expires_at: null
                   revoked_at: "2026-12-10T14:41:26+00:00"
                 message: "Token revoked."
+        400:
+          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         401:
           description: "No token, an unknown token, a revoked or expired one, or one whose account is disabled or may no longer manage tokens."
           content:
@@ -11727,6 +11853,7 @@ components:
           items:
             type: "integer"
           maxItems: 100
+          description: "The shared address books the token may add peers to without address_book:rw, by id. An entry is kept only for a book the caller may itself add to or change, and one the owner may manage."
         expires_in_days:
           type: ["integer", "null"]
           minimum: 1

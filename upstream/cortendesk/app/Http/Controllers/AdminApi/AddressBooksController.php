@@ -331,9 +331,10 @@ class AddressBooksController extends AdminApiController
 
         if (array_key_exists('subject_type', $data) || array_key_exists('subject_id', $data)) {
             $changes['subject_type'] = $data['subject_type'] ?? $rule->subject_type;
+            // A subject that is sent as null is a rule about nobody: refused below, not the stored one.
             $changes['subject_id'] = $changes['subject_type'] === 'everyone'
                 ? null
-                : ($data['subject_id'] ?? $rule->subject_id);
+                : (array_key_exists('subject_id', $data) ? $data['subject_id'] : $rule->subject_id);
 
             self::assertSubjectIsHere($changes['subject_type'], $changes['subject_id']);
         }

@@ -119,6 +119,9 @@ The body:
 What a token may do is bounded by the account that creates it: a level above
 the account's own is brought down to it, so a token can never be a way around
 a delegated role. A token that would be able to do nothing is refused (422).
+A token created through the API is bounded by the token that asks as well: a
+level above the caller's is brought down to it, and an `address_book_add`
+entry is kept only for a book the caller may itself add to or change.
 
 ### 2.3 What stops a token
 
@@ -131,7 +134,9 @@ a delegated role. A token that would be able to do nothing is refused (422).
   owner deleted or disabled, or no longer allowed to manage API tokens, ends
   every token of that account. And on each route the token is held to what its
   owner may do in the console today: when the owner loses an area, the token's
-  level in it stops working, whatever its `permissions` still say.
+  level in it stops working, whatever its `permissions` still say. The
+  add-only grants of address books go the same way: when the owner may no
+  longer change address books, they stop working.
 - **`is_active` cleared in the database** (the older way) keeps working as
   before: such a token is answered 401 as well.
 
@@ -201,6 +206,10 @@ Content-Type: application/json     with a body
 - A write sends **one JSON object**. No body and `[]` both mean "no fields".
   A body that is malformed JSON, a list with something in it, or a bare value is
   answered 400 before the route sees it.
+- A `DELETE` body is held to that whatever its `Content-Type`: a body that is
+  not one JSON object is 400 and nothing is deleted. A form-encoded body on a
+  `DELETE` is refused too — it would otherwise be read as empty, and a device
+  would be deleted without the address-book cleanup it asked for.
 - A field that is sent is set; one that is left out keeps its value. To clear a
   nullable field send `null`. `organization_id` cannot be changed on an
   existing row (422), and neither can an organization's `slug`.
@@ -468,7 +477,7 @@ and on 422 the fields:
 
 | Status | When |
 |---|---|
-| 400 | The body of a write is not one JSON object. |
+| 400 | The body of a write is not one JSON object. On a `DELETE` that holds whatever the `Content-Type`. |
 | 401 | No token, or one that is unknown, revoked, expired, or whose owner is gone, disabled or may no longer manage tokens. |
 | 403 | The token does not hold the permission the route needs; the resource is for platform administrators only; or a token without `address_book:rw` asks to remove a device from address books. |
 | 404 | A row with this id that the caller may see does not exist — one of another organization included; or a path under `/api/v1` that is not served. |

@@ -178,3 +178,30 @@ it('takes the access with an area its owner loses after the token was issued', f
 
     expect($row->fresh()->levelFor('device'))->toBe('rw');
 });
+
+it('takes an add-only grant with the address-book access its owner loses', function () {
+    $world = ApiWorld::world();
+    $acme = $world['acme'];
+    // An account of Acme that may do everything, tokens included; its role is one of Acme, as it must be.
+    $role = Role::forceCreate(['name' => 'Acme scripted', 'organization_id' => $acme->getKey(), 'permissions' => ApiWorld::all()]);
+    $owner = User::factory()->create(['username' => 'acme.script', 'organization_id' => $acme->getKey(), 'role_id' => $role->getKey()]);
+    [$row, $token] = ApiToken::issue($owner, 'rollout', ['token' => 'rw'], null, [$world['acmeBook']->getKey()]);
+    $path = '/api/v1/address-books/'.$world['acmeBook']->getKey().'/peers';
+
+    expect($row->fresh()->address_book_add)->toBe([$world['acmeBook']->getKey()]);
+
+    // The token adds to that book, and to nothing else.
+    ApiWorld::call($this, 'POST', $path, $token, ['rustdesk_id' => '710000009'])->assertCreated();
+    ApiWorld::call($this, 'GET', '/api/v1/address-books', $token)->assertForbidden();
+
+    // The owner is reduced to reading address books: the grant goes with it.
+    $role->update(['permissions' => array_merge(ApiWorld::all(['address_book']), ['address_book' => 'r'])]);
+
+    ApiWorld::call($this, 'POST', $path, $token, ['rustdesk_id' => '710000010'])
+        ->assertForbidden()->assertExactJson(ApiWorld::error(403, "Token lacks 'rw' permission on 'address_book'."));
+
+    // What the token is otherwise for stays.
+    ApiWorld::call($this, 'GET', '/api/v1/tokens', $token)->assertOk();
+
+    expect($world['acmeBook']->entries()->count())->toBe(2);
+});

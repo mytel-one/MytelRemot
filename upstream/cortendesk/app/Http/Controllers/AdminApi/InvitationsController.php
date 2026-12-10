@@ -85,9 +85,10 @@ class InvitationsController extends AdminApiController
 
         [$invitation, $plain] = Invitation::issue($data + ['is_admin' => false, 'device_group_ids' => $deviceGroups, 'user_group_ids' => $userGroups], $actor);
 
-        // A platform administrator files the invitation where it was asked for; any other
-        // account has had its own organization already (OrganizationAssignment).
-        if (TenantApi::isPlatform($request)) {
+        // A platform administrator who names an organization files the invitation there; one
+        // who names none leaves it where the tenant hook filed it. Any other account has had
+        // its own organization already (OrganizationAssignment).
+        if (TenantApi::isPlatform($request) && array_key_exists('organization_id', $data)) {
             $invitation->forceFill(['organization_id' => $organizationId])->saveQuietly();
         }
 

@@ -8,13 +8,15 @@
 | An update sets each field that is sent and keeps one that is left out: a
 | field sent as null is cleared, and a field that is not in the body keeps
 | its value. A write that is refused changes nothing, and nothing of it
-| reaches the audit record. These are the regressions of the findings of the
-| first review of this branch (the one about tokens is in TokensApiTest), and
-| of what else a write could leave behind on a peer: its tags and its id.
+| reaches the audit record. A DELETE body is read, or the request is refused.
+| These are the regressions of the first two reviews of this branch (the ones
+| about a token's grant are in TokensApiTest and AuthorizationTest), and of
+| what else a write could leave behind on a peer: its tags and its id.
 */
 
 use App\Models\AddressBookRule;
 use App\Models\ConsoleAudit;
+use App\Models\Device;
 use App\Models\Tag;
 use App\MyTel\Models\Customer;
 use App\MyTel\Models\Department;
@@ -163,6 +165,65 @@ it('adds no peer whose id is already in the book, and moves no peer onto the id 
         ->assertJsonPath('data.rustdesk_id', '710000009');
 
     expect($world['acmeBook']->entries()->count())->toBe(2);
+});
+
+it('refuses a subject sent as null on a rule about a user or a group, and changes nothing', function () {
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['acmeAdmin']);
+    $id = fn (string $key): int => (int) $world[$key]->getKey();
+
+    $rule = AddressBookRule::forceCreate([
+        'address_book_id' => $world['acmeBook']->getKey(), 'subject_type' => 'user',
+        'subject_id' => $id('acmeUser'), 'permission' => AddressBookRule::PERM_READ,
+    ]);
+    $path = '/api/v1/address-books/'.$world['acmeBook']->getKey().'/rules/'.$rule->getKey();
+
+    // Not the stored subject: nobody. The permission that came with it is not written either.
+    ApiWorld::call($this, 'PUT', $path, $token, ['subject_id' => null, 'permission' => AddressBookRule::PERM_FULL])
+        ->assertStatus(422)->assertJsonValidationErrors('subject_id');
+
+    expect($rule->fresh()->subject_id)->toBe($id('acmeUser'))
+        ->and($rule->fresh()->permission)->toBe(AddressBookRule::PERM_READ)
+        ->and(ConsoleAudit::where('action', 'address-book.rule-update')->count())->toBe(0);
+
+    // A rule about everybody says so.
+    ApiWorld::call($this, 'PUT', $path, $token, [
+        'subject_type' => 'everyone', 'subject_id' => null, 'permission' => AddressBookRule::PERM_FULL,
+    ])->assertOk()->assertJsonPath('data.subject_type', 'everyone')->assertJsonPath('data.subject_id', null);
+});
+
+it('refuses a DELETE whose body cannot be read, and deletes nothing', function () {
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['platform']);
+    $device = '/api/v1/devices/'.$world['acmeDevice']->getKey();
+
+    // Malformed, a list, a bare value: none of them is one object, and none of them deletes.
+    foreach (['{"remove_from_address_books": ', '[1]', '"yes"'] as $body) {
+        ApiWorld::call($this, 'DELETE', $device, $token, $body)->assertStatus(400)
+            ->assertExactJson(ApiWorld::error(400, 'The request body must be one JSON object.'));
+    }
+
+    // A form under a form's content type is not one either: on a DELETE the body is read or refused.
+    // Sent as it would be on the wire, with the body in it (a test's delete() would put the fields in the request instead).
+    app('auth')->forgetGuards();
+
+    $this->call('DELETE', $device, [], [], [], [
+        'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => 'application/x-www-form-urlencoded',
+    ], 'remove_from_address_books=1')->assertStatus(400);
+
+    // A body that names no row is refused before the route asks for it.
+    ApiWorld::call($this, 'DELETE', '/api/v1/user-groups/'.$world['acmeUserGroup']->getKey().'/members', $token, '{"user_id": ')
+        ->assertStatus(400);
+
+    expect(Device::withTrashed()->whereKey($world['acmeDevice']->getKey())->exists())->toBeTrue()
+        ->and(Device::withTrashed()->whereKey($world['acmeDevice']->getKey())->value('deleted_at'))->toBeNull();
+
+    // No body is no request for a cleanup, and one object is read.
+    ApiWorld::call($this, 'DELETE', '/api/v1/user-groups/'.$world['acmeUserGroup']->getKey().'/members', $token, [])
+        ->assertStatus(422)->assertJsonValidationErrors('user_id');
+    ApiWorld::call($this, 'DELETE', $device, $token, ['remove_from_address_books' => true])->assertOk();
+
+    expect(Device::withTrashed()->whereKey($world['acmeDevice']->getKey())->exists())->toBeFalse();
 });
 
 it('leaves an address-book rule as it was when the subject it is moved to is refused', function () {

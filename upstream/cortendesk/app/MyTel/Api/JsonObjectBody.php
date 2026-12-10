@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
  * with something in it, a bare value — is a 400 before any route looks at
  * it. No body and `[]` (what a client sends for "no fields") are left to the
  * route, as is a body that is not JSON at all: some routes take none, and a
- * form post is read by the framework as ever.
+ * form post is read by the framework as ever. A DELETE body is held to the
+ * one rule whatever its content type (JsonErrors::bodyProblem): it is read,
+ * or the request is refused.
  *
  * Sits behind the token check (ApiAuth), so a request without a valid token
  * is answered 401 whatever its body says.
