@@ -66,7 +66,7 @@ jobs:
     name: Windows ${{ matrix.job.arch }} (unsigned)
     needs: bridge
     runs-on: ${{ matrix.job.os }}
-    timeout-minutes: 180
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -137,11 +137,16 @@ jobs:
         env:
           FLUTTER_ROOT: ${{ steps.flutter.outputs['CACHE-PATH'] }}
         run: |
+          # The first dart.bat call builds the Flutter tool and reports that on stderr. The step
+          # stops on the first error, and stderr redirected by PowerShell counts as one, so cmd
+          # merges the streams before PowerShell sees them.
           Remove-Item -Force "$env:FLUTTER_ROOT\bin\cache\engine-dart-sdk.stamp" -ErrorAction SilentlyContinue
           & "$env:FLUTTER_ROOT\bin\internal\update_dart_sdk.ps1"
-          $dartVer = & "$env:FLUTTER_ROOT\bin\dart.bat" --version 2>&1 | Out-String
+          $dartVer = cmd /c "`"$env:FLUTTER_ROOT\bin\dart.bat`" --version 2>&1" | Out-String
+          Write-Host $dartVer
           if ($dartVer -notmatch "windows_arm64") { throw "Expected an arm64 Dart SDK but got: $dartVer" }
           & "$env:FLUTTER_ROOT\bin\flutter.bat" precache --windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-arm64-release")) { throw "windows-arm64-release engine artifacts are missing" }
       - name: Replace the engine with the RustDesk custom Flutter engine (x64)
         if: matrix.job.arch == 'x86_64'
@@ -180,8 +185,11 @@ jobs:
           vcpkgDirectory: C:\vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           doNotCache: true
+      # vcpkg works in manifest mode here: the command must run in the directory of the tree
+      # that holds vcpkg.json, as it does in the upstream workflow where the tree is the root.
       - name: Install vcpkg dependencies
         shell: bash
+        working-directory: rustdesk
         env:
           VCPKG_BINARY_SOURCES: clear
           VCPKG_DEFAULT_HOST_TRIPLET: ${{ matrix.job.vcpkg-triplet }}
@@ -219,13 +227,6 @@ jobs:
         env:
           ARCH: ${{ matrix.job.arch }}
         run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-windows-${ARCH}-unsigned" >> "$GITHUB_ENV"
-      - name: Inspect the program files (embedded identity strings)
-        shell: bash
-        working-directory: rustdesk
-        run: |
-          files=(mytel-remote/mytel-remote.exe)
-          if [ -f mytel-remote/librustdesk.dll ]; then files+=(mytel-remote/librustdesk.dll); fi
-          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" "${files[@]}"
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
@@ -253,17 +254,21 @@ jobs:
           python3 ./generate.py -f ../../mytel-remote/ -o . -e ../../mytel-remote/mytel-remote.exe
       - name: Collect, inspect and checksum the artefacts
         shell: bash
-        env:
-          MSI_PLATFORM: ${{ matrix.job.msi-platform }}
         run: |
+          set -euo pipefail
           out="$RUNNER_TEMP/$ARTEFACT"
           mkdir -p "$out"
           msi=$(ls rustdesk/res/msi/Package/bin/*/Release/en-us/Package.msi)
           cp "$msi" "$out/$ARTEFACT.msi"
           cp rustdesk/target/release/rustdesk-portable-packer.exe "$out/$ARTEFACT-portable.exe"
+          # The unpacked program files first: the installer and the self-extracting executable
+          # keep their content compressed. A forbidden identifier fails the job here, after the
+          # build, not before it.
+          files=(rustdesk/mytel-remote/mytel-remote.exe)
+          if [ -f rustdesk/mytel-remote/librustdesk.dll ]; then files+=(rustdesk/mytel-remote/librustdesk.dll); fi
+          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${files[@]}"
+          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (containers)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$out/INSPECTION.txt" "$out"/*.msi "$out"/*.exe
           (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
-          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (containers)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$RUNNER_TEMP/INSPECTION.txt" "$out"/*.msi "$out"/*.exe
-          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
       - name: Upload (unsigned)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

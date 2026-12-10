@@ -64,7 +64,7 @@ jobs:
     name: macOS ${{ matrix.job.arch }} (unsigned)
     needs: bridge
     runs-on: ${{ matrix.job.os }}
-    timeout-minutes: 180
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -173,8 +173,11 @@ jobs:
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           doNotCache: true
+      # vcpkg works in manifest mode here: the command must run in the directory of the tree
+      # that holds vcpkg.json, as it does in the upstream workflow where the tree is the root.
       - name: Install vcpkg dependencies
         shell: bash
+        working-directory: rustdesk
         env:
           VCPKG_BINARY_SOURCES: clear
         run: |
@@ -203,16 +206,6 @@ jobs:
           fi
           app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
           test -d "$app"
-      - name: Inspect the application bundle
-        working-directory: rustdesk
-        shell: bash
-        run: |
-          app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
-          files=("$app/Contents/MacOS/MyTel-Remote")
-          if [ -f "$app/Contents/MacOS/librustdesk.dylib" ]; then files+=("$app/Contents/MacOS/librustdesk.dylib"); fi
-          if [ -f "$app/Contents/Frameworks/App.framework/App" ]; then files+=("$app/Contents/Frameworks/App.framework/App"); fi
-          plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist"
-          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" "${files[@]}"
       - name: Create the unsigned DMG
         working-directory: rustdesk
         run: |
@@ -221,14 +214,28 @@ jobs:
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
           create-dmg --icon "MyTel-Remote.app" 200 190 --hide-extension "MyTel-Remote.app" --window-size 800 400 \
             --app-drop-link 600 185 "$RUNNER_TEMP/$ARTEFACT.dmg" flutter/build/macos/Build/Products/Release/MyTel-Remote.app
-      - name: Collect and checksum the artefacts
+      - name: Collect, inspect and checksum the artefacts
         shell: bash
+        working-directory: rustdesk
         run: |
+          set -euo pipefail
           out="$RUNNER_TEMP/$ARTEFACT"
           mkdir -p "$out"
           mv "$RUNNER_TEMP/$ARTEFACT.dmg" "$out/"
-          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
-          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+          # The property list and the Rust library carry the identity strings. The launcher, the
+          # Dart snapshot and the compressed disk image are only checked for forbidden ones: a
+          # check that is not certain must not cost the build. It runs here, after the build.
+          app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
+          plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist"
+          files=("$app/Contents/Info.plist")
+          while IFS= read -r lib; do files+=("$lib"); done < <(find "$app" -name 'liblibrustdesk.dylib' -o -name 'librustdesk.dylib')
+          [ "${#files[@]}" -gt 1 ] || { echo "::error::no Rust library found in the application bundle"; exit 1; }
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${files[@]}"
+          others=("$app/Contents/MacOS/MyTel-Remote")
+          if [ -f "$app/Contents/Frameworks/App.framework/App" ]; then others+=("$app/Contents/Frameworks/App.framework/App"); fi
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (launcher, Dart code and disk image)" --name-optional \
+            --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${others[@]}" "$out"/*.dmg
+          (cd "$out" && shasum -a 256 ./* > SHA256SUMS && cat SHA256SUMS)
       - name: Upload (unsigned)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

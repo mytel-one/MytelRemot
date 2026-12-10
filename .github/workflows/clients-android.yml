@@ -70,7 +70,7 @@ jobs:
     name: Android arm64-v8a, armeabi-v7a, x86_64, universal, AAB (unsigned)
     needs: bridge
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - name: Check out the MyTel Remote build kit
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4

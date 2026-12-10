@@ -15,9 +15,12 @@
 # mytel-remote-universal.apk and mytel-remote-universal.aab.
 set -euo pipefail
 
-for name in ANDROID_NDK_HOME JAVA_HOME VCPKG_ROOT MYTEL_PRODUCT_VERSION MYTEL_DEFAULT_ID_SERVER \
-  MYTEL_DEFAULT_RELAY_SERVER MYTEL_DEFAULT_API_SERVER MYTEL_DEFAULT_PUBLIC_KEY; do
+for name in ANDROID_NDK_HOME JAVA_HOME VCPKG_ROOT MYTEL_PRODUCT_VERSION; do
   [ -n "${!name:-}" ] || { echo "build-android.sh: $name is not set" >&2; exit 1; }
+done
+# The server defaults must be exported, but the Universal edition sets them empty.
+for name in MYTEL_DEFAULT_ID_SERVER MYTEL_DEFAULT_RELAY_SERVER MYTEL_DEFAULT_API_SERVER MYTEL_DEFAULT_PUBLIC_KEY; do
+  [ -n "${!name+x}" ] || { echo "build-android.sh: $name is not set (export the build environment of apply.sh)" >&2; exit 1; }
 done
 command -v cargo-ndk >/dev/null || { echo "build-android.sh: cargo-ndk is not on PATH" >&2; exit 1; }
 export PATH="$JAVA_HOME/bin:$PATH"
