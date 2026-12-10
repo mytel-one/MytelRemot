@@ -33,6 +33,97 @@ Last updated: 2026-12-10
 - Regression test: not applicable (process)
 - Status: **Mitigated**
 
+## DEF-008 — Console audit filter labels are English only
+
+- Severity: P3
+- Priority: 3
+- Component: Console / localization
+- Environment: web
+- Expected: the action and area names of the audit filter follow the selected language
+- Actual: `ConsoleAuditList::ACTIONS` and `AREAS` carry English literals for every entry, the twenty-one added with the organizations package included
+- Root cause: upstream design
+- Proposed solution: move the labels into the language catalogs (English and Persian complete)
+- Regression test: catalog parity test of `lang:check`
+- Status: **Open**
+
+## DEF-009 — Accounts created outside the organizations pages get no organization
+
+- Severity: P2
+- Priority: 1
+- Component: Tenancy
+- Environment: web
+- Expected: every account belongs to an organization
+- Actual: an account created on the Users screen, by accepting an invitation or through single sign-on gets none; only the organizations pages place it
+- Root cause: the organizations package covers its own pages only
+- Proposed solution: place every new account in the default organization on a single-organization installation and in the organization of the creating or inviting account otherwise
+- Regression test: tenant isolation tests of the organizations package
+- Status: **Open**
+
+## DEF-010 — Device enrollment of a signed-in client is not held to the account's organization
+
+- Severity: P2
+- Priority: 2
+- Component: Tenancy
+- Environment: server
+- Expected: a device that registers with an account's token lands in that account's organization
+- Actual: the enrollment helper does not read the organization of the signing-in account
+- Root cause: the organizations package covers its own pages only
+- Proposed solution: derive the organization from the token's account during enrollment and cover both directions with a negative test
+- Regression test: device assignment tests of the organizations package
+- Status: **Open**
+
+## DEF-011 — The Devices screen does not choose an organization on approval
+
+- Severity: P3
+- Priority: 3
+- Component: Tenancy
+- Environment: web
+- Expected: approving a pending device on the upstream Devices screen places it in an organization
+- Actual: the device stays outside every organization until it is assigned on the customers page
+- Root cause: the organizations package covers its own pages only
+- Proposed solution: default organization for single-organization installations; a choice for the rest
+- Regression test: device assignment tests
+- Status: **Open**
+
+## DEF-012 — Single sign-on keeps the access token in clear until the client polls
+
+- Severity: P3
+- Priority: 3
+- Component: Security / client single sign-on
+- Environment: server
+- Expected: no access token is stored in clear
+- Actual: `OidcAuthRequest` keeps the token the identity provider issued until the RustDesk client fetches it; the row now hides it from JSON
+- Root cause: upstream flow design
+- Proposed solution: encrypt the value at rest or store only what the client needs to re-request it
+- Regression test: single sign-on tests
+- Status: **Open**
+
+## DEF-013 — A device added by hand on the Devices screen is claimable for fifteen minutes
+
+- Severity: P3
+- Priority: 3
+- Component: Security / devices
+- Environment: web
+- Expected: a row created by an operator cannot be taken over by a client that sends any hardware identifier
+- Actual: the row is created as active without an identifier, so the first client that sends one may claim it within the claim window
+- Root cause: claim rule of the security package applies to every row without an identifier
+- Proposed solution: create the row as pending, or tie it to the account that adds it
+- Regression test: device claim tests of the security package
+- Status: **Open**
+
+## DEF-014 — The full content security policy cannot be enforced yet
+
+- Severity: P3
+- Priority: 3
+- Component: Security / browser
+- Environment: web
+- Expected: `MYTEL_REMOTE_CSP_ENFORCE=1` works on every page
+- Actual: four views and the Livewire script injection need inline scripts, which the full policy forbids; the policy is therefore report-only by default
+- Root cause: upstream views
+- Proposed solution: move the inline scripts into files, verify every page in a browser with the policy enforced, then change the default
+- Regression test: browser check of every page with the policy enforced
+- Status: **Open**
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

@@ -96,7 +96,7 @@ it('enforces the account limit on the upstream Users screen as well', function (
 
     Livewire::test(UserList::class)
         ->set('username', 'late')
-        ->set('password', 'secret-password')
+        ->set('password', 'Strong-Pass-2026')
         ->call('save')
         ->assertHasErrors('organization');
 

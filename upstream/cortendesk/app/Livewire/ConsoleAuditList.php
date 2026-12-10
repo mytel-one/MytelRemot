@@ -111,6 +111,26 @@ class ConsoleAuditList extends Component
         'user.2fa-recovery-regenerate' => 'Recovery codes regenerated',
         'user.2fa-reset' => 'Two-factor reset',
         'user.delete' => 'User deleted',
+        'organization.create' => 'Organization created',
+        'organization.update' => 'Organization updated',
+        'organization.delete' => 'Organization deleted',
+        'department.create' => 'Department created',
+        'department.update' => 'Department updated',
+        'department.delete' => 'Department deleted',
+        'team.create' => 'Team created',
+        'team.update' => 'Team updated',
+        'team.delete' => 'Team deleted',
+        'customer.create' => 'Customer created',
+        'customer.update' => 'Customer updated',
+        'customer.delete' => 'Customer deleted',
+        'support_case.create' => 'Support case created',
+        'support_case.update' => 'Support case updated',
+        'support_case.delete' => 'Support case deleted',
+        'webhook.create' => 'Webhook created',
+        'webhook.update' => 'Webhook updated',
+        'webhook.delete' => 'Webhook deleted',
+        'webhook.rotate' => 'Webhook signing secret rotated',
+        'webhook.test' => 'Webhook test delivery',
     ];
 
     /** Dropdown group per action prefix, in display order. */
@@ -129,6 +149,12 @@ class ConsoleAuditList extends Component
         'settings' => 'Settings',
         'setup' => 'Setup',
         'logs' => 'Logs',
+        'organization' => 'Organization',
+        'department' => 'Departments',
+        'team' => 'Teams',
+        'customer' => 'Customers',
+        'support_case' => 'Support cases',
+        'webhook' => 'Webhooks',
     ];
 
     #[Url(except: '')]

@@ -24,9 +24,10 @@ final class ClientTokenUser
             return null;
         }
 
-        $token = ClientToken::query()->where('token', $bearer)->first();
+        // Client tokens are stored hashed; findValid compares the hash.
+        $token = ClientToken::findValid($bearer);
 
-        if (! $token instanceof ClientToken || ! $token->isValid()) {
+        if (! $token instanceof ClientToken) {
             return null;
         }
 

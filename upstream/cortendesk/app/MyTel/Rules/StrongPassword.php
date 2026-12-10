@@ -2,28 +2,21 @@
 
 namespace App\MyTel\Rules;
 
+use App\Support\PasswordRules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * The password policy of ADR-007: at least 12 characters, with upper-case letters,
- * lower-case letters and numbers. Letters and numbers of any script count, so Persian
- * words and Persian digits are judged like English ones; the mixed case is the policy's.
+ * The password policy of ADR-007, judged by the one implementation every form
+ * uses (App\Support\PasswordRules); this rule only names the message. The
+ * minimum length follows the configuration, and the optional breach lookup of
+ * the security settings applies here too.
  */
 final class StrongPassword implements ValidationRule
 {
-    public const MINIMUM_LENGTH = 12;
-
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $password = is_string($value) ? $value : '';
-
-        $satisfied = mb_strlen($password) >= self::MINIMUM_LENGTH
-            && preg_match('/\p{Lu}/u', $password) === 1
-            && preg_match('/\p{Ll}/u', $password) === 1
-            && preg_match('/\p{N}/u', $password) === 1;
-
-        if (! $satisfied) {
+        if (! PasswordRules::passes(is_string($value) ? $value : '')) {
             $fail(__('mytel.error_password_policy'));
         }
     }
