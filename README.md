@@ -23,12 +23,19 @@ It is built on the open-source [CortenDesk](https://github.com/marcpope/cortende
 
 ## License
 
-The upstream components are licensed under the GNU Affero General Public License v3.0.
+The upstream components are licensed under the GNU Affero General Public License v3.0:
+the console and the browser client come from
+[CortenDesk](https://github.com/marcpope/cortendesk) by Marc Pope and contributors, the ID and relay servers from
+[CortenDesk Server](https://github.com/marcpope/cortendesk-server), a fork of
+[RustDesk Server](https://github.com/rustdesk/rustdesk-server), and the native clients from
+[RustDesk](https://github.com/rustdesk/rustdesk), which Purslane Tech Pte. Ltd. publishes.
 MyTel Remote is licensed under the same license; the text is in [LICENSE](LICENSE).
 Nothing has been distributed yet. When a build is published, its corresponding source is this
-repository at the tagged commit together with the pinned upstream revisions.
+repository at the tagged commit together with the pinned upstream revisions, and the About box
+of the console and the [releases page](https://github.com/mytel-one/MytelRemot/releases) link to it.
 Upstream copyright notices and attribution are preserved in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the inventory of every component and its licence is in
+[licenses/INVENTORY.md](licenses/INVENTORY.md) and what it obliges is in [docs/LICENSING.md](docs/LICENSING.md).
 
 ## فهرست فارسی
 
