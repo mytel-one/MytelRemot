@@ -195,6 +195,22 @@ documentation and the website.
 | Idle | بی‌تحرک | Stale | کهنه |
 | Operator (a person) | اپراتور | Operator (audit column) | انجام‌دهنده |
 
+**Organizations** (added with the organizations pages; `docs/TENANCY.md`)
+
+| English | فارسی | English | فارسی |
+|---|---|---|---|
+| Organization | سازمان | Customer | مشتری |
+| Department | بخش | Team | تیم |
+| Support case | مورد پشتیبانی | Webhook | وب‌هوک |
+| Technician | کارشناس | Contact person | فرد رابط |
+| Account manager | مدیر حساب | Assignee | مسئول پیگیری |
+| Ticket reference | مرجع تیکت | Signing secret | راز امضا |
+| Parent department | بخش بالادست | Limit (max. users, devices) | سقف |
+
+Deliberate choices: «بخش» over «دپارتمان» for department; «مورد پشتیبانی» over «تیکت» for
+support case, so that "ticket reference" (مرجع تیکت) stays a distinct term; «کارشناس» for
+technician.
+
 Two deliberate exceptions: `common.os` stays `OS` because it heads a 42-pixel column, and
 `devices.col_os` is «سیستم‌عامل». «گزارش» and «نسخه‌ی پشتیبان» were chosen over the colloquial
 «لاگ» and «بکاپ» for the interface.
@@ -335,10 +351,16 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
 ## 9. Open integration items
 
 - The layouts print `lang` but no `dir`: `layouts/app.blade.php`, `layouts/guest.blade.php`,
-  `webclient.blade.php`, `share.blade.php` and `mail/layout.blade.php`. Until they print
-  `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`
+  `share.blade.php` and `mail/layout.blade.php` (the browser client page prints it). Until they
+  print `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`
   skip themselves until then.
 - The web client's own CSS (`webclient/src/ui/app.css`, `file-panel.css`) has no right-to-left rules.
 - Numbers that arrive through placeholders (`:count`, `:total`) are Latin digits in Persian text.
-- The browser client writes the upstream product name in its wordmark, its document titles and
-  `public/rdclient/manifest.webmanifest`.
+- The browser client page carries the document direction and takes its product name from the
+  console (titles, wordmark, add-to-home-screen manifest). Its 44 stylesheet rules that position
+  elements with physical left and right values still need logical properties; the Persian
+  session is unverified in a browser (DEF-006).
+- The action and area names of the audit filter (`ConsoleAuditList`) are English literals
+  (DEF-008), and two upstream views carry hard-coded English: `livewire/device-list.blade.php`
+  (`Last seen during a connection`, `LAN IP`) and `livewire/account-profile.blade.php`
+  (`aria-label="Theme"`).
