@@ -21,10 +21,13 @@
 #       Both.   Other options: --scratch DIR, --rebuild, -h
 #
 # The end-to-end test publishes the ports of the product on the engine's host
-# (80, 443, 8080 and 21115-21119), so nothing else may use them there. It
-# binds four directories of --scratch DIR (default /var/tmp/mytel-remote-test)
-# into the "host" container at the product's default paths; the engine has to
-# see the same paths, which a local engine does.
+# (80, 443, 8080 and 21115-21119), so nothing else may use them there. It puts
+# the installation directory, the data, the backups and its temporary files
+# under --scratch DIR (default /var/tmp/mytel-remote-test) instead of the
+# product's default paths, and mounts that directory at the same path into
+# the "host" container: the engine resolves the path of every bind mount on
+# its own host, so for another engine that host must have the directory at
+# the same path, and the Docker command line at the paths this machine has it.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -125,22 +128,31 @@ host_docker_cli() {
     [ -n "$plugin" ] || die "the Compose plugin of this machine was not found; give it with COMPOSE_BIN=/path/to/docker-compose."
     COMPOSE_BIN="$(readlink -f "$plugin")"
     DOCKER_CLI="$(readlink -f "$DOCKER_CLI")"
+    DOCKER_CLI_DIR="$(dirname "$DOCKER_CLI")"
+    COMPOSE_BIN_DIR="$(dirname "$COMPOSE_BIN")"
 }
 
 run_e2e() {
     local distro="$1" d r
     host_docker_cli
     mkdir -p "$scratch" && chmod 711 "$scratch"
-    for d in opt varlib varbackups tmp; do mkdir -p "$scratch/$d"; done
+    for d in opt mytel-remote-data backups tmp; do mkdir -p "$scratch/$d"; done
     say
     say "=== End to end on $distro: image $image, engine ${DOCKER_HOST:-local} ==="
+    # The Docker command line of this machine is mounted at its own paths,
+    # which the engine must know too (a local engine does). --scratch is
+    # mounted at the same path on both sides and holds the installation
+    # directory, the data, the backups and the temporary files of the test:
+    # the engine resolves every path of a bind mount on its own host.
+    # E2E_CONSOLE_HOST says where the engine's ports are reached from the
+    # container (127.0.0.1 for a local engine), E2E_DOCKER_HOST where the
+    # container reaches the engine (DOCKER_HOST itself for a local one).
     docker run --rm --name "mytel-remote-installer-e2e-$$" \
-        -v "$ROOT:/src:ro" \
-        -v "$DOCKER_CLI:$DOCKER_CLI:ro" -v "$COMPOSE_BIN:/usr/libexec/docker/cli-plugins/docker-compose:ro" \
-        -v "$scratch/opt:/opt/mytel-remote" -v "$scratch/varlib:/var/lib/mytel-remote" \
-        -v "$scratch/varbackups:/var/backups/mytel-remote" -v "$scratch/tmp:/tmp" \
-        -e TESTS_DIR=/src/installer/tests -e E2E_IMAGE="$image" -e E2E_DOCKER_CLI="$DOCKER_CLI" \
-        -e DOCKER_HOST -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG \
+        -v "$ROOT:/src:ro" -v "$scratch:$scratch" \
+        -v "$DOCKER_CLI:$DOCKER_CLI:ro" -v "$COMPOSE_BIN:$COMPOSE_BIN:ro" \
+        -e PATH="$DOCKER_CLI_DIR:$COMPOSE_BIN_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+        -e TESTS_DIR=/src/installer/tests -e E2E_IMAGE="$image" -e E2E_SHARED="$scratch" -e E2E_CONSOLE_HOST="${E2E_CONSOLE_HOST:-127.0.0.1}" \
+        -e DOCKER_HOST="${E2E_DOCKER_HOST:-${DOCKER_HOST:-}}" -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG \
         "$(sandbox_tag "$distro")" bash /src/installer/tests/e2e.sh
     r=$?
     if [ "$r" = 0 ]; then say "End to end on $distro: passed"; else say "End to end on $distro: FAILED"; fi
