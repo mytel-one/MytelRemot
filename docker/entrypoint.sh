@@ -464,14 +464,22 @@ if [ "$EMBEDDED" = 1 ]; then
     # container's nginx, which bridges /ws/id and /ws/relay over loopback.
     export CORTENDESK_WS_TRUSTED_PROXIES="${CORTENDESK_WS_TRUSTED_PROXIES:-127.0.0.1/32}"
 fi
-# The ws bridge is a loopback hop, not a network one. RUSTDESK_WS_HOST > host
-# part of CORTENDESK_ID_SERVER > localhost.
+# The ws bridge: nginx takes /ws/id and /ws/relay and hands them to the
+# WebSocket ports of the ID server and the relay. With the servers of this
+# container that is a hop over loopback, whatever address the clients use to
+# reach it (the public name or address is not a way from here to the servers,
+# and those ports are not published). With servers of the customer's own it is
+# the host of the ID server. RUSTDESK_WS_HOST wins over both.
 if [ -z "${RUSTDESK_WS_HOST:-}" ]; then
-    case "${CORTENDESK_ID_SERVER:-127.0.0.1}" in
-        # [2001:db8::1]:21116 — strip the port, keep the brackets nginx needs.
-        \[*\]*) RUSTDESK_WS_HOST="${CORTENDESK_ID_SERVER%%\]*}]" ;;
-        *)      RUSTDESK_WS_HOST="${CORTENDESK_ID_SERVER%%:*}" ;;
-    esac
+    if [ "$EMBEDDED" = 1 ]; then
+        RUSTDESK_WS_HOST=127.0.0.1
+    else
+        case "${CORTENDESK_ID_SERVER:-127.0.0.1}" in
+            # [2001:db8::1]:21116 — strip the port, keep the brackets nginx needs.
+            \[*\]*) RUSTDESK_WS_HOST="${CORTENDESK_ID_SERVER%%\]*}]" ;;
+            *)      RUSTDESK_WS_HOST="${CORTENDESK_ID_SERVER%%:*}" ;;
+        esac
+    fi
 fi
 export RUSTDESK_WS_HOST
 
