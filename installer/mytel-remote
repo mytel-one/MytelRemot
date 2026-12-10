@@ -1,0 +1,358 @@
+#!/usr/bin/env bash
+# MyTel Remote — the command line tool for one installation.
+#
+#   mytel-remote status | start | stop | restart | health | doctor | version
+#   mytel-remote logs [-f] [app|db|caddy]
+#   mytel-remote update (--version V | --image REF)      rollback
+#   mytel-remote backup [--encrypt] [--keep N] ...       restore FILE
+#   mytel-remote config                                 reset-password [USER]
+#   mytel-remote uninstall [--purge]                    help
+#
+# Everything it does addresses the Docker project "mytel-remote" and nothing
+# else (see lib/common.sh). The libraries sit next to the installed copy of
+# this script: installer/lib/ in the repository, /opt/mytel-remote/lib once
+# installed.
+
+set -euo pipefail
+umask 022
+
+cleanup() {
+    [ -z "${BACKUP_WORK:-}" ] || rm -rf "$BACKUP_WORK"
+    [ -z "${STAGE_DIR:-}" ] || rm -rf "$STAGE_DIR"
+}
+trap cleanup EXIT
+
+. "${MYTEL_REMOTE_CLI_LIB_DIR:-/opt/mytel-remote/lib}/common.sh"
+for _lib in preflight deploy doctor backup; do
+    # shellcheck source=lib/preflight.sh
+    . "$LIB_DIR/$_lib.sh"
+done
+unset _lib
+
+usage() {
+    cat <<EOF
+mytel-remote $MYTEL_PRODUCT_VERSION — manage the MyTel Remote installation in $INSTALL_DIR
+
+  status                     what runs, and on which image
+  start | stop | restart     start, stop, or restart (and wait until healthy)
+  logs [-f] [SERVICE]        container log; SERVICE is app, db or caddy
+  health                     is the console ready (exit code 0 when it is)
+  doctor                     check everything that can be wrong, and what to do
+  version                    versions of the tool, the installation and the image
+  update --version V         put version V in place: backup, download, switch
+  update --image REF         the same with an explicit image reference
+  rollback                   go back to the image before the last update
+  backup [options]           write a backup to $BACKUP_DIR
+      --output DIR             where to write it
+      --keep N                keep the newest N backups, remove older ones
+      --verify                 test the backup after writing it
+      --encrypt                encrypt with age: a passphrase typed once, or
+      --recipient-key FILE     the public key of a key pair kept elsewhere
+      --scheduled              no questions, no progress (for a scheduler)
+  backup --schedule [--daily HH:MM] [--keep N] [--recipient-key FILE]
+                             back up every day with a systemd timer
+  backup --schedule off      remove the timer
+  backup --list              the backups there are
+  restore FILE [--identity FILE] [--config]
+                             put a backup back (asks for confirmation); the
+                             current data is backed up and moved aside first
+  restore FILE --verify-only check and test a backup without restoring it
+  config                     the settings, with every secret masked
+  reset-password [USER]      a new password for an administrator, shown once
+  uninstall [--purge]        remove the stack; --purge also removes settings
+                             and data, and asks for the project name
+  help                       this text
+EOF
+}
+
+# ---- commands -----------------------------------------------------------------
+cmd_status() {
+    local c state health image since
+    require_installed
+    say "MyTel Remote $(env_get MYTEL_REMOTE_VERSION) in $INSTALL_DIR"
+    say "   Console:      $(console_url)"
+    say "   Image:        $(env_get MYTEL_REMOTE_IMAGE)"
+    say "   Database:     $(env_get MYTEL_REMOTE_DB)"
+    say "   Data:         $(env_get MYTEL_REMOTE_DATA_DIR)"
+    if [ -z "$(project_containers)" ]; then
+        say "   Nothing is running. Start with: $BIN_PATH start"
+    fi
+    for c in $(project_containers); do
+        state="$(dk container inspect --format '{{.State.Status}}' "$c")"
+        health="$(dk container inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' "$c")"
+        since="$(dk container inspect --format '{{.State.StartedAt}}' "$c" | cut -c1-19)"
+        say "   $c: $state (health: $health, since $since)"
+    done
+}
+
+cmd_start() {
+    require_installed
+    dc up -d --remove-orphans
+    wait_healthy || { show_recent_logs; die "$EXIT_ERROR" "the console did not become healthy. See the log above and run: $BIN_PATH doctor"; }
+    say "MyTel Remote is running: $(console_url)"
+}
+
+cmd_stop() {
+    require_installed
+    dc stop
+    say "MyTel Remote is stopped. The data is kept."
+}
+
+cmd_restart() {
+    require_installed
+    dc restart
+    wait_healthy || { show_recent_logs; die "$EXIT_ERROR" "the console did not become healthy. See the log above and run: $BIN_PATH doctor"; }
+    say "MyTel Remote is running again: $(console_url)"
+}
+
+cmd_logs() {
+    local -a follow=() lines=(--tail=200)
+    local service=app
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -f | --follow) follow=(-f) ;;
+            --tail=*) lines=("$1") ;;
+            -*) usage_error "unknown option '$1' for logs" ;;
+            *) service="$1" ;;
+        esac
+        shift
+    done
+    require_installed
+    case "$service" in app | db | caddy) ;; *) usage_error "there is no service '$service': app, db or caddy." ;; esac
+    dc logs "${lines[@]}" ${follow[@]+"${follow[@]}"} "$service"
+}
+
+cmd_health() {
+    local out code body
+    out="$(http_probe /health/ready)"
+    code="${out##*$'\n'}"
+    body="${out%$'\n'*}"
+    if [ "$code" = 200 ]; then
+        say "healthy: $body"
+        return 0
+    fi
+    say "unhealthy: ${body:-the console does not answer} (HTTP ${code:-none})"
+    return 1
+}
+
+cmd_version() {
+    local running
+    say "mytel-remote tool $MYTEL_PRODUCT_VERSION"
+    if is_installed; then
+        say "installed: $(env_get MYTEL_REMOTE_VERSION) ($(env_get MYTEL_REMOTE_IMAGE))"
+        running="$(dk container inspect --format '{{.Config.Image}}' "$(ctr app)" 2>/dev/null || true)"
+        [ -z "$running" ] || say "running:   $running"
+        [ -z "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" ] || say "previous:  $(state_get MYTEL_REMOTE_PREVIOUS_IMAGE) (rollback goes there)"
+    else
+        say "not installed in $INSTALL_DIR"
+    fi
+}
+
+cmd_update() {
+    local version='' image=''
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --version) [ $# -ge 2 ] || usage_error "--version needs a version"; version="$2"; shift ;;
+            --image) [ $# -ge 2 ] || usage_error "--image needs an image reference"; image="$2"; shift ;;
+            --yes | -y) : ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for update" ;;
+        esac
+        shift
+    done
+    require_installed
+    if [ -z "$image" ]; then
+        [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.1, or update --image REPOSITORY:TAG"
+        image="dashsaman/mytel-remote:$version"
+    fi
+    [ -n "$version" ] || version=unknown
+    say "This replaces MyTel Remote $(env_get MYTEL_REMOTE_VERSION) ($(env_get MYTEL_REMOTE_IMAGE))"
+    say "with $image. A backup is made first."
+    confirm "Update now?" yes || { say "Cancelled."; return 0; }
+    switch_image "$version" "$image"
+}
+
+cmd_rollback() {
+    local previous
+    require_installed
+    previous="$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)"
+    [ -n "$previous" ] || die "$EXIT_CONFIG" "no previous image is recorded, so there is nothing to go back to."
+    say "This returns from $(env_get MYTEL_REMOTE_IMAGE) to $previous. A backup is made first."
+    warn "The database is not rolled back. If the newer version changed it, restore the backup made before the update (docs/UPGRADE_ROLLBACK.md)."
+    confirm "Roll back now?" yes || { say "Cancelled."; return 0; }
+    switch_image unknown "$previous"
+}
+
+cmd_backup() {
+    local schedule='' list=0 verify=0 keep='' output='' next
+    BACKUP_ENCRYPT=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --encrypt) BACKUP_ENCRYPT=1 ;;
+            --recipient-key) [ $# -ge 2 ] || usage_error "--recipient-key needs a file"; BACKUP_RECIPIENT="$2"; BACKUP_ENCRYPT=1; shift ;;
+            --keep) [ $# -ge 2 ] || usage_error "--keep needs a number"; keep="$2"; shift ;;
+            --output) [ $# -ge 2 ] || usage_error "--output needs a directory"; output="$2"; shift ;;
+            --daily) [ $# -ge 2 ] || usage_error "--daily needs a time such as 02:30"; BACKUP_TIME="$2"; shift ;;
+            --verify) verify=1 ;;
+            --scheduled) SCHEDULED=1 ;;
+            --schedule) [ -n "${2:-}" ] || usage_error "--schedule needs on or off"; schedule="$2"; shift ;;
+            --list) list=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for backup" ;;
+        esac
+        shift
+    done
+    if [ "$list" = 1 ]; then
+        ls -1t "$BACKUP_DIR"/mytel-remote-*.tar.gz* 2>/dev/null | grep -v '\.sha256$' || say "There is no backup in $BACKUP_DIR yet."
+        return 0
+    fi
+    if [ -n "$schedule" ]; then
+        [ "$schedule" = on ] || [ "$schedule" = off ] || usage_error "--schedule needs on or off"
+        backup_schedule "$schedule"
+        return 0
+    fi
+    require_installed
+    [ -z "$output" ] || BACKUP_DIR="$output"
+    next="$(backup_run)"
+    say "Backup written: $next"
+    [ -z "$keep" ] || backup_prune "$keep"
+    if [ "$verify" = 1 ]; then
+        say "Testing the backup."
+        backup_verify "$next"
+    fi
+}
+
+cmd_restore() {
+    local file='' verify_only=0
+    RESTORE_CONFIG=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --identity) [ $# -ge 2 ] || usage_error "--identity needs a file"; BACKUP_IDENTITY="$2"; shift ;;
+            --config) RESTORE_CONFIG=1 ;;
+            --verify-only) verify_only=1 ;;
+            --yes | -y) : ;;
+            -h | --help) usage; return 0 ;;
+            -*) usage_error "unknown option '$1' for restore" ;;
+            *) [ -z "$file" ] || usage_error "only one backup can be restored at a time"; file="$1" ;;
+        esac
+        shift
+    done
+    [ -n "$file" ] || usage_error "name the backup to restore: restore FILE"
+    require_installed
+    backup_verify "$file"
+    [ "$verify_only" = 1 ] && return 0
+    say
+    say "Restoring puts the installation of $(backup_manifest_value created) back in place of what runs now."
+    confirm "Restore it? The current data is backed up and then moved aside, not deleted." no || { say "Cancelled. Nothing was changed."; return 0; }
+    backup_restore
+}
+
+cmd_config() {
+    require_installed
+    config_show
+}
+
+cmd_reset_password() {
+    local username="${1:-}" password problem
+    require_installed
+    [ -n "$username" ] || username="$(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
+    [ -n "$username" ] || usage_error "name the account: reset-password USERNAME"
+    # The password is shown once. Without a terminal to show it on, the
+    # account would be locked, so that is checked before anything changes.
+    { [ -t 1 ] || { { : </dev/tty; } 2>/dev/null && [ -w /dev/tty ]; }; } \
+        || die "$EXIT_USAGE" "run this on a terminal: the new password is shown once and is not stored anywhere else."
+    password="$(new_password)"
+    printf '%s\n' "$password" | dk container exec -T -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" reset-password "$username" >/dev/null \
+        || die "$EXIT_ERROR" "the password could not be changed (is the account an administrator, and is the console running?)."
+    say "The password of '$username' was changed, and every session and client token of the account ended."
+    reveal "$password"
+    say "(the line above is the new password; it is not shown again)"
+}
+
+cmd_uninstall() {
+    local purge=0 answer volume name data dir
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --purge) purge=1 ;;
+            --yes | -y) : ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for uninstall" ;;
+        esac
+        shift
+    done
+    require_installed
+    if [ "$purge" = 1 ]; then
+        # Deleting the data needs the project name, typed. From the terminal
+        # when there is one, otherwise from standard input.
+        say "Removing the installation together with its settings and all its data."
+        if { : </dev/tty; } 2>/dev/null; then
+            printf 'Type the name of the project (%s) to delete everything: ' "$MYTEL_PROJECT" >/dev/tty
+            IFS= read -r answer </dev/tty || answer=''
+        else
+            IFS= read -r answer || answer=''
+        fi
+        if [ "$answer" != "$MYTEL_PROJECT" ]; then
+            die "$EXIT_USAGE" "that was not '$MYTEL_PROJECT'; nothing was removed."
+        fi
+    else
+        confirm "Remove MyTel Remote from this machine? The settings in $INSTALL_DIR and all data stay." no \
+            || { say "Cancelled. Nothing was changed."; return 0; }
+    fi
+    say "Removing the containers and networks of this installation."
+    dc down || die "$EXIT_ERROR" "the containers could not be removed."
+    if command -v systemctl >/dev/null 2>&1 && systemd_running; then
+        systemctl disable --now mytel-remote-backup.timer >/dev/null 2>&1 || true
+        rm -f /etc/systemd/system/mytel-remote-backup.timer /etc/systemd/system/mytel-remote-backup.service
+        systemctl daemon-reload || true
+    fi
+    # Only images this installation used, one by one.
+    for name in $(project_image_refs); do
+        dk image inspect "$name" >/dev/null 2>&1 && dk image rm "$name" >/dev/null 2>&1 || true
+    done
+    rm -f "$BIN_PATH"
+    if [ "$purge" = 1 ]; then
+        say "Removing the data and the settings."
+        # The volumes of this installation, by name and one by one.
+        for volume in $(dc config --volumes 2>/dev/null); do
+            case "$volume" in
+                "$MYTEL_PROJECT"_* | "$MYTEL_PROJECT"-*) dk volume rm "$volume" >/dev/null 2>&1 || true ;;
+            esac
+        done
+        data="$(env_get MYTEL_REMOTE_DATA_DIR)"
+        # A host directory is deleted only when its name says it belongs to
+        # this product: a wrong path in .env must not cost anything else.
+        case "$data" in
+            */mytel*) rm -rf -- "$data" ;;
+            /*) warn "the data directory $data was kept: this tool deletes only a directory whose name starts with 'mytel'." ;;
+        esac
+        rm -rf -- "$INSTALL_DIR"
+        say "The backups in $BACKUP_DIR were kept. Delete them by hand if they must go too."
+    else
+        data="$(env_get MYTEL_REMOTE_DATA_DIR)"
+        say "Kept, to reinstall or to restore from later:"
+        say "   the settings in $INSTALL_DIR"
+        say "   the data in $data"
+        say "   the backups in $BACKUP_DIR"
+        say "To delete them for good once this tool is gone:"
+        say "   rm -rf $INSTALL_DIR $data"
+        for volume in $(dc config --volumes 2>/dev/null); do
+            say "   docker volume rm ${MYTEL_PROJECT}_$volume"
+        done
+    fi
+}
+
+cmd_main() {
+    local cmd="${1:-help}"
+    [ $# -eq 0 ] || shift
+    case "$cmd" in
+        help | -h | --help) usage ;;
+        version) cmd_version ;;
+        status | start | stop | restart | logs | health | doctor | update | rollback | backup | restore | config | reset-password | uninstall)
+            pf_require_root
+            "cmd_${cmd//-/_}" "$@"
+            ;;
+        *) usage_error "there is no command '$cmd'." ;;
+    esac
+}
+
+cmd_main "$@"
