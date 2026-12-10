@@ -16,8 +16,9 @@
 #      the versions pinned here, so inputs were checked by hand against each
 #      action's action.yml at the pinned commit.
 #   3. Every step of a composite action under clients/mytel-remote/actions
-#      that runs a command names its shell, and the actions it uses are pinned
-#      like those of the workflows. actionlint does not read those files.
+#      that runs a command names its shell, its file parses as YAML, and the
+#      actions it uses are pinned like those of the workflows. actionlint
+#      does not read those files when it lints a workflow.
 #
 # Workflow files that belong to another package and do not pass these checks
 # yet are listed in other_package below. They are skipped, and every run
@@ -120,9 +121,19 @@ for action in "$CI_ROOT"/clients/mytel-remote/actions/*/action.yml; do
             if (has_run && !has_shell) { print file ":" step_line ": a step that runs a command names no shell"; bad = 1 }
             exit bad
         }' "$action" || unpinned=1
+    # The action file must parse as YAML. actionlint reads an action file as a workflow and
+    # reports the missing "on" and "jobs" sections; what it cannot parse as YAML it reports as
+    # such. The runner then refuses the whole action: the macOS builds of 2026-12-10 (runs
+    # 48629731146 and 48629737025) stopped on a here-document that stood at the left margin of
+    # a run block, which ended the block in YAML. The exit status of actionlint is not used:
+    # it stops on the missing "on" and "jobs" sections, as it must for an action file.
+    lint=$(docker run --rm -v "$CI_ROOT:/repo:ro" -w /repo "$image" -no-color "$name" 2>&1) || true
+    if grep -A3 'could not parse as YAML' <<<"$lint" >&2; then
+        unpinned=1
+    fi
 done
 if [ "$unpinned" -ne 0 ]; then
-    echo "Give every run step of a composite action a shell, and pin the actions it uses as the workflows do." >&2
+    echo "Give every run step of a composite action a shell, keep its YAML parseable, and pin the actions it uses as the workflows do." >&2
     exit 1
 fi
 
