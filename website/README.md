@@ -9,7 +9,7 @@ website/
 ├── README.md                 this guide: English, then Persian
 ├── CONTRAST.md               every colour pair with its measured ratio
 ├── wordpress/
-│   └── mytel-remote-pages/   the plugin; zip this folder to install it (332 KB)
+│   └── mytel-remote-pages/   the plugin; zip this folder to install it (346 KB)
 │       ├── mytel-remote-pages.php
 │       ├── uninstall.php
 │       ├── readme.txt
@@ -294,7 +294,7 @@ website/
 ├── README.md                 همین راهنما؛ انگلیسی و فارسی
 ├── CONTRAST.md               نسبت‌های کنتراست هر جفت رنگ، اندازه‌گیری‌شده
 ├── wordpress/
-│   └── mytel-remote-pages/   افزونه؛ برای نصب از همین پوشه فایل فشرده بسازید (۳۳۲ کیلوبایت)
+│   └── mytel-remote-pages/   افزونه؛ برای نصب از همین پوشه فایل فشرده بسازید (۳۴۶ کیلوبایت)
 │       ├── mytel-remote-pages.php
 │       ├── uninstall.php
 │       ├── readme.txt
