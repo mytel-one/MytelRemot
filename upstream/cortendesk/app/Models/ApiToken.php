@@ -15,16 +15,21 @@ use Illuminate\Support\Str;
  * creation; only its sha256 is stored. Per-resource permissions gate every
  * route via the `api-token-can:<resource>,<level>` middleware.
  */
-#[Fillable(['name', 'token_hash', 'token_prefix', 'user_id', 'permissions', 'address_book_add', 'last_used_at', 'expires_at', 'is_active'])]
+#[Fillable(['name', 'token_hash', 'token_prefix', 'user_id', 'permissions', 'address_book_add', 'last_used_at', 'expires_at', 'is_active', 'revoked_at'])]
 #[Hidden(['token_hash'])]
 class ApiToken extends Model
 {
     /**
-     * Resources the permission matrix covers. Deliberately narrower than
-     * App\Support\Permissions::CONSOLE_RESOURCES — the automation API has no
-     * settings or token endpoints, so granting those here would be inert.
+     * Resources the permission matrix covers: every console area the automation
+     * API has an endpoint for. A token issued before an area was added holds
+     * "none" on it (Permissions::normalize), so no token in use gains access to
+     * a new area by an upgrade; it has to be granted on purpose.
      */
-    public const RESOURCES = ['device', 'user', 'group', 'strategy', 'address_book', 'audit'];
+    public const RESOURCES = [
+        'device', 'user', 'group', 'strategy', 'address_book', 'audit',
+        'organization', 'customer', 'support_case', 'team', 'webhook',
+        'setting', 'token',
+    ];
 
     /** Permission levels, ordered by increasing capability. */
     public const LEVELS = Permissions::LEVELS;
@@ -36,6 +41,7 @@ class ApiToken extends Model
             'address_book_add' => 'array',
             'last_used_at' => 'datetime',
             'expires_at' => 'datetime',
+            'revoked_at' => 'datetime',
             'is_active' => 'boolean',
         ];
     }
@@ -133,15 +139,51 @@ class ApiToken extends Model
         return in_array($bookId, array_map('intval', $this->address_book_add ?? []), true);
     }
 
+    /**
+     * May this token be used on this request? Active, not revoked and not
+     * expired. Read through findValid() by the guard and by the api-token-can
+     * middleware, so there is no path that skips it.
+     */
     public function isValid(): bool
     {
         return $this->is_active
+            && $this->revoked_at === null
             && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    /** Revoked: by revoke(), or with is_active set to false, as releases before revoked_at did. */
+    public function isRevoked(): bool
+    {
+        return $this->revoked_at !== null || ! $this->is_active;
     }
 
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /** revoked | expired | active. */
+    public function status(): string
+    {
+        if ($this->isRevoked()) {
+            return 'revoked';
+        }
+
+        return $this->isExpired() ? 'expired' : 'active';
+    }
+
+    /**
+     * Revoke: the token stops working on the next request. The row stays, with
+     * the time, so the console's token list keeps it; calling it again changes
+     * nothing.
+     */
+    public function revoke(): self
+    {
+        if ($this->is_active || $this->revoked_at === null) {
+            $this->forceFill(['revoked_at' => $this->revoked_at ?? now(), 'is_active' => false])->saveQuietly();
+        }
+
+        return $this;
     }
 
     /** Configured level for a resource (none|r|rw). */
@@ -153,10 +195,20 @@ class ApiToken extends Model
     /**
      * Does this token satisfy the required level for a resource?
      * rw satisfies both r and rw; r satisfies only r.
+     *
+     * The owner's standing is read again on every call, so a token never holds
+     * more than its owner holds now — the same authorization the web console
+     * answers the owner with. clampToCreator() fixes the ceiling when a token
+     * is issued; this takes the token's access with an area taken from its owner
+     * afterwards. A token whose owner is gone holds nothing.
      */
     public function allows(string $resource, string $required): bool
     {
-        return Permissions::satisfies($this->levelFor($resource), $required);
+        if (! Permissions::satisfies($this->levelFor($resource), $required)) {
+            return false;
+        }
+
+        return $this->user !== null && $this->user->consoleAllows($resource, $required);
     }
 
     public function markUsed(): void

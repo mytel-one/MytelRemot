@@ -1,0 +1,107 @@
+<?php
+
+namespace App\MyTel\Api;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * One error shape for every route of /api/v1 (API-004).
+ *
+ * The framework's routing pipeline turns an exception into an answer in the
+ * middleware it was raised in — a request without a valid token (401), a
+ * refused action (403), a row that the caller may not see or that does not
+ * exist (404), a payload that fails validation (422), the request ceiling
+ * (429) — and passes that answer back out. This middleware is the first of
+ * the v1 group and nothing on those routes runs outside it (routes/api.php),
+ * so every one of those answers passes through here on its way out, and each
+ * is folded into the Envelope. A 404 never says which model it was: "No query
+ * results for model [App\Models\User] 12" is an internal, and to an
+ * organization-bound account it would tell that the row exists elsewhere.
+ *
+ * An answer that is already in the envelope, and a failure of the console
+ * itself (5xx), are left as they are. The headers of the request ceiling are
+ * kept: a client that is told to wait is told for how long.
+ */
+final class JsonErrors
+{
+    /** What an error of that status says when the framework's own words are internal or empty. */
+    private const MESSAGE = [
+        400 => 'The request body must be one JSON object.',
+        401 => 'Unauthenticated.',
+        403 => 'This action is unauthorized.',
+        404 => 'Not found.',
+        405 => 'Method not allowed.',
+        429 => 'Too Many Attempts.',
+    ];
+
+    /** The only headers of a refused answer that a client acts on. */
+    private const CARRY = ['Allow', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'];
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        return self::fold($next($request));
+    }
+
+    /**
+     * Why the JSON body of a write cannot be read as one object, or null when
+     * it can (JsonObjectBody answers the 400).
+     */
+    public static function bodyProblem(Request $request): ?string
+    {
+        if (! in_array($request->method(), ['POST', 'PUT', 'PATCH'], true) || ! $request->isJson()) {
+            return null;
+        }
+
+        $body = $request->getContent();
+
+        if (trim($body) === '') {
+            return null;
+        }
+
+        try {
+            $decoded = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return self::MESSAGE[400];
+        }
+
+        // `[]` is what clients send for "no fields" (Laravel's own postJson() among them):
+        // an object with none, and so the route's validation says what is missing.
+        return $decoded instanceof \stdClass || $decoded === [] ? null : self::MESSAGE[400];
+    }
+
+    /** @param  array<string, mixed>  $body */
+    public static function fold(Response $response): Response
+    {
+        $status = $response->getStatusCode();
+
+        if ($status < 400 || $status >= 500 || ! str_contains((string) $response->headers->get('Content-Type'), 'json')) {
+            return $response;
+        }
+
+        $body = json_decode((string) $response->getContent(), true);
+
+        // Already in the envelope.
+        if (! is_array($body) || array_key_exists('code', $body)) {
+            return $response;
+        }
+
+        $message = (string) ($body['message'] ?? '');
+        // 404 and 405 name a model or a route: replaced. Anything else keeps what it said.
+        $message = isset(self::MESSAGE[$status]) && ($status === 404 || $status === 405 || trim($message) === '')
+            ? self::MESSAGE[$status]
+            : (trim($message) !== '' ? $message : 'Request failed.');
+
+        $errors = isset($body['errors']) && is_array($body['errors']) ? $body['errors'] : [];
+        $headers = [];
+
+        foreach (self::CARRY as $name) {
+            if ($response->headers->has($name)) {
+                $headers[$name] = $response->headers->get($name);
+            }
+        }
+
+        return Envelope::error($status, $message, $errors, $headers);
+    }
+}

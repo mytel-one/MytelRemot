@@ -7,19 +7,23 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
 class DeviceGroupsController extends AdminApiController
 {
-    /** GET /api/v1/device-groups. */
+    /** GET /api/v1/device-groups — filter: name; `organization` (id or slug) for a platform administrator. */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['organization' => ['nullable', 'string', 'max:100']]);
+
         $groups = DeviceGroup::query()
             ->withCount('devices')
             ->when($request->filled('name'), fn ($q) => $q
                 ->where('name', 'like', '%'.$request->query('name').'%'))
-            ->orderBy('name')
-            ->paginate($this->perPage($request));
+            ->orderBy('name');
+
+        $groups = $this->organizationFilter($request, $groups)->paginate($this->perPage($request));
 
         return $this->paginated($groups, fn (DeviceGroup $g) => $this->serialize($g));
     }
@@ -102,8 +106,18 @@ class DeviceGroupsController extends AdminApiController
         return $this->ok(null, 'Device removed.');
     }
 
+    /** The device named by device_id (its row id) or rustdesk_id; a 422, not a 404, when neither is given. */
     private function resolveDevice(Request $request): ?Device
     {
+        $request->validate([
+            'device_id' => ['nullable', 'integer'],
+            'rustdesk_id' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (! $request->filled('device_id') && ! $request->filled('rustdesk_id')) {
+            throw ValidationException::withMessages(['device_id' => 'Provide device_id or rustdesk_id.']);
+        }
+
         if ($request->filled('device_id')) {
             return Device::find($request->input('device_id'));
         }
@@ -120,6 +134,7 @@ class DeviceGroupsController extends AdminApiController
             'id' => $group->id,
             'name' => $group->name,
             'note' => $group->note,
+            'organization_id' => $group->organization_id === null ? null : (int) $group->organization_id,
             'devices_count' => $group->devices_count ?? $group->devices()->count(),
         ];
 

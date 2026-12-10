@@ -2,10 +2,22 @@
 
 use App\Http\Controllers\AdminApi\AddressBooksController;
 use App\Http\Controllers\AdminApi\AuditsController;
+use App\Http\Controllers\AdminApi\CustomersController;
+use App\Http\Controllers\AdminApi\DepartmentsController;
 use App\Http\Controllers\AdminApi\DeviceGroupsController;
 use App\Http\Controllers\AdminApi\DevicesController;
+use App\Http\Controllers\AdminApi\HealthController;
+use App\Http\Controllers\AdminApi\IndexController;
+use App\Http\Controllers\AdminApi\InvitationsController;
+use App\Http\Controllers\AdminApi\OrganizationsController;
+use App\Http\Controllers\AdminApi\RelayStatusController;
+use App\Http\Controllers\AdminApi\SessionsController;
+use App\Http\Controllers\AdminApi\SupportCasesController;
+use App\Http\Controllers\AdminApi\TeamsController;
+use App\Http\Controllers\AdminApi\TokensController;
 use App\Http\Controllers\AdminApi\UserGroupsController;
 use App\Http\Controllers\AdminApi\UsersController;
+use App\Http\Controllers\AdminApi\WebhooksController;
 use App\Http\Controllers\Api\AddressBookController;
 use App\Http\Controllers\Api\AuditController;
 use App\Http\Controllers\Api\ClientAuthController;
@@ -14,7 +26,44 @@ use App\Http\Controllers\Api\GroupTabController;
 use App\Http\Controllers\Api\ServerLinkController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Middleware\VerifyServerSecret;
+use App\MyTel\Api\ApiAuth;
+use App\MyTel\Api\ApiBindings;
+use App\MyTel\Api\ApiThrottle;
+use App\MyTel\Api\Envelope;
+use App\MyTel\Api\JsonErrors;
+use App\MyTel\Api\JsonObjectBody;
+use App\MyTel\Api\PlatformOnly;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Middleware order of the admin automation API (v1)
+|--------------------------------------------------------------------------
+| A request to /api/v1 goes through its middleware in this order:
+|
+|   JsonErrors, ApiAuth, ApiThrottle, JsonObjectBody, api-token-can, PlatformOnly, ApiBindings
+|
+| - JsonErrors first, so that every refusal — 401, 403, 404, 422 and 429 alike
+|   — leaves in the one envelope shape.
+| - the token and its permission before the row lookup: a token without the
+|   permission is answered 403 on every id alike and cannot tell which exist.
+|
+| The framework's Authenticate, ThrottleRequests and SubstituteBindings would
+| not keep that order. The router moves them ahead of every other middleware
+| of a route whenever it sorts by its default list, and that is the list it
+| sorts by once the routes are cached (`route:cache`, which the image runs on
+| every start): a routes file is read when the cache is built, not when a
+| request is answered, so nothing written here could change the list then.
+|
+| So none of the three is on these routes. The API has its own that do the
+| same work — ApiAuth, ApiThrottle and ApiBindings, the last two wrapping the
+| framework's — and they are all of one rank: the order is the one written
+| above, cached routes or not. The permission (api-token-can) and the
+| platform-only gate (PlatformOnly) are declared route by route and come
+| after the group's; ApiBindings is put last below.
+*/
 
 /*
 |--------------------------------------------------------------------------
@@ -120,13 +169,28 @@ Route::middleware([VerifyServerSecret::class, 'throttle:600,1,server-link'])
 |--------------------------------------------------------------------------
 | Admin automation REST API (v1)
 |--------------------------------------------------------------------------
-| Scoped Bearer tokens from `api_tokens` (guard: auth:api-token). Distinct
-| from the tokenless client protocol and the auth:client guard above. Each
-| route declares the permission it needs via `api-token-can:<resource>,<lvl>`;
-| the token's per-resource matrix (none|r|rw) gates access. Envelope:
-| {code,data,message}. Rate-limited. Spec: docs/admin-api.md. (PLAN B1.)
+| Scoped Bearer tokens from `api_tokens` (guard: api-token). Distinct from
+| the tokenless client protocol and the auth:client guard above. Each route
+| declares the permission it needs via `api-token-can:<resource>,<lvl>`; the
+| token's per-resource matrix (none|r|rw) gates access. Envelope:
+| {code,data,message}. Rate-limited (ApiThrottle).
+|
+| A token is held to the organization of the account that issued it on every
+| route (ADR-006, the tenant scope of the tenancy package); a platform
+| administrator sees everything. `organizations` themselves are for platform
+| administrators only (PlatformOnly), as the /organizations page is.
+|
+| Spec: docs/api/openapi.yaml, guide: docs/API.md.
 */
-Route::middleware(['auth:api-token', 'throttle:120,1,admin-api'])
+
+// The directory: the version and every endpoint with its permission. No token (API-005).
+Route::get('/v1', [IndexController::class, 'index'])
+    ->middleware([JsonErrors::class, ApiThrottle::class])
+    ->withoutMiddleware([SubstituteBindings::class]);
+
+// The `api` group's SubstituteBindings is taken off these routes; ApiBindings takes its place last.
+Route::middleware([JsonErrors::class, ApiAuth::class, ApiThrottle::class, JsonObjectBody::class])
+    ->withoutMiddleware([SubstituteBindings::class])
     ->prefix('v1')
     ->group(function () {
         // Users --------------------------------------------------------------
@@ -191,4 +255,151 @@ Route::middleware(['auth:api-token', 'throttle:120,1,admin-api'])
         Route::get('/audits/file', [AuditsController::class, 'file'])->middleware('api-token-can:audit,r');
         Route::get('/audits/alarm', [AuditsController::class, 'alarm'])->middleware('api-token-can:audit,r');
         Route::get('/audits/console', [AuditsController::class, 'console'])->middleware('api-token-can:audit,r');
+
+        // Sessions (read-only) -----------------------------------------------
+        // Connection sessions from the audit connection records.
+        Route::get('/sessions', [SessionsController::class, 'index'])->middleware('api-token-can:audit,r');
+        Route::get('/sessions/active', [SessionsController::class, 'active'])->middleware('api-token-can:audit,r');
+
+        // Organizations (platform administrators only) ------------------------
+        Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware(['api-token-can:organization,r', PlatformOnly::class]);
+        Route::post('/organizations', [OrganizationsController::class, 'store'])->middleware(['api-token-can:organization,rw', PlatformOnly::class]);
+        Route::get('/organizations/{id}', [OrganizationsController::class, 'show'])->middleware(['api-token-can:organization,r', PlatformOnly::class]);
+        Route::put('/organizations/{id}', [OrganizationsController::class, 'update'])->middleware(['api-token-can:organization,rw', PlatformOnly::class]);
+        Route::post('/organizations/{id}/enable', [OrganizationsController::class, 'enable'])->middleware(['api-token-can:organization,rw', PlatformOnly::class]);
+        Route::post('/organizations/{id}/disable', [OrganizationsController::class, 'disable'])->middleware(['api-token-can:organization,rw', PlatformOnly::class]);
+        Route::delete('/organizations/{id}', [OrganizationsController::class, 'destroy'])->middleware(['api-token-can:organization,rw', PlatformOnly::class]);
+
+        // Departments --------------------------------------------------------
+        Route::get('/departments', [DepartmentsController::class, 'index'])->middleware('api-token-can:organization,r');
+        Route::post('/departments', [DepartmentsController::class, 'store'])->middleware('api-token-can:organization,rw');
+        Route::get('/departments/{department}', [DepartmentsController::class, 'show'])->middleware('api-token-can:organization,r');
+        Route::put('/departments/{department}', [DepartmentsController::class, 'update'])->middleware('api-token-can:organization,rw');
+        Route::delete('/departments/{department}', [DepartmentsController::class, 'destroy'])->middleware('api-token-can:organization,rw');
+
+        // Teams --------------------------------------------------------------
+        Route::get('/teams', [TeamsController::class, 'index'])->middleware('api-token-can:team,r');
+        Route::post('/teams', [TeamsController::class, 'store'])->middleware('api-token-can:team,rw');
+        Route::get('/teams/{team}', [TeamsController::class, 'show'])->middleware('api-token-can:team,r');
+        Route::put('/teams/{team}', [TeamsController::class, 'update'])->middleware('api-token-can:team,rw');
+        Route::delete('/teams/{team}', [TeamsController::class, 'destroy'])->middleware('api-token-can:team,rw');
+        Route::post('/teams/{team}/members', [TeamsController::class, 'addMember'])->middleware('api-token-can:team,rw');
+        Route::delete('/teams/{team}/members/{user}', [TeamsController::class, 'removeMember'])->middleware('api-token-can:team,rw');
+        Route::post('/teams/{team}/customers', [TeamsController::class, 'addCustomer'])->middleware('api-token-can:team,rw');
+        Route::delete('/teams/{team}/customers/{customer}', [TeamsController::class, 'removeCustomer'])->middleware('api-token-can:team,rw');
+
+        // Customers ----------------------------------------------------------
+        Route::get('/customers', [CustomersController::class, 'index'])->middleware('api-token-can:customer,r');
+        Route::post('/customers', [CustomersController::class, 'store'])->middleware('api-token-can:customer,rw');
+        Route::get('/customers/{customer}', [CustomersController::class, 'show'])->middleware('api-token-can:customer,r');
+        Route::put('/customers/{customer}', [CustomersController::class, 'update'])->middleware('api-token-can:customer,rw');
+        Route::post('/customers/{customer}/enable', [CustomersController::class, 'enable'])->middleware('api-token-can:customer,rw');
+        Route::post('/customers/{customer}/disable', [CustomersController::class, 'disable'])->middleware('api-token-can:customer,rw');
+        Route::delete('/customers/{customer}', [CustomersController::class, 'destroy'])->middleware('api-token-can:customer,rw');
+
+        Route::get('/customers/{customer}/notes', [CustomersController::class, 'notes'])->middleware('api-token-can:customer,r');
+        Route::post('/customers/{customer}/notes', [CustomersController::class, 'storeNote'])->middleware('api-token-can:customer,rw');
+
+        Route::get('/customers/{customer}/devices', [CustomersController::class, 'devices'])->middleware('api-token-can:customer,r');
+        Route::post('/customers/{customer}/devices', [CustomersController::class, 'attachDevice'])->middleware('api-token-can:customer,rw');
+        // withTrashed: a disabled device stays assigned, and can be unassigned.
+        Route::delete('/customers/{customer}/devices/{device}', [CustomersController::class, 'detachDevice'])
+            ->withTrashed()->middleware('api-token-can:customer,rw');
+
+        // Support cases ------------------------------------------------------
+        Route::get('/support-cases', [SupportCasesController::class, 'index'])->middleware('api-token-can:support_case,r');
+        Route::post('/support-cases', [SupportCasesController::class, 'store'])->middleware('api-token-can:support_case,rw');
+        Route::get('/support-cases/{supportCase}', [SupportCasesController::class, 'show'])->middleware('api-token-can:support_case,r');
+        Route::put('/support-cases/{supportCase}', [SupportCasesController::class, 'update'])->middleware('api-token-can:support_case,rw');
+        Route::delete('/support-cases/{supportCase}', [SupportCasesController::class, 'destroy'])->middleware('api-token-can:support_case,rw');
+
+        // Webhooks -----------------------------------------------------------
+        Route::get('/webhooks', [WebhooksController::class, 'index'])->middleware('api-token-can:webhook,r');
+        Route::post('/webhooks', [WebhooksController::class, 'store'])->middleware('api-token-can:webhook,rw');
+        Route::get('/webhooks/{webhook}', [WebhooksController::class, 'show'])->middleware('api-token-can:webhook,r');
+        Route::put('/webhooks/{webhook}', [WebhooksController::class, 'update'])->middleware('api-token-can:webhook,rw');
+        Route::delete('/webhooks/{webhook}', [WebhooksController::class, 'destroy'])->middleware('api-token-can:webhook,rw');
+        Route::post('/webhooks/{webhook}/rotate-secret', [WebhooksController::class, 'rotateSecret'])->middleware('api-token-can:webhook,rw');
+        Route::post('/webhooks/{webhook}/test', [WebhooksController::class, 'test'])->middleware('api-token-can:webhook,rw');
+
+        // Invitations (creating one creates an account later: area `user`) ---
+        Route::get('/invitations', [InvitationsController::class, 'index'])->middleware('api-token-can:user,r');
+        Route::post('/invitations', [InvitationsController::class, 'store'])->middleware('api-token-can:user,rw');
+        Route::delete('/invitations/{invitation}', [InvitationsController::class, 'destroy'])->middleware('api-token-can:user,rw');
+
+        // The caller's own API tokens (API-003) ------------------------------
+        // Reached through the caller's account only: no token reaches another account's.
+        Route::get('/tokens', [TokensController::class, 'index'])->middleware('api-token-can:token,r');
+        Route::post('/tokens', [TokensController::class, 'store'])->middleware('api-token-can:token,rw');
+        Route::delete('/tokens/{id}', [TokensController::class, 'destroy'])->middleware('api-token-can:token,rw');
+
+        // Console state (read-only) ------------------------------------------
+        // Any valid token: the facts are those of the public readiness probe.
+        Route::get('/health', HealthController::class);
+        // The Server settings page's view of the relay (area `setting`).
+        Route::get('/relay-status', [RelayStatusController::class, 'status'])->middleware('api-token-can:setting,r');
     });
+
+/*
+|--------------------------------------------------------------------------
+| The row lookup is the last step before the controller
+|--------------------------------------------------------------------------
+| A route with a {parameter} takes its row from ApiBindings, after the token
+| and its permission have been checked (the order is written out at the top of
+| this file). Every route of the API that names a parameter gets it last,
+| from here: said once, and so not forgotten on a route added later.
+*/
+foreach (Route::getRoutes() as $route) {
+    if (str_starts_with($route->uri(), 'api/v1/') && str_contains($route->uri(), '{')) {
+        $route->middleware(ApiBindings::class);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Refusals of /api/v1 that come from the router itself
+|--------------------------------------------------------------------------
+| Both would be answered before any middleware of the API runs, so each is
+| given a route of its own that answers in the envelope:
+|
+| - a path the API serves, called with a method it does not take: 405, with
+|   the methods it takes in Allow. (The router would answer in its own shape,
+|   naming the path, and with a trace when debugging is on.)
+| - a path under /api/v1 that matches nothing: 404.
+|
+| The first carry a name that starts "api-v1-not-allowed", so that the
+| directory (IndexController) and the tests leave them out: they are every
+| other method of every path the API documents, not endpoints of their own.
+*/
+$notAllowed = 'api-v1-not-allowed:';
+$methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'];
+$served = [];
+
+foreach (Route::getRoutes() as $route) {
+    if ($route->uri() === 'api/v1' || str_starts_with($route->uri(), 'api/v1/')) {
+        // Registered behind the router's `api` prefix, which this file's own paths leave out.
+        $uri = substr($route->uri(), strlen('api/'));
+        $served[$uri] = array_values(array_unique(array_merge($served[$uri] ?? [], $route->methods())));
+    }
+}
+
+foreach ($served as $uri => $taken) {
+    $missing = array_values(array_diff($methods, $taken));
+
+    if ($missing !== []) {
+        Route::match($missing, $uri, fn () => Envelope::error(
+            405, 'Method not allowed.', [], ['Allow' => implode(', ', array_values(array_diff($taken, ['HEAD', 'OPTIONS'])))],
+        ))->name($notAllowed.md5($uri));
+    }
+}
+
+unset($notAllowed, $methods, $served, $uri, $taken, $missing);
+
+// A path under /api/v1 that matches no route at all. Anything else keeps the framework's 404.
+Route::fallback(function (Request $request) {
+    $path = $request->path();
+
+    return $path === 'api/v1' || str_starts_with($path, 'api/v1/')
+        ? Envelope::error(404, 'Not found.')
+        : abort(404);
+});

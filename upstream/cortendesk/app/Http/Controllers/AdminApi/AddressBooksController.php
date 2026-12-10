@@ -8,6 +8,8 @@ use App\Models\AddressBookEntry;
 use App\Models\AddressBookRule;
 use App\Models\ConsoleAudit;
 use App\Models\Tag;
+use App\Models\User;
+use App\Models\UserGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -18,15 +20,19 @@ class AddressBooksController extends AdminApiController
 {
     // ---- Address books -----------------------------------------------------
 
+    /** GET /api/v1/address-books — filter: name; `organization` (id or slug) for a platform administrator. */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['organization' => ['nullable', 'string', 'max:100']]);
+
         $books = AddressBook::query()
             ->with('owner')
             ->withCount(['entries', 'tags', 'rules'])
             ->when($request->filled('name'), fn ($q) => $q
                 ->where('name', 'like', '%'.$request->query('name').'%'))
-            ->orderBy('name')
-            ->paginate($this->perPage($request));
+            ->orderBy('name');
+
+        $books = $this->organizationFilter($request, $books)->paginate($this->perPage($request));
 
         return $this->paginated($books, fn (AddressBook $b) => $this->serializeBook($b));
     }
@@ -42,7 +48,7 @@ class AddressBooksController extends AdminApiController
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'owner_user_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'owner_user_id' => ['nullable', 'integer', self::accountExists()],
             'is_personal' => ['boolean'],
             'note' => ['nullable', 'string'],
         ]);
@@ -62,7 +68,7 @@ class AddressBooksController extends AdminApiController
     {
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'owner_user_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'owner_user_id' => ['nullable', 'integer', self::accountExists()],
             'note' => ['nullable', 'string'],
         ]);
 
@@ -203,6 +209,35 @@ class AddressBooksController extends AdminApiController
         return $data;
     }
 
+    /**
+     * An owner named in a request is an account the token's owner may see.
+     * Rule::exists() reads the table and would take an account of another
+     * organization; this goes through the model, so the tenant scope answers
+     * (ADR-006), as InOrganization does on the MyTel pages.
+     */
+    private static function accountExists(): callable
+    {
+        return function (string $attribute, mixed $value, callable $fail): void {
+            if ($value !== null && User::query()->whereKey($value)->doesntExist()) {
+                $fail('That account does not exist in this organization.');
+            }
+        };
+    }
+
+    /** A rule's user or user group is a row the tenant scope shows the token's owner (ADR-006). */
+    private static function assertSubjectIsHere(?string $type, ?int $id): void
+    {
+        $model = match ($type) {
+            'user' => User::class,
+            'group' => UserGroup::class,
+            default => null,
+        };
+
+        if ($model !== null && $id !== null && ! $model::query()->whereKey($id)->exists()) {
+            throw ValidationException::withMessages(['subject_id' => 'That row does not exist in this organization.']);
+        }
+    }
+
     /** @return array{id: int, name: string, color: string|null} */
     private function serializeTag(Tag $tag): array
     {
@@ -245,6 +280,7 @@ class AddressBooksController extends AdminApiController
         if ($data['subject_type'] === 'everyone') {
             $data['subject_id'] = null;
         }
+        self::assertSubjectIsHere($data['subject_type'], $data['subject_id']);
 
         $rule = AddressBookRule::create($data);
 
@@ -257,7 +293,7 @@ class AddressBooksController extends AdminApiController
     {
         abort_unless($rule->address_book_id === $addressBook->id, 404);
 
-        $rule->update($request->validate([
+        $data = $request->validate([
             'subject_type' => ['sometimes', 'required', Rule::in(['everyone', 'user', 'group'])],
             'subject_id' => ['nullable', 'integer'],
             'permission' => ['sometimes', 'required', 'integer', Rule::in([
@@ -265,7 +301,10 @@ class AddressBooksController extends AdminApiController
                 AddressBookRule::PERM_READ_WRITE,
                 AddressBookRule::PERM_FULL,
             ])],
-        ]));
+        ]);
+
+        $rule->update($data);
+        self::assertSubjectIsHere($rule->subject_type, $rule->subject_id);
 
         ConsoleAudit::record('address-book.rule-update', 'Updated AB rule (API)', 'address_book', $addressBook->guid);
 
@@ -334,6 +373,7 @@ class AddressBooksController extends AdminApiController
             'guid' => $book->guid,
             'name' => $book->name,
             'is_personal' => (bool) $book->is_personal,
+            'organization_id' => $book->organization_id === null ? null : (int) $book->organization_id,
             'owner' => $book->owner ? ['id' => $book->owner->id, 'username' => $book->owner->username] : null,
             'note' => $book->note,
             'peers_count' => $book->entries_count ?? $book->entries()->count(),
