@@ -175,7 +175,7 @@ it('disables the accounts and devices of an organization with it, and gives them
         ->and($world['globexDevice']->fresh()->trashed())->toBeTrue()
         ->and($world['acmeTech']->fresh()->is_active)->toBeTrue()
         ->and($world['acmeDevice']->fresh()->trashed())->toBeFalse()
-        ->and($globex->fresh()->suspension)->toBe([
+        ->and($globex->fresh()->suspension)->toEqual([
             'users' => [$world['globexTech']->id, $manager->id],
             'devices' => [$world['globexDevice']->id],
         ]);

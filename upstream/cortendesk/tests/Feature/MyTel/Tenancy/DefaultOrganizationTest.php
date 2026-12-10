@@ -16,7 +16,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\Customer;
+use App\MyTel\Models\Customer;
 use App\MyTel\Models\Organization;
 use App\MyTel\Tenancy\DefaultOrganization;
 use App\MyTel\Tenancy\SystemRoles;
@@ -117,7 +117,8 @@ it('keeps a log row whose device is gone, never registered or never filed with t
     $this->actingAs($technician, 'web');
 
     // With one organization installed there is nobody else's such a row could be.
-    expect(AuditConnection::pluck('rustdesk_id')->all())->toBe(['719000777', $unfiled->rustdesk_id, '719000888']);
+    expect(AuditConnection::pluck('rustdesk_id')->sort()->values()->all())
+        ->toBe(collect(['719000777', $unfiled->rustdesk_id, '719000888'])->sort()->values()->all());
 });
 
 it('keeps a single-organization installation working for a role that manages settings', function () {

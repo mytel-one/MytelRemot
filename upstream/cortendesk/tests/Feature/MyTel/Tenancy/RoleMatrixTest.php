@@ -27,10 +27,11 @@ it('seeds the system roles as platform rows with their matrices', function () {
     foreach (SystemRoles::names() as $name) {
         $role = Role::where('name', $name)->first();
 
+        // Equal, not identical: a JSON column on MySQL hands the keys of an object back in its own order.
         expect($role)->not->toBeNull()
             ->and((bool) $role->is_system)->toBeTrue()
             ->and($role->organization_id)->toBeNull()
-            ->and($role->permissions)->toBe(SystemRoles::permissions($name));
+            ->and($role->permissions)->toEqual(SystemRoles::permissions($name));
     }
 
     $organizationAdministrator = Role::where('name', SystemRoles::ORGANIZATION_ADMINISTRATOR)->first();

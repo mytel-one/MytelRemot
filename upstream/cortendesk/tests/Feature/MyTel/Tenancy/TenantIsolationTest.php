@@ -211,7 +211,7 @@ it('keeps the audit logs of an organization to the devices and accounts of that 
 
     foreach ([$world['acmeTech'], $world['globexTech'], $platform] as $user) {
         LoginLog::forceCreate(['user_id' => $user->id, 'username' => $user->username, 'successful' => true]);
-        ConsoleAudit::forceCreate(['user_id' => $user->id, 'username' => $user->username, 'action' => 'user.update']);
+        ConsoleAudit::forceCreate(['user_id' => $user->id, 'username' => $user->username, 'action' => 'user.update', 'summary' => 'Changed an account']);
     }
 
     $manager = Tenancy::user($world['acme'], SystemRoles::ORGANIZATION_ADMINISTRATOR);
