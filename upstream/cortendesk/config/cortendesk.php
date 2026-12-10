@@ -132,9 +132,11 @@ return [
     | Build Installers
     |--------------------------------------------------------------------------
     | URL the sidebar "Build Installers" entry opens (an rdgen instance).
-    | Overridable per-install in Settings; empty hides the menu entry.
+    | Overridable per-install in Settings; empty hides the menu entry. Empty by
+    | default: an installation makes no use of a third-party service unless its
+    | operator names one. The branded clients come from the project releases.
     */
-    'rdgen_url' => env('CORTENDESK_RDGEN_URL', 'https://rdgen.crayoneater.org'),
+    'rdgen_url' => env('CORTENDESK_RDGEN_URL', ''),
 
     /*
     |--------------------------------------------------------------------------

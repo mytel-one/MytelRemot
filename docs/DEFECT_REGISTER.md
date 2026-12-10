@@ -56,8 +56,8 @@ Last updated: 2026-12-10
 - Actual: an account created on the Users screen, by accepting an invitation or through single sign-on gets none; only the organizations pages place it
 - Root cause: the organizations package covers its own pages only
 - Proposed solution: place every new account in the default organization on a single-organization installation and in the organization of the creating or inviting account otherwise
-- Regression test: tenant isolation tests of the organizations package
-- Status: **Open**
+- Regression test: `AccountPlacementTest` (seventeen tests: the upstream Users screen, an accepted invitation, single sign-on for console and client, the administrator API, and the account limit on every path)
+- Status: **Resolved** (2026-12-10: every path that creates an account now places it — in the only organization of a single-organization installation, otherwise in the organization of the creating or inviting account, and in the default organization when there is none to inherit; a full administrator stays installation-wide; the account limit of the chosen organization applies on every path. Rows that existed before the change are filed by the organization seeder at the next start, without overwriting an administrator's decision)
 
 ## DEF-010 — Device enrollment of a signed-in client is not held to the account's organization
 
@@ -69,8 +69,8 @@ Last updated: 2026-12-10
 - Actual: the enrollment helper does not read the organization of the signing-in account
 - Root cause: the organizations package covers its own pages only
 - Proposed solution: derive the organization from the token's account during enrollment and cover both directions with a negative test
-- Regression test: device assignment tests of the organizations package
-- Status: **Open**
+- Regression test: `ClientEnrollmentTest` (ten tests, both directions)
+- Status: **Resolved** (2026-12-10: a device that registers with an account's token lands in that account's organization, whichever way the token arrives — the bearer sent with the registration, the sign-in itself by password or single sign-on, a device API token, or a token issued before the registration; a token of one organization never moves a device of another organization)
 
 ## DEF-011 — The Devices screen does not choose an organization on approval
 
@@ -82,8 +82,8 @@ Last updated: 2026-12-10
 - Actual: the device stays outside every organization until it is assigned on the customers page
 - Root cause: the organizations package covers its own pages only
 - Proposed solution: default organization for single-organization installations; a choice for the rest
-- Regression test: device assignment tests
-- Status: **Open**
+- Regression test: `DeviceApprovalTest` (six tests)
+- Status: **Resolved** (2026-12-10: a device approved on the Devices screen takes the default organization of a single-organization installation, or keeps its own; with several organizations a platform administrator chooses in the row and nothing is filed without the choice; an account of an organization approves the devices of that organization only)
 
 ## DEF-012 — Single sign-on keeps the access token in clear until the client polls
 
@@ -123,6 +123,47 @@ Last updated: 2026-12-10
 - Proposed solution: move the inline scripts into files, verify every page in a browser with the policy enforced, then change the default
 - Regression test: browser check of every page with the policy enforced
 - Status: **Open**
+
+The next three were found on 2026-12-10 by the isolation tests of the organizations package (`IsolationTest`: one row of every tenant-owned model in each of two organizations, every surface driven by a manager of the first). They came with that package, before any release of the product was published, and were closed in the same change.
+
+## DEF-015 — A client sign-in of one organization could post audit records for a device of another
+
+- Severity: P2
+- Priority: 2
+- Component: Tenancy / client API
+- Environment: server
+- Expected: a client bearer acts on the devices of its own organization only
+- Actual: `api/audit/*` accepted the bearer for any device id; heartbeat and sysinfo were already held to the organization
+- Root cause: the client API routes were covered one by one and the audit posts were missed
+- Proposed solution: applied — the bearer now acts on the audit posts as on heartbeat and sysinfo
+- Regression test: `IsolationTest`, client API part
+- Status: **Resolved** (2026-12-10)
+
+## DEF-016 — A strategy of one organization could be assigned to a row of another
+
+- Severity: P3
+- Priority: 3
+- Component: Tenancy / strategies
+- Environment: web
+- Expected: a strategy is assigned to devices, accounts and address books of its own organization only
+- Actual: the strategies screen checked the posted ids against the tables without the tenant filter; the assignment service itself was already held
+- Root cause: the screen did not go through the assignment service's guard
+- Proposed solution: applied — the ids are checked with the tenant filter before the assignment
+- Regression test: `IsolationTest`, strategies screen part
+- Status: **Resolved** (2026-12-10)
+
+## DEF-017 — An address book could be owned by an account of another organization
+
+- Severity: P3
+- Priority: 3
+- Component: Tenancy / administrator API
+- Environment: server
+- Expected: the owner of an address book belongs to the organization the book is created in
+- Actual: the administrator API accepted an owner id from another organization
+- Root cause: the create hook did not check the owner
+- Proposed solution: applied — the hook checks the owner before the book is created
+- Regression test: `IsolationTest`, administrator API part
+- Status: **Resolved** (2026-12-10)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

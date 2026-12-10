@@ -10,11 +10,11 @@
         $aboutNotes = static fn (string $version): ?string => $aboutReleases === ''
             ? null
             : rtrim($aboutReleases, '/') . '/tag/v' . $version;
-        // The credit text, its two links included, lives in the language file:
-        // this is the one place the upstream project is named.
+        // The credit the AGPL requires. The names and addresses come from the
+        // brand configuration; the wording is translated.
         $aboutCredit = [
-            'upstream' => '<a href="'.__('mytel_ui.about_upstream_url').'" target="_blank" rel="noopener">'.__('mytel_ui.about_upstream').'</a>',
-            'author' => '<a href="'.__('mytel_ui.about_author_url').'" target="_blank" rel="noopener">'.__('mytel_ui.about_author').'</a>',
+            'upstream' => '<a href="'.config('brand.upstream_url').'" target="_blank" rel="noopener">'.config('brand.upstream_name').'</a>',
+            'author' => '<a href="'.config('brand.upstream_author_url').'" target="_blank" rel="noopener">'.config('brand.upstream_author').'</a>',
             'year' => now()->year,
         ];
     @endphp

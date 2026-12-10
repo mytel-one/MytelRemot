@@ -31,6 +31,13 @@ return [
 
     'license' => 'AGPL-3.0',
 
+    // The credit the AGPL-3.0 requires: the project this console derives from.
+    // Configuration, not a translation: no language file names another product.
+    'upstream_name' => 'CortenDesk',
+    'upstream_url' => 'https://github.com/marcpope/cortendesk',
+    'upstream_author' => 'Marc Pope',
+    'upstream_author_url' => 'https://github.com/marcpope',
+
     // Outbound version check. Disabled by default: a self-hosted installation
     // must not depend on, or report to, the vendor's infrastructure.
     'update_check' => env('MYTEL_REMOTE_UPDATE_CHECK', false),

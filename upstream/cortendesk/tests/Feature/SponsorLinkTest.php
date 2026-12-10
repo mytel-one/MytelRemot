@@ -2,11 +2,13 @@
 
 use App\Models\User;
 
-it('shows the sponsor link in the sidebar to every signed-in user', function (bool $admin) {
+/*
+ * The console carries no sponsor link: the brand configuration names the
+ * support and documentation addresses of the installation instead.
+ */
+
+it('shows no sponsor link in the shell to any signed-in user', function (bool $admin) {
     $user = $admin ? User::factory()->admin()->create() : User::factory()->create();
 
-    $this->actingAs($user)->get('/')
-        ->assertOk()
-        ->assertSee('https://cortendesk.com/sponsor', false)
-        ->assertSee(__('nav.sponsor_cortendesk'));
+    $this->actingAs($user)->get('/')->assertOk()->assertDontSee('cortendesk.com/sponsor', false);
 })->with(['admin' => true, 'regular user' => false]);

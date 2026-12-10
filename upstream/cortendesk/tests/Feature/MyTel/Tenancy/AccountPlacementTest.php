@@ -23,6 +23,8 @@ use App\Models\Invitation;
 use App\Models\OidcAuthRequest;
 use App\Models\Setting;
 use App\Models\User;
+use App\MyTel\Models\Organization;
+use App\MyTel\Tenancy\OrganizationRegistry;
 use App\MyTel\Tenancy\SystemRoles;
 use App\Services\OidcService;
 use App\Services\OidcUserResolver;
@@ -31,6 +33,7 @@ use Firebase\JWT\JWT;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Feature\MyTel\Tenancy\Tenancy;
@@ -131,7 +134,7 @@ function tenancyEnableSso(string $policy = 'active', ?string $idToken = null): v
  */
 function tenancyFullDefaultOrganization(): int
 {
-    $default = \App\MyTel\Models\Organization::where('slug', 'default')->first();
+    $default = Organization::where('slug', 'default')->first();
 
     Tenancy::user($default, SystemRoles::TECHNICIAN);
     $default->update(['limits' => ['max_users' => 1]]);
@@ -140,7 +143,7 @@ function tenancyFullDefaultOrganization(): int
 }
 
 /** Accept an invitation as a guest, the way a recipient does. */
-function tenancyAccept(Invitation $invitation, string $plain): \Illuminate\Testing\TestResponse
+function tenancyAccept(Invitation $invitation, string $plain): TestResponse
 {
     app('auth')->forgetGuards();
 
@@ -417,7 +420,7 @@ it('refuses an invited account when the organization of the invitation is disabl
     // Written straight to the table — disabling through the model would suspend the
     // inviting account, and the invitation would be refused for that reason instead.
     DB::table('organizations')->where('id', $world['acme']->id)->update(['is_active' => false]);
-    \App\MyTel\Tenancy\OrganizationRegistry::flush();
+    OrganizationRegistry::flush();
 
     tenancyAccept($invitation, $plain)->assertSessionHasErrors('organization');
 

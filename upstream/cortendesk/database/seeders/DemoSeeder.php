@@ -62,12 +62,12 @@ class DemoSeeder extends Seeder
             );
         }
 
-        $password = (string) env('MYTEL_DEMO_PASSWORD', '');
+        $password = (string) config('mytel.demo_password', '');
         if ($password === '') {
             throw new LogicException('MYTEL_DEMO_PASSWORD is not set. scripts/dev/serve.sh sets it.');
         }
 
-        $username = (string) (env('MYTEL_DEMO_USERNAME') ?: 'demo-admin');
+        $username = (string) (config('mytel.demo_username') ?: 'demo-admin');
         $now = now();
 
         $admin = User::create([

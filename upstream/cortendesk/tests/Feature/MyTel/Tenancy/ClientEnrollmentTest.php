@@ -17,7 +17,6 @@
 use App\Models\ClientToken;
 use App\Models\Device;
 use App\Models\Setting;
-use App\MyTel\Models\Customer;
 use App\MyTel\Tenancy\SystemRoles;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;

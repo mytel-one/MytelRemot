@@ -1,16 +1,12 @@
 <?php
 
 return [
-    'about_copyright' => '©:year :product by :author',
-    'about_cortendesk' => 'About :product',
     'about_license' => 'AGPL-3.0 license',
     'about_new_version' => 'A new version is available: v:version',
     'about_release_notes_for' => 'Release notes for v:version',
     'about_released' => 'Released :date',
     'about_version' => 'Version :version',
-    'auth_footer' => '©:year :product. An OSS RustDesk Pro Compatible Console',
     'close_menu' => 'Close menu',
-    'cortendesk_compares_running_version_agai' => ':product compares the running version against the latest published release.',
     'diagnostics' => 'Diagnostics',
     'file_transfers' => 'File Transfers',
     'full_screen' => 'Full Screen',
@@ -18,8 +14,6 @@ return [
     'logout' => 'Logout',
     'monitor' => 'Monitor',
     'release_check_unavailable' => 'Release check unavailable',
-    'sponsor_cortendesk' => 'Sponsor :product',
-    'sponsor_cortendesk_title' => 'Support :product (opens in a new tab)',
     'theme_mode' => 'Theme Mode',
     'toggle_menu' => 'Toggle menu',
     'up_to_date' => 'Up-to-Date',

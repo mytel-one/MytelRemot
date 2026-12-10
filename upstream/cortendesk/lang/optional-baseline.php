@@ -320,12 +320,11 @@ return [
         'wrong_current_password',
     ],
     'nav' => [
-        'about_copyright', 'about_cortendesk', 'about_license', 'about_new_version',
-        'about_release_notes_for', 'about_released', 'about_version', 'auth_footer',
-        'close_menu', 'cortendesk_compares_running_version_agai', 'diagnostics', 'file_transfers',
+        'about_license', 'about_new_version', 'about_release_notes_for', 'about_released',
+        'about_version', 'close_menu', 'diagnostics', 'file_transfers',
         'full_screen', 'logins', 'logout', 'monitor',
-        'release_check_unavailable', 'sponsor_cortendesk', 'sponsor_cortendesk_title', 'theme_mode',
-        'toggle_menu', 'up_to_date', 'update_to_v_version', 'version_version_is_available_opens',
+        'release_check_unavailable', 'theme_mode', 'toggle_menu', 'up_to_date',
+        'update_to_v_version', 'version_version_is_available_opens',
     ],
     'overview' => [
         'active_sessions', 'alarm_log', 'alarms_24h', 'alerts',

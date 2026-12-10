@@ -604,14 +604,14 @@ class BackupService
             }
             $manifest = json_decode((string) $tar['manifest.json']->getContent(), true);
         } catch (Throwable) {
-            throw new RuntimeException('That file is not a CortenDesk backup.');
+            throw new RuntimeException('That file is not a '.config('brand.name').' backup.');
         }
 
         if (! is_array($manifest) || ($manifest['app'] ?? null) !== 'cortendesk') {
-            throw new RuntimeException('That file is not a CortenDesk backup.');
+            throw new RuntimeException('That file is not a '.config('brand.name').' backup.');
         }
         if ((int) ($manifest['format'] ?? 0) !== self::FORMAT) {
-            throw new RuntimeException('That backup was written in a format this version cannot read. Upgrade CortenDesk first.');
+            throw new RuntimeException('That backup was written in a format this version cannot read. Upgrade '.config('brand.name').' first.');
         }
 
         return $manifest;

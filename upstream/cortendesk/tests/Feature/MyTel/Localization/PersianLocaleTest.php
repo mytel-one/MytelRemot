@@ -34,17 +34,17 @@ function persianPage(string $url): TestResponse
     return $request->get($url, ['Accept-Language' => 'en'])->assertOk();
 }
 
-/** Whether both console layouts already print the dir attribute (the layouts belong to the design work). */
-function persianLayoutsCarryDirection(): bool
+/**
+ * The opening <html …> tag of a rendered Blade layout. Blade echoes are
+ * removed first: an arrow such as app()->getLocale() would otherwise end the
+ * tag before its direction attribute.
+ */
+function persianLayoutTag(string $layout): string
 {
-    foreach (['guest', 'app'] as $layout) {
-        $blade = (string) file_get_contents(resource_path("views/layouts/$layout.blade.php"));
-        if (! preg_match('/<html\b[^>]*\sdir=/', $blade)) {
-            return false;
-        }
-    }
+    $blade = (string) preg_replace('/\{\{.*?\}\}/', '', (string) file_get_contents(resource_path("views/layouts/$layout.blade.php")));
+    preg_match('/<html\b[^>]*>/', $blade, $m);
 
-    return true;
+    return $m[0] ?? '';
 }
 
 it('offers Persian in the language menu and follows a Persian browser', function () {
@@ -96,8 +96,12 @@ it('marks the document right-to-left in Persian', function (string $url) {
     $tag = persianHtmlTag(persianPage($url));
 
     expect($tag)->toContain('lang="fa"')->toContain('dir="'.Locale::direction('fa').'"');
-})->with(['/login', '/account'])
-    ->skip(fn () => ! persianLayoutsCarryDirection(), 'the layouts print no dir attribute yet (design work, NEEDS INTEGRATION)');
+})->with(['/login', '/account']);
+
+it('prints the direction from the active language in both console layouts', function (string $layout) {
+    // With the echoes removed, lang is the first attribute and dir the second: both are printed, never fixed.
+    expect(persianLayoutTag($layout))->toMatch('/^<html lang="" dir=""/');
+})->with(['guest', 'app']);
 
 it('picks the one and other plural forms in Persian', function (int $count, string $devices, string $viewers) {
     expect(LangCheck::pluralForms('fa'))->toBe(2)
@@ -143,7 +147,7 @@ it('renders Persian email bodies, subjects and language metadata', function () {
     ];
     foreach ($mails as [$mail, $subject, $body]) {
         expect($mail->envelope()->subject)->toContain($subject);
-        expect($mail->render())->toContain('<html lang="fa">', $body);
+        expect($mail->render())->toContain('<html lang="fa" dir="rtl">', $body);
     }
 });
 
@@ -154,4 +158,9 @@ it('marks Persian email as right-to-left', function () {
         preg_match('/<html\b[^>]*>/', (string) $mail->render(), $m);
         expect($m[0] ?? '')->toContain('lang="fa"')->toContain('dir="'.Locale::direction('fa').'"');
     }
-})->skip(fn () => ! str_contains((string) file_get_contents(resource_path('views/mail/layout.blade.php')), ' dir='), 'the mail layout prints no dir attribute yet (NEEDS INTEGRATION)');
+
+    // An e-mail of a left-to-right language keeps its own direction.
+    app()->setLocale('en');
+    preg_match('/<html\b[^>]*>/', (string) (new TestMessage)->render(), $m);
+    expect($m[0] ?? '')->toContain('lang="en"')->toContain('dir="ltr"');
+});

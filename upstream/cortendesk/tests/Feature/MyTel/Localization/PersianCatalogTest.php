@@ -103,7 +103,7 @@ it('writes numbers in Persian digits except for technical values', function () {
         'account.scan_this_qr_code_with', 'backups.leave_empty_for_aws_minio', 'backups.plain_ftp_sends_password_in',
         'common.2fa', 'devices.release_id_unavailable', 'downloads.e_g_1_4_0', 'downloads.e_g_windows_64_bit',
         'labels.alarm_type_6', 'labels.backup_target_s3', 'labels.strategy_help_ice_servers', 'labels.strategy_help_id_whitelist',
-        'logs.path_unknown_hint', 'mytel.webhooks_hint', 'nav.about_license', 'settings.approved_devices_only_lets_signed',
+        'logs.path_unknown_hint', 'mytel.webhooks_hint', 'mytel_ui.about_license_note', 'nav.about_license', 'settings.approved_devices_only_lets_signed',
         'settings.contents_of_id_ed25519_pub', 'settings.e_g_hbbs_example_com', 'settings.e_g_hbbs_example_com_2',
         'settings.implicit_tls_ssl_usually_port', 'settings.needs_cortendesk_server_1_1', 'settings.send_that_times_out_cannot',
         'settings.servers_ed25519_public_key_clients', 'settings.starttls_usually_port_587', 'settings.webclient_webrtc_help',

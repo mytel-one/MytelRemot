@@ -119,7 +119,7 @@ it('renders Turkish email bodies, subjects and language metadata', function () {
     ];
     foreach ($mails as [$mail, $subject, $body]) {
         expect($mail->envelope()->subject)->toContain($subject);
-        expect($mail->render())->toContain('<html lang="tr">', $body);
+        expect($mail->render())->toContain('<html lang="tr" dir="ltr">', $body);
     }
 });
 

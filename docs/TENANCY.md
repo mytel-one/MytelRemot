@@ -366,6 +366,9 @@ Whole suite on the `wp/tenancy2` branch, PHP 8.5.13, 10 December 2026:
   are the localization tests of section 9 (the Persian catalog is produced in another
   branch); the three skipped are `PersianLocaleTest`.
 - MySQL 8.4: not run on this branch.
+- The default branch after the integration, same day: whole suite 1693 passed, 1 skipped
+  (the comparison of the design tokens, which the local runner does not mount), 7487
+  assertions; `lang:check` 2361 keys, 15 languages, no drift.
 
 `php artisan lang:check` on this branch: 153 problems, all of them the keys of
 `lang/en/mytel.php` missing from the other catalogs, the one integration point of

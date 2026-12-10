@@ -1,16 +1,12 @@
 <?php
 
 return [
-    'about_copyright' => '©:year :product، ساخته‌ی :author',
-    'about_cortendesk' => 'درباره‌ی :product',
     'about_license' => 'مجوز AGPL-3.0',
     'about_new_version' => 'نسخه‌ی جدیدی در دسترس است: v:version',
     'about_release_notes_for' => 'یادداشت‌های انتشار v:version',
     'about_released' => 'زمان انتشار: :date',
     'about_version' => 'نسخه :version',
-    'auth_footer' => '©:year :product؛ کنسولی متن‌باز و سازگار با RustDesk Pro',
     'close_menu' => 'بستن منو',
-    'cortendesk_compares_running_version_agai' => 'نسخه‌ی در حال اجرا توسط :product با آخرین انتشار مقایسه می‌شود.',
     'diagnostics' => 'عیب‌یابی',
     'file_transfers' => 'انتقال فایل‌ها',
     'full_screen' => 'تمام‌صفحه',
@@ -18,8 +14,6 @@ return [
     'logout' => 'خروج',
     'monitor' => 'نمایشگر',
     'release_check_unavailable' => 'بررسی انتشار در دسترس نیست',
-    'sponsor_cortendesk' => 'حمایت از :product',
-    'sponsor_cortendesk_title' => 'حمایت از :product (در زبانه‌ی جدید باز می‌شود)',
     'theme_mode' => 'حالت ظاهر',
     'toggle_menu' => 'باز و بسته کردن منو',
     'up_to_date' => 'به‌روز',

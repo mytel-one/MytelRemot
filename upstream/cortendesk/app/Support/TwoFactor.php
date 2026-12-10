@@ -19,8 +19,6 @@ use OTPHP\TOTP;
  */
 class TwoFactor
 {
-    public const ISSUER = 'CortenDesk';
-
     public const PERIOD = 30;
 
     /** Number of recovery codes issued per set. */
@@ -28,6 +26,12 @@ class TwoFactor
 
     /** Warn the user when this many (or fewer) recovery codes remain. */
     public const RECOVERY_LOW_THRESHOLD = 2;
+
+    /** Name the authenticator app shows next to every one-time code (brand). */
+    public static function issuer(): string
+    {
+        return (string) config('brand.name');
+    }
 
     /** Generate a fresh random Base32 TOTP secret. */
     public static function generateSecret(): string
@@ -41,7 +45,7 @@ class TwoFactor
         $totp = TOTP::createFromSecret($secret);
         $totp->setPeriod(self::PERIOD);
         $totp->setLabel($label);
-        $totp->setIssuer(self::ISSUER);
+        $totp->setIssuer(self::issuer());
 
         return $totp;
     }

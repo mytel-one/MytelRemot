@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use App\Support\Label;
 use App\Models\Device;
 use App\Models\DevicePresenceSnooze;
 use App\Models\NotificationDelivery;
 use App\Models\Setting;
+use App\Support\Label;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -232,7 +232,7 @@ class AppriseNotifications
     {
         return $this->deliver(
             'test',
-            'CortenDesk notification test',
+            config('brand.name').' notification test',
             'This is a test notification from '.config('app.name').'.',
             'settings-test',
         );

@@ -213,8 +213,8 @@ it('defines every string it uses, and nothing it does not', function () {
         ->and(array_diff($used, $defined))->toBe([]);
 
     // The product name is never written in a translation: it arrives as :product.
-    $values = implode("
-", array_values(require lang_path('en/mytel_ui.php')));
+    $values = implode('
+', array_values(require lang_path('en/mytel_ui.php')));
 
     expect($values)->not->toContain((string) config('brand.name'))
         ->and($values)->toContain(':product');

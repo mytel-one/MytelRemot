@@ -35,12 +35,6 @@ return [
     'about_license_note' => ':product is free software under the GNU AGPL-3.0 license.',
     'about_credit' => 'Based on :upstream, © :year :author and contributors.',
 
-    // The one place the upstream project is named: the credit the AGPL requires.
-    'about_upstream' => 'CortenDesk',
-    'about_upstream_url' => 'https://github.com/marcpope/cortendesk',
-    'about_author' => 'Marc Pope',
-    'about_author_url' => 'https://github.com/marcpope',
-
     'auth_headline' => 'Every device you support, from one console',
     'auth_subline' => 'Connect from the browser, organise devices and address books, and keep a record of every session — all on your own servers.',
     'auth_point_connect' => 'Connect to a device from the web client or the native app',

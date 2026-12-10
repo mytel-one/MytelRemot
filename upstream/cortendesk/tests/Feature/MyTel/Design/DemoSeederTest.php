@@ -1,5 +1,15 @@
 <?php
 
+use App\Models\AddressBook;
+use App\Models\AddressBookEntry;
+use App\Models\AlarmLog;
+use App\Models\AuditConnection;
+use App\Models\AuditFileTransfer;
+use App\Models\ConsoleAudit;
+use App\Models\Device;
+use App\Models\DeviceGroup;
+use App\Models\LoginLog;
+use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 
@@ -58,9 +68,7 @@ it('creates the demo records once it is allowed', function () {
 
     Artisan::call('migrate', ['--force' => true]);
     app()->detectEnvironment(fn () => 'local');
-    putenv('MYTEL_DEMO_PASSWORD=demo-password-for-the-test');
-    $_ENV['MYTEL_DEMO_PASSWORD'] = 'demo-password-for-the-test';
-    $_SERVER['MYTEL_DEMO_PASSWORD'] = 'demo-password-for-the-test';
+    config(['mytel.demo_password' => 'demo-password-for-the-test']);
 
     try {
         $online = storage_path(DemoSeeder::ONLINE_FILE);
@@ -68,30 +76,29 @@ it('creates the demo records once it is allowed', function () {
 
         (new DemoSeeder)->run();
 
-        expect(\App\Models\Device::query()->count())->toBe(12)
-            ->and(\App\Models\Device::query()->where('status', 'pending')->count())->toBe(1)
-            ->and(\App\Models\DeviceGroup::query()->count())->toBe(3)
-            ->and(\App\Models\AddressBook::query()->count())->toBe(1)
-            ->and(\App\Models\AddressBookEntry::query()->count())->toBe(6)
-            ->and(\App\Models\AuditConnection::query()->count())->toBeGreaterThan(30)
-            ->and(\App\Models\AuditFileTransfer::query()->count())->toBe(6)
-            ->and(\App\Models\AlarmLog::query()->count())->toBe(3)
-            ->and(\App\Models\ConsoleAudit::query()->count())->toBe(8)
-            ->and(\App\Models\LoginLog::query()->count())->toBe(12)
-            ->and(\App\Models\User::query()->where('username', 'demo-admin')->exists())->toBeTrue()
+        expect(Device::query()->count())->toBe(12)
+            ->and(Device::query()->where('status', 'pending')->count())->toBe(1)
+            ->and(DeviceGroup::query()->count())->toBe(3)
+            ->and(AddressBook::query()->count())->toBe(1)
+            ->and(AddressBookEntry::query()->count())->toBe(6)
+            ->and(AuditConnection::query()->count())->toBeGreaterThan(30)
+            ->and(AuditFileTransfer::query()->count())->toBe(6)
+            ->and(AlarmLog::query()->count())->toBe(3)
+            ->and(ConsoleAudit::query()->count())->toBe(8)
+            ->and(LoginLog::query()->count())->toBe(12)
+            ->and(User::query()->where('username', 'demo-admin')->exists())->toBeTrue()
             ->and(is_file($online))->toBeTrue();
 
         $kept = json_decode((string) file_get_contents($online), true);
-        \App\Models\Device::query()->whereIn('rustdesk_id', $kept)->update(['last_online_at' => now()->subHour()]);
+        Device::query()->whereIn('rustdesk_id', $kept)->update(['last_online_at' => now()->subHour()]);
 
         (new DemoSeeder)->pulse();
 
-        expect(\App\Models\Device::query()->whereIn('rustdesk_id', $kept)->where('last_online_at', '>=', now()->subSeconds(60))->count())->toBe(count($kept));
+        expect(Device::query()->whereIn('rustdesk_id', $kept)->where('last_online_at', '>=', now()->subSeconds(60))->count())->toBe(count($kept));
     } finally {
         @unlink($online ?? '');
         @unlink($file);
-        putenv('MYTEL_DEMO_PASSWORD');
-        unset($_ENV['MYTEL_DEMO_PASSWORD'], $_SERVER['MYTEL_DEMO_PASSWORD']);
+        config(['mytel.demo_password' => '']);
     }
 });
 

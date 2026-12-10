@@ -30,9 +30,9 @@ it('fills the product placeholder when a line is loaded', function () {
 
 it('leaves other placeholders alone', function () {
     config(['brand.name' => 'Example Remote']);
-    $lines = app('translator')->getLoader()->load('en', 'nav');
+    $lines = app('translator')->getLoader()->load('en', 'diagnostics');
 
-    expect($lines['about_copyright'])->toBe('©:year Example Remote by :author');
+    expect($lines['app_version'])->toBe('Example Remote v:version');
 });
 
 it('never shows the product placeholder to the user', function () {

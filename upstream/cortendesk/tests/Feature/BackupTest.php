@@ -165,7 +165,7 @@ it('refuses a file that is not a backup and leaves the data alone', function () 
     file_put_contents($junk = $this->dir.'/junk.tar', 'this is not a tar');
 
     expect(fn () => app(BackupService::class)->restore($junk))
-        ->toThrow(RuntimeException::class, 'not a CortenDesk backup')
+        ->toThrow(RuntimeException::class, 'not a '.config('brand.name').' backup')
         ->and(Setting::get('rdgen_url'))->toBe('untouched');
 });
 

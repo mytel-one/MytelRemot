@@ -100,4 +100,9 @@ return [
 
     'hsts_max_age' => 30 * 24 * 60 * 60,
 
+    // Development only: the demonstration data of scripts/dev/serve.sh. The seeder
+    // refuses anything but a local environment with an SQLite database.
+    'demo_password' => env('MYTEL_DEMO_PASSWORD', ''),
+    'demo_username' => env('MYTEL_DEMO_USERNAME', 'demo-admin'),
+
 ];

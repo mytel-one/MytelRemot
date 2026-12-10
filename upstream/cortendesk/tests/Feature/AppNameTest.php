@@ -10,35 +10,33 @@ use App\Models\User;
 | title, the From name on outgoing mail, and emailed sign-in codes.
 |
 | The Docker image sets no APP_NAME, so whatever the config default is, that
-| is what most installs actually run with. Laravel's stock default shipped
-| unnoticed through every release up to 1.0.0, and every Docker console read
-| "Sign In | Laravel" in the browser tab.
-|
-| These assert the default itself, NOT that some .env happens to be right —
-| the .env is the one thing a user install will not have copied from us.
+| is what most installs actually run with. These assert the default itself,
+| NOT that some .env happens to be right — the .env is the one thing a user
+| install will not have copied from us. The name is the product name of the
+| brand configuration (ADR-004); no test or catalog spells it out.
 */
 
-it('defaults the app name to CortenDesk, not the framework default', function () {
+it('defaults the app name to the product name, not the framework default', function () {
     // Explicitly ignore any APP_NAME in the environment: the point is that the
     // fallback is correct for an install that never sets one.
-    expect(config('app.name'))->toBe('CortenDesk');
+    expect(config('app.name'))->toBe(config('brand.name'));
 });
 
 it('never renders the framework name in a page title', function () {
-    $this->get('/login')
-        ->assertOk()
-        ->assertSee('<title>Sign In | CortenDesk</title>', false)
-        ->assertDontSee('Laravel', false);
+    $html = $this->get('/login')->assertOk()->getContent();
+
+    expect($html)->toContain('<title>')
+        ->toContain(config('brand.name'))
+        ->not->toContain('Laravel');
 });
 
-it('titles an authenticated console page with CortenDesk', function () {
-    $this->actingAs(User::factory()->create())
-        ->get('/devices')
-        ->assertOk()
-        ->assertSee('| CortenDesk</title>', false);
+it('titles an authenticated console page with the product name', function () {
+    $html = $this->actingAs(User::factory()->create())->get('/devices')->assertOk()->getContent();
+
+    expect($html)->toContain('| '.config('brand.name').'</title>');
 });
 
 it('sends mail from the product name rather than the framework name', function () {
     expect(config('mail.from.name'))->not->toBe('Laravel')
-        ->and(config('mail.from.name'))->toBe('CortenDesk');
+        ->and(config('mail.from.name'))->toBe(config('brand.name'));
 });

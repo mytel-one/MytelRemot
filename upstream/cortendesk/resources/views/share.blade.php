@@ -2,15 +2,15 @@
     $rdVer = @filemtime(public_path('rdclient/app.js')) ?: time();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="dark" data-rd-theme-pref="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction(app()->getLocale()) }}" data-bs-theme="dark" data-rd-theme-pref="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('shares.page_title') }} — CortenDesk</title>
-    <link rel="shortcut icon" href="{{ \App\Support\Asset::url('assets/images/cortendesk-sm.svg') }}">
+    <title>{{ __('shares.page_title') }} — {{ config('brand.name') }}</title>
+    <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
     <link rel="stylesheet" href="/rdclient/app.css?v={{ $rdVer }}">
     <style>
@@ -69,6 +69,7 @@
                     signalToken: c.signalToken || '',
                     webrtc: c.webrtc || null,
                     version: @json(config('cortendesk.api_version')),
+                    productName: @json(config('brand.name')),
                     messages: @json($messages),
                     workerUrl: '/rdclient/session.worker.js?v={{ $rdVer }}',
                     share: {
@@ -83,7 +84,7 @@
                         csrfToken: csrf
                     }
                 };
-                document.title = (info.device_name || info.label) + ' — CortenDesk';
+                document.title = (info.device_name || info.label) + ' — ' + window.__RD__.productName;
                 return import('/rdclient/app.js?v={{ $rdVer }}');
             }).catch(function (message) { fail(typeof message === 'string' ? message : ''); });
         })();

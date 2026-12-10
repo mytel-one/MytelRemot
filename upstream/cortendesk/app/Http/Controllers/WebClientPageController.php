@@ -73,7 +73,7 @@ class WebClientPageController extends Controller
             'background_color' => '#000000',
             'theme_color' => '#000000',
             'icons' => [
-                ['src' => asset('rdclient/logo.png'), 'sizes' => '256x256', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => asset('assets/images/brand/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
             ],
         ], 200, ['Content-Type' => 'application/manifest+json']);
     }
