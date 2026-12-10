@@ -172,7 +172,7 @@ it('ignores an HTTPS claim forwarded by an untrusted peer', function () {
 });
 
 it('can be switched off, and its lifetime follows the configuration', function () {
-    config(['mytel.hsts' => true]);
+    config(['mytel.hsts' => false]);
     $this->get('https://localhost/login')->assertOk()->assertHeaderMissing('Strict-Transport-Security');
 
     config(['mytel.hsts' => true, 'mytel.hsts_max_age' => 600]);
