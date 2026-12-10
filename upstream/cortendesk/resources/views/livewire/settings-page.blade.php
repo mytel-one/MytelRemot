@@ -853,7 +853,7 @@
                             <div class="mt-3">
                                 @forelse($presenceSnoozes as $snooze)
                                     @php $target = $snooze->target_type === 'group' ? $presenceSnoozeGroups->firstWhere('id', $snooze->target_id) : $presenceSnoozeDevices->firstWhere('id', $snooze->target_id); @endphp
-                                    <div class="d-flex justify-content-between align-items-center border-top py-2"><div><strong>{{ $snooze->target_type === 'group' ? __('common.group') : __('common.device') }}: {{ $target?->name ?: $target?->alias ?: $target?->hostname ?: $target?->rustdesk_id ?: __('settings.deleted_target') }}</strong><div class="text-muted fs-13">{{ __('settings.alerts_muted_until_until_when', ['until' => $snooze->expires_at->toDayDateTimeString(), 'when' => $snooze->expires_at->diffForHumans()]) }}</div></div><button type="button" class="btn btn-sm btn-outline-secondary" wire:click="clearPresenceSnooze({{ $snooze->id }})" @disabled(! $canManageSettings)>{{ __('settings.end_now') }}</button></div>
+                                    <div class="d-flex justify-content-between align-items-center border-top py-2"><div><strong>{{ $snooze->target_type === 'group' ? __('common.group') : __('common.device') }}: {{ $target?->name ?: $target?->alias ?: $target?->hostname ?: $target?->rustdesk_id ?: __('settings.deleted_target') }}</strong><div class="text-muted fs-13">{{ __('settings.alerts_muted_until_until_when', ['until' => \App\Support\Locale::format($snooze->expires_at, 'D, M j, Y g:i A'), 'when' => $snooze->expires_at->diffForHumans()]) }}</div></div><button type="button" class="btn btn-sm btn-outline-secondary" wire:click="clearPresenceSnooze({{ $snooze->id }})" @disabled(! $canManageSettings)>{{ __('settings.end_now') }}</button></div>
                                 @empty
                                     <div class="text-muted fs-13">{{ __('settings.no_active_presence_alert_maintenance') }}</div>
                                 @endforelse
@@ -874,12 +874,12 @@
                                             @if ($rdDevice)
                                                 · <a href="{{ route('devices.show', $rdDevice->id) }}">{{ trim((string) ($rdDevice->alias ?: $rdDevice->hostname)) ?: __('common.device') }} ({{ $rdDevice->rustdesk_id }})</a>
                                             @endif
-                                            · <span title="{{ $delivery->created_at?->format('Y-m-d H:i:s T') }}">{{ $delivery->created_at?->diffForHumans() }}</span>
+                                            · <span title="{{ \App\Support\Locale::title($delivery->created_at) }}">{{ $delivery->created_at?->diffForHumans() }}</span>
                                         </div>
                                         @if($delivery->error)<div class="text-danger fs-13 text-break">{{ $delivery->error }}</div>@endif
                                         @php $maxAttempts = \App\Services\AppriseNotifications::MAX_ATTEMPTS; @endphp
                                         @if ($delivery->retryPending())
-                                            <div class="text-muted fs-13">{{ __('settings.attempt_n_of_max_next', ['n' => $delivery->attempts, 'max' => $maxAttempts]) }} <span title="{{ $delivery->next_retry_at->format('Y-m-d H:i:s T') }}">{{ $delivery->next_retry_at->diffForHumans() }}</span></div>
+                                            <div class="text-muted fs-13">{{ __('settings.attempt_n_of_max_next', ['n' => $delivery->attempts, 'max' => $maxAttempts]) }} <span title="{{ \App\Support\Locale::title($delivery->next_retry_at) }}">{{ $delivery->next_retry_at->diffForHumans() }}</span></div>
                                         @elseif ($delivery->status === 'superseded')
                                             <div class="text-muted fs-13">{{ __('settings.attempt_n_of_max_retry', ['n' => $delivery->attempts, 'max' => $maxAttempts]) }}</div>
                                         @elseif ($delivery->attempts > 1)

@@ -51,17 +51,17 @@
                                 @endif
                             </td>
                             <td>
-                                <span class="badge bg-secondary-subtle text-secondary">{{ count($strategy->optionMap()) }}</span>
+                                <span class="badge bg-secondary-subtle text-secondary">{{ \App\Support\Locale::number(count($strategy->optionMap())) }}</span>
                             </td>
                             <td>
                                 <span class="text-nowrap" title="{{ __('common.devices') }}">
-                                    <i class="ri-computer-line me-1 text-muted"></i>{{ $strategy->devices_count }}
+                                    <i class="ri-computer-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->devices_count) }}
                                 </span>
                                 <span class="text-nowrap ms-2" title="{{ __('common.users') }}">
-                                    <i class="ri-user-line me-1 text-muted"></i>{{ $strategy->users_count }}
+                                    <i class="ri-user-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->users_count) }}
                                 </span>
                                 <span class="text-nowrap ms-2" title="{{ __('strategies.device_groups') }}">
-                                    <i class="ri-folder-line me-1 text-muted"></i>{{ $strategy->device_groups_count }}
+                                    <i class="ri-folder-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->device_groups_count) }}
                                 </span>
                             </td>
                             <td>
@@ -111,7 +111,7 @@
                             <div class="rd-mini-head">
                                 <div class="min-width-0">
                                     <span class="rd-mini-title text-truncate">{{ $strategy->name }}</span>
-                                    <span class="rd-mini-sub text-truncate">{{ $strategy->note ?: count($strategy->optionMap()).' option(s)' }}</span>
+                                    <span class="rd-mini-sub text-truncate">{{ $strategy->note ?: trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</span>
                                 </div>
                                 <div class="form-check form-switch mb-0 flex-shrink-0">
                                     <input class="form-check-input" type="checkbox" role="switch"
@@ -132,9 +132,9 @@
                             </div>
                             <div class="rd-mini-foot">
                                 <span class="rd-mini-sub text-nowrap">
-                                    <i class="ri-computer-line me-1"></i>{{ $strategy->devices_count }}
-                                    <i class="ri-user-line ms-2 me-1"></i>{{ $strategy->users_count }}
-                                    <i class="ri-folder-line ms-2 me-1"></i>{{ $strategy->device_groups_count }}
+                                    <i class="ri-computer-line me-1"></i>{{ \App\Support\Locale::number($strategy->devices_count) }}
+                                    <i class="ri-user-line ms-2 me-1"></i>{{ \App\Support\Locale::number($strategy->users_count) }}
+                                    <i class="ri-folder-line ms-2 me-1"></i>{{ \App\Support\Locale::number($strategy->device_groups_count) }}
                                 </span>
                                 <div class="rd-mini-acts">
                                     <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('strategies.history') }}"
@@ -253,7 +253,7 @@
                                                         @foreach ($whitelistGroups as $wg)
                                                             <label class="form-check mb-0" wire:key="wg-{{ $wg->id }}">
                                                                 <input type="checkbox" class="form-check-input" value="{{ $wg->id }}" wire:model="formIdWhitelistGroups">
-                                                                <span class="form-check-label">{{ $wg->name }} <span class="text-muted">({{ $wg->devices_count }})</span></span>
+                                                                <span class="form-check-label">{{ $wg->name }} <span class="text-muted">({{ \App\Support\Locale::number($wg->devices_count) }})</span></span>
                                                             </label>
                                                         @endforeach
                                                     </div>
@@ -382,21 +382,21 @@
                                 <a href="javascript:void(0);" class="nav-link {{ $assignTab === 'devices' ? 'active' : '' }}"
                                    wire:click="setAssignTab('devices')">
                                     <i class="ri-computer-line me-1"></i>{{ __('common.devices') }}
-                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ count($assignDeviceIds) }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number(count($assignDeviceIds)) }}</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="javascript:void(0);" class="nav-link {{ $assignTab === 'users' ? 'active' : '' }}"
                                    wire:click="setAssignTab('users')">
                                     <i class="ri-user-line me-1"></i>{{ __('common.users') }}
-                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ count($assignUserIds) }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number(count($assignUserIds)) }}</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="javascript:void(0);" class="nav-link {{ $assignTab === 'groups' ? 'active' : '' }}"
                                    wire:click="setAssignTab('groups')">
                                     <i class="ri-folder-line me-1"></i>{{ __('strategies.device_groups') }}
-                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ count($assignGroupIds) }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number(count($assignGroupIds)) }}</span>
                                 </a>
                             </li>
                         </ul>
@@ -570,7 +570,7 @@
                                         <div>
                                             <strong>{{ __('strategies.revision_n', ['n' => $revision->revision]) }}</strong>
                                             @if ($historyStrategy->active_revision_id === $revision->id)<span class="badge bg-success-subtle text-success ms-1">Active</span>@endif
-                                            <div class="text-muted fs-13">{{ $revision->created_by_name ?? $revision->creator?->username ?? __('common.system') }} · {{ $revision->created_at->timezone(config('app.timezone'))->format('M j, Y g:i A T') }} · {{ trans_choice('strategies.count_affected_device_s', $revision->affected_devices) }}</div>
+                                            <div class="text-muted fs-13">{{ $revision->created_by_name ?? $revision->creator?->username ?? __('common.system') }} · {{ \App\Support\Locale::format($revision->created_at->timezone(config('app.timezone')), 'M j, Y g:i A T') }} · {{ trans_choice('strategies.count_affected_device_s', $revision->affected_devices) }}</div>
                                             @if ($revision->change_note)<div class="mt-1">{{ $revision->change_note }}</div>@endif
                                         </div>
                                         @if ($historyStrategy->active_revision_id !== $revision->id)
@@ -608,7 +608,7 @@
                             @foreach (['all' => 'All', 'confirmed' => 'Confirmed', 'pending' => 'Pending', 'stale' => 'Stale', 'offline' => 'Offline', 'overridden' => 'Overridden'] as $state => $label)
                                 <button type="button" class="btn btn-sm {{ $complianceState === $state ? 'btn-primary' : 'btn-outline-secondary' }}"
                                         wire:click="setComplianceState('{{ $state }}')">
-                                    {{ $label }}@if ($state !== 'all') ({{ $complianceSummary['counts'][$state] }})@endif
+                                    {{ $label }}@if ($state !== 'all') ({{ \App\Support\Locale::number($complianceSummary['counts'][$state]) }})@endif
                                 </button>
                             @endforeach
                         </div>

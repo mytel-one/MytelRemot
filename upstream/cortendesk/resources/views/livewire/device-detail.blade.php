@@ -6,7 +6,7 @@
             <div class="min-width-0 me-auto">
                 <h4 class="mb-0 text-truncate">{{ $device->alias ?: $device->hostname ?: $device->rustdesk_id }}</h4>
                 <span class="text-muted">
-                    {{ $device->rustdesk_id }}
+                    {{ \App\Support\Locale::identifier($device->rustdesk_id) }}
                     @if ($device->alias && $device->hostname) · {{ $device->hostname }} @endif
                 </span>
             </div>
@@ -79,7 +79,7 @@
                                 <span class="d-block fs-13">
                                     {{ \Illuminate\Support\Str::ucfirst(\App\Support\Label::get('dup_reason', $twin['reason'], $twin['label'])) }} ·
                                     {{ $other->isOnline() ? __('devices.online_now') : __('devices.last_seen_when', ['when' => $other->last_online_at?->diffForHumans() ?? __('common.never')]) }} ·
-                                    {{ __('devices.first_seen_date', ['date' => $other->created_at?->format('Y-m-d') ?? __('common.unknown')]) }}
+                                    {{ __('devices.first_seen_date', ['date' => $other->created_at ? \App\Support\Locale::date($other->created_at) : __('common.unknown')]) }}
                                 </span>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
@@ -297,7 +297,7 @@
                 <a href="#" wire:click.prevent="setTab('details')" class="card rd-dd-tile">
                     <i class="ri-contacts-book-2-line"></i>
                     <span class="rd-dd-tile-title">{{ __('common.address_books_2') }}</span>
-                    <span class="badge bg-secondary-subtle text-secondary ms-auto">{{ $books->count() }}</span>
+                    <span class="badge bg-secondary-subtle text-secondary ms-auto">{{ \App\Support\Locale::number($books->count()) }}</span>
                     <i class="ri-arrow-right-s-line rd-dd-tile-go"></i>
                 </a>
             </div>
@@ -348,9 +348,9 @@
                                         {{-- A device the console knows: its alias, linked. --}}
                                         <a href="{{ route('devices.show', $from[1]) }}" title="{{ $c->from_name ?: $c->from_peer }}">{{ $from[0] }}</a>
                                     @else
-                                        {{ $c->from_name ?: $c->from_peer ?: 'unknown' }}
+                                        {{ \App\Support\Locale::identifier($c->from_name ?: $c->from_peer ?: 'unknown') }}
                                     @endif
-                                    <span class="text-muted">· {{ $c->ip }}</span>
+                                    <span class="text-muted">· {{ \App\Support\Locale::identifier($c->ip) }}</span>
                                 @endif
                                 @if ($c->note)
                                     <span class="rd-cell-sub rd-conn-note-full"><i class="ri-sticky-note-line"></i> {{ $c->note }}@if ($c->noteUser) · {{ $c->noteUser->username }}@endif</span>
@@ -450,7 +450,7 @@
                                 @if ($n->error)<span class="d-block text-danger fs-13 text-break">{{ $n->error }}</span>@endif
                             </dt>
                             <dd class="text-end text-muted mb-0 text-nowrap">
-                                <span title="{{ $n->created_at?->format('Y-m-d H:i:s T') }}">{{ $n->created_at?->diffForHumans() }}</span>
+                                <span title="{{ \App\Support\Locale::title($n->created_at) }}">{{ $n->created_at?->diffForHumans() }}</span>
                                 @php $tone = ['sent' => 'success', 'failed' => 'danger'][$n->status] ?? 'secondary'; @endphp
                                 <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }} ms-1">{{ $n->status }}</span>
                             </dd>

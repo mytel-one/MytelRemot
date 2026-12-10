@@ -67,6 +67,14 @@ under `public/rdclient/` were built again from it
 protocol definitions in `webclient/protos/` come from the RustDesk project and are AGPL-3.0
 (CortenDesk's `NOTICE`).
 
+Further modified by MyTel Remote contributors: numbers and dates are written in Persian for a
+Persian reader, on the Jalali calendar (the files `app/Support/Jalali.php` of the console and
+`webclient/src/jalali.ts` of the browser client). The conversion between the Gregorian and the
+Jalali calendar in them is a port of the arithmetic of
+[jalaali-js](https://github.com/jalaali/jalaali-js) (MIT License, Copyright (c) 2020 Behrang
+Norouzinia). It is not a package of either dependency tree: the functions were ported into the
+tree. The MIT text is `licenses/texts/MIT.txt`.
+
 The client bundles seven runtime packages of `webclient/package-lock.json`. A minified bundle does
 not carry their notices, so they are printed here. The 114 development packages are not distributed.
 

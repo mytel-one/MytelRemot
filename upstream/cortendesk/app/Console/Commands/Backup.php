@@ -59,7 +59,7 @@ class Backup extends Command
             return self::FAILURE;
         }
 
-        $this->line("Wrote {$backup['name']} (".BackupService::humanSize($backup['size']).', '.array_sum($backup['manifest']['tables']).' rows)');
+        $this->line("Wrote {$backup['name']} (".BackupService::humanSize($backup['size'], 'en').', '.array_sum($backup['manifest']['tables']).' rows)');
         $summary['name'] = $backup['name'];
         $summary['message'] = 'Wrote '.$backup['name'];
 

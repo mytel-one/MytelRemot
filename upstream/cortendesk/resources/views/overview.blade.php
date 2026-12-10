@@ -54,7 +54,7 @@
                             @foreach ($ranges as $r)
                                 <a href="{{ route('overview', ['range' => $r]) }}"
                                    class="rd-seg-item {{ $r === $range ? 'active' : '' }}"
-                                   @if ($r === $range) aria-current="true" @endif>{{ $r }}D</a>
+                                   @if ($r === $range) aria-current="true" @endif>{{ \App\Support\Locale::isPersian() ? __('overview.range_days', ['count' => $r]) : $r.'D' }}</a>
                             @endforeach
                         </div>
                         <a href="{{ route('logs.connections') }}" class="fs-13">{{ __('overview.view_log') }}</a>
@@ -87,8 +87,8 @@
                                     <li class="rd-legend-item {{ $platformTones[$i % count($platformTones)] }}">
                                         <span class="rd-legend-swatch"></span>
                                         <span class="rd-legend-label">{{ $label }}</span>
-                                        <span class="rd-legend-count">{{ $platformMix['values'][$i] }}</span>
-                                        <span class="rd-legend-pct">{{ round($platformMix['values'][$i] / $platformTotal * 100) }}%</span>
+                                        <span class="rd-legend-count">{{ \App\Support\Locale::number($platformMix['values'][$i]) }}</span>
+                                        <span class="rd-legend-pct">{{ \App\Support\Locale::percent(round($platformMix['values'][$i] / $platformTotal * 100)) }}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -129,8 +129,8 @@
                                         <span class="rd-pathlist-body">
                                             <span class="rd-barlist-head">
                                                 <span class="rd-barlist-label">{{ __('logs.path_'.$key) }}</span>
-                                                <span class="rd-barlist-count">{{ $count }}</span>
-                                                <span class="rd-barlist-pct">{{ round($count / $pathTotal * 100) }}%</span>
+                                                <span class="rd-barlist-count">{{ \App\Support\Locale::number($count) }}</span>
+                                                <span class="rd-barlist-pct">{{ \App\Support\Locale::percent(round($count / $pathTotal * 100)) }}</span>
                                             </span>
                                             <span class="rd-pathlist-hint">{{ $pathHints[$key] }}</span>
                                             <span class="rd-barlist-track"><span class="rd-barlist-fill" style="width: {{ round($count / $pathTotal * 100, 1) }}%"></span></span>
@@ -182,8 +182,8 @@
                                     <li class="rd-barlist-item rd-tone-blue">
                                         <div class="rd-barlist-head">
                                             <span class="rd-barlist-label">{{ $label }}</span>
-                                            <span class="rd-barlist-count">{{ $count }}</span>
-                                            <span class="rd-barlist-pct">{{ round($count / $versionTotal * 100) }}%</span>
+                                            <span class="rd-barlist-count">{{ \App\Support\Locale::number($count) }}</span>
+                                            <span class="rd-barlist-pct">{{ \App\Support\Locale::percent(round($count / $versionTotal * 100)) }}</span>
                                         </div>
                                         <div class="rd-barlist-track">
                                             <div class="rd-barlist-fill" style="width: {{ $versionMax > 0 ? round($count / $versionMax * 100, 1) : 0 }}%"></div>
@@ -232,8 +232,12 @@
                                         <div class="min-width-0">
                                             <span class="rd-cell-title text-truncate">{{ $alarm->typeLabel() }}</span>
                                             <span class="rd-cell-sub">
-                                                {{ $alarm->rustdesk_id === \App\Models\AlarmLog::CONSOLE_SOURCE ? __('common.console') : $alarm->rustdesk_id }}
-                                                · <span title="{{ $alarm->created_at }}">{{ $alarm->created_at?->diffForHumans(short: true) }}</span>
+                                                @if ($alarm->rustdesk_id === \App\Models\AlarmLog::CONSOLE_SOURCE)
+                                                {{ __('common.console') }}
+                                            @else
+                                                {{ \App\Support\Locale::identifier($alarm->rustdesk_id) }}
+                                            @endif
+                                                · <span title="{{ \App\Support\Locale::title($alarm->created_at) }}">{{ $alarm->created_at?->diffForHumans(short: true) }}</span>
                                             </span>
                                         </div>
                                     </li>
@@ -264,6 +268,18 @@
     var platformData = @json($platformMix);
     var hasPlatformData = platformData.values.length > 0;
     var totalLabels = @json(['devices' => __('common.devices')]);
+
+    // Persian writes its numbers in its own digits. Locale::numberFormat()
+    // hands that format over; null means the language has none, and every
+    // number is written as it is.
+    var numberFormat = @json(\App\Support\Locale::numberFormat());
+
+    function numberText(value) {
+        var parts = String(value).split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, numberFormat.thousands);
+
+        return parts.join(numberFormat.decimal).replace(/\d/g, function (d) { return numberFormat.digits[Number(d)]; });
+    }
 
     var charts = [];
 
@@ -328,8 +344,13 @@
                     labels: { rotate: 0, hideOverlappingLabels: true }
                 },
                 // With no sessions at all ApexCharts has no range to scale
-                // and labels the axis "Infinity"; give it one.
-                yaxis: Object.assign({ min: 0, labels: { formatter: function (v) { return Math.round(v); } } },
+                // and labels the axis "Infinity"; give it one. The tick
+                // formatter is also the one that writes the values in the
+                // tooltip; Persian names the day of a bar in full in it.
+                tooltip: Object.assign(baseOptions(t).tooltip, numberFormat ? {
+                    x: { formatter: function (value, opts) { return connectionData.dates[opts.dataPointIndex]; } }
+                } : {}),
+                yaxis: Object.assign({ min: 0, labels: { formatter: function (v) { return numberFormat ? numberText(Math.round(v)) : Math.round(v); } } },
                     connectionData.series.some(function (s) { return s.data.some(function (v) { return v > 0; }); }) ? {} : { max: 4, tickAmount: 4 }),
                 legend: Object.assign(baseOptions(t).legend, { position: "bottom", horizontalAlign: "left", offsetY: 4 })
             }));
@@ -343,13 +364,23 @@
                 chart: Object.assign(baseOptions(t).chart, { type: "donut", height: 240 }),
                 series: platformData.values,
                 labels: platformData.labels,
+                // In Persian the tooltip writes the platform's share in its digits
+                // (the default title, "name: ", stays as it is).
+                tooltip: Object.assign(baseOptions(t).tooltip, numberFormat ? { y: {
+                    formatter: numberText,
+                    title: { formatter: function (name) { return name ? name + ":  " : ""; } }
+                } } : {}),
                 colors: t.series.slice(0, platformData.labels.length),
                 stroke: { width: 2, colors: [t.surface] },
                 plotOptions: { pie: { donut: { size: "78%", labels: { show: true,
+                    // The value in the hole is the total, or the share of the segment under the pointer.
                     name: { fontSize: "12px", color: t.muted, offsetY: 20 },
-                    value: { fontSize: "26px", fontWeight: 600, color: t.ink, offsetY: -14 },
+                    value: Object.assign({ fontSize: "26px", fontWeight: 600, color: t.ink, offsetY: -14 },
+                        numberFormat ? { formatter: numberText } : {}),
                     total: { show: true, label: totalLabels.devices, color: t.muted, fontSize: "12px", formatter: function (w) {
-                        return w.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0);
+                        var total = w.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0);
+
+                        return numberFormat ? numberText(total) : total;
                     } }
                 } } } },
                 legend: { show: false }

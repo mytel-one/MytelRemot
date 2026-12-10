@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AuthorizesConsole;
+use App\Livewire\Concerns\FiltersByJalaliDate;
 use App\Models\AuditConnection;
 use App\Models\Device;
 use App\Support\Csv;
@@ -14,9 +15,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ConnectionLog extends Component
 {
-    use AuthorizesConsole, WithPagination;
+    use AuthorizesConsole, FiltersByJalaliDate, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
+
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
 
     public const TYPES = AuditConnection::TYPE_LABELS;
 
@@ -43,6 +50,7 @@ class ConnectionLog extends Component
     public function mount(): void
     {
         $this->authorizeConsole('audit', 'r');
+        $this->syncJalaliFilters();
     }
 
     public function updatedSearch(): void
@@ -72,7 +80,7 @@ class ConnectionLog extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'dateFrom', 'dateTo', 'path');
+        $this->reset('search', 'dateFrom', 'dateTo', 'path', 'dateFromJalali', 'dateToJalali');
         $this->resetPage();
     }
 

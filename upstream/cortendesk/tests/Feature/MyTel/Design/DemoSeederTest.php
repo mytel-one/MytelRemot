@@ -89,6 +89,18 @@ it('creates the demo records once it is allowed', function () {
             ->and(User::query()->where('username', 'demo-admin')->exists())->toBeTrue()
             ->and(is_file($online))->toBeTrue();
 
+        // Every address of the demo is a whole one. The records of the logs once
+        // joined a network that carried its dot already: "192.0.2..44".
+        $addresses = collect([
+            ...Device::query()->pluck('last_online_ip'),
+            ...AuditConnection::query()->pluck('ip'),
+            ...AuditFileTransfer::query()->pluck('ip'),
+            ...ConsoleAudit::query()->pluck('ip'),
+        ])->filter()->unique();
+
+        expect($addresses)->not->toBeEmpty()
+            ->and($addresses->filter(fn (string $ip) => filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false))->toHaveCount(0);
+
         $kept = json_decode((string) file_get_contents($online), true);
         Device::query()->whereIn('rustdesk_id', $kept)->update(['last_online_at' => now()->subHour()]);
 

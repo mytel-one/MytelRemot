@@ -6,6 +6,7 @@ use App\Models\AlarmLog;
 use App\Models\AuditConnection;
 use App\Models\Device;
 use App\Models\User;
+use App\Support\Locale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -70,7 +71,10 @@ class DashboardController extends Controller
             ->get()
             ->groupBy('day');
 
+        // The axis names the day shortly ("Dec 10"). Persian wants the day in
+        // full again in the tooltip of a bar, so those are kept beside it.
         $labels = [];
+        $dates = [];
         $remote = [];
         $file = [];
         $other = [];
@@ -78,7 +82,8 @@ class DashboardController extends Controller
         for ($i = 0; $i < $days; $i++) {
             $date = $from->copy()->addDays($i);
             $key = $date->toDateString();
-            $labels[] = $date->format('M j');
+            $labels[] = Locale::dayMonth($date);
+            $dates[] = Locale::dateWords($date);
 
             $byType = $rows->get($key, collect())->keyBy('conn_type');
             $remote[] = (int) ($byType->get(0)->c ?? 0);
@@ -88,6 +93,7 @@ class DashboardController extends Controller
                 ->sum('c');
         }
 
+        // Only Persian reads the full days; the other languages get the data they always got.
         return [
             'labels' => $labels,
             'series' => [
@@ -95,7 +101,7 @@ class DashboardController extends Controller
                 ['name' => AuditConnection::typeLabel(1), 'data' => $file],
                 ['name' => __('labels.misc_platform_other'), 'data' => $other],
             ],
-        ];
+        ] + (Locale::isPersian() ? ['dates' => $dates] : []);
     }
 
     /**
@@ -150,7 +156,8 @@ class DashboardController extends Controller
         $values = $top->values()->all();
 
         if ($otherCount > 0) {
-            $labels[] = 'Other';
+            // Persian names the rest; the other languages keep the word they always showed.
+            $labels[] = Locale::isPersian() ? __('labels.misc_platform_other') : 'Other';
             $values[] = $otherCount;
         }
 
@@ -169,7 +176,9 @@ class DashboardController extends Controller
             ->get();
 
         return [
-            'labels' => $rows->pluck('v')->all(),
+            // The query's "unknown" is a device that reported no version. Persian
+            // names it; the other languages show the word they always showed.
+            'labels' => $rows->pluck('v')->map(fn ($v) => $v === 'unknown' && Locale::isPersian() ? __('common.unknown') : $v)->all(),
             'values' => $rows->pluck('c')->map(fn ($c) => (int) $c)->all(),
         ];
     }

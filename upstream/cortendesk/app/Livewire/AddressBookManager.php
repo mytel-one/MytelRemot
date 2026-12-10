@@ -22,6 +22,12 @@ class AddressBookManager extends Component
 
     protected string $paginationTheme = 'bootstrap';
 
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
+
     #[Url(except: 0)]
     public int $selectedBookId = 0;
 

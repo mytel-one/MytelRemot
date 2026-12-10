@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Tam denetim',
     'misc_platform_other' => 'Diğer',
     'misc_platform_unknown' => 'Bilinmiyor',
-    'misc_type_n' => 'Tür :n',
+    'misc_type_n' => 'Tür :type',
     'resource_address_book' => 'Adres defterleri',
     'resource_audit' => 'Günlükler',
     'resource_device' => 'Cihazlar',

@@ -30,6 +30,16 @@ it('shows the release date of the version when it has one', function () {
     $this->get('/account')->assertOk()->assertSee('rd-about-released', false);
 });
 
+it('writes the day for a Persian reader on the Jalali calendar', function () {
+    config(['cortendesk.api_version' => '1.0.0', 'cortendesk.released_at' => '2026-12-11']);
+
+    $this->actingAs(User::factory()->admin()->create(['locale' => 'fa']))
+        ->get('/account')->assertOk()
+        ->assertSee('rd-about-released', false)
+        ->assertSee('۲۰ آذر ۱۴۰۵', false)
+        ->assertDontSee('دیسامبر', false);
+});
+
 it('takes the date from the environment when one is named there, and an empty value hides it', function () {
     // The configuration file is read again for each value, as on a start of the application.
     $read = function (?string $value) {

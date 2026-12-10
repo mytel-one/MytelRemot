@@ -157,10 +157,12 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        $this->connections($devices, $admin, $documentation[0]);
-        $this->fileTransfers($devices, $admin, $documentation[0]);
+        // The records of the logs join the network and a host number themselves.
+        $network = rtrim($documentation[0], '.');
+        $this->connections($devices, $admin, $network);
+        $this->fileTransfers($devices, $admin, $network);
         $this->alarms($devices);
-        $this->consoleRecords($admin, $groups, $documentation[0]);
+        $this->consoleRecords($admin, $groups, $network);
 
         $this->command?->info(sprintf(
             'Demo data: %d devices (%d online, 1 awaiting approval), %d groups, %d address book entries.',

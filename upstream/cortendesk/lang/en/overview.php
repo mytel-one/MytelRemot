@@ -43,6 +43,8 @@ return [
     'path_unknown_short' => 'Not reported by the client',
     'pct_of_fleet' => ':pct% of the fleet',
     'platform_mix_appears_once_rustdesk' => 'The platform mix appears once a RustDesk client checks in.',
+    // The English reading of the Persian label: the chart keeps "14D" in every other language.
+    'range_days' => ':count days',
     'reported_on_each_heartbeat' => 'Reported on each heartbeat',
     'same_as_yesterday' => 'Same as yesterday',
     'sent_on_devices_next_heartbeat' => 'Sent on the device\'s next heartbeat',

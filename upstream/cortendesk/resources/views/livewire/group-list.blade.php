@@ -7,14 +7,14 @@
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'devices' ? 'active' : '' }}"
                        wire:click="setTab('devices')">
                         <i class="ri-computer-line me-1"></i>{{ __('groups.device_groups') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $deviceGroups->count() }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($deviceGroups->count()) }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'users' ? 'active' : '' }}"
                        wire:click="setTab('users')">
                         <i class="ri-group-line me-1"></i>{{ __('groups.user_groups') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $userGroups->count() }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($userGroups->count()) }}</span>
                     </a>
                 </li>
             </ul>
@@ -66,7 +66,7 @@
                             <td>{{ $group->note ?: '—' }}</td>
                             <td>
                                 <span class="badge bg-secondary-subtle text-secondary">
-                                    {{ $tab === 'users' ? $group->users_count : $group->devices_count }}
+                                    {{ \App\Support\Locale::number($tab === 'users' ? $group->users_count : $group->devices_count) }}
                                 </span>
                             </td>
                             @if ($tab === 'users')
@@ -79,7 +79,7 @@
                                 </td>
                             @endif
                             <td>
-                                <span title="{{ $group->created_at }}">{{ $group->created_at?->format('Y-m-d') }}</span>
+                                <span title="{{ \App\Support\Locale::title($group->created_at) }}">{{ $group->created_at ? \App\Support\Locale::date($group->created_at) : '' }}</span>
                             </td>
                             <td class="text-end rd-rowact">
                                 <a href="javascript:void(0);" class="rd-act me-2"
@@ -121,7 +121,7 @@
                                     <span class="rd-mini-sub">{{ $group->note ?: __('groups.no_note') }}</span>
                                 </div>
                                 <span class="badge bg-secondary-subtle text-secondary">
-                                    {{ $tab === 'users' ? $group->users_count : $group->devices_count }}
+                                    {{ \App\Support\Locale::number($tab === 'users' ? $group->users_count : $group->devices_count) }}
                                     {{ strtolower($countLabel) }}
                                 </span>
                             </div>
@@ -133,7 +133,7 @@
                                 </div>
                             @endif
                             <div class="rd-mini-foot">
-                                <span class="rd-mini-sub">{{ __('groups.created_date', ['date' => $group->created_at?->format('Y-m-d')]) }}</span>
+                                <span class="rd-mini-sub">{{ __('groups.created_date', ['date' => $group->created_at ? \App\Support\Locale::date($group->created_at) : '']) }}</span>
                                 <div class="rd-mini-acts">
                                     <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}"
                                        wire:click="edit('{{ $tab }}', {{ $group->id }})"><i class="ri-pencil-line"></i></a>

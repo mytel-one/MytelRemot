@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Полный доступ',
     'misc_platform_other' => 'Другая',
     'misc_platform_unknown' => 'Неизвестно',
-    'misc_type_n' => 'Тип :n',
+    'misc_type_n' => 'Тип :type',
     'resource_address_book' => 'Адресные книги',
     'resource_audit' => 'Журналы',
     'resource_device' => 'Устройства',

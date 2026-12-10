@@ -10,12 +10,12 @@
                            wire:model.live.debounce.300ms="search">
                 </div>
             </div>
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}">
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}">
+            <x-jalali-date-filter property="dateFromJalali" label="logs.from_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}"></x-jalali-date-filter>
+            <x-jalali-date-filter property="dateToJalali" label="logs.to_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}"></x-jalali-date-filter>
             <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">20</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
+                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
+                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
+                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
@@ -43,7 +43,7 @@
                 @forelse ($transfers as $transfer)
                     <tr wire:key="t{{ $transfer->id }}">
                         <td class="text-nowrap">
-                            <span title="{{ $transfer->created_at }}">{{ $transfer->created_at?->diffForHumans() }}</span>
+                            <span title="{{ \App\Support\Locale::title($transfer->created_at) }}">{{ $transfer->created_at?->diffForHumans() }}</span>
                         </td>
                         <td><span class="fw-semibold">{{ $transfer->rustdesk_id }}</span></td>
                         <td>
@@ -66,7 +66,7 @@
                             <span class="rd-mono text-break"
                                   title="{{ $transfer->isClipboard() ? implode(', ', $transfer->fileNames()) : $transfer->path }}">{{ $transfer->pathLabel() ?: '—' }}</span>
                         </td>
-                        <td>{{ $transfer->file_count }}</td>
+                        <td>{{ \App\Support\Locale::number($transfer->file_count) }}</td>
                         <td class="rd-mono text-nowrap">{{ $transfer->ip ?: '—' }}</td>
                     </tr>
                 @empty
@@ -113,7 +113,7 @@
                         </small>
                         <span class="rd-mini-sub">
                             {{ trans_choice('common.count_files', $transfer->file_count) }} ·
-                            {{ $transfer->ip ?: '—' }} ·
+                            {{ \App\Support\Locale::identifier($transfer->ip ?: '—') }} ·
                             {{ $transfer->created_at?->diffForHumans(short: true) }}
                         </span>
                     </div>

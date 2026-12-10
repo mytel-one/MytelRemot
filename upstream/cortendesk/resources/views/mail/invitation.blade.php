@@ -18,6 +18,6 @@
     </p>
 
     <p style="margin:0;font-size:13px;color:#7b8794;">
-        {{ __('mail.link_works_once_and_expires', ['when' => $invitation->expires_at->diffForHumans(), 'date' => $invitation->expires_at->format('Y-m-d H:i')]) }}
+        {{ __('mail.link_works_once_and_expires', ['when' => $invitation->expires_at->diffForHumans(), 'date' => \App\Support\Locale::dateTime($invitation->expires_at)]) }}
     </p>
 @endcomponent

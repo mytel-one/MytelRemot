@@ -70,13 +70,13 @@
                             </dd>
                         </div>
                         <div class="rd-def"><dt>{{ __('common.created') }}</dt>
-                            <dd><span title="{{ $user->created_at }}">{{ $user->created_at?->format('Y-m-d') ?? '—' }}</span></dd>
+                            <dd><span title="{{ \App\Support\Locale::title($user->created_at) }}">{{ $user->created_at ? \App\Support\Locale::date($user->created_at) : '—' }}</span></dd>
                         </div>
                         @if ($canSignIns)
                             <div class="rd-def"><dt>{{ __('users.last_sign_in') }}</dt>
                                 <dd>
                                     @if ($lastSignIn)
-                                        <span title="{{ $lastSignIn->created_at }}">{{ $lastSignIn->created_at->diffForHumans() }}</span>
+                                        <span title="{{ \App\Support\Locale::title($lastSignIn->created_at) }}">{{ $lastSignIn->created_at->diffForHumans() }}</span>
                                     @else
                                         {{ __('common.never') }}
                                     @endif
@@ -90,7 +90,7 @@
             @if ($canDevices)
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('common.devices') }} <span class="text-muted fw-normal fs-13">({{ $deviceCount }})</span></h5>
+                        <h5 class="card-title mb-0">{{ __('common.devices') }} <span class="text-muted fw-normal fs-13">({{ \App\Support\Locale::number($deviceCount) }})</span></h5>
                         @if ($deviceCount > $devices->count() && auth()->user()?->is_admin)
                             <a href="{{ route('devices') }}?owner={{ $user->id }}" class="fs-13">{{ __('common.all') }}</a>
                         @endif
@@ -101,7 +101,7 @@
                                 <dt class="fw-normal min-width-0">
                                     <x-platform-icon :platform="$d->platform()" class="me-1"/>
                                     <a href="{{ route('devices.show', $d->id) }}" class="rd-cell-link">{{ $d->alias ?: $d->hostname ?: $d->rustdesk_id }}</a>
-                                    <span class="text-muted">· {{ $d->rustdesk_id }}</span>
+                                    <span class="text-muted">· {{ \App\Support\Locale::identifier($d->rustdesk_id) }}</span>
                                 </dt>
                                 <dd class="text-end mb-0">
                                     @if ($d->isOnline())
@@ -159,12 +159,12 @@
                                     @elseif ($log->client === 'sso')
                                         Console (SSO)
                                     @else
-                                        RustDesk {{ $log->client }}@if ($log->device_id) · {{ $log->device_id }}@endif
+                                        RustDesk {{ $log->client }}@if ($log->device_id) · {{ \App\Support\Locale::identifier($log->device_id) }}@endif
                                     @endif
-                                    <span class="text-muted">· {{ $log->ip ?: '—' }}</span>
+                                    <span class="text-muted">· {{ \App\Support\Locale::identifier($log->ip ?: '—') }}</span>
                                 </dt>
                                 <dd class="text-end text-muted mb-0 text-nowrap">
-                                    <span title="{{ $log->created_at }}">{{ $log->created_at->diffForHumans() }}</span>
+                                    <span title="{{ \App\Support\Locale::title($log->created_at) }}">{{ $log->created_at->diffForHumans() }}</span>
                                     @if ($log->successful)
                                         <span class="badge bg-success-subtle text-success ms-1">{{ __('common.success') }}</span>
                                     @else
@@ -190,7 +190,7 @@
                                     <span class="badge bg-secondary-subtle text-secondary me-1">{{ $a->action }}</span>
                                     {{ $a->summary }}
                                 </dt>
-                                <dd class="text-end text-muted mb-0 text-nowrap"><span title="{{ $a->created_at }}">{{ $a->created_at->diffForHumans() }}</span></dd>
+                                <dd class="text-end text-muted mb-0 text-nowrap"><span title="{{ \App\Support\Locale::title($a->created_at) }}">{{ $a->created_at->diffForHumans() }}</span></dd>
                             </div>
                         @empty
                             <span class="text-muted">{{ __('users.no_console_actions_recorded') }}</span>
@@ -211,7 +211,7 @@
                                     <dt class="fw-normal">
                                         <i class="{{ \App\Models\AuditConnection::typeIcon((int) $c->conn_type) }} me-1" title="{{ \App\Models\AuditConnection::typeLabel((int) $c->conn_type) }}"></i>
                                         {{ $c->from_name ?: $c->from_peer ?: 'unknown' }}
-                                        <span class="text-muted">→ {{ $c->rustdesk_id }}</span>
+                                        <span class="text-muted">→ {{ \App\Support\Locale::identifier($c->rustdesk_id) }}</span>
                                     </dt>
                                     <dd class="text-end text-muted mb-0">
                                         {{ $c->created_at->diffForHumans() }}
@@ -237,7 +237,7 @@
                             <div class="rd-def">
                                 <dt class="fw-normal">
                                     <i class="{{ \App\Models\AuditConnection::typeIcon((int) $c->conn_type) }} me-1" title="{{ \App\Models\AuditConnection::typeLabel((int) $c->conn_type) }}"></i>
-                                    {{ $c->from_peer }} <span class="text-muted">→ {{ $c->rustdesk_id }}</span>
+                                    {{ \App\Support\Locale::identifier($c->from_peer) }} <span class="text-muted">→ {{ \App\Support\Locale::identifier($c->rustdesk_id) }}</span>
                                 </dt>
                                 <dd class="text-end text-muted mb-0">
                                     {{ $c->created_at->diffForHumans() }}

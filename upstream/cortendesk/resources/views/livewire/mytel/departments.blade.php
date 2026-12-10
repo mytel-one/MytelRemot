@@ -32,7 +32,7 @@
                     <tr wire:key="d{{ $department->id }}">
                         <td><span class="fw-medium">{{ $department->name }}</span></td>
                         <td>{{ $department->parent?->name ?? '—' }}</td>
-                        <td>{{ $department->members_count }}</td>
+                        <td>{{ \App\Support\Locale::number($department->members_count) }}</td>
                         <td class="text-break">{{ $department->note ?: '—' }}</td>
                         @if ($canManage)
                             <td class="text-end rd-rowact">

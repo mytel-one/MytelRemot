@@ -39,7 +39,7 @@
                         <td dir="ltr">{{ $customerRow->email ?: '—' }}</td>
                         <td dir="ltr">{{ $customerRow->phone ?: '—' }}</td>
                         <td>{{ $customerRow->accountManager?->displayName() ?? '—' }}</td>
-                        <td>{{ $customerRow->devices_count }}</td>
+                        <td>{{ \App\Support\Locale::number($customerRow->devices_count) }}</td>
                         <td>
                             <span class="badge {{ $customerRow->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
                                 {{ $customerRow->is_active ? __('common.active') : __('common.disabled') }}
@@ -192,7 +192,7 @@
                         <h6 class="mb-2">{{ __('mytel.notes') }}</h6>
                         @forelse ($customer->notes as $noteRow)
                             <div class="border rounded p-2 mb-2" wire:key="n{{ $noteRow->id }}">
-                                <small class="text-muted">{{ $noteRow->author?->displayName() ?? '—' }} &middot; {{ $noteRow->created_at?->format('Y-m-d H:i') }}</small>
+                                <small class="text-muted">{{ $noteRow->author?->displayName() ?? '—' }} &middot; {{ $noteRow->created_at ? \App\Support\Locale::dateTime($noteRow->created_at) : '' }}</small>
                                 <div class="text-break">{{ $noteRow->body }}</div>
                             </div>
                         @empty

@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Volledige controle',
     'misc_platform_other' => 'Overig',
     'misc_platform_unknown' => 'Onbekend',
-    'misc_type_n' => 'Type :n',
+    'misc_type_n' => 'Type :type',
     'resource_address_book' => 'Adresboeken',
     'resource_audit' => 'Logs',
     'resource_device' => 'Apparaten',

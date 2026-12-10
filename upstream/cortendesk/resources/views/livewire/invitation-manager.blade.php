@@ -58,7 +58,7 @@
                     <tbody>
                     @forelse ($invitations as $invite)
                         <tr wire:key="inv{{ $invite->id }}">
-                            <td class="text-truncate" style="max-width:220px;">{{ $invite->email }}</td>
+                            <td class="text-truncate" style="max-width:220px;">{{ \App\Support\Locale::identifier($invite->email) }}</td>
                             <td class="font-monospace">{{ $invite->username }}</td>
                             <td>
                                 @if ($invite->is_admin)
@@ -73,7 +73,7 @@
                                     <span class="badge bg-danger-subtle text-danger">{{ __('invitations.expired') }}</span>
                                 @else
                                     <span class="badge bg-warning-subtle text-warning"
-                                          title="{{ $invite->expires_at }}">{{ $invite->expires_at->diffForHumans() }}</span>
+                                          title="{{ \App\Support\Locale::title($invite->expires_at) }}">{{ $invite->expires_at->diffForHumans() }}</span>
                                 @endif
                             </td>
                             <td class="text-end rd-rowact">

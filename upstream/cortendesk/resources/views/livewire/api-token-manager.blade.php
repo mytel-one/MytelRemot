@@ -90,15 +90,15 @@
                             <td>{{ $token->user?->username ?? '—' }}</td>
                             <td>
                                 @if ($token->last_used_at)
-                                    <span title="{{ $token->last_used_at }}">{{ $token->last_used_at->diffForHumans() }}</span>
+                                    <span title="{{ \App\Support\Locale::title($token->last_used_at) }}">{{ $token->last_used_at->diffForHumans() }}</span>
                                 @else
                                     <span class="text-muted">{{ __('api_tokens.never') }}</span>
                                 @endif
                             </td>
                             <td>
                                 @if ($token->expires_at)
-                                    <span class="{{ $token->isExpired() ? 'text-danger' : '' }}" title="{{ $token->expires_at }}">
-                                        {{ $token->expires_at->format('Y-m-d') }}
+                                    <span class="{{ $token->isExpired() ? 'text-danger' : '' }}" title="{{ \App\Support\Locale::title($token->expires_at) }}">
+                                        {{ \App\Support\Locale::date($token->expires_at) }}
                                     </span>
                                 @else
                                     <span class="text-muted">{{ __('api_tokens.never') }}</span>
@@ -163,7 +163,7 @@
                             </div>
                             <span class="rd-mini-sub mt-2">
                                 {{ __('api_tokens.last_used_when', ['when' => $token->last_used_at ? $token->last_used_at->diffForHumans() : __('common.never')]) }} ·
-                                {{ __('api_tokens.expires_when', ['when' => $token->expires_at ? $token->expires_at->format('Y-m-d') : __('common.never')]) }}
+                                {{ __('api_tokens.expires_when', ['when' => $token->expires_at ? \App\Support\Locale::date($token->expires_at) : __('common.never')]) }}
                             </span>
                     </div>
                 @empty

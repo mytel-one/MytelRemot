@@ -3,6 +3,7 @@
 // by the UI. Sans-IO — the worker owns sockets/cipher, the UI owns jobs.
 import type { FtDirectory, FtEntry, FtEntryKind, SessionEvent } from './contracts';
 import { FileType, type FileDirectory, type FileEntry, type FileResponse } from '../gen/message';
+import { numberText } from '../i18n';
 
 // RustDesk streams files in fixed blocks; the value is not negotiated on the
 // wire, it just bounds per-message size. Keep comfortably under relay frame
@@ -113,7 +114,7 @@ export function parentRemote(path: string, sep: '\\' | '/'): string {
 
 export function formatBytes(n: number): string {
   if (!Number.isFinite(n) || n < 0) return '—';
-  if (n < 1024) return `${n} B`;
+  if (n < 1024) return `${numberText(n)} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
   let v = n;
   let u = -1;
@@ -121,5 +122,5 @@ export function formatBytes(n: number): string {
     v /= 1024;
     u++;
   } while (v >= 1024 && u < units.length - 1);
-  return `${v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)} ${units[u]}`;
+  return `${numberText(v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2))} ${units[u]}`;
 }

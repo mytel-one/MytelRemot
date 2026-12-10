@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Controle total',
     'misc_platform_other' => 'Outra',
     'misc_platform_unknown' => 'Desconhecida',
-    'misc_type_n' => 'Tipo :n',
+    'misc_type_n' => 'Tipo :type',
     'resource_address_book' => 'Listas de endereços',
     'resource_audit' => 'Logs',
     'resource_device' => 'Dispositivos',

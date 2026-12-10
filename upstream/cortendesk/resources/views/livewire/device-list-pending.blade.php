@@ -4,7 +4,7 @@
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h4 class="header-title">{{ __('devices.pending_approval') }}
-                    <span class="badge bg-warning-subtle text-warning ms-1">{{ $pendingCount }}</span>
+                    <span class="badge bg-warning-subtle text-warning ms-1">{{ \App\Support\Locale::number($pendingCount) }}</span>
                 </h4>
                 <p class="rd-card-sub mb-0">{{ __('devices.new_devices_held_by_deployment') }}</p>
             </div>
@@ -52,7 +52,7 @@
                         </td>
                         <td>{{ $device->os ?: '—' }}</td>
                         <td><span class="badge bg-secondary-subtle text-secondary">{{ $device->version ?: '?' }}</span></td>
-                        <td><span title="{{ $device->created_at }}">{{ $device->created_at?->diffForHumans() ?? '—' }}</span></td>
+                        <td><span title="{{ \App\Support\Locale::title($device->created_at) }}">{{ $device->created_at?->diffForHumans() ?? '—' }}</span></td>
                         <td class="rd-mono">{{ $device->last_online_ip ?: '—' }}</td>
                         <td class="text-end rd-rowact">
                             @if (auth()->user()?->consoleAllows('device', 'rw'))
@@ -102,7 +102,7 @@
                     </div>
                     <div class="rd-mini-foot">
                         <span class="rd-mini-sub min-width-0">
-                            {{ $device->username }} · v{{ $device->version ?: '?' }} ·
+                            {{ $device->username }} · {{ \App\Support\Locale::identifier('v'.($device->version ?: '?')) }} ·
                             <span class="text-nowrap">{{ $device->created_at?->diffForHumans(short: true) ?? '—' }}</span>
                         </span>
                         <div class="rd-mini-acts">

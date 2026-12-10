@@ -34,15 +34,15 @@
                         </td>
                         <td>{{ $organizationRow->plan() ?? '—' }}</td>
                         <td>
-                            {{ $organizationRow->users_count }}
+                            {{ \App\Support\Locale::number($organizationRow->users_count) }}
                             @if ($organizationRow->limit('max_users'))
-                                <span class="text-muted">/ {{ $organizationRow->limit('max_users') }}</span>
+                                <span class="text-muted">/ {{ \App\Support\Locale::number($organizationRow->limit('max_users')) }}</span>
                             @endif
                         </td>
                         <td>
-                            {{ $organizationRow->devices_count }}
+                            {{ \App\Support\Locale::number($organizationRow->devices_count) }}
                             @if ($organizationRow->limit('max_devices'))
-                                <span class="text-muted">/ {{ $organizationRow->limit('max_devices') }}</span>
+                                <span class="text-muted">/ {{ \App\Support\Locale::number($organizationRow->limit('max_devices')) }}</span>
                             @endif
                         </td>
                         <td>

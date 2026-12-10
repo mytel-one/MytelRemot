@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AuthorizesConsole;
+use App\Livewire\Concerns\FiltersByJalaliDate;
 use App\Models\ConsoleAudit;
 use App\Support\Csv;
 use App\Support\Label;
@@ -14,9 +15,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ConsoleAuditList extends Component
 {
-    use AuthorizesConsole, WithPagination;
+    use AuthorizesConsole, FiltersByJalaliDate, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
+
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
 
     /**
      * Every action the console records, for the filter dropdown. The part
@@ -179,6 +186,7 @@ class ConsoleAuditList extends Component
     public function mount(): void
     {
         $this->authorizeConsole('audit', 'rw');
+        $this->syncJalaliFilters();
     }
 
     public function updatedSearch(): void
@@ -208,7 +216,7 @@ class ConsoleAuditList extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'action', 'dateFrom', 'dateTo');
+        $this->reset('search', 'action', 'dateFrom', 'dateTo', 'dateFromJalali', 'dateToJalali');
         $this->resetPage();
     }
 

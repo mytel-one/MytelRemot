@@ -10,8 +10,8 @@
                            wire:model.live.debounce.300ms="search">
                 </div>
             </div>
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}">
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}">
+            <x-jalali-date-filter property="dateFromJalali" label="logs.from_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}"></x-jalali-date-filter>
+            <x-jalali-date-filter property="dateToJalali" label="logs.to_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}"></x-jalali-date-filter>
             <select class="form-select rd-toolbar-filter" wire:model.live="path" aria-label="{{ __('logs.conn_path') }}">
                 <option value="">{{ __('logs.all_paths') }}</option>
                 <option value="relay">{{ __('logs.path_relay') }}</option>
@@ -20,9 +20,9 @@
                 <option value="unknown">{{ __('logs.path_unknown') }}</option>
             </select>
             <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">20</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
+                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
+                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
+                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
@@ -51,7 +51,7 @@
                 @forelse ($connections as $conn)
                     <tr wire:key="c{{ $conn->id }}">
                         <td>
-                            <span title="{{ $conn->created_at }}">{{ $conn->created_at?->diffForHumans() }}</span>
+                            <span title="{{ \App\Support\Locale::title($conn->created_at) }}">{{ $conn->created_at?->diffForHumans() }}</span>
                         </td>
                         <td><span class="fw-semibold">{{ $conn->rustdesk_id }}</span></td>
                         <td>
@@ -65,7 +65,7 @@
                         <td class="rd-mono text-nowrap">{{ $conn->ip ?: '—' }}</td>
                         <td>
                             @if ($conn->closed_at)
-                                <span title="{{ __('logs.closed_time', ['time' => $conn->closed_at]) }}">
+                                <span title="{{ __('logs.closed_time', ['time' => \App\Support\Locale::title($conn->closed_at)]) }}">
                                     {{ $conn->closed_at->shortAbsoluteDiffForHumans($conn->created_at, 2) }}
                                 </span>
                             @else
@@ -122,7 +122,7 @@
                         <x-conn-type :type="$conn->conn_type"/>
                         <x-conn-path :conn="$conn" hide-unknown/>
                         <span class="rd-mini-sub text-end">
-                            {{ $conn->ip ?: '—' }} · {{ $conn->created_at?->diffForHumans(short: true) }}
+                            {{ \App\Support\Locale::identifier($conn->ip ?: '—') }} · {{ $conn->created_at?->diffForHumans(short: true) }}
                         </span>
                     </div>
                     @if ($conn->note)

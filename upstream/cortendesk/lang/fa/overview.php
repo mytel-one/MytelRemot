@@ -43,6 +43,7 @@ return [
     'path_unknown_short' => 'از سوی کلاینت گزارش نشده',
     'pct_of_fleet' => ':pct درصد از کل دستگاه‌ها',
     'platform_mix_appears_once_rustdesk' => 'ترکیب پلتفرم‌ها پس از آن نمایش داده می‌شود که اولین کلاینت RustDesk خود را معرفی کند.',
+    'range_days' => ':count روز',
     'reported_on_each_heartbeat' => 'در هر ضربان گزارش می‌شود',
     'same_as_yesterday' => 'مثل دیروز',
     'sent_on_devices_next_heartbeat' => 'در ضربان بعدی دستگاه ارسال می‌شود',

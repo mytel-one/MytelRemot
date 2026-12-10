@@ -25,6 +25,8 @@ return [
     'files_moved_during_remote_session' => 'Files moved during a remote session are recorded here.',
     'from_date' => 'From date',
     'from_peer' => 'from :peer',
+    'jalali_date_help' => 'A Jalali date as year/month/day, for example 1405/09/19.',
+    'jalali_date_placeholder' => 'YYYY/MM/DD',
     'login_log' => 'Login Log',
     'mobile' => 'Mobile',
     'no_alarms_match_your_filters' => 'No alarms match your filters.',

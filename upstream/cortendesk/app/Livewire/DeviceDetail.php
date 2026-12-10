@@ -16,6 +16,7 @@ use App\Models\NotificationDelivery;
 use App\Services\DeviceAddressBooks;
 use App\Services\DuplicateDevices;
 use App\Services\ReleaseId;
+use App\Support\Locale;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
@@ -418,7 +419,7 @@ class DeviceDetail extends Component
         // "31.94GB" reads as the 32 GB the machine was sold with.
         $memory = (string) $device->memory;
         if (preg_match('/^([\d.]+)\s*GB$/i', trim($memory), $m) && (float) $m[1] >= 2) {
-            $memory = round((float) $m[1]).' GB';
+            $memory = Locale::number(round((float) $m[1])).' GB';
         }
 
         // Windows reports "Windows 11 Pro - 11 (26200)": the build moves under the name.

@@ -47,8 +47,10 @@ rebuild the web client afterwards.
 - **ZWNJ:** «می‌شود», «نمی‌توانید», «دفترچه‌های», «به‌طور», «دومرحله‌ای».
 - **Digits:** numbers written in the text use Persian digits («۸ نویسه», «۲۴ ساعت», «۱۵ دقیقه»).
   Technical values stay in Latin: device IDs, ports, version numbers, HTTP status codes, times,
-  key names, URLs, examples such as `hbbs.example.com:21116`. Numbers that arrive through a
-  placeholder (`:count`) are printed as the application formats them.
+  key names, URLs, examples such as `hbbs.example.com:21116`. A count that arrives
+  through a placeholder (`:count`, `:total`) is printed with Persian digits and the Persian
+  thousands separator (`App\Support\Locale::localizeReplacements`); a value that must stay
+  technical is kept out of that list.
 - **Punctuation:** `،` `؛` `؟` and «گیومه». No em or en dash: use `؛`, a comma or parentheses.
   A period is `.`. No space before punctuation.
 - **Latin terms:** acronyms stay Latin (`IP`, `ID` in identifiers, `CPU`, `UUID`, `API`, `SMTP`,
@@ -360,13 +362,14 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   `share.blade.php` and `mail/layout.blade.php` (the browser client page prints it). Until they
   print `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`
   skip themselves until then.
-- Numbers that arrive through placeholders (`:count`, `:total`) are Latin digits in Persian text.
-- The browser client page carries the document direction and takes its product name from the
-  console (titles, wordmark, add-to-home-screen manifest). Its stylesheets place and align with
-  logical properties since DEF-006. Checked in a browser engine with the built bundle, not in a
-  live session: a session with a remote device, fullscreen and the light theme are still unverified.
+- The browser client page carries the document direction, and its title, its home card and its
+  add-to-home-screen manifest take the product name from the console. Its stylesheets place and
+  align with logical properties since DEF-006. Checked in a browser engine with the built bundle,
+  not in a live session: a session with a remote device, fullscreen and the light theme are still
+  unverified.
 - The browser client has one label outside its catalog: the frame-rate slider reads `Custom FPS` or
   `Maximum FPS` in every language (`webclient/src/ui/app.ts`).
-- Two upstream views carry hard-coded English: `livewire/device-list.blade.php`
-  (`Last seen during a connection`, `LAN IP`) and `livewire/account-profile.blade.php`
-  (`aria-label="Theme"`).
+- The console audit report and the log lines of the browser client carry English of their own
+  (names of actions and of components): they are written for the person who reads a log, and
+  were not translated.
+- The browser client's top bar still writes the name of the upstream project (see DEF-020).

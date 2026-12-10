@@ -18,6 +18,9 @@ use App\Services\HbbrConsole;
 use App\Services\HbbsConsole;
 use App\Services\SocketTcpProbe;
 use App\Support\AuditLogStream;
+use App\Support\LocaleCarbonTranslator;
+use App\Support\LocaleTranslator;
+use App\Support\LocaleValidator;
 use App\Support\ProductNameLoader;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
@@ -25,6 +28,7 @@ use Illuminate\Http\Client\Factory as HttpClientFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
 
@@ -41,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(IdServerConsole::class, HbbsConsole::class);
         // Every translation line gets the product name in place of :product.
         $this->app->extend('translation.loader', fn ($loader) => new ProductNameLoader($loader));
+        // ...and in Persian its counts with Persian digits, through the translator itself.
+        $this->app->extend('translator', fn ($translator) => LocaleTranslator::wrap($translator));
     }
 
     /**
@@ -69,6 +75,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->streamAuditRecords();
+
+        // Carbon keeps a translator of its own for diffForHumans(); it gets the
+        // same Persian digits as the lines above.
+        LocaleCarbonTranslator::install();
+
+        // The numbers of a validation message are filled outside the translator
+        // (min:12 into ":min"): this validator fills them in Persian digits.
+        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new LocaleValidator($translator, $data, $rules, $messages, $attributes));
 
         // The optional breach lookup (mytel.password_breach_check) must not
         // hold a password form for the framework's default 30 seconds when

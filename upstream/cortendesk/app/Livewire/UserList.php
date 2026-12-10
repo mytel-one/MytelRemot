@@ -20,6 +20,12 @@ class UserList extends Component
 
     protected string $paginationTheme = 'bootstrap';
 
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
+
     #[Url(except: '')]
     public string $search = '';
 
