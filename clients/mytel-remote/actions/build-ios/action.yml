@@ -31,7 +31,9 @@ inputs:
 runs:
   using: composite
   steps:
+    # A step of a composite action names its shell: the runner refuses the action without.
     - name: Install dependencies
+      shell: bash
       run: brew install nasm yasm
     - name: Install Flutter
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -73,12 +75,15 @@ runs:
         name: ${{ inputs.bridge }}
         path: rustdesk
     - name: Build the Rust library
+      shell: bash
       working-directory: ${{ github.workspace }}/rustdesk
       run: cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
     - name: Get Flutter packages
+      shell: bash
       working-directory: ${{ github.workspace }}/rustdesk/flutter
       run: flutter pub get --enforce-lockfile
     - name: Build the IPA (no code signing)
+      shell: bash
       working-directory: ${{ github.workspace }}/rustdesk/flutter
       run: flutter build ipa --release --no-codesign
     - name: Collect, inspect and checksum the artefacts
