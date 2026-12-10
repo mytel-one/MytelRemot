@@ -9,11 +9,13 @@
 | field sent as null is cleared, and a field that is not in the body keeps
 | its value. A write that is refused changes nothing, and nothing of it
 | reaches the audit record. These are the regressions of the findings of the
-| first review of this branch (the one about tokens is in TokensApiTest).
+| first review of this branch (the one about tokens is in TokensApiTest), and
+| of what else a write could leave behind on a peer: its tags and its id.
 */
 
 use App\Models\AddressBookRule;
 use App\Models\ConsoleAudit;
+use App\Models\Tag;
 use App\MyTel\Models\Customer;
 use App\MyTel\Models\Department;
 use App\MyTel\Models\SupportCase;
@@ -106,6 +108,61 @@ it('clears the fields an update sends as null and keeps the ones it leaves out',
     ApiWorld::call($this, 'PUT', '/api/v1/webhooks/'.$id('acmeWebhook'), $token, ['is_active' => false])->assertOk()
         ->assertJsonPath('data.url', 'http://127.0.0.1:9999/hook')
         ->assertJsonPath('data.events', ['support_case.created'])->assertJsonPath('data.is_active', false);
+});
+
+it('refuses on a peer the tags of another book, and keeps its tags as they were', function () {
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['acmeAdmin']);
+    $theirs = Tag::forceCreate(['address_book_id' => $world['globexBook']->getKey(), 'name' => 'Globex tag', 'color' => 0]);
+    $book = '/api/v1/address-books/'.$world['acmeBook']->getKey();
+    $path = $book.'/peers/'.$world['acmePeer']->getKey();
+
+    // A tag of another organization's book, alone or next to one of this book; and one that is no tag at all.
+    foreach ([[$theirs->getKey()], [$theirs->getKey(), $world['acmeTag']->getKey()], [999999]] as $tags) {
+        ApiWorld::call($this, 'PUT', $path, $token, ['tag_ids' => $tags])->assertStatus(422)->assertJsonValidationErrors('tag_ids');
+    }
+
+    ApiWorld::call($this, 'PUT', $path, $token, ['tag_ids' => ['abc']])->assertStatus(422)->assertJsonValidationErrors('tag_ids.0');
+
+    ApiWorld::call($this, 'POST', $book.'/peers', $token, ['rustdesk_id' => '710000009', 'tag_ids' => [$theirs->getKey()]])
+        ->assertStatus(422)->assertJsonValidationErrors('tag_ids');
+
+    // Nothing of that was written.
+    expect($world['acmePeer']->fresh()->tag_ids)->toBeNull()
+        ->and($world['acmeBook']->entries()->count())->toBe(1)
+        ->and(ConsoleAudit::where('action', 'address-book.peer-update')->count())->toBe(0);
+
+    // The book's own tag, named twice, is one tag; null takes every tag off.
+    ApiWorld::call($this, 'PUT', $path, $token, ['tag_ids' => [$world['acmeTag']->getKey(), $world['acmeTag']->getKey()]])->assertOk()
+        ->assertJsonPath('data.tags', [(int) $world['acmeTag']->getKey()]);
+    ApiWorld::call($this, 'PUT', $path, $token, ['tag_ids' => null])->assertOk()->assertJsonPath('data.tags', []);
+
+    expect(ConsoleAudit::where('action', 'address-book.peer-update')->count())->toBe(2);
+});
+
+it('adds no peer whose id is already in the book, and moves no peer onto the id of another', function () {
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['acmeAdmin']);
+    $book = '/api/v1/address-books/'.$world['acmeBook']->getKey();
+    $taken = $world['acmePeer']->rustdesk_id;
+
+    // The page refuses the id; so does the route, for a token that may change the book as well.
+    ApiWorld::call($this, 'POST', $book.'/peers', $token, ['rustdesk_id' => $taken, 'alias' => 'Twice'])
+        ->assertStatus(409)->assertExactJson(ApiWorld::error(409, 'Peer already in this address book.'));
+
+    expect($world['acmeBook']->entries()->count())->toBe(1)
+        ->and(ConsoleAudit::where('action', 'address-book.peer-add')->count())->toBe(0);
+
+    $second = ApiWorld::call($this, 'POST', $book.'/peers', $token, ['rustdesk_id' => '710000009'])->assertCreated()->json('data');
+    $path = $book.'/peers/'.$second['id'];
+
+    ApiWorld::call($this, 'PUT', $path, $token, ['rustdesk_id' => $taken])->assertStatus(422)->assertJsonValidationErrors('rustdesk_id');
+
+    // Its own id is not another peer's.
+    ApiWorld::call($this, 'PUT', $path, $token, ['rustdesk_id' => '710000009', 'alias' => 'Reception 2'])->assertOk()
+        ->assertJsonPath('data.rustdesk_id', '710000009');
+
+    expect($world['acmeBook']->entries()->count())->toBe(2);
 });
 
 it('leaves an address-book rule as it was when the subject it is moved to is refused', function () {

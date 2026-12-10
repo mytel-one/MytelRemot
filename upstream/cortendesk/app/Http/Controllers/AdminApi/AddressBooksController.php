@@ -10,6 +10,7 @@ use App\Models\ConsoleAudit;
 use App\Models\Tag;
 use App\Models\User;
 use App\Models\UserGroup;
+use App\MyTel\Api\Envelope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -102,20 +103,21 @@ class AddressBooksController extends AdminApiController
     }
 
     /**
-     * Add an entry. A token with only the add grant for this book (#151) is
-     * for rollout scripts, whose credential anyone on the machine can read:
-     * it gets back the new id and nothing else, and an ID already in the book
-     * is a 409 so a script that runs twice adds nothing.
+     * Add an entry. An ID already in the book adds nothing: 409, for every
+     * token (the page refuses the id as well), and for the token of a rollout
+     * script (#151) that is the answer a second run gets. Such a token has only
+     * the add grant for this book, and its credential anyone on the machine can
+     * read: it gets back the new id and nothing else.
      */
     public function storePeer(Request $request, AddressBook $addressBook): JsonResponse
     {
         $addOnly = (bool) $request->attributes->get('api_token_add_only');
-        $data = $this->validatePeer($request);
+        $data = $this->tagsOfBook($addressBook, $this->validatePeer($request));
         $password = $this->passwordUpdate($request, $addressBook, $data);
         $data['address_book_id'] = $addressBook->id;
 
-        if ($addOnly && $addressBook->entries()->where('rustdesk_id', $data['rustdesk_id'])->exists()) {
-            return response()->json(['code' => 409, 'data' => null, 'message' => 'Peer already in this address book.'], 409);
+        if ($addressBook->entries()->where('rustdesk_id', $data['rustdesk_id'])->exists()) {
+            return Envelope::error(409, 'Peer already in this address book.');
         }
 
         $peer = AddressBookEntry::create($data + $password);
@@ -129,7 +131,14 @@ class AddressBooksController extends AdminApiController
     {
         abort_unless($peer->address_book_id === $addressBook->id, 404);
 
-        $data = $this->validatePeer($request, true);
+        $data = $this->tagsOfBook($addressBook, $this->validatePeer($request, true));
+
+        // The id of another peer of this book is not this peer's new id.
+        if (isset($data['rustdesk_id'])
+            && $addressBook->entries()->whereKeyNot($peer->getKey())->where('rustdesk_id', $data['rustdesk_id'])->exists()) {
+            throw ValidationException::withMessages(['rustdesk_id' => 'Another peer in this address book has this id.']);
+        }
+
         $password = $this->passwordUpdate($request, $addressBook, $data);
         $had = $peer->password_enc !== null;
         $peer->update($data + $password);
@@ -388,7 +397,34 @@ class AddressBooksController extends AdminApiController
             'rdp_port' => ['nullable', 'integer'],
             'rdp_username' => ['nullable', 'string', 'max:255'],
             'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['integer'],
         ]);
+    }
+
+    /**
+     * The tags a peer is given are tags of its book, as on the page. An id that
+     * is not one of them — a tag of another book, of another organization — is
+     * refused here, before anything is saved, not stored as a reference.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function tagsOfBook(AddressBook $book, array $data): array
+    {
+        if (! isset($data['tag_ids'])) {
+            return $data;
+        }
+
+        $ids = array_values(array_unique(array_map('intval', $data['tag_ids'])));
+        $here = array_map('intval', $book->tags()->whereIn('id', $ids)->pluck('id')->all());
+
+        if (array_diff($ids, $here) !== []) {
+            throw ValidationException::withMessages(['tag_ids' => 'Those are not tags of this address book.']);
+        }
+
+        $data['tag_ids'] = $ids;
+
+        return $data;
     }
 
     private function serializeBook(AddressBook $book): array

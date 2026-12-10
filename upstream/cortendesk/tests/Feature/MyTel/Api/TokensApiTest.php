@@ -114,7 +114,13 @@ it('never hands on an address-book grant the token that asks does not hold', fun
     // What the token got is what it can do: Acme's book yes, Globex's no.
     $plain = $minted->json('data.token');
 
-    ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$acmeBook.'/peers', $plain, ['rustdesk_id' => '710000009'])->assertCreated();
+    $added = ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$acmeBook.'/peers', $plain, ['rustdesk_id' => '710000009'])->assertCreated();
+
+    // An add-only token gets back the id and nothing else; the same id again adds nothing.
+    expect(array_keys($added->json('data')))->toBe(['id'])->and($added->json('message'))->toBe('Peer added.');
+
+    ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$acmeBook.'/peers', $plain, ['rustdesk_id' => '710000009'])
+        ->assertStatus(409)->assertExactJson(ApiWorld::error(409, 'Peer already in this address book.'));
     ApiWorld::call($this, 'POST', '/api/v1/address-books/'.$globexBook.'/peers', $plain, ['rustdesk_id' => '710000009'])->assertForbidden();
 
     // A token that holds no grant hands on none; asking for nothing else, it

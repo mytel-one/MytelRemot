@@ -318,7 +318,10 @@ one account or one user group; 1 reads, 2 reads and writes, 3 owns the book.
 A rule about an account or a group names it with `subject_id`, and that row
 must be of the caller's organization (422 otherwise); a rule about everyone
 has no subject. On an update the subject is checked before anything is
-written, so a refused change leaves the rule as it was.
+written, so a refused change leaves the rule as it was. A peer's `tag_ids`
+names tags of the same address book; any other id is 422 too. A peer's id is
+unique inside its book, as on the page: adding one that is already there is
+409 and nothing is added.
 
 Adding a peer is also open to a token without `address_book:rw` that holds an
 add-only grant for that book (the `add` in the permission
@@ -470,6 +473,7 @@ and on 422 the fields:
 | 403 | The token does not hold the permission the route needs; the resource is for platform administrators only; or a token without `address_book:rw` asks to remove a device from address books. |
 | 404 | A row with this id that the caller may see does not exist — one of another organization included; or a path under `/api/v1` that is not served. |
 | 405 | The path is served, but not with this method. `Allow` names the methods it takes. |
+| 409 | Adding a peer whose RustDesk id is already in that address book. Nothing is added. |
 | 422 | The body failed validation, or names a row of another organization. |
 | 429 | The request ceiling of the account was reached. `Retry-After` says how long to wait. |
 | 503 | `/health` only: the console is not ready. |

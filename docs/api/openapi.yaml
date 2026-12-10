@@ -2834,7 +2834,7 @@ paths:
     post:
       operationId: "addPeer"
       summary: "Add a peer to an address book"
-      description: "A token that holds no `address_book:rw` may still call this for an address book named in its `address_book_add`: that is the `add` of the permission below. Such a token gets back only the new peer's id."
+      description: "A token that holds no `address_book:rw` may still call this for an address book named in its `address_book_add`: that is the `add` of the permission below. Such a token gets back only the new peer's id. A RustDesk id that is already in this book adds nothing and is answered 409, whoever asks. A `tag_ids` entry that is not a tag of this address book is refused (422)."
       tags:
         - "Address books"
       security:
@@ -2909,6 +2909,16 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        409:
+          description: "A peer with this RustDesk id is already in this address book. Nothing was added; the answer is the same for every token."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: 409
+                data: null
+                message: "Peer already in this address book."
         422:
           description: "The body failed validation, or names a row of another organization. `errors` names each field with one message."
           content:
@@ -3191,7 +3201,7 @@ paths:
     put:
       operationId: "updatePeer"
       summary: "Update a peer"
-      description: "Updates a peer: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value."
+      description: "Updates a peer: each field that is sent is set (null clears a nullable one), and one that is left out keeps its value. A `tag_ids` entry that is not a tag of this address book is refused (422), and nothing is written. The id of another peer of this book is refused as well (422 on `rustdesk_id`)."
       tags:
         - "Address books"
       security:
@@ -11220,7 +11230,7 @@ components:
           type: ["array", "null"]
           items:
             type: "integer"
-          description: "The tags of the peer, by id."
+          description: "The tags of the peer, by id. Each must be a tag of this address book (422 on tag_ids otherwise); null or [] takes every tag off."
     PeerUpdate:
       type: "object"
       required: []
@@ -11254,7 +11264,7 @@ components:
           type: ["array", "null"]
           items:
             type: "integer"
-          description: "The tags of the peer, by id."
+          description: "The tags of the peer, by id. Each must be a tag of this address book (422 on tag_ids otherwise); null or [] takes every tag off."
     TagCreate:
       type: "object"
       required:
