@@ -1,0 +1,238 @@
+name: Clients / macOS
+
+# Builds MyTel Remote for macOS on Intel and Apple Silicon from RustDesk 1.5.5 plus the patch
+# series in clients/mytel-remote. Adapted from the build-for-macOS job of
+# rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5, with the toolchains pinned
+# exactly as there. Only its unsigned path is kept.
+#
+# EVERY ARTEFACT IS UNSIGNED: no Developer ID certificate and no notarisation are used. macOS
+# will refuse to open the application until the user approves it in System Settings, or removes
+# the quarantine attribute. The names say "unsigned". The bundle identifier is
+# one.mytel.remote.macos and the application is MyTel-Remote.app, so it does not collide with an
+# installed RustDesk.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: >-
+          universal: no built-in server. official: uses the official server values, taken from
+          the inputs below, then the repository variables MYTEL_OFFICIAL_*, then editions.conf
+        required: true
+        default: universal
+        type: choice
+        options: [universal, official]
+      version:
+        description: Product version X.Y.Z; empty uses editions.conf
+        type: string
+      build_number:
+        description: Build number; empty uses editions.conf
+        type: string
+      patch_set_ref:
+        description: Branch, tag or commit of this repository that holds clients/; empty uses the branch of the run
+        type: string
+      id_server:
+        description: "Official edition: ID server host[:port]; replaces editions.conf when set"
+        type: string
+      relay_server:
+        description: "Official edition: relay server host[:port]; replaces editions.conf when set"
+        type: string
+      api_server:
+        description: "Official edition: https URL of the API server; replaces editions.conf when set"
+        type: string
+      public_key:
+        description: "Official edition: public key of the ID server (the key hbbs prints); replaces editions.conf when set"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: "1.81"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  SIGNING: "none: every artefact of this workflow is unsigned"
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/clients-bridge.yml
+    with:
+      version: ${{ inputs.version }}
+      build_number: ${{ inputs.build_number }}
+      patch_set_ref: ${{ inputs.patch_set_ref }}
+
+  macos:
+    name: macOS ${{ matrix.job.arch }} (unsigned)
+    needs: bridge
+    runs-on: ${{ matrix.job.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - arch: x86_64
+            target: x86_64-apple-darwin
+            os: macos-26-intel
+            flutter: "3.24.5"
+            bridge: mytel-bridge-3.22
+            build-args: ""
+          - arch: aarch64
+            target: aarch64-apple-darwin
+            os: macos-26
+            flutter: "3.44.9"
+            bridge: mytel-bridge-3.44
+            build-args: "--screencapturekit"
+    steps:
+      - name: Check out the MyTel Remote build kit
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.patch_set_ref || github.ref }}
+          path: mytel
+          sparse-checkout: clients/mytel-remote
+          persist-credentials: false
+      - name: Check out RustDesk 1.5.5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: 1.5.5
+          path: rustdesk
+          persist-credentials: false
+      - name: Initialise libs/hbb_common at the commit that RustDesk 1.5.5 pins
+        working-directory: rustdesk
+        run: git submodule update --init libs/hbb_common
+      - name: Apply the MyTel Remote patch series
+        uses: ./mytel/clients/mytel-remote/actions/prepare
+        with:
+          edition: ${{ inputs.edition }}
+          version: ${{ inputs.version }}
+          build_number: ${{ inputs.build_number }}
+          id_server: ${{ inputs.id_server || vars.MYTEL_OFFICIAL_ID_SERVER || '' }}
+          relay_server: ${{ inputs.relay_server || vars.MYTEL_OFFICIAL_RELAY_SERVER || '' }}
+          api_server: ${{ inputs.api_server || vars.MYTEL_OFFICIAL_API_SERVER || '' }}
+          public_key: ${{ inputs.public_key || vars.MYTEL_OFFICIAL_PUBLIC_KEY || '' }}
+      - name: Name the artefacts
+        shell: bash
+        env:
+          ARCH: ${{ matrix.job.arch }}
+        run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-macos-${ARCH}-unsigned" >> "$GITHUB_ENV"
+      - name: Install the build runtime
+        run: |
+          brew install llvm create-dmg
+          if ! command -v pkg-config &>/dev/null; then brew install pkg-config; fi
+      - name: Install NASM
+        run: |
+          wget https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+          echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
+          unzip nasm-2.16.03-macosx.zip
+          sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
+          nasm --version
+      - name: Install Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.job.flutter }}
+      - name: Keep CocoaPods for Flutter 3.44 (Apple Silicon)
+        if: matrix.job.arch == 'aarch64'
+        run: flutter config --no-enable-swift-package-manager
+      - name: Patch Flutter (Intel)
+        if: matrix.job.arch == 'x86_64'
+        run: |
+          root="$(dirname "$(dirname "$(which flutter)")")" || exit 1
+          cd "$root"
+          git apply "$GITHUB_WORKSPACE"/rustdesk/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff
+      - name: Work around a Flutter frame-scheduling issue
+        shell: bash
+        run: |
+          flutter_bin="$(dirname "$(which flutter)")" || exit 1
+          cd "$flutter_bin"
+          sed -i -e 's/_setFramesEnabledState(false);/\/\/_setFramesEnabledState(false);/g' ../packages/flutter/lib/src/scheduler/binding.dart
+      - name: Patch the source for Flutter 3.44 (Apple Silicon)
+        if: matrix.job.arch == 'aarch64'
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          brew install gnu-sed
+          gnu_sed="$(brew --prefix gnu-sed)" || exit 1
+          export PATH="$gnu_sed/libexec/gnubin:$PATH"
+          bash .github/patches/apply_flutter_3.44_source_patches.sh
+      - name: Get Flutter packages
+        working-directory: rustdesk/flutter
+        run: flutter pub get --enforce-lockfile
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: ${{ matrix.job.target }}
+          components: "rustfmt"
+      - name: Restore the bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ matrix.job.bridge }}
+          path: rustdesk
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: clear
+        run: |
+          if ! "$VCPKG_ROOT/vcpkg" install --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+            exit 1
+          fi
+      - name: Build
+        working-directory: rustdesk
+        env:
+          BUILD_ARGS: ${{ matrix.job.build-args }}
+          IS_ARM64: ${{ matrix.job.arch == 'aarch64' }}
+        run: |
+          if [ "$IS_ARM64" = "true" ]; then
+            # Same deployment target as the upstream CI for the Apple Silicon build.
+            sed -i -e "s/MACOSX_DEPLOYMENT_TARGET\=[0-9]*.[0-9]*/MACOSX_DEPLOYMENT_TARGET=12.3/" build.py
+            sed -i -e "s/platform :osx, '.*'/platform :osx, '12.3'/" flutter/macos/Podfile
+            sed -i -e "s/osx_minimum_system_version = \"[0-9]*.[0-9]*\"/osx_minimum_system_version = \"12.3\"/" Cargo.toml
+            sed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = 12.3;/" flutter/macos/Runner.xcodeproj/project.pbxproj
+            echo "MACOSX_DEPLOYMENT_TARGET=12.3" >> "$GITHUB_ENV"
+          fi
+          if [ -n "$BUILD_ARGS" ]; then
+            ./build.py --flutter --hwcodec --unix-file-copy-paste "$BUILD_ARGS"
+          else
+            ./build.py --flutter --hwcodec --unix-file-copy-paste
+          fi
+          app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
+          test -d "$app"
+      - name: Inspect the application bundle
+        working-directory: rustdesk
+        shell: bash
+        run: |
+          app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
+          files=("$app/Contents/MacOS/MyTel-Remote")
+          if [ -f "$app/Contents/MacOS/librustdesk.dylib" ]; then files+=("$app/Contents/MacOS/librustdesk.dylib"); fi
+          if [ -f "$app/Contents/Frameworks/App.framework/App" ]; then files+=("$app/Contents/Frameworks/App.framework/App"); fi
+          plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist"
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" "${files[@]}"
+      - name: Create the unsigned DMG
+        working-directory: rustdesk
+        run: |
+          CREATE_DMG="$(command -v create-dmg)"
+          CREATE_DMG="$(readlink -f "$CREATE_DMG")" || exit 1
+          sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
+          create-dmg --icon "MyTel-Remote.app" 200 190 --hide-extension "MyTel-Remote.app" --window-size 800 400 \
+            --app-drop-link 600 185 "$RUNNER_TEMP/$ARTEFACT.dmg" flutter/build/macos/Build/Products/Release/MyTel-Remote.app
+      - name: Collect and checksum the artefacts
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/$ARTEFACT"
+          mkdir -p "$out"
+          mv "$RUNNER_TEMP/$ARTEFACT.dmg" "$out/"
+          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
+          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+      - name: Upload (unsigned)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: ${{ runner.temp }}/${{ env.ARTEFACT }}
+          if-no-files-found: error
+          retention-days: 14

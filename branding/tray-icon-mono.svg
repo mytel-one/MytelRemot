@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLACEHOLDER artwork for MyTel Remote: the glyph of product-icon.svg without its tile, in
+     white with a transparent background. Used for the macOS template tray image, the Android
+     adaptive-icon foreground and the notification icon; the pipeline recolours it for the
+     tray icon of Windows and Linux. Keep the geometry identical to product-icon.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="152 144 720 720" width="720" height="720">
+  <rect x="216" y="248" width="592" height="376" rx="40" ry="40" fill="none" stroke="#FFFFFF" stroke-width="64"/>
+  <rect x="464" y="656" width="96" height="88" fill="#FFFFFF"/>
+  <rect x="328" y="728" width="368" height="64" rx="32" ry="32" fill="#FFFFFF"/>
+  <path fill="#FFFFFF" d="M616 352v148l40-34 28 60 30-14-28-58h56z"/>
+</svg>

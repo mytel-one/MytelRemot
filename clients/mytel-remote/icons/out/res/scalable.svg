@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLACEHOLDER artwork for MyTel Remote. Replace this file with the real product icon, then
+     run clients/mytel-remote/icons/generate-icons.sh and commit its output.
+     Constraints of the pipeline (ImageMagick's built-in SVG renderer): a 1024x1024 canvas drawn
+     with basic shapes, paths and plain fills. No filters, masks, clip paths, text or external
+     references. The element with id="tile" gives the background colour that the pipeline uses
+     elsewhere (tray glyph, Android adaptive icon, iOS corners); keep it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect id="tile" width="1024" height="1024" rx="229" ry="229" fill="#0F766E"/>
+  <rect x="184" y="216" width="656" height="440" rx="72" ry="72" fill="#FFFFFF"/>
+  <rect x="248" y="280" width="528" height="312" rx="8" ry="8" fill="#0F766E"/>
+  <rect x="464" y="656" width="96" height="88" fill="#FFFFFF"/>
+  <rect x="328" y="728" width="368" height="64" rx="32" ry="32" fill="#FFFFFF"/>
+  <path fill="#FFFFFF" d="M616 352v148l40-34 28 60 30-14-28-58h56z"/>
+</svg>

@@ -1,0 +1,202 @@
+name: Clients / Android
+
+# Builds MyTel Remote for Android (arm64-v8a, armeabi-v7a, x86_64) from RustDesk 1.5.5 plus the
+# patch series in clients/mytel-remote: one APK per ABI, a universal APK and an AAB. Adapted
+# from the build-rustdesk-android and build-rustdesk-android-universal jobs of
+# rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5, with the toolchains
+# pinned exactly as there.
+#
+# EVERY ARTEFACT IS UNSIGNED IN THE SENSE THAT MATTERS: no release key is used. An Android
+# package has to be signed to be installable, so, exactly like the upstream "unsigned" APKs,
+# the release build type is switched to the debug signing configuration and each package is
+# signed with the throwaway debug key that the build runner creates. Such a package installs,
+# but it cannot be upgraded over another build and must not be published; it is for testing
+# only. The names say "unsigned". The application id is one.mytel.remote, so it does not
+# collide with an installed RustDesk.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: >-
+          universal: no built-in server. official: uses the official server values, taken from
+          the inputs below, then the repository variables MYTEL_OFFICIAL_*, then editions.conf
+        required: true
+        default: universal
+        type: choice
+        options: [universal, official]
+      version:
+        description: Product version X.Y.Z; empty uses editions.conf
+        type: string
+      build_number:
+        description: Build number; empty uses editions.conf
+        type: string
+      patch_set_ref:
+        description: Branch, tag or commit of this repository that holds clients/; empty uses the branch of the run
+        type: string
+      id_server:
+        description: "Official edition: ID server host[:port]; replaces editions.conf when set"
+        type: string
+      relay_server:
+        description: "Official edition: relay server host[:port]; replaces editions.conf when set"
+        type: string
+      api_server:
+        description: "Official edition: https URL of the API server; replaces editions.conf when set"
+        type: string
+      public_key:
+        description: "Official edition: public key of the ID server (the key hbbs prints); replaces editions.conf when set"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: "1.75"
+  CARGO_NDK_VERSION: "3.1.2"
+  FLUTTER_VERSION: "3.24.5"
+  NDK_VERSION: "r28c"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  SIGNING: "none: every artefact of this workflow is unsigned"
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/clients-bridge.yml
+    with:
+      version: ${{ inputs.version }}
+      build_number: ${{ inputs.build_number }}
+      patch_set_ref: ${{ inputs.patch_set_ref }}
+
+  android:
+    name: Android arm64-v8a, armeabi-v7a, x86_64, universal, AAB (unsigned)
+    needs: bridge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out the MyTel Remote build kit
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.patch_set_ref || github.ref }}
+          path: mytel
+          sparse-checkout: clients/mytel-remote
+          persist-credentials: false
+      - name: Check out RustDesk 1.5.5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: 1.5.5
+          path: rustdesk
+          persist-credentials: false
+      - name: Initialise libs/hbb_common at the commit that RustDesk 1.5.5 pins
+        working-directory: rustdesk
+        run: git submodule update --init libs/hbb_common
+      - name: Apply the MyTel Remote patch series
+        uses: ./mytel/clients/mytel-remote/actions/prepare
+        with:
+          edition: ${{ inputs.edition }}
+          version: ${{ inputs.version }}
+          build_number: ${{ inputs.build_number }}
+          id_server: ${{ inputs.id_server || vars.MYTEL_OFFICIAL_ID_SERVER || '' }}
+          relay_server: ${{ inputs.relay_server || vars.MYTEL_OFFICIAL_RELAY_SERVER || '' }}
+          api_server: ${{ inputs.api_server || vars.MYTEL_OFFICIAL_API_SERVER || '' }}
+          public_key: ${{ inputs.public_key || vars.MYTEL_OFFICIAL_PUBLIC_KEY || '' }}
+      - name: Name the artefacts
+        shell: bash
+        run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-android-unsigned" >> "$GITHUB_ENV"
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake curl gcc-multilib git g++ g++-multilib libayatana-appindicator3-dev \
+            libasound2-dev libc6-dev libclang-dev libunwind-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev libgtk-3-dev libpulse-dev libva-dev \
+            libxcb-randr0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxdo-dev libxfixes-dev \
+            llvm-dev nasm ninja-build openjdk-17-jdk-headless pkg-config tree wget
+      - name: Check that the JNI natives are declared where they must be
+        working-directory: rustdesk
+        shell: bash
+        run: |
+          bad=0
+          grep -rnE --include='*.rs' 'fn Java_' src libs | grep -v 'fn Java_ffi_FFI_' && bad=1
+          grep -rl --include='*.kt' 'external fun' flutter/android \
+            | grep -vx 'flutter/android/app/src/main/kotlin/ffi.kt' && bad=1
+          grep -rn --include='*.rs' 'com/carriez' src libs && bad=1
+          if [ "$bad" = 1 ]; then
+            echo "::error::Android natives must be declared in ffi.FFI and exported as Java_ffi_FFI_*"
+            exit 1
+          fi
+      - name: Install Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Patch Flutter
+        run: |
+          root="$(dirname "$(dirname "$(which flutter)")")" || exit 1
+          cd "$root"
+          git apply "$GITHUB_WORKSPACE"/rustdesk/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff
+      - name: Get Flutter packages
+        working-directory: rustdesk/flutter
+        run: flutter pub get --enforce-lockfile
+      - name: Install the Android NDK
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1
+        id: setup-ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: /opt/artifacts/vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
+      - name: Restore the bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mytel-bridge-3.22
+          path: rustdesk
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          components: "rustfmt"
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
+      - name: Build the packages
+        working-directory: rustdesk
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+          VCPKG_BINARY_SOURCES: clear
+        run: bash ../mytel/clients/mytel-remote/ci/build-android.sh
+      - name: Collect, inspect and checksum the artefacts
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          out="$RUNNER_TEMP/$ARTEFACT"
+          mkdir -p "$out"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "dist/mytel-remote-$abi.apk" "$out/$ARTEFACT-$abi.apk"
+          done
+          cp dist/mytel-remote-universal.apk "$out/$ARTEFACT-universal.apk"
+          cp dist/mytel-remote-universal.aab "$out/$ARTEFACT-universal.aab"
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out"/*.apk "$out"/*.aab
+          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+      - name: Upload (unsigned)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: ${{ runner.temp }}/${{ env.ARTEFACT }}
+          if-no-files-found: error
+          retention-days: 14

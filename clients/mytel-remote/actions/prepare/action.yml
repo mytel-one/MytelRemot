@@ -1,0 +1,54 @@
+name: Prepare the MyTel Remote source tree
+description: >-
+  Turns a pristine RustDesk 1.5.5 checkout into the source tree of one MyTel Remote client
+  edition: validates the edition, applies the patch series, copies the artwork, sets the
+  product version and exports the build environment to GITHUB_ENV. The checkout must already
+  be in the job workspace with libs/hbb_common initialised. Used by the clients-*.yml
+  workflows.
+inputs:
+  edition:
+    description: universal or official
+    required: true
+  version:
+    description: Product version X.Y.Z; empty takes the one in editions.conf
+    required: false
+    default: ""
+  build_number:
+    description: Build number; empty takes the one in editions.conf
+    required: false
+    default: ""
+  rustdesk_dir:
+    description: Directory of the RustDesk checkout, relative to the job workspace
+    required: false
+    default: "rustdesk"
+  id_server:
+    description: Official edition only; replaces the value in editions.conf when not empty
+    required: false
+    default: ""
+  relay_server:
+    description: Official edition only; replaces the value in editions.conf when not empty
+    required: false
+    default: ""
+  api_server:
+    description: Official edition only; replaces the value in editions.conf when not empty
+    required: false
+    default: ""
+  public_key:
+    description: Official edition only; replaces the value in editions.conf when not empty
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Apply the patch series and export the build environment
+      shell: bash
+      env:
+        EDITION: ${{ inputs.edition }}
+        VERSION: ${{ inputs.version }}
+        BUILD_NUMBER: ${{ inputs.build_number }}
+        RUSTDESK_DIR: ${{ inputs.rustdesk_dir }}
+        ID_SERVER: ${{ inputs.id_server }}
+        RELAY_SERVER: ${{ inputs.relay_server }}
+        API_SERVER: ${{ inputs.api_server }}
+        PUBLIC_KEY: ${{ inputs.public_key }}
+      run: bash "$GITHUB_ACTION_PATH/prepare.sh"

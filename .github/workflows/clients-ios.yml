@@ -1,0 +1,165 @@
+name: Clients / iOS
+
+# Builds MyTel Remote for iOS (arm64) from RustDesk 1.5.5 plus the patch series in
+# clients/mytel-remote. Adapted from the build-rustdesk-ios job of
+# rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5, with the toolchains
+# pinned exactly as there.
+#
+# EVERY ARTEFACT IS UNSIGNED: there is no Apple developer account, no certificate and no
+# provisioning profile, so the build is "flutter build ipa --release --no-codesign". The IPA
+# cannot be installed on a device as it is; it has to be signed (ad hoc, or with an enterprise
+# or App Store profile) before use. The name says "unsigned". The bundle identifier is
+# one.mytel.remote.ios.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: >-
+          universal: no built-in server. official: uses the official server values, taken from
+          the inputs below, then the repository variables MYTEL_OFFICIAL_*, then editions.conf
+        required: true
+        default: universal
+        type: choice
+        options: [universal, official]
+      version:
+        description: Product version X.Y.Z; empty uses editions.conf
+        type: string
+      build_number:
+        description: Build number; empty uses editions.conf
+        type: string
+      patch_set_ref:
+        description: Branch, tag or commit of this repository that holds clients/; empty uses the branch of the run
+        type: string
+      id_server:
+        description: "Official edition: ID server host[:port]; replaces editions.conf when set"
+        type: string
+      relay_server:
+        description: "Official edition: relay server host[:port]; replaces editions.conf when set"
+        type: string
+      api_server:
+        description: "Official edition: https URL of the API server; replaces editions.conf when set"
+        type: string
+      public_key:
+        description: "Official edition: public key of the ID server (the key hbbs prints); replaces editions.conf when set"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: "1.75"
+  FLUTTER_VERSION: "3.24.5"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  SIGNING: "none: every artefact of this workflow is unsigned"
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/clients-bridge.yml
+    with:
+      version: ${{ inputs.version }}
+      build_number: ${{ inputs.build_number }}
+      patch_set_ref: ${{ inputs.patch_set_ref }}
+
+  ios:
+    name: iOS arm64 (unsigned)
+    needs: bridge
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the MyTel Remote build kit
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.patch_set_ref || github.ref }}
+          path: mytel
+          sparse-checkout: clients/mytel-remote
+          persist-credentials: false
+      - name: Check out RustDesk 1.5.5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: 1.5.5
+          path: rustdesk
+          persist-credentials: false
+      - name: Initialise libs/hbb_common at the commit that RustDesk 1.5.5 pins
+        working-directory: rustdesk
+        run: git submodule update --init libs/hbb_common
+      - name: Apply the MyTel Remote patch series
+        uses: ./mytel/clients/mytel-remote/actions/prepare
+        with:
+          edition: ${{ inputs.edition }}
+          version: ${{ inputs.version }}
+          build_number: ${{ inputs.build_number }}
+          id_server: ${{ inputs.id_server || vars.MYTEL_OFFICIAL_ID_SERVER || '' }}
+          relay_server: ${{ inputs.relay_server || vars.MYTEL_OFFICIAL_RELAY_SERVER || '' }}
+          api_server: ${{ inputs.api_server || vars.MYTEL_OFFICIAL_API_SERVER || '' }}
+          public_key: ${{ inputs.public_key || vars.MYTEL_OFFICIAL_PUBLIC_KEY || '' }}
+      - name: Name the artefacts
+        shell: bash
+        run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-ios-arm64-unsigned" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: brew install nasm yasm
+      - name: Install Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Patch Flutter
+        run: |
+          root="$(dirname "$(dirname "$(which flutter)")")" || exit 1
+          cd "$root"
+          git apply "$GITHUB_WORKSPACE"/rustdesk/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: clear
+        run: |
+          if ! "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+            exit 1
+          fi
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-apple-ios
+          components: "rustfmt"
+      - name: Restore the bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mytel-bridge-3.22
+          path: rustdesk
+      - name: Build the Rust library
+        working-directory: rustdesk
+        run: cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+      - name: Get Flutter packages
+        working-directory: rustdesk/flutter
+        run: flutter pub get --enforce-lockfile
+      - name: Build the IPA (no code signing)
+        working-directory: rustdesk/flutter
+        run: flutter build ipa --release --no-codesign
+      - name: Collect, inspect and checksum the artefacts
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ipas=(flutter/build/ios/ipa/*.ipa)
+          [ "${#ipas[@]}" -eq 1 ] || { echo "::error::expected one IPA, found ${#ipas[@]}"; exit 1; }
+          out="$RUNNER_TEMP/$ARTEFACT"
+          mkdir -p "$out"
+          cp "${ipas[0]}" "$out/$ARTEFACT.ipa"
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out/$ARTEFACT.ipa"
+          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+      - name: Upload (unsigned)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: ${{ runner.temp }}/${{ env.ARTEFACT }}
+          if-no-files-found: error
+          retention-days: 14

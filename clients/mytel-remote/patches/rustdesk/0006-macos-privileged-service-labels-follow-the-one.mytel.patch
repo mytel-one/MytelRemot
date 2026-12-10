@@ -1,0 +1,81 @@
+From b33c46d9db0325c93596293eb5ecb859d3d212dc Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:46:05 +0330
+Subject: [PATCH 06/10] macos: privileged service labels follow the one.mytel
+ organisation
+
+LaunchDaemon/LaunchAgent names were hard-coded to com.carriez.<app>; they now use
+ORG.APP_NAME like the rest of the macOS configuration paths, and the embedded
+AppleScript templates get the same prefix.
+---
+ src/platform/macos.rs | 26 +++++++++++++-------------
+ 1 file changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/src/platform/macos.rs b/src/platform/macos.rs
+index 9ba3bd4..88d7e81 100644
+--- a/src/platform/macos.rs
++++ b/src/platform/macos.rs
+@@ -178,7 +178,7 @@ pub fn is_can_screen_recording(prompt: bool) -> bool {
+ 
+ // macOS >= 10.15
+ // https://stackoverflow.com/questions/56597221/detecting-screen-recording-settings-on-macos-catalina/
+-// remove just one app from all the permissions: tccutil reset All com.carriez.rustdesk
++// remove just one app from all the permissions: tccutil reset All <bundle id of this app>
+ fn unsafe_is_can_screen_recording(prompt: bool) -> bool {
+     // we got some report that we show no permission even after set it, so we try to use new api for screen recording check
+     // the new api is only available on macOS >= 10.15, but on stackoverflow, some people said it works on >= 10.16 (crash on 10.15),
+@@ -395,6 +395,11 @@ fn correct_app_name(s: &str) -> String {
+     }
+     s = s.replace("rustdesk", &crate::get_app_name().to_lowercase());
+     s = s.replace("RustDesk", &crate::get_app_name());
++    // MyTel Remote: the templates carry upstream's organisation prefix; the configuration
++    // directory (hbb_common Config::path) uses ORG.APP_NAME and the scripts must match it.
++    if let Ok(org) = hbb_common::config::ORG.read() {
++        s = s.replace("com.carriez.", &format!("{}.", org));
++    }
+     s
+ }
+ 
+@@ -421,14 +426,9 @@ fn write_plist_atomically(path: &str, body: &str) -> ResultType<()> {
+ }
+ 
+ pub fn write_plists() -> ResultType<()> {
+-    let daemon_plist_path = format!(
+-        "/Library/LaunchDaemons/com.carriez.{}_service.plist",
+-        crate::get_app_name()
+-    );
+-    let agent_plist_path = format!(
+-        "/Library/LaunchAgents/com.carriez.{}_server.plist",
+-        crate::get_app_name()
+-    );
++    // Labels follow ORG.APP_NAME, as everywhere else on macOS.
++    let daemon_plist_path = format!("/Library/LaunchDaemons/{}_service.plist", crate::get_full_name());
++    let agent_plist_path = format!("/Library/LaunchAgents/{}_server.plist", crate::get_full_name());
+     let Some(daemon_plist) = PRIVILEGES_SCRIPTS_DIR.get_file("daemon.plist") else {
+         bail!("daemon.plist not found in embedded resources");
+     };
+@@ -1252,8 +1252,8 @@ pub fn update_from_dmg_as_root(dmg_path: &str, expected_version: &str) -> Result
+         use std::os::unix::fs::PermissionsExt;
+         std::fs::set_permissions(&tmp_dir, std::fs::Permissions::from_mode(0o700))?;
+     }
+-    let agent_plist = format!("/Library/LaunchAgents/com.carriez.{}_server.plist", app_name);
+-    let daemon_plist = format!("/Library/LaunchDaemons/com.carriez.{}_service.plist", app_name);
++    let agent_plist = format!("/Library/LaunchAgents/{}_server.plist", crate::get_full_name());
++    let daemon_plist = format!("/Library/LaunchDaemons/{}_service.plist", crate::get_full_name());
+ 
+     log::info!("[root-update] Starting silent root update from {}", dmg_path);
+     // Check sessions before extracting to avoid unnecessary work
+@@ -1385,8 +1385,8 @@ pub fn update_from_dmg_as_root(dmg_path: &str, expected_version: &str) -> Result
+     // Write a shell script that runs detached after this function returns.
+     // We cannot directly replace /Applications/RustDesk.app while it is running,
+     // so we spawn a script that waits, kills processes, copies, and restarts.
+-    let daemon_label = format!("com.carriez.{}_service", app_name);
+-    let agent_label = format!("com.carriez.{}_server", app_name);
++    let daemon_label = format!("{}_service", crate::get_full_name());
++    let agent_label = format!("{}_server", crate::get_full_name());
+     let script_path = format!("{}/rustdesk_update.sh", tmp_dir);
+     let script = format!(
+         r#"#!/bin/sh
+-- 
+2.39.5
+

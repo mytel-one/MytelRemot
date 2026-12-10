@@ -1,0 +1,1109 @@
+From 77448ce9329b9433ea7c5cff2c73ef545858c1c5 Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:15:52 +0330
+Subject: [PATCH 03/10] linux: install under mytel-remote with its own D-Bus
+ name and package metadata
+
+The executable, /usr/share and /usr/lib paths, systemd unit, desktop
+entries, icons, deb/rpm/arch/AppImage metadata and the session-bus name
+follow the internal app name, so nothing collides with an installed RustDesk.
+The rpm License tag becomes the actual licence, AGPL-3.0.
+---
+ appimage/AppImageBuilder-aarch64.yml          |  18 +--
+ appimage/AppImageBuilder-x86_64.yml           |  18 +--
+ build.py                                      | 125 +++++++++---------
+ flutter/linux/CMakeLists.txt                  |   4 +-
+ flutter/linux/my_application.cc               |   6 +-
+ flutter/windows/CMakeLists.txt                |   2 +-
+ libs/scrap/src/common/drmtap_dl.rs            |   2 +-
+ res/DEBIAN/postinst                           |  18 +--
+ res/DEBIAN/postrm                             |   2 +-
+ res/DEBIAN/preinst                            |   2 +-
+ res/DEBIAN/prerm                              |  14 +-
+ res/PKGBUILD                                  |  24 ++--
+ res/mytel-remote-link.desktop                 |  11 ++
+ ...{rustdesk.desktop => mytel-remote.desktop} |  10 +-
+ ...{rustdesk.service => mytel-remote.service} |   8 +-
+ res/pacman_install                            |  32 ++---
+ res/rpm-flutter-suse.spec                     |  82 ++++++------
+ res/rpm-flutter.spec                          |  82 ++++++------
+ res/rustdesk-link.desktop                     |  11 --
+ src/server/dbus.rs                            |   8 +-
+ 20 files changed, 242 insertions(+), 237 deletions(-)
+ create mode 100644 res/mytel-remote-link.desktop
+ rename res/{rustdesk.desktop => mytel-remote.desktop} (77%)
+ rename res/{rustdesk.service => mytel-remote.service} (76%)
+ delete mode 100644 res/rustdesk-link.desktop
+
+diff --git a/appimage/AppImageBuilder-aarch64.yml b/appimage/AppImageBuilder-aarch64.yml
+index f2c0edc..cce3d24 100644
+--- a/appimage/AppImageBuilder-aarch64.yml
++++ b/appimage/AppImageBuilder-aarch64.yml
+@@ -2,24 +2,24 @@
+ version: 1
+ script:
+  - rm -rf ./AppDir || true
+- - bsdtar -zxvf rustdesk.deb
++ - bsdtar -zxvf mytel-remote.deb
+  - tar -xvf ./data.tar.xz
+  - mkdir ./AppDir
+  - mv ./usr ./AppDir/usr
+  # 32x32 icon
+- - for i in {32,64,128}; do mkdir -p ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/; cp ../res/$i\x$i.png ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/rustdesk.png; done
+- - mkdir -p ./AppDir/usr/share/icons/hicolor/scalable/apps/; cp ../res/scalable.svg ./AppDir/usr/share/icons/hicolor/scalable/apps/rustdesk.svg
++ - for i in {32,64,128}; do mkdir -p ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/; cp ../res/$i\x$i.png ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/mytel-remote.png; done
++ - mkdir -p ./AppDir/usr/share/icons/hicolor/scalable/apps/; cp ../res/scalable.svg ./AppDir/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg
+  # desktop file
+- # - sed -i "s/Icon=\/usr\/share\/rustdesk\/files\/rustdesk.png/Icon=rustdesk/g" ./AppDir/usr/share/applications/rustdesk.desktop
++ # - sed -i "s/Icon=\/usr\/share\/mytel-remote\/files\/mytel-remote.png/Icon=mytel-remote/g" ./AppDir/usr/share/applications/mytel-remote.desktop
+  - rm -rf ./AppDir/usr/share/applications
+ AppDir:
+   path: ./AppDir
+   app_info:
+-    id: rustdesk
+-    name: rustdesk
+-    icon: rustdesk
++    id: mytel-remote
++    name: MyTel Remote
++    icon: mytel-remote
+     version: 1.5.5
+-    exec: usr/share/rustdesk/rustdesk
++    exec: usr/share/mytel-remote/mytel-remote
+     exec_args: $@
+   apt:
+     arch:
+@@ -84,7 +84,7 @@ AppDir:
+       XDG_CONFIG_DIRS: $APPDIR/etc/xdg:/etc/xdg:/$XDG_CONFIG_DIRS
+       # Host paths come before $APPDIR so Wayland capture uses the host's GStreamer and PipeWire.
+       # Arch Linux ARM has neither /lib64 nor a multiarch dir on aarch64, only /usr/lib.
+-      APPDIR_LIBRARY_PATH: /lib64:/usr/lib/aarch64-linux-gnu:/usr/lib:$APPDIR/lib/aarch64-linux-gnu:$APPDIR/lib/aarch64-linux-gnu/security:$APPDIR/lib/systemd:$APPDIR/usr/lib/aarch64-linux-gnu:$APPDIR/usr/lib/aarch64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders:$APPDIR/usr/lib/aarch64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/aarch64-linux-gnu/gtk-3.0/3.0.0/immodules:$APPDIR/usr/lib/aarch64-linux-gnu/gtk-3.0/3.0.0/printbackends:$APPDIR/usr/lib/aarch64-linux-gnu/krb5/plugins/preauth:$APPDIR/usr/lib/aarch64-linux-gnu/libcanberra-0.30:$APPDIR/usr/lib/aarch64-linux-gnu/pulseaudio:$APPDIR/usr/lib/aarch64-linux-gnu/sasl2:$APPDIR/usr/lib/aarch64-linux-gnu/vdpau:$APPDIR/usr/share/rustdesk/lib:$APPDIR/lib/aarch64
++      APPDIR_LIBRARY_PATH: /lib64:/usr/lib/aarch64-linux-gnu:/usr/lib:$APPDIR/lib/aarch64-linux-gnu:$APPDIR/lib/aarch64-linux-gnu/security:$APPDIR/lib/systemd:$APPDIR/usr/lib/aarch64-linux-gnu:$APPDIR/usr/lib/aarch64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders:$APPDIR/usr/lib/aarch64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/aarch64-linux-gnu/gtk-3.0/3.0.0/immodules:$APPDIR/usr/lib/aarch64-linux-gnu/gtk-3.0/3.0.0/printbackends:$APPDIR/usr/lib/aarch64-linux-gnu/krb5/plugins/preauth:$APPDIR/usr/lib/aarch64-linux-gnu/libcanberra-0.30:$APPDIR/usr/lib/aarch64-linux-gnu/pulseaudio:$APPDIR/usr/lib/aarch64-linux-gnu/sasl2:$APPDIR/usr/lib/aarch64-linux-gnu/vdpau:$APPDIR/usr/share/mytel-remote/lib:$APPDIR/lib/aarch64
+       GST_PLUGIN_PATH: /lib64/gstreamer-1.0:/usr/lib/aarch64-linux-gnu/gstreamer-1.0:/usr/lib/gstreamer-1.0:$APPDIR/usr/lib/aarch64-linux-gnu/gstreamer-1.0
+       GST_PLUGIN_SYSTEM_PATH: /lib64/gstreamer-1.0:/usr/lib/aarch64-linux-gnu/gstreamer-1.0:/usr/lib/gstreamer-1.0:$APPDIR/usr/lib/aarch64-linux-gnu/gstreamer-1.0
+   test:
+diff --git a/appimage/AppImageBuilder-x86_64.yml b/appimage/AppImageBuilder-x86_64.yml
+index ab391d0..372966f 100644
+--- a/appimage/AppImageBuilder-x86_64.yml
++++ b/appimage/AppImageBuilder-x86_64.yml
+@@ -2,24 +2,24 @@
+ version: 1
+ script:
+  - rm -rf ./AppDir || true
+- - bsdtar -zxvf rustdesk.deb
++ - bsdtar -zxvf mytel-remote.deb
+  - tar -xvf ./data.tar.xz
+  - mkdir ./AppDir
+  - mv ./usr ./AppDir/usr
+  # 32x32 icon
+- - for i in {32,64,128}; do mkdir -p ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/; cp ../res/$i\x$i.png ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/rustdesk.png; done
+- - mkdir -p ./AppDir/usr/share/icons/hicolor/scalable/apps/; cp ../res/scalable.svg ./AppDir/usr/share/icons/hicolor/scalable/apps/rustdesk.svg
++ - for i in {32,64,128}; do mkdir -p ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/; cp ../res/$i\x$i.png ./AppDir/usr/share/icons/hicolor/$i\x$i/apps/mytel-remote.png; done
++ - mkdir -p ./AppDir/usr/share/icons/hicolor/scalable/apps/; cp ../res/scalable.svg ./AppDir/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg
+  # desktop file
+- # - sed -i "s/Icon=\/usr\/share\/rustdesk\/files\/rustdesk.png/Icon=rustdesk/g" ./AppDir/usr/share/applications/rustdesk.desktop
++ # - sed -i "s/Icon=\/usr\/share\/mytel-remote\/files\/mytel-remote.png/Icon=mytel-remote/g" ./AppDir/usr/share/applications/mytel-remote.desktop
+  - rm -rf ./AppDir/usr/share/applications
+ AppDir:
+   path: ./AppDir
+   app_info:
+-    id: rustdesk
+-    name: rustdesk
+-    icon: rustdesk
++    id: mytel-remote
++    name: MyTel Remote
++    icon: mytel-remote
+     version: 1.5.5
+-    exec: usr/share/rustdesk/rustdesk
++    exec: usr/share/mytel-remote/mytel-remote
+     exec_args: $@
+   apt:
+     arch:
+@@ -89,7 +89,7 @@ AppDir:
+       # value's first absolute path becomes the same "//path".
+       XDG_DATA_DIRS: $APPDIR/usr/local/share:$APPDIR/usr/share:/usr/local/share:/usr/share:/$XDG_DATA_DIRS
+       XDG_CONFIG_DIRS: $APPDIR/etc/xdg:/etc/xdg:/$XDG_CONFIG_DIRS
+-      APPDIR_LIBRARY_PATH: /lib64:/usr/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu/security:$APPDIR/lib/systemd:$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders:$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/immodules:$APPDIR/usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/printbackends:$APPDIR/usr/lib/x86_64-linux-gnu/krb5/plugins/preauth:$APPDIR/usr/lib/x86_64-linux-gnu/libcanberra-0.30:$APPDIR/usr/lib/x86_64-linux-gnu/pulseaudio:$APPDIR/usr/lib/x86_64-linux-gnu/sasl2:$APPDIR/usr/lib/x86_64-linux-gnu/vdpau:$APPDIR/usr/share/rustdesk/lib:$APPDIR/lib/x86_64
++      APPDIR_LIBRARY_PATH: /lib64:/usr/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu/security:$APPDIR/lib/systemd:$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders:$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/immodules:$APPDIR/usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/printbackends:$APPDIR/usr/lib/x86_64-linux-gnu/krb5/plugins/preauth:$APPDIR/usr/lib/x86_64-linux-gnu/libcanberra-0.30:$APPDIR/usr/lib/x86_64-linux-gnu/pulseaudio:$APPDIR/usr/lib/x86_64-linux-gnu/sasl2:$APPDIR/usr/lib/x86_64-linux-gnu/vdpau:$APPDIR/usr/share/mytel-remote/lib:$APPDIR/lib/x86_64
+       GST_PLUGIN_PATH: /lib64/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0
+       GST_PLUGIN_SYSTEM_PATH: /lib64/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/gstreamer-1.0:$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0
+   test:
+diff --git a/build.py b/build.py
+index 9613234..c648d5b 100755
+--- a/build.py
++++ b/build.py
+@@ -59,6 +59,11 @@ def system2(cmd):
+ 
+ 
+ def get_version():
++    # MyTel Remote: the product version comes from the build environment. Cargo.toml keeps the
++    # upstream version, which the wire protocol reports to peers and servers.
++    product_version = os.environ.get('MYTEL_PRODUCT_VERSION', '').strip()
++    if product_version:
++        return product_version
+     with open("Cargo.toml", encoding="utf-8") as fh:
+         for line in fh:
+             if line.startswith("version"):
+@@ -344,18 +349,16 @@ def generate_control_file(version):
+     control_file_path = "../res/DEBIAN/control"
+     system2('/bin/rm -rf %s' % control_file_path)
+ 
+-    content = """Package: rustdesk
++    content = """Package: mytel-remote
+ Section: net
+ Priority: optional
+ Version: %s
+ Architecture: %s
+-Maintainer: rustdesk <info@rustdesk.com>
+-Homepage: https://rustdesk.com
++Maintainer: MyTel Remote <noreply@mytel.one>
++Homepage: https://mytel.one
+ Depends: libgtk-3-0t64 | libgtk-3-0, libxcb-randr0, libxdo3 | libxdo4, libxfixes3, libxcb-shape0, libxcb-xfixes0, libasound2t64 | libasound2, libsystemd0, curl, libva2, libva-drm2, libva-x11-2, libgstreamer-plugins-base1.0-0, gstreamer1.0-pipewire%s
+ Recommends: libayatana-appindicator3-1, libdrm2 (>= 2.4.101), libegl1, libgles2
+-Conflicts: rustdesk-unattended-wayland
+-Replaces: rustdesk-unattended-wayland
+-Description: A remote control software.
++Description: MyTel Remote remote desktop and remote support client
+ 
+ """ % (version, get_deb_arch(), get_deb_extra_depends())
+     file = open(control_file_path, "w")
+@@ -644,18 +647,18 @@ def assert_so_satisfies_the_runtime_abi_gate(so_path):
+ 
+ def stage_libdrmtap_into_deb(so_path):
+     # Put the built libdrmtap object plus its soname symlink into the staged deb. Only the soname
+-    # symlink is needed: libdrmtap is resolved by ABSOLUTE path (/usr/lib/rustdesk/libdrmtap.so.0) at
++    # symlink is needed: libdrmtap is resolved by ABSOLUTE path (/usr/lib/mytel-remote/libdrmtap.so.0) at
+     # the in-process dlopen site (drmtap_dl.rs), so the deb does NOT drop /usr/lib/rustdesk into the
+     # system-wide /etc/ld.so.conf.d search path, which would let this private library shadow a system
+     # library for every binary on the host (Debian Policy 10.2 forbids that). No ld.so.conf.d drop-in
+     # and no ldconfig trigger are shipped, so the stock postinst is used unchanged.
+     assert_so_satisfies_the_runtime_abi_gate(so_path)
+     so_basename = os.path.basename(so_path)
+-    system2('mkdir -p tmpdeb/usr/lib/rustdesk')
++    system2('mkdir -p tmpdeb/usr/lib/mytel-remote')
+     # Quoted: so_path comes from the repo root or from DRMTAP_PREBUILT_DIR, either of which can
+     # contain a space, and an unquoted interpolation would split the argument and fail obscurely.
+-    system2(f'cp "{so_path}" tmpdeb/usr/lib/rustdesk/')
+-    system2(f'ln -sf "{so_basename}" tmpdeb/usr/lib/rustdesk/libdrmtap.so.0')
++    system2(f'cp "{so_path}" tmpdeb/usr/lib/mytel-remote/')
++    system2(f'ln -sf "{so_basename}" tmpdeb/usr/lib/mytel-remote/libdrmtap.so.0')
+ 
+ 
+ def build_flutter_deb(version, features):
+@@ -665,27 +668,27 @@ def build_flutter_deb(version, features):
+     os.chdir('flutter')
+     system2('flutter build linux --release')
+     system2('mkdir -p tmpdeb/usr/bin/')
+-    system2('mkdir -p tmpdeb/usr/share/rustdesk')
+-    system2('mkdir -p tmpdeb/usr/share/rustdesk/files/systemd/')
++    system2('mkdir -p tmpdeb/usr/share/mytel-remote')
++    system2('mkdir -p tmpdeb/usr/share/mytel-remote/files/systemd/')
+     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
+     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
+     system2('mkdir -p tmpdeb/usr/share/applications/')
+     system2('mkdir -p tmpdeb/usr/share/polkit-1/actions')
+-    system2('rm tmpdeb/usr/bin/rustdesk || true')
++    system2('rm tmpdeb/usr/bin/mytel-remote || true')
+     system2(
+-        f'cp -r {flutter_build_dir}/* tmpdeb/usr/share/rustdesk/')
++        f'cp -r {flutter_build_dir}/* tmpdeb/usr/share/mytel-remote/')
+     system2(
+-        'cp ../res/rustdesk.service tmpdeb/usr/share/rustdesk/files/systemd/')
++        'cp ../res/mytel-remote.service tmpdeb/usr/share/mytel-remote/files/systemd/')
+     system2(
+-        'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/rustdesk.png')
++        'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/mytel-remote.png')
+     system2(
+-        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
++        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg')
+     system2(
+-        'cp ../res/rustdesk.desktop tmpdeb/usr/share/applications/rustdesk.desktop')
++        'cp ../res/mytel-remote.desktop tmpdeb/usr/share/applications/mytel-remote.desktop')
+     system2(
+-        'cp ../res/rustdesk-link.desktop tmpdeb/usr/share/applications/rustdesk-link.desktop')
++        'cp ../res/mytel-remote-link.desktop tmpdeb/usr/share/applications/mytel-remote-link.desktop')
+     system2(
+-        "echo \"#!/bin/sh\" >> tmpdeb/usr/share/rustdesk/files/polkit && chmod a+x tmpdeb/usr/share/rustdesk/files/polkit")
++        "echo \"#!/bin/sh\" >> tmpdeb/usr/share/mytel-remote/files/polkit && chmod a+x tmpdeb/usr/share/mytel-remote/files/polkit")
+     # Bundle libdrmtap.so only when this build actually enabled the `drm` feature (not with
+     # --no-drm). The root service dlopens it in-process by absolute path.
+     # `features` is the comma-joined string, so split it: a bare substring test would also match any
+@@ -701,15 +704,15 @@ def build_flutter_deb(version, features):
+     generate_control_file(version)
+     system2('cp -a ../res/DEBIAN/* tmpdeb/DEBIAN/')
+     md5_file_folder("tmpdeb/")
+-    system2('dpkg-deb -b tmpdeb rustdesk.deb;')
++    system2('dpkg-deb -b tmpdeb mytel-remote.deb;')
+ 
+     system2('/bin/rm -rf tmpdeb/')
+     system2('/bin/rm -rf ../res/DEBIAN/control')
+-    os.rename('rustdesk.deb', '../rustdesk-%s.deb' % version)
++    os.rename('mytel-remote.deb', '../mytel-remote-%s.deb' % version)
+     os.chdir("..")
+ 
+ 
+-DRMTAP_DLOPEN_MARKER = b'/usr/lib/rustdesk/libdrmtap.so.0'
++DRMTAP_DLOPEN_MARKER = b'/usr/lib/mytel-remote/libdrmtap.so.0'
+ # Present only when `drm-wake` is compiled in: the runtime option constant is itself
+ # #[cfg(feature = "drm-wake")] (src/ipc/drm.rs). The dlopen marker above cannot stand in for it -
+ # `--features drm` alone produces a binary that carries the dlopen path and NO wake code, and that
+@@ -739,8 +742,8 @@ def assert_staged_binary_is_drm():
+     drmtap_dl.rs, present only when the feature is compiled in -- assert what was produced, not
+     what was asked for.
+     """
+-    binaries = [p for p in glob.glob('tmpdeb/usr/share/rustdesk/lib/librustdesk.so')
+-                + glob.glob('tmpdeb/usr/share/rustdesk/rustdesk') if os.path.isfile(p)]
++    binaries = [p for p in glob.glob('tmpdeb/usr/share/mytel-remote/lib/librustdesk.so')
++                + glob.glob('tmpdeb/usr/share/mytel-remote/mytel-remote') if os.path.isfile(p)]
+     if not any(_carries_drmtap_marker(p) for p in binaries):
+         raise Exception(
+             f'the build enabled drm but the staged bundle does not look like a drm build (no '
+@@ -759,39 +762,39 @@ def assert_staged_binary_is_drm():
+ def build_deb_from_folder(version, binary_folder):
+     os.chdir('flutter')
+     system2('mkdir -p tmpdeb/usr/bin/')
+-    system2('mkdir -p tmpdeb/usr/share/rustdesk')
+-    system2('mkdir -p tmpdeb/usr/share/rustdesk/files/systemd/')
++    system2('mkdir -p tmpdeb/usr/share/mytel-remote')
++    system2('mkdir -p tmpdeb/usr/share/mytel-remote/files/systemd/')
+     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
+     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
+     system2('mkdir -p tmpdeb/usr/share/applications/')
+     system2('mkdir -p tmpdeb/usr/share/polkit-1/actions')
+-    system2('rm tmpdeb/usr/bin/rustdesk || true')
++    system2('rm tmpdeb/usr/bin/mytel-remote || true')
+     system2(
+-        f'cp -r ../{binary_folder}/* tmpdeb/usr/share/rustdesk/')
++        f'cp -r ../{binary_folder}/* tmpdeb/usr/share/mytel-remote/')
+     system2(
+-        'cp ../res/rustdesk.service tmpdeb/usr/share/rustdesk/files/systemd/')
++        'cp ../res/mytel-remote.service tmpdeb/usr/share/mytel-remote/files/systemd/')
+     system2(
+-        'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/rustdesk.png')
++        'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/mytel-remote.png')
+     system2(
+-        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
++        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg')
+     system2(
+-        'cp ../res/rustdesk.desktop tmpdeb/usr/share/applications/rustdesk.desktop')
++        'cp ../res/mytel-remote.desktop tmpdeb/usr/share/applications/mytel-remote.desktop')
+     system2(
+-        'cp ../res/rustdesk-link.desktop tmpdeb/usr/share/applications/rustdesk-link.desktop')
++        'cp ../res/mytel-remote-link.desktop tmpdeb/usr/share/applications/mytel-remote-link.desktop')
+     system2(
+-        "echo \"#!/bin/sh\" >> tmpdeb/usr/share/rustdesk/files/polkit && chmod a+x tmpdeb/usr/share/rustdesk/files/polkit")
++        "echo \"#!/bin/sh\" >> tmpdeb/usr/share/mytel-remote/files/polkit && chmod a+x tmpdeb/usr/share/mytel-remote/files/polkit")
+     # Where the capture library comes from for a `--package <folder>` drm build. Two shapes are
+     # supported, because two exist in practice: a bundle that already carries libdrmtap.so.0.*
+     # (someone staged it, e.g. a CI artifact), and a plain bundle, which is what every build path
+     # here actually produces -- the flutter deb builds the library straight into the staged deb, so
+     # nothing ever puts it inside the bundle folder.
+-    bundled_glob = glob.glob('tmpdeb/usr/share/rustdesk/libdrmtap.so.0.*')
++    bundled_glob = glob.glob('tmpdeb/usr/share/mytel-remote/libdrmtap.so.0.*')
+     bundle_carries_so = any(os.path.isfile(p) and not os.path.islink(p) for p in bundled_glob)
+     # `--package` compiles nothing, so only the staged binary knows whether it is a drm build; a
+     # Sciter or --no-drm bundle must not get libdrmtap.
+     want_drm = any(_carries_drmtap_marker(p)
+-                   for p in glob.glob('tmpdeb/usr/share/rustdesk/lib/librustdesk.so')
+-                   + glob.glob('tmpdeb/usr/share/rustdesk/rustdesk') if os.path.isfile(p))
++                   for p in glob.glob('tmpdeb/usr/share/mytel-remote/lib/librustdesk.so')
++                   + glob.glob('tmpdeb/usr/share/mytel-remote/mytel-remote') if os.path.isfile(p))
+     if bundle_carries_so and not want_drm:
+         raise Exception(
+             'the staged bundle carries libdrmtap.so.0.* but the binary is not a drm build')
+@@ -810,7 +813,7 @@ def build_deb_from_folder(version, binary_folder):
+             _assert_so_has_no_helper(so)
+             stage_libdrmtap_into_deb(so)
+             system2(f'rm -f "{so}"')
+-            system2('rm -f tmpdeb/usr/share/rustdesk/libdrmtap.so tmpdeb/usr/share/rustdesk/libdrmtap.so.0')
++            system2('rm -f tmpdeb/usr/share/mytel-remote/libdrmtap.so tmpdeb/usr/share/mytel-remote/libdrmtap.so.0')
+         else:
+             # Build it here, exactly as the flutter deb path does (build_libdrmtap_so asserts the
+             # EGL backend itself). The library is independent of the staged binary.
+@@ -820,11 +823,11 @@ def build_deb_from_folder(version, binary_folder):
+     generate_control_file(version)
+     system2('cp -a ../res/DEBIAN/* tmpdeb/DEBIAN/')
+     md5_file_folder("tmpdeb/")
+-    system2('dpkg-deb -b tmpdeb rustdesk.deb;')
++    system2('dpkg-deb -b tmpdeb mytel-remote.deb;')
+ 
+     system2('/bin/rm -rf tmpdeb/')
+     system2('/bin/rm -rf ../res/DEBIAN/control')
+-    os.rename('rustdesk.deb', '../rustdesk-%s.deb' % version)
++    os.rename('mytel-remote.deb', '../mytel-remote-%s.deb' % version)
+     os.chdir("..")
+ 
+ 
+@@ -843,10 +846,10 @@ def build_flutter_dmg(version, features):
+     mac_arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
+     system2(
+         f'FLUTTER_XCODE_ARCHS={mac_arch} FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter build macos --release')
+-    system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/RustDesk.app/Contents/MacOS/')
++    system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/MyTel-Remote.app/Contents/MacOS/')
+     '''
+     system2(
+-        "create-dmg --volname \"RustDesk Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon RustDesk.app 200 190 --hide-extension RustDesk.app rustdesk.dmg ./build/macos/Build/Products/Release/RustDesk.app")
++        "create-dmg --volname \"RustDesk Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon RustDesk.app 200 190 --hide-extension RustDesk.app rustdesk.dmg ./build/macos/Build/Products/Release/MyTel-Remote.app")
+     os.rename("rustdesk.dmg", f"../rustdesk-{version}.dmg")
+     '''
+     os.chdir("..")
+@@ -882,7 +885,7 @@ def build_flutter_windows(version, features, skip_portable_pack):
+     os.chdir('libs/portable')
+     system2('pip3 install -r requirements.txt')
+     system2(
+-        f'python3 ./generate.py -f ../../{flutter_build_dir_2} -o . -e ../../{flutter_build_dir_2}/rustdesk.exe')
++        f'python3 ./generate.py -f ../../{flutter_build_dir_2} -o . -e ../../{flutter_build_dir_2}/mytel-remote.exe')
+     os.chdir('../..')
+     if os.path.exists('./rustdesk_portable.exe'):
+         os.replace('./target/release/rustdesk-portable-packer.exe',
+@@ -892,9 +895,9 @@ def build_flutter_windows(version, features, skip_portable_pack):
+                   './rustdesk_portable.exe')
+     print(
+         f'output location: {os.path.abspath(os.curdir)}/rustdesk_portable.exe')
+-    os.rename('./rustdesk_portable.exe', f'./rustdesk-{version}-install.exe')
++    os.rename('./rustdesk_portable.exe', f'./mytel-remote-{version}-install.exe')
+     print(
+-        f'output location: {os.path.abspath(os.curdir)}/rustdesk-{version}-install.exe')
++        f'output location: {os.path.abspath(os.curdir)}/mytel-remote-{version}-install.exe')
+ 
+ 
+ def main():
+@@ -1003,7 +1006,7 @@ def main():
+                 pass
+             else:
+                 # system2(
+-                #     'mv target/release/bundle/deb/rustdesk*.deb ./flutter/rustdesk.deb')
++                #     'mv target/release/bundle/deb/rustdesk*.deb ./flutter/mytel-remote.deb')
+                 build_flutter_deb(version, features)
+         else:
+             system2('cargo --locked bundle --release --features ' + features)
+@@ -1049,29 +1052,29 @@ def main():
+             else:
+                 # build deb package
+                 system2(
+-                    'mv target/release/bundle/deb/rustdesk*.deb ./rustdesk.deb')
+-                system2('dpkg-deb -R rustdesk.deb tmpdeb')
+-                system2('mkdir -p tmpdeb/usr/share/rustdesk/files/systemd/')
++                    'mv target/release/bundle/deb/rustdesk*.deb ./mytel-remote.deb')
++                system2('dpkg-deb -R mytel-remote.deb tmpdeb')
++                system2('mkdir -p tmpdeb/usr/share/mytel-remote/files/systemd/')
+                 system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
+                 system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
+                 system2(
+-                    'cp res/rustdesk.service tmpdeb/usr/share/rustdesk/files/systemd/')
++                    'cp res/mytel-remote.service tmpdeb/usr/share/mytel-remote/files/systemd/')
+                 system2(
+-                    'cp res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/rustdesk.png')
++                    'cp res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/mytel-remote.png')
+                 system2(
+-                    'cp res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
++                    'cp res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg')
+                 system2(
+-                    'cp res/rustdesk.desktop tmpdeb/usr/share/applications/rustdesk.desktop')
++                    'cp res/mytel-remote.desktop tmpdeb/usr/share/applications/mytel-remote.desktop')
+                 system2(
+-                    'cp res/rustdesk-link.desktop tmpdeb/usr/share/applications/rustdesk-link.desktop')
++                    'cp res/mytel-remote-link.desktop tmpdeb/usr/share/applications/mytel-remote-link.desktop')
+                 os.system('cp -a DEBIAN/* tmpdeb/DEBIAN/')
+-                system2('strip tmpdeb/usr/bin/rustdesk')
+-                system2('mkdir -p tmpdeb/usr/share/rustdesk')
+-                system2('mv tmpdeb/usr/bin/rustdesk tmpdeb/usr/share/rustdesk/')
+-                system2('cp libsciter-gtk.so tmpdeb/usr/share/rustdesk/')
++                system2('strip tmpdeb/usr/bin/mytel-remote')
++                system2('mkdir -p tmpdeb/usr/share/mytel-remote')
++                system2('mv tmpdeb/usr/bin/mytel-remote tmpdeb/usr/share/mytel-remote/')
++                system2('cp libsciter-gtk.so tmpdeb/usr/share/mytel-remote/')
+                 md5_file_folder("tmpdeb/")
+-                system2('dpkg-deb -b tmpdeb rustdesk.deb; /bin/rm -rf tmpdeb/')
+-                os.rename('rustdesk.deb', 'rustdesk-%s.deb' % version)
++                system2('dpkg-deb -b tmpdeb mytel-remote.deb; /bin/rm -rf tmpdeb/')
++                os.rename('mytel-remote.deb', 'mytel-remote-%s.deb' % version)
+ 
+ 
+ def md5_file(fn):
+diff --git a/flutter/linux/CMakeLists.txt b/flutter/linux/CMakeLists.txt
+index 56a8dbb..4f9e7e4 100644
+--- a/flutter/linux/CMakeLists.txt
++++ b/flutter/linux/CMakeLists.txt
+@@ -4,10 +4,10 @@ project(runner LANGUAGES C CXX)
+ 
+ # The name of the executable created for the application. Change this to change
+ # the on-disk name of your application.
+-set(BINARY_NAME "rustdesk")
++set(BINARY_NAME "mytel-remote")
+ # The unique GTK application identifier for this application. See:
+ # https://wiki.gnome.org/HowDoI/ChooseApplicationID
+-set(APPLICATION_ID "com.carriez.flutter_hbb")
++set(APPLICATION_ID "one.mytel.remote")
+ 
+ # Explicitly opt into modern CMake behaviors to avoid warnings with recent
+ # versions of CMake.
+diff --git a/flutter/linux/my_application.cc b/flutter/linux/my_application.cc
+index 24ca43f..dde0d46 100644
+--- a/flutter/linux/my_application.cc
++++ b/flutter/linux/my_application.cc
+@@ -122,7 +122,7 @@ static void my_application_activate(GApplication* application) {
+   GtkIconTheme* theme = gtk_icon_theme_get_default();
+   gint icons[4] = {256, 128, 64, 32};
+   for (int i = 0; i < 4; i++) {
+-    GdkPixbuf* icon = gtk_icon_theme_load_icon(theme, "rustdesk", icons[i], GTK_ICON_LOOKUP_NO_SVG, NULL);
++    GdkPixbuf* icon = gtk_icon_theme_load_icon(theme, "mytel-remote", icons[i], GTK_ICON_LOOKUP_NO_SVG, NULL);
+     if (icon != nullptr) {
+       gtk_window_set_icon(window, icon);
+     }
+@@ -148,11 +148,11 @@ static void my_application_activate(GApplication* application) {
+   if (use_header_bar) {
+     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
+     gtk_widget_show(GTK_WIDGET(header_bar));
+-    gtk_header_bar_set_title(header_bar, "rustdesk");
++    gtk_header_bar_set_title(header_bar, "MyTel Remote");
+     gtk_header_bar_set_show_close_button(header_bar, TRUE);
+     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
+   } else {
+-    gtk_window_set_title(window, "rustdesk");
++    gtk_window_set_title(window, "MyTel Remote");
+   }
+ 
+   // auto bdw = bitsdojo_window_from(window); // <--- add this line
+diff --git a/flutter/windows/CMakeLists.txt b/flutter/windows/CMakeLists.txt
+index 926941b..1d718ad 100644
+--- a/flutter/windows/CMakeLists.txt
++++ b/flutter/windows/CMakeLists.txt
+@@ -4,7 +4,7 @@ project(rustdesk LANGUAGES CXX)
+ 
+ # The name of the executable created for the application. Change this to change
+ # the on-disk name of your application.
+-set(BINARY_NAME "rustdesk")
++set(BINARY_NAME "mytel-remote")
+ 
+ # Explicitly opt into modern CMake behaviors to avoid warnings with recent
+ # versions of CMake.
+diff --git a/libs/scrap/src/common/drmtap_dl.rs b/libs/scrap/src/common/drmtap_dl.rs
+index 6f601ad..e322e7d 100644
+--- a/libs/scrap/src/common/drmtap_dl.rs
++++ b/libs/scrap/src/common/drmtap_dl.rs
+@@ -289,7 +289,7 @@ fn abi_accepted(major: c_int, minor: c_int, patch: c_int) -> bool {
+ impl DrmtapLib {
+     fn load() -> Option<Self> {
+         // Absolute path FIRST: the deb bundles the .so privately under /usr/lib/rustdesk and does NOT register that dir with ld.so.
+-        const INSTALLED: &str = "/usr/lib/rustdesk/libdrmtap.so.0";
++        const INSTALLED: &str = "/usr/lib/mytel-remote/libdrmtap.so.0";
+         // Bare sonames exist so an unpackaged development build can load a locally built .so from
+         // the normal ld.so search path. They are NOT offered when running as root: this is the one
+         // place where which file happens to be on the load path decides what gets mapped into the
+diff --git a/res/DEBIAN/postinst b/res/DEBIAN/postinst
+index 060e321..b182fb1 100755
+--- a/res/DEBIAN/postinst
++++ b/res/DEBIAN/postinst
+@@ -5,23 +5,23 @@ set -e
+ if [ "$1" = configure ]; then
+ 
+ 	INITSYS=$(ls -al /proc/1/exe | awk -F' ' '{print $NF}' | awk -F'/' '{print $NF}')
+-	ln -f -s /usr/share/rustdesk/rustdesk /usr/bin/rustdesk
++	ln -f -s /usr/share/mytel-remote/mytel-remote /usr/bin/mytel-remote
+ 
+ 	if [ "systemd" == "$INITSYS" ]; then
+ 
+-		if [ -e /etc/systemd/system/rustdesk.service ]; then
+-			rm -f /etc/systemd/system/rustdesk.service /usr/lib/systemd/system/rustdesk.service /usr/lib/systemd/user/rustdesk.service >/dev/null  2>&1
++		if [ -e /etc/systemd/system/mytel-remote.service ]; then
++			rm -f /etc/systemd/system/mytel-remote.service /usr/lib/systemd/system/mytel-remote.service /usr/lib/systemd/user/mytel-remote.service >/dev/null  2>&1
+ 		fi
+ 		mkdir -p /usr/lib/systemd/system/
+-		cp /usr/share/rustdesk/files/systemd/rustdesk.service /usr/lib/systemd/system/rustdesk.service
++		cp /usr/share/mytel-remote/files/systemd/mytel-remote.service /usr/lib/systemd/system/mytel-remote.service
+ 		# try fix error in Ubuntu 18.04
+-		# Failed to reload rustdesk.service: Unit rustdesk.service is not loaded properly: Exec format error.
+-		# /usr/lib/systemd/system/rustdesk.service:10: Executable path is not absolute: pkill -f "rustdesk --"
++		# Failed to reload mytel-remote.service: Unit mytel-remote.service is not loaded properly: Exec format error.
++		# /usr/lib/systemd/system/mytel-remote.service:10: Executable path is not absolute: pkill -f "mytel-remote --"
+ 		if [ -e /usr/bin/pkill ]; then
+-			sed -i "s|pkill|/usr/bin/pkill|g" /usr/lib/systemd/system/rustdesk.service
++			sed -i "s|pkill|/usr/bin/pkill|g" /usr/lib/systemd/system/mytel-remote.service
+ 		fi
+ 		systemctl daemon-reload
+-		systemctl enable rustdesk
+-		systemctl start rustdesk
++		systemctl enable mytel-remote
++		systemctl start mytel-remote
+ 	fi
+ fi
+diff --git a/res/DEBIAN/postrm b/res/DEBIAN/postrm
+index 003a152..865db32 100755
+--- a/res/DEBIAN/postrm
++++ b/res/DEBIAN/postrm
+@@ -4,7 +4,7 @@ set -e
+ 
+ case $1 in
+     purge)
+-		rm -rf /root/.config/rustdesk || true
++		rm -rf /root/.config/mytel-remote || true
+         ;;
+ esac
+ 
+diff --git a/res/DEBIAN/preinst b/res/DEBIAN/preinst
+index 8b73e99..811e44f 100755
+--- a/res/DEBIAN/preinst
++++ b/res/DEBIAN/preinst
+@@ -6,7 +6,7 @@ case $1 in
+     install|upgrade)
+ 		INITSYS=$(ls -al /proc/1/exe | awk -F' ' '{print $NF}' | awk -F'/' '{print $NF}')
+ 		if [ "systemd" == "${INITSYS}" ]; then
+-			service rustdesk stop || true
++			service mytel-remote stop || true
+       sleep 1
+       rm -rf /usr/bin/libsciter-gtk.so
+ 		fi
+diff --git a/res/DEBIAN/prerm b/res/DEBIAN/prerm
+index 133ff11..2972e8e 100755
+--- a/res/DEBIAN/prerm
++++ b/res/DEBIAN/prerm
+@@ -5,21 +5,21 @@ set -e
+ case $1 in
+     remove|upgrade)
+ 		INITSYS=$(ls -al /proc/1/exe | awk -F' ' '{print $NF}' | awk -F'/' '{print $NF}')
+-		rm -f /usr/bin/rustdesk
++		rm -f /usr/bin/mytel-remote
+ 		
+ 		if [ "systemd" == "${INITSYS}" ]; then
+ 
+-			systemctl stop rustdesk || true
+-			systemctl disable rustdesk || true
+-			rm /etc/systemd/system/rustdesk.service /usr/lib/systemd/system/rustdesk.service || true
++			systemctl stop mytel-remote || true
++			systemctl disable mytel-remote || true
++			rm /etc/systemd/system/mytel-remote.service /usr/lib/systemd/system/mytel-remote.service || true
+ 			
+ 			# workaround temp dev build between 1.1.9 and 1.2.0
+-			serverUser=$(ps -ef | grep -E 'rustdesk +--server' | grep -v 'sudo ' | awk '{print $1}' | head -1)
++			serverUser=$(ps -ef | grep -E 'mytel-remote +--server' | grep -v 'sudo ' | awk '{print $1}' | head -1)
+ 			if [ "$serverUser" != "" ] && [ "$serverUser" != "root" ]
+ 			then
+-				systemctl --machine=${serverUser}@.host --user stop rustdesk >/dev/null 2>&1 || true
++				systemctl --machine=${serverUser}@.host --user stop mytel-remote >/dev/null 2>&1 || true
+ 			fi
+-			rm /usr/lib/systemd/user/rustdesk.service >/dev/null 2>&1 || true
++			rm /usr/lib/systemd/user/mytel-remote.service >/dev/null 2>&1 || true
+ 		fi
+         ;;
+ esac
+diff --git a/res/PKGBUILD b/res/PKGBUILD
+index d7103f6..e921d7e 100644
+--- a/res/PKGBUILD
++++ b/res/PKGBUILD
+@@ -1,10 +1,10 @@
+-pkgname=rustdesk
++pkgname=mytel-remote
+ pkgver=1.5.5
+ pkgrel=0
+ epoch=
+-pkgdesc=""
++pkgdesc="MyTel Remote remote desktop client, based on RustDesk"
+ arch=('x86_64')
+-url=""
++url="https://mytel.one"
+ license=('AGPL-3.0')
+ groups=()
+ depends=('gtk3' 'xdotool' 'libxcb' 'libxfixes' 'alsa-lib' 'libva' 'libappindicator-gtk3' 'gst-plugins-base' 'gst-plugin-pipewire')
+@@ -23,18 +23,18 @@ md5sums=() #generate with 'makepkg -g'
+ 
+ package() {
+   if [[ ${FLUTTER} ]]; then
+-	  mkdir -p "${pkgdir}/usr/share/rustdesk" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "${pkgdir}/usr/share/rustdesk"
++	  mkdir -p "${pkgdir}/usr/share/mytel-remote" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "${pkgdir}/usr/share/mytel-remote"
+ 	  so=$(find "${DRMTAP_PREBUILT_DIR:-${HBB}/third_party/libdrmtap/build-pkg}" -maxdepth 1 -type f -name 'libdrmtap.so.0.*' 2>/dev/null || true)
+ 	  if [[ -n "$so" ]]; then
+-	    install -Dm 755 "$so" -t "${pkgdir}/usr/lib/rustdesk"
+-	    ln -s "$(basename "$so")" "${pkgdir}/usr/lib/rustdesk/libdrmtap.so.0"
++	    install -Dm 755 "$so" -t "${pkgdir}/usr/lib/mytel-remote"
++	    ln -s "$(basename "$so")" "${pkgdir}/usr/lib/mytel-remote/libdrmtap.so.0"
+ 	  fi
+   fi
+   mkdir -p "${pkgdir}/usr/bin"
+-  pushd ${pkgdir} && ln -s /usr/share/rustdesk/rustdesk usr/bin/rustdesk && popd
+-  install -Dm 644 $HBB/res/rustdesk.service -t "${pkgdir}/usr/share/rustdesk/files"
+-  install -Dm 644 $HBB/res/rustdesk.desktop -t "${pkgdir}/usr/share/rustdesk/files"
+-  install -Dm 644 $HBB/res/rustdesk-link.desktop -t "${pkgdir}/usr/share/rustdesk/files"
+-  install -Dm 644 $HBB/res/128x128@2x.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/rustdesk.png"
+-  install -Dm 644 $HBB/res/scalable.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/rustdesk.svg"
++  pushd ${pkgdir} && ln -s /usr/share/mytel-remote/mytel-remote usr/bin/mytel-remote && popd
++  install -Dm 644 $HBB/res/mytel-remote.service -t "${pkgdir}/usr/share/mytel-remote/files"
++  install -Dm 644 $HBB/res/mytel-remote.desktop -t "${pkgdir}/usr/share/mytel-remote/files"
++  install -Dm 644 $HBB/res/mytel-remote-link.desktop -t "${pkgdir}/usr/share/mytel-remote/files"
++  install -Dm 644 $HBB/res/128x128@2x.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/mytel-remote.png"
++  install -Dm 644 $HBB/res/scalable.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg"
+ }
+diff --git a/res/mytel-remote-link.desktop b/res/mytel-remote-link.desktop
+new file mode 100644
+index 0000000..32d3d72
+--- /dev/null
++++ b/res/mytel-remote-link.desktop
+@@ -0,0 +1,11 @@
++[Desktop Entry]
++Name=MyTel Remote
++NoDisplay=true
++MimeType=x-scheme-handler/mytel-remote;
++TryExec=mytel-remote
++Exec=mytel-remote %u
++Icon=mytel-remote
++Terminal=false
++Type=Application
++StartupNotify=false
++StartupWMClass=mytel-remote
+diff --git a/res/rustdesk.desktop b/res/mytel-remote.desktop
+similarity index 77%
+rename from res/rustdesk.desktop
+rename to res/mytel-remote.desktop
+index 4e7d14f..dcf1f77 100644
+--- a/res/rustdesk.desktop
++++ b/res/mytel-remote.desktop
+@@ -1,19 +1,19 @@
+ [Desktop Entry]
+-Name=RustDesk
++Name=MyTel Remote
+ GenericName=Remote Desktop
+ Comment=Remote Desktop
+-Exec=rustdesk %u
+-Icon=rustdesk
++Exec=mytel-remote %u
++Icon=mytel-remote
+ Terminal=false
+ Type=Application
+ StartupNotify=true
+ Categories=Network;RemoteAccess;GTK;
+ Keywords=internet;linux;dart;rust;remote-control;p2p;teamviewer;rust-lang;rdp;remote-desktop;vnc;
+ Actions=new-window;
+-StartupWMClass=rustdesk
++StartupWMClass=mytel-remote
+ 
+ X-Desktop-File-Install-Version=0.23
+ 
+ [Desktop Action new-window]
+ Name=Open a New Window
+-Exec=rustdesk %u
++Exec=mytel-remote %u
+diff --git a/res/rustdesk.service b/res/mytel-remote.service
+similarity index 76%
+rename from res/rustdesk.service
+rename to res/mytel-remote.service
+index 1b3feb1..7b47a4f 100644
+--- a/res/rustdesk.service
++++ b/res/mytel-remote.service
+@@ -1,17 +1,17 @@
+ [Unit]
+-Description=RustDesk
++Description=MyTel Remote
+ Requires=network.target
+ After=systemd-user-sessions.service
+ 
+ [Service]
+ Type=simple
+-ExecStart=/usr/bin/rustdesk --service
++ExecStart=/usr/bin/mytel-remote --service
+ # kill --tray and --server both
+-ExecStop=pkill -f "rustdesk --"
++ExecStop=pkill -f "mytel-remote --"
+ # below two lines do not work, have to use above one line
+ #ExecStop=pkill -f "rustdesk --tray"
+ #ExecStop=pkill -f "rustdesk --server"
+-PIDFile=/run/rustdesk.pid
++PIDFile=/run/mytel-remote.pid
+ KillMode=mixed
+ TimeoutStopSec=30
+ User=root
+diff --git a/res/pacman_install b/res/pacman_install
+index bcd6907..26ce788 100644
+--- a/res/pacman_install
++++ b/res/pacman_install
+@@ -5,43 +5,43 @@
+ # arg 1:  the new package version
+ post_install() {
+ 	# do something here
+-	cp /usr/share/rustdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
+-	cp /usr/share/rustdesk/files/rustdesk.desktop /usr/share/applications/
+-	cp /usr/share/rustdesk/files/rustdesk-link.desktop /usr/share/applications/
++	cp /usr/share/mytel-remote/files/mytel-remote.service /etc/systemd/system/mytel-remote.service
++	cp /usr/share/mytel-remote/files/mytel-remote.desktop /usr/share/applications/
++	cp /usr/share/mytel-remote/files/mytel-remote-link.desktop /usr/share/applications/
+ 	systemctl daemon-reload
+-	systemctl enable rustdesk
+-	systemctl start rustdesk
++	systemctl enable mytel-remote
++	systemctl start mytel-remote
+ 	update-desktop-database
+ }
+ 
+ # arg 1:  the new package version
+ # arg 2:  the old package version
+ pre_upgrade() {
+-    systemctl stop rustdesk || true
++    systemctl stop mytel-remote || true
+ }
+ 
+ # arg 1:  the new package version
+ # arg 2:  the old package version
+ post_upgrade() {
+-	cp /usr/share/rustdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
+-	cp /usr/share/rustdesk/files/rustdesk.desktop /usr/share/applications/
+-	cp /usr/share/rustdesk/files/rustdesk-link.desktop /usr/share/applications/
++	cp /usr/share/mytel-remote/files/mytel-remote.service /etc/systemd/system/mytel-remote.service
++	cp /usr/share/mytel-remote/files/mytel-remote.desktop /usr/share/applications/
++	cp /usr/share/mytel-remote/files/mytel-remote-link.desktop /usr/share/applications/
+ 	systemctl daemon-reload
+-	systemctl enable rustdesk
+-	systemctl start rustdesk
++	systemctl enable mytel-remote
++	systemctl start mytel-remote
+ 	update-desktop-database
+ }
+ 
+ # arg 1:  the old package version
+ pre_remove() {
+-	systemctl stop rustdesk || true
+-	systemctl disable rustdesk || true
+-	rm /etc/systemd/system/rustdesk.service || true
++	systemctl stop mytel-remote || true
++	systemctl disable mytel-remote || true
++	rm /etc/systemd/system/mytel-remote.service || true
+ }
+ 
+ # arg 1:  the old package version
+ post_remove() {
+-	rm /usr/share/applications/rustdesk.desktop || true
+-	rm /usr/share/applications/rustdesk-link.desktop || true
++	rm /usr/share/applications/mytel-remote.desktop || true
++	rm /usr/share/applications/mytel-remote-link.desktop || true
+ 	update-desktop-database
+ }
+diff --git a/res/rpm-flutter-suse.spec b/res/rpm-flutter-suse.spec
+index ddf7806..63f20d0 100644
+--- a/res/rpm-flutter-suse.spec
++++ b/res/rpm-flutter-suse.spec
+@@ -1,22 +1,22 @@
+-Name:       rustdesk
++Name:       mytel-remote
+ Version:    1.5.5
+ Release:    0
+-Summary:    RPM package
+-License:    GPL-3.0
+-URL:        https://rustdesk.com
+-Vendor:     rustdesk <info@rustdesk.com>
++Summary:    MyTel Remote remote desktop client
++License:    AGPL-3.0-only
++URL:        https://mytel.one
++Vendor:     MyTel Remote <noreply@mytel.one>
+ Requires:   gtk3 libxcb1 libXfixes3 alsa-utils libXtst6 libva2 gstreamer-plugins-base gstreamer-plugin-pipewire
+ Recommends: libayatana-appindicator3-1 xdotool libdrm.so.2()(64bit) libEGL.so.1()(64bit) libGLESv2.so.2()(64bit)
+ Provides:   libdesktop_drop_plugin.so()(64bit), libdesktop_multi_window_plugin.so()(64bit), libfile_selector_linux_plugin.so()(64bit), libflutter_custom_cursor_plugin.so()(64bit), libflutter_linux_gtk.so()(64bit), libscreen_retriever_plugin.so()(64bit), libtray_manager_plugin.so()(64bit), liburl_launcher_linux_plugin.so()(64bit), libwindow_manager_plugin.so()(64bit), libwindow_size_plugin.so()(64bit), libtexture_rgba_renderer_plugin.so()(64bit)
+ # libdrmtap is dlopen-ed by the root service only when DRM capture is on, and falls back if it cannot
+ # load, so its own dependencies (newer glibc, EGL, libdrm) must not become requirements of the package.
+-%global __requires_exclude_from ^/usr/lib/rustdesk/.*$
+-%global __provides_exclude_from ^/usr/lib/rustdesk/.*$
++%global __requires_exclude_from ^/usr/lib/mytel-remote/.*$
++%global __provides_exclude_from ^/usr/lib/mytel-remote/.*$
+ 
+ # https://docs.fedoraproject.org/en-US/packaging-guidelines/Scriptlets/
+ 
+ %description
+-The best open-source remote desktop client software, written in Rust.
++MyTel Remote remote desktop and remote support client, based on RustDesk.
+ 
+ %prep
+ # we have no source, so nothing here
+@@ -28,25 +28,25 @@ The best open-source remote desktop client software, written in Rust.
+ 
+ %install
+ 
+-mkdir -p "%{buildroot}/usr/share/rustdesk" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/rustdesk"
++mkdir -p "%{buildroot}/usr/share/mytel-remote" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/mytel-remote"
+ mkdir -p "%{buildroot}/usr/bin"
+-install -Dm 644 $HBB/res/rustdesk.service -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/rustdesk.desktop -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/rustdesk-link.desktop -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/128x128@2x.png "%{buildroot}/usr/share/icons/hicolor/256x256/apps/rustdesk.png"
+-install -Dm 644 $HBB/res/scalable.svg "%{buildroot}/usr/share/icons/hicolor/scalable/apps/rustdesk.svg"
+-mkdir -p "%{buildroot}/usr/lib/rustdesk"
++install -Dm 644 $HBB/res/mytel-remote.service -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/mytel-remote.desktop -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/mytel-remote-link.desktop -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/128x128@2x.png "%{buildroot}/usr/share/icons/hicolor/256x256/apps/mytel-remote.png"
++install -Dm 644 $HBB/res/scalable.svg "%{buildroot}/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg"
++mkdir -p "%{buildroot}/usr/lib/mytel-remote"
+ so=$(find "${DRMTAP_PREBUILT_DIR:-${HBB}/third_party/libdrmtap/build-pkg}" -maxdepth 1 -type f -name 'libdrmtap.so.0.*' 2>/dev/null || true)
+-if [ -n "$so" ]; then install -Dm 755 "$so" -t "%{buildroot}/usr/lib/rustdesk"; ln -s "$(basename "$so")" "%{buildroot}/usr/lib/rustdesk/libdrmtap.so.0"; fi
++if [ -n "$so" ]; then install -Dm 755 "$so" -t "%{buildroot}/usr/lib/mytel-remote"; ln -s "$(basename "$so")" "%{buildroot}/usr/lib/mytel-remote/libdrmtap.so.0"; fi
+ 
+ %files
+-/usr/share/rustdesk/*
+-/usr/lib/rustdesk
+-/usr/share/rustdesk/files/rustdesk.service
+-/usr/share/icons/hicolor/256x256/apps/rustdesk.png
+-/usr/share/icons/hicolor/scalable/apps/rustdesk.svg
+-/usr/share/rustdesk/files/rustdesk.desktop
+-/usr/share/rustdesk/files/rustdesk-link.desktop
++/usr/share/mytel-remote/*
++/usr/lib/mytel-remote
++/usr/share/mytel-remote/files/mytel-remote.service
++/usr/share/icons/hicolor/256x256/apps/mytel-remote.png
++/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg
++/usr/share/mytel-remote/files/mytel-remote.desktop
++/usr/share/mytel-remote/files/mytel-remote-link.desktop
+ 
+ %changelog
+ # let's skip this for now
+@@ -59,27 +59,27 @@ case "$1" in
+   ;;
+   2)
+     # for upgrade
+-    systemctl stop rustdesk || true
++    systemctl stop mytel-remote || true
+   ;;
+ esac
+ 
+ %post
+-cp /usr/share/rustdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
+-cp /usr/share/rustdesk/files/rustdesk.desktop /usr/share/applications/
+-cp /usr/share/rustdesk/files/rustdesk-link.desktop /usr/share/applications/
+-ln -sf /usr/share/rustdesk/rustdesk /usr/bin/rustdesk
++cp /usr/share/mytel-remote/files/mytel-remote.service /etc/systemd/system/mytel-remote.service
++cp /usr/share/mytel-remote/files/mytel-remote.desktop /usr/share/applications/
++cp /usr/share/mytel-remote/files/mytel-remote-link.desktop /usr/share/applications/
++ln -sf /usr/share/mytel-remote/mytel-remote /usr/bin/mytel-remote
+ systemctl daemon-reload
+-systemctl enable rustdesk
+-systemctl start rustdesk
++systemctl enable mytel-remote
++systemctl start mytel-remote
+ update-desktop-database
+ 
+ %preun
+ case "$1" in
+   0)
+     # for uninstall
+-    systemctl stop rustdesk || true
+-    systemctl disable rustdesk || true
+-    rm /etc/systemd/system/rustdesk.service || true
++    systemctl stop mytel-remote || true
++    systemctl disable mytel-remote || true
++    rm /etc/systemd/system/mytel-remote.service || true
+   ;;
+   1)
+     # for upgrade
+@@ -90,17 +90,17 @@ esac
+ case "$1" in
+   0)
+     # for uninstall
+-    rm /usr/bin/rustdesk || true
+-    rmdir /usr/lib/rustdesk || true
+-    rmdir /usr/local/rustdesk || true
+-    rmdir /usr/share/rustdesk || true
+-    rm /usr/share/applications/rustdesk.desktop || true
+-    rm /usr/share/applications/rustdesk-link.desktop || true
++    rm /usr/bin/mytel-remote || true
++    rmdir /usr/lib/mytel-remote || true
++    rmdir /usr/local/mytel-remote || true
++    rmdir /usr/share/mytel-remote || true
++    rm /usr/share/applications/mytel-remote.desktop || true
++    rm /usr/share/applications/mytel-remote-link.desktop || true
+     update-desktop-database
+   ;;
+   1)
+     # for upgrade
+-    rmdir /usr/lib/rustdesk || true
+-    rmdir /usr/local/rustdesk || true
++    rmdir /usr/lib/mytel-remote || true
++    rmdir /usr/local/mytel-remote || true
+   ;;
+ esac
+diff --git a/res/rpm-flutter.spec b/res/rpm-flutter.spec
+index 2b80e9f..1766de9 100644
+--- a/res/rpm-flutter.spec
++++ b/res/rpm-flutter.spec
+@@ -1,22 +1,22 @@
+-Name:       rustdesk
++Name:       mytel-remote
+ Version:    1.5.5
+ Release:    0
+-Summary:    RPM package
+-License:    GPL-3.0
+-URL:        https://rustdesk.com
+-Vendor:     rustdesk <info@rustdesk.com>
++Summary:    MyTel Remote remote desktop client
++License:    AGPL-3.0-only
++URL:        https://mytel.one
++Vendor:     MyTel Remote <noreply@mytel.one>
+ Requires:   gtk3 libxcb libXfixes alsa-lib libva gstreamer1-plugins-base
+ Recommends: libayatana-appindicator-gtk3 libxdo libdrm.so.2()(64bit) libEGL.so.1()(64bit) libGLESv2.so.2()(64bit)
+ Provides:   libdesktop_drop_plugin.so()(64bit), libdesktop_multi_window_plugin.so()(64bit), libfile_selector_linux_plugin.so()(64bit), libflutter_custom_cursor_plugin.so()(64bit), libflutter_linux_gtk.so()(64bit), libscreen_retriever_plugin.so()(64bit), libtray_manager_plugin.so()(64bit), liburl_launcher_linux_plugin.so()(64bit), libwindow_manager_plugin.so()(64bit), libwindow_size_plugin.so()(64bit), libtexture_rgba_renderer_plugin.so()(64bit)
+ # libdrmtap is dlopen-ed by the root service only when DRM capture is on, and falls back if it cannot
+ # load, so its own dependencies (newer glibc, EGL, libdrm) must not become requirements of the package.
+-%global __requires_exclude_from ^/usr/lib/rustdesk/.*$
+-%global __provides_exclude_from ^/usr/lib/rustdesk/.*$
++%global __requires_exclude_from ^/usr/lib/mytel-remote/.*$
++%global __provides_exclude_from ^/usr/lib/mytel-remote/.*$
+ 
+ # https://docs.fedoraproject.org/en-US/packaging-guidelines/Scriptlets/
+ 
+ %description
+-The best open-source remote desktop client software, written in Rust.
++MyTel Remote remote desktop and remote support client, based on RustDesk.
+ 
+ %prep
+ # we have no source, so nothing here
+@@ -28,25 +28,25 @@ The best open-source remote desktop client software, written in Rust.
+ 
+ %install
+ 
+-mkdir -p "%{buildroot}/usr/share/rustdesk" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/rustdesk"
++mkdir -p "%{buildroot}/usr/share/mytel-remote" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/mytel-remote"
+ mkdir -p "%{buildroot}/usr/bin"
+-install -Dm 644 $HBB/res/rustdesk.service -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/rustdesk.desktop -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/rustdesk-link.desktop -t "%{buildroot}/usr/share/rustdesk/files"
+-install -Dm 644 $HBB/res/128x128@2x.png "%{buildroot}/usr/share/icons/hicolor/256x256/apps/rustdesk.png"
+-install -Dm 644 $HBB/res/scalable.svg "%{buildroot}/usr/share/icons/hicolor/scalable/apps/rustdesk.svg"
+-mkdir -p "%{buildroot}/usr/lib/rustdesk"
++install -Dm 644 $HBB/res/mytel-remote.service -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/mytel-remote.desktop -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/mytel-remote-link.desktop -t "%{buildroot}/usr/share/mytel-remote/files"
++install -Dm 644 $HBB/res/128x128@2x.png "%{buildroot}/usr/share/icons/hicolor/256x256/apps/mytel-remote.png"
++install -Dm 644 $HBB/res/scalable.svg "%{buildroot}/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg"
++mkdir -p "%{buildroot}/usr/lib/mytel-remote"
+ so=$(find "${DRMTAP_PREBUILT_DIR:-${HBB}/third_party/libdrmtap/build-pkg}" -maxdepth 1 -type f -name 'libdrmtap.so.0.*' 2>/dev/null || true)
+-if [ -n "$so" ]; then install -Dm 755 "$so" -t "%{buildroot}/usr/lib/rustdesk"; ln -s "$(basename "$so")" "%{buildroot}/usr/lib/rustdesk/libdrmtap.so.0"; fi
++if [ -n "$so" ]; then install -Dm 755 "$so" -t "%{buildroot}/usr/lib/mytel-remote"; ln -s "$(basename "$so")" "%{buildroot}/usr/lib/mytel-remote/libdrmtap.so.0"; fi
+ 
+ %files
+-/usr/share/rustdesk/*
+-/usr/lib/rustdesk
+-/usr/share/rustdesk/files/rustdesk.service
+-/usr/share/icons/hicolor/256x256/apps/rustdesk.png
+-/usr/share/icons/hicolor/scalable/apps/rustdesk.svg
+-/usr/share/rustdesk/files/rustdesk.desktop
+-/usr/share/rustdesk/files/rustdesk-link.desktop
++/usr/share/mytel-remote/*
++/usr/lib/mytel-remote
++/usr/share/mytel-remote/files/mytel-remote.service
++/usr/share/icons/hicolor/256x256/apps/mytel-remote.png
++/usr/share/icons/hicolor/scalable/apps/mytel-remote.svg
++/usr/share/mytel-remote/files/mytel-remote.desktop
++/usr/share/mytel-remote/files/mytel-remote-link.desktop
+ 
+ %changelog
+ # let's skip this for now
+@@ -59,27 +59,27 @@ case "$1" in
+   ;;
+   2)
+     # for upgrade
+-    systemctl stop rustdesk || true
++    systemctl stop mytel-remote || true
+   ;;
+ esac
+ 
+ %post
+-cp /usr/share/rustdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
+-cp /usr/share/rustdesk/files/rustdesk.desktop /usr/share/applications/
+-cp /usr/share/rustdesk/files/rustdesk-link.desktop /usr/share/applications/
+-ln -sf /usr/share/rustdesk/rustdesk /usr/bin/rustdesk
++cp /usr/share/mytel-remote/files/mytel-remote.service /etc/systemd/system/mytel-remote.service
++cp /usr/share/mytel-remote/files/mytel-remote.desktop /usr/share/applications/
++cp /usr/share/mytel-remote/files/mytel-remote-link.desktop /usr/share/applications/
++ln -sf /usr/share/mytel-remote/mytel-remote /usr/bin/mytel-remote
+ systemctl daemon-reload
+-systemctl enable rustdesk
+-systemctl start rustdesk
++systemctl enable mytel-remote
++systemctl start mytel-remote
+ update-desktop-database
+ 
+ %preun
+ case "$1" in
+   0)
+     # for uninstall
+-    systemctl stop rustdesk || true
+-    systemctl disable rustdesk || true
+-    rm /etc/systemd/system/rustdesk.service || true
++    systemctl stop mytel-remote || true
++    systemctl disable mytel-remote || true
++    rm /etc/systemd/system/mytel-remote.service || true
+   ;;
+   1)
+     # for upgrade
+@@ -90,17 +90,17 @@ esac
+ case "$1" in
+   0)
+     # for uninstall
+-    rm /usr/bin/rustdesk || true
+-    rmdir /usr/lib/rustdesk || true
+-    rmdir /usr/local/rustdesk || true
+-    rmdir /usr/share/rustdesk || true
+-    rm /usr/share/applications/rustdesk.desktop || true
+-    rm /usr/share/applications/rustdesk-link.desktop || true
++    rm /usr/bin/mytel-remote || true
++    rmdir /usr/lib/mytel-remote || true
++    rmdir /usr/local/mytel-remote || true
++    rmdir /usr/share/mytel-remote || true
++    rm /usr/share/applications/mytel-remote.desktop || true
++    rm /usr/share/applications/mytel-remote-link.desktop || true
+     update-desktop-database
+   ;;
+   1)
+     # for upgrade
+-    rmdir /usr/lib/rustdesk || true
+-    rmdir /usr/local/rustdesk || true
++    rmdir /usr/lib/mytel-remote || true
++    rmdir /usr/local/mytel-remote || true
+   ;;
+ esac
+diff --git a/res/rustdesk-link.desktop b/res/rustdesk-link.desktop
+deleted file mode 100644
+index c7a9bd5..0000000
+--- a/res/rustdesk-link.desktop
++++ /dev/null
+@@ -1,11 +0,0 @@
+-[Desktop Entry]
+-Name=RustDesk
+-NoDisplay=true
+-MimeType=x-scheme-handler/rustdesk;
+-TryExec=rustdesk
+-Exec=rustdesk %u
+-Icon=rustdesk
+-Terminal=false
+-Type=Application
+-StartupNotify=false
+-StartupWMClass=rustdesk
+diff --git a/src/server/dbus.rs b/src/server/dbus.rs
+index b96c5a2..944931d 100644
+--- a/src/server/dbus.rs
++++ b/src/server/dbus.rs
+@@ -10,7 +10,9 @@ use hbb_common::log;
+ use std::collections::HashMap;
+ use std::{error::Error, fmt, time::Duration};
+ 
+-const DBUS_NAME: &str = "org.rustdesk.rustdesk";
++// MyTel Remote: this well-known name must not collide with an installed RustDesk client on
++// the same session bus.
++const DBUS_NAME: &str = "one.mytel.remote";
+ const DBUS_PREFIX: &str = "/dbus";
+ const DBUS_METHOD_NEW_CONNECTION: &str = "NewConnection";
+ const DBUS_METHOD_NEW_CONNECTION_ID: &str = "id";
+@@ -23,7 +25,7 @@ struct DbusError(String);
+ 
+ impl fmt::Display for DbusError {
+     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+-        write!(f, "RustDesk DBus Error: {}", self.0)
++        write!(f, "{} DBus Error: {}", crate::brand::DISPLAY_NAME, self.0)
+     }
+ }
+ 
+@@ -34,7 +36,7 @@ impl Error for DbusError {}
+ /// [Tips]:
+ /// How to test by CLI:
+ /// - use dbus-send command:
+-/// `dbus-send --session --print-reply --dest=org.rustdesk.rustdesk /dbus org.rustdesk.rustdesk.NewConnection string:'PEER_ID'`
++/// `dbus-send --session --print-reply --dest=one.mytel.remote /dbus one.mytel.remote.NewConnection string:'PEER_ID'`
+ pub fn invoke_new_connection(uni_links: String) -> Result<(), Box<dyn Error>> {
+     log::info!("Starting dbus service for uni");
+     let conn = Connection::new_session()?;
+-- 
+2.39.5
+
