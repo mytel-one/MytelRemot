@@ -94,7 +94,7 @@ Development-only packages come from the `packages-dev` section of the lock file.
 | laravel/prompts | v0.3.26 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/prompts.git |
 | laravel/serializable-closure | v2.1.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/serializable-closure.git |
 | laravel/tinker | v3.0.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/tinker.git |
-| league/commonmark | 2.10.3 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/commonmark.git |
+| league/commonmark | 2.10.11 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/commonmark.git |
 | league/config | v1.2.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/config.git |
 | league/flysystem | 3.36.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/flysystem.git |
 | league/flysystem-local | 3.35.3 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/flysystem-local.git |
@@ -104,8 +104,8 @@ Development-only packages come from the `packages-dev` section of the lock file.
 | livewire/livewire | v4.4.8 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/livewire/livewire.git |
 | monolog/monolog | 3.12.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/Seldaek/monolog.git |
 | nesbot/carbon | 3.15.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/CarbonPHP/carbon.git |
-| nette/schema | v1.3.6 | `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nette/schema.git |
-| nette/utils | v4.1.5 | `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nette/utils.git |
+| nette/schema | v1.4.0 | `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nette/schema.git |
+| nette/utils | v4.1.6 | `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nette/utils.git |
 | nikic/php-parser | v5.8.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nikic/PHP-Parser.git |
 | nunomaduro/termwind | v2.4.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/nunomaduro/termwind.git |
 | paragonie/constant_time_encoding | v3.1.5 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/paragonie/constant_time_encoding.git |
