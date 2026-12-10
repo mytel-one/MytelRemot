@@ -8,18 +8,22 @@ use App\Models\UserGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UserGroupsController extends AdminApiController
 {
-    /** GET /api/v1/user-groups. */
+    /** GET /api/v1/user-groups — filter: name; `organization` (id or slug) for a platform administrator. */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['organization' => ['nullable', 'string', 'max:100']]);
+
         $groups = UserGroup::query()
             ->withCount('users')
             ->when($request->filled('name'), fn ($q) => $q
                 ->where('name', 'like', '%'.$request->query('name').'%'))
-            ->orderBy('name')
-            ->paginate($this->perPage($request));
+            ->orderBy('name');
+
+        $groups = $this->organizationFilter($request, $groups)->paginate($this->perPage($request));
 
         return $this->paginated($groups, fn (UserGroup $g) => $this->serialize($g));
     }
@@ -99,8 +103,18 @@ class UserGroupsController extends AdminApiController
         return $this->ok(null, 'Member removed.');
     }
 
+    /** The account named by user_id or user_name; null — a 422, not a 404 — when neither is given. */
     private function resolveUser(Request $request): ?User
     {
+        $request->validate([
+            'user_id' => ['nullable', 'integer'],
+            'user_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (! $request->filled('user_id') && ! $request->filled('user_name')) {
+            throw ValidationException::withMessages(['user_id' => 'Provide user_id or user_name.']);
+        }
+
         if ($request->filled('user_id')) {
             return User::find($request->input('user_id'));
         }
@@ -117,6 +131,7 @@ class UserGroupsController extends AdminApiController
             'id' => $group->id,
             'name' => $group->name,
             'note' => $group->note,
+            'organization_id' => $group->organization_id === null ? null : (int) $group->organization_id,
             'users_count' => $group->users_count ?? $group->users()->count(),
         ];
 

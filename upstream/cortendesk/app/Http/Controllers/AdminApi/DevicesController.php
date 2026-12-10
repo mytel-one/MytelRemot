@@ -50,8 +50,11 @@ class DevicesController extends AdminApiController
                 $q->where(fn ($q) => $q->whereNull('last_online_at')
                     ->orWhere('last_online_at', '<', $cutoff));
             })
-            ->orderBy('rustdesk_id')
-            ->paginate($this->perPage($request));
+            ->orderBy('rustdesk_id');
+
+        $request->validate(['organization' => ['nullable', 'string', 'max:100']]);
+
+        $devices = $this->organizationFilter($request, $devices)->paginate($this->perPage($request));
 
         // One pass for the page, not one per device.
         $duplicates = DuplicateDevices::in(Device::query()->approved());
@@ -95,6 +98,8 @@ class DevicesController extends AdminApiController
      */
     public function destroy(Request $request, Device $device): JsonResponse
     {
+        $request->validate(['remove_from_address_books' => ['sometimes', 'boolean']]);
+
         $fromBooks = $request->boolean('remove_from_address_books');
         if ($fromBooks && ! $this->token($request)->allows('address_book', 'rw')) {
             return $this->fail("Token lacks 'rw' permission on 'address_book'.", 403, 403);
@@ -120,6 +125,13 @@ class DevicesController extends AdminApiController
      */
     public function assign(Request $request, Device $device): JsonResponse
     {
+        $request->validate([
+            'user_id' => ['nullable', 'integer'],
+            'user_name' => ['nullable', 'string', 'max:255'],
+            'device_group_id' => ['nullable', 'integer'],
+            'device_group_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
         $changes = [];
 
         if ($request->has('user_id') || $request->has('user_name')) {
@@ -155,7 +167,7 @@ class DevicesController extends AdminApiController
         }
 
         if ($changes === []) {
-            return $this->fail('Nothing to assign; provide user_(id|name) or device_group_(id|name).', 422);
+            $this->refuse('user_id', 'Nothing to assign; provide user_id, user_name, device_group_id or device_group_name.');
         }
 
         $device->update($changes);
@@ -186,6 +198,7 @@ class DevicesController extends AdminApiController
             'version' => $device->version,
             'username' => $device->username,
             'note' => $device->note,
+            'organization_id' => $device->organization_id === null ? null : (int) $device->organization_id,
             'status' => $device->trashed() ? 'disabled' : ($device->isPending() ? 'pending' : 'active'),
             'online' => $device->isOnline(),
             'last_online_at' => $device->last_online_at?->toIso8601String(),
