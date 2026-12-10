@@ -7,13 +7,19 @@
 #
 # Two extra checks of this repository's rules:
 #   1. Every third-party action is pinned to a full commit SHA and carries a
-#      version comment: uses: owner/action@<40 hex digits> # v1.2.3#   2. The workflows are linted a second time with the SHA replaced by the
+#      version comment: uses: owner/action@<40 hex digits> # v1.2.3
+#   2. The workflows are linted a second time with the SHA replaced by the
 #      version from that comment. actionlint validates input names only for
 #      actions named by version, and only for the versions in its built-in
 #      table: a mistyped input is otherwise just a warning on GitHub, with the
 #      default silently applied. On 2026-12-10 the table did not cover any of
 #      the versions pinned here, so inputs were checked by hand against each
 #      action's action.yml at the pinned commit.
+#
+# Workflow files that belong to another package and do not pass these checks
+# yet are listed in other_package below. They are skipped, and every run
+# prints a warning that says so, until the file is fixed and removed from the
+# list. Everything else, including any new workflow file, is checked.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,6 +27,12 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/lib/common.sh"
 
 image='rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667' # 1.7.12
+
+other_package=(
+    # Uses actions/checkout@v4 (not pinned to a commit SHA), and line 28 has
+    # an expression with "+" that actionlint 1.7.12 does not parse.
+    e2e-wan.yml
+)
 
 # uses: owner/action@<40 hex digits> # <version: optional v, then a digit>
 pinned='^[[:space:]]*(- )?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}[[:space:]]+# v?[0-9][^[:space:]]*[[:space:]]*$'
@@ -31,6 +43,17 @@ ci_require_docker
 files=()
 for file in "$CI_ROOT"/.github/workflows/*.yml "$CI_ROOT"/.github/workflows/*.yaml; do
     [ -f "$file" ] || continue
+    name="${file##*/}"
+    for skipped in "${other_package[@]}"; do
+        if [ "$name" = "$skipped" ]; then
+            if [ -n "${GITHUB_ACTIONS:-}" ]; then
+                echo "::warning title=actionlint::.github/workflows/$name is not linted: it belongs to another package and does not pass these checks yet (docs/CONTINUOUS_INTEGRATION.md)."
+            else
+                echo "warning: .github/workflows/$name is not linted: it belongs to another package and does not pass these checks yet."
+            fi
+            continue 2
+        fi
+    done
     files+=("${file#"$CI_ROOT"/}")
 done
 

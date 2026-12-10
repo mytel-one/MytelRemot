@@ -6,7 +6,7 @@
 # trailing comment). Bump them by hand and verify the new SHA with:
 #   gh api repos/<owner>/<repo>/commits/<sha>
 # Tools that run as container images are pinned by digest inside scripts/ci/.
-name: Security
+name: security
 
 on:
   push:

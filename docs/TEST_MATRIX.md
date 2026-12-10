@@ -1,7 +1,7 @@
 # Test matrix (draft)
 
-Status on 2026-12-10. "CI" means the `CI` workflow, "Security" the `Security`
-workflow, "Release" the `Release` workflow (`docs/CONTINUOUS_INTEGRATION.md`).
+Status on 2026-12-10. "CI" means the `ci` workflow, "Security" the `security`
+workflow, "Release" the `release` workflow (`docs/CONTINUOUS_INTEGRATION.md`).
 Nothing has run on GitHub yet; the counts are from local container runs on the
 tree of commit `5f31078` plus the continuous integration package.
 
@@ -18,7 +18,7 @@ Requirement identifiers refer to `docs/acceptance/requirements-*.txt`.
 | Web client unit tests (Vitest) | TST-001 | `npm test` | yes | — | yes | 72 files, 735 passed, 1 skipped |
 | Formatting (Pint, changed files) | CI-001 | `scripts/dev/lint.sh` (whole tree) | yes | — | no | 31 files of the vendored tree differ; changed files must be clean |
 | Static analysis (PHPStan + Larastan, level 1) | CI-001 | `scripts/dev/stanal.sh` | yes | — | no | no errors, six explained entries in `phpstan.neon` |
-| ShellCheck on `installer/`, `docker/`, `scripts/` | CI-001 | `scripts/ci/shellcheck.sh` | yes | — | no | clean |
+| ShellCheck on `installer/`, `docker/`, `scripts/`, `tests/` | CI-001 | `scripts/ci/shellcheck.sh` | yes | — | no | clean |
 | actionlint on workflows | CI-007 | `scripts/ci/actionlint.sh` | yes | — | no | clean |
 | Secrets in the Git history (gitleaks) | CI-003, SEC-006 | `scripts/ci/gitleaks.sh` | — | yes | no | 0 findings with the explained exceptions |
 | Composer advisories (`composer audit --locked`) | CI-003 | `composer audit --locked` | — | yes | no | **1 advisory in `spomky-labs/otphp`** (to be updated) |

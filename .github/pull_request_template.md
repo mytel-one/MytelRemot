@@ -1,4 +1,4 @@
-<!-- Answer what applies; delete the rest. The CI and Security workflows run on this pull request. -->
+<!-- Answer what applies; delete the rest. The ci and security workflows run on this pull request. -->
 
 ## What this changes
 

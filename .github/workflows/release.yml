@@ -10,11 +10,10 @@
 #
 # The two test jobs are the console and webclient jobs of ci.yml. Keep them
 # identical.
-#
 # Third-party actions are pinned to full commit SHAs (the tag is in the
 # trailing comment). Bump them by hand and verify the new SHA with:
 #   gh api repos/<owner>/<repo>/commits/<sha>
-name: Release
+name: release
 
 on:
   release:

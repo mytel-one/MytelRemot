@@ -5,7 +5,7 @@
 # trailing comment). Bump them by hand and verify the new SHA with:
 #   gh api repos/<owner>/<repo>/commits/<sha>
 # Tools that run as container images are pinned by digest inside scripts/ci/.
-name: CI
+name: ci
 
 on:
   push:
@@ -165,7 +165,7 @@ jobs:
         run: npm test
 
   shellcheck:
-    name: ShellCheck (installer, docker, scripts)
+    name: ShellCheck (installer, docker, scripts, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
