@@ -56,7 +56,9 @@ env:
   FLUTTER_VERSION: "3.24.5"
   NDK_VERSION: "r28c"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  SIGNING: "none: every artefact of this workflow is unsigned"
+  # Goes into build-info.json of the artefact. Unlike the other workflows, this one signs: with
+  # the throwaway debug key of the build runner (see the head of this file).
+  SIGNING: "no release key: each package carries the debug key of the build runner and is not publishable"
 
 jobs:
   bridge:
