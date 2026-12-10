@@ -28,7 +28,6 @@
     --mytel-card: var(--mytel-surface);
     --mytel-card-raised: var(--mytel-surface-alt);
     --mytel-card-border: #223a53;
-    --mytel-rule: #29445e;
     --mytel-rule-soft: #1b3350;
     --mytel-rule-strong: #5c7fa3;
     --mytel-text: var(--mytel-ink);
@@ -181,6 +180,10 @@ body.mr {
     text-decoration-color: currentColor;
 }
 
+/* A control that is a link (a button, a file row, the skip link) names the
+   link in its selector, ".mr a.mr-x": its colour stands above the two rules
+   above, hovered or not, whatever the order of the rules. */
+
 .mr strong {
     color: var(--mytel-text);
     font-weight: 600;
@@ -222,7 +225,8 @@ body.mr {
     outline-color: transparent;
 }
 
-.mr-skip {
+.mr a.mr-skip,
+.mr a.mr-skip:hover {
     position: absolute;
     z-index: 10;
     inset-block-start: var(--mytel-space-3);
@@ -236,7 +240,7 @@ body.mr {
     transform: translateY(calc(-100% - 2rem));
 }
 
-.mr-skip:focus {
+.mr a.mr-skip:focus {
     transform: none;
 }
 
@@ -268,7 +272,7 @@ body.mr {
     height: 1.625rem;
 }
 
-.mr-brand:focus-visible {
+.mr a.mr-brand:focus-visible {
     outline-color: transparent;
 }
 
@@ -291,7 +295,7 @@ body.mr {
     list-style: none;
 }
 
-.mr :is(.mr-nav a, .mr-header__lang a) {
+.mr :where(.mr-nav, .mr-header__lang) a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--mytel-control-h-lg);
@@ -303,7 +307,7 @@ body.mr {
     text-decoration: none;
 }
 
-.mr :is(.mr-nav a, .mr-header__lang a):hover {
+.mr :is(.mr-nav, .mr-header__lang) a:hover {
     background: var(--mytel-info-bg);
     color: var(--mytel-text);
 }
@@ -314,7 +318,7 @@ body.mr {
     font-weight: 600;
 }
 
-.mr-header__lang a {
+.mr .mr-header__lang a {
     border-color: var(--mytel-rule-strong);
     color: var(--mytel-text);
 }
@@ -338,7 +342,7 @@ body.mr {
     height: auto;
 }
 
-.mr-hero__title {
+.mr .mr-hero__title {
     max-inline-size: 34rem;
     margin-block-end: var(--mytel-space-4);
 }
@@ -347,7 +351,7 @@ body.mr {
     max-inline-size: 44rem;
 }
 
-.mr-status {
+.mr .mr-status {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -400,34 +404,34 @@ body.mr {
         color var(--mytel-duration) var(--mytel-ease);
 }
 
-.mr-btn--primary {
+.mr a.mr-btn--primary {
     background: linear-gradient(135deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
     box-shadow: var(--mytel-shadow-accent);
     color: var(--mytel-on-accent);
 }
 
-.mr-btn--primary:hover {
+.mr a.mr-btn--primary:hover {
     background: linear-gradient(135deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
     color: var(--mytel-on-accent);
 }
 
-.mr-btn--primary:active {
+.mr a.mr-btn--primary:active {
     background: var(--mytel-accent-active);
     color: var(--mytel-on-accent);
 }
 
 /* An orange ring would vanish on the orange fill: the ring is navy, inside */
-.mr-btn--primary:focus-visible {
+.mr a.mr-btn--primary:focus-visible {
     outline-color: var(--mytel-on-accent);
     outline-offset: -5px;
 }
 
-.mr-btn--secondary {
+.mr a.mr-btn--secondary {
     border-color: var(--mytel-rule-strong);
     color: var(--mytel-text);
 }
 
-.mr-btn--secondary:hover {
+.mr a.mr-btn--secondary:hover {
     border-color: var(--mytel-link);
     background: var(--mytel-card);
     color: var(--mytel-text);
@@ -453,7 +457,7 @@ body.mr {
     margin-block-end: var(--mytel-space-3);
 }
 
-.mr-card__label {
+.mr .mr-card__label {
     margin-block-end: var(--mytel-space-3);
     color: var(--mytel-text-3);
     font-size: 0.8125rem;
@@ -528,7 +532,7 @@ body.mr {
     background: var(--mytel-neutral-soft);
 }
 
-.mr-notice__title {
+.mr .mr-notice__title {
     display: block;
     margin-block-end: var(--mytel-space-1);
     color: var(--mytel-neutral);
@@ -540,7 +544,7 @@ body.mr {
     background: var(--mytel-info-bg);
 }
 
-.mr-notice--info .mr-notice__title {
+.mr .mr-notice--info .mr-notice__title {
     color: var(--mytel-info);
 }
 
@@ -548,7 +552,7 @@ body.mr {
     background: var(--mytel-success-bg);
 }
 
-.mr-notice--success .mr-notice__title {
+.mr .mr-notice--success .mr-notice__title {
     color: var(--mytel-success);
 }
 
@@ -556,7 +560,7 @@ body.mr {
     background: var(--mytel-warning-bg);
 }
 
-.mr-notice--warning .mr-notice__title {
+.mr .mr-notice--warning .mr-notice__title {
     color: var(--mytel-warning);
 }
 
@@ -564,7 +568,7 @@ body.mr {
     background: var(--mytel-danger-bg);
 }
 
-.mr-notice--danger .mr-notice__title {
+.mr .mr-notice--danger .mr-notice__title {
     color: var(--mytel-danger);
 }
 
@@ -630,7 +634,7 @@ body.mr {
     list-style: none;
 }
 
-.mr-file {
+.mr a.mr-file {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -645,7 +649,7 @@ body.mr {
     transition: border-color var(--mytel-duration) var(--mytel-ease);
 }
 
-.mr-file:hover {
+.mr a.mr-file:hover {
     border-color: var(--mytel-link);
     color: var(--mytel-text);
 }
@@ -685,8 +689,19 @@ body.mr {
     fill: none;
 }
 
-[dir="rtl"] .mr-ext {
-    transform: scaleX(-1);
+/* The markup holds the arrow twice, once per direction of writing; one of the
+   two is shown. Nothing inside a link is transformed (the external-link mark
+   included), so the painting of a link never depends on a stacking context. */
+.mr-ext path:last-child {
+    display: none;
+}
+
+[dir="rtl"] .mr-ext path:first-child {
+    display: none;
+}
+
+[dir="rtl"] .mr-ext path:last-child {
+    display: inline;
 }
 
 /* -------------------------------------------------------------------------
