@@ -10,6 +10,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Strategy;
 use App\Models\User;
+use Database\Factories\UserFactory;
 
 beforeEach(function () {
     // The "any enabled strategy" memo is a static; RefreshDatabase does not
@@ -78,7 +79,7 @@ it('prefers a user assignment over a device-group assignment', function () {
     $userPolicy = strat();
 
     $group = DeviceGroup::create(['name' => 'Field']);
-    $user = User::create(['username' => 'owner-a', 'password' => 'secret-password']);
+    $user = User::create(['username' => 'owner-a', 'password' => UserFactory::PASSWORD]);
     $device = dev(['device_group_id' => $group->id, 'user_id' => $user->id]);
 
     Strategy::assignTo(Strategy::LEVEL_DEVICE_GROUP, $group->id, $groupPolicy->id);
@@ -94,7 +95,7 @@ it('prefers a device assignment over every other level', function () {
     $devicePolicy = strat();
 
     $group = DeviceGroup::create(['name' => 'Field']);
-    $user = User::create(['username' => 'owner-b', 'password' => 'secret-password']);
+    $user = User::create(['username' => 'owner-b', 'password' => UserFactory::PASSWORD]);
     $device = dev(['device_group_id' => $group->id, 'user_id' => $user->id]);
 
     Strategy::assignTo(Strategy::LEVEL_DEVICE_GROUP, $group->id, $groupPolicy->id);
@@ -140,7 +141,7 @@ it('keeps exactly one default strategy', function () {
 
 it('recomputes the cached column when a device changes owner', function () {
     $userPolicy = strat();
-    $user = User::create(['username' => 'owner-c', 'password' => 'secret-password']);
+    $user = User::create(['username' => 'owner-c', 'password' => UserFactory::PASSWORD]);
     Strategy::assignTo(Strategy::LEVEL_USER, $user->id, $userPolicy->id);
 
     $device = dev();
@@ -196,7 +197,7 @@ it('recomputes when a device group is deleted', function () {
 it('counts assignments per level', function () {
     $policy = strat();
     $device = dev();
-    $user = User::create(['username' => 'owner-d', 'password' => 'secret-password']);
+    $user = User::create(['username' => 'owner-d', 'password' => UserFactory::PASSWORD]);
 
     Strategy::assignTo(Strategy::LEVEL_DEVICE, $device->id, $policy->id);
     Strategy::assignTo(Strategy::LEVEL_USER, $user->id, $policy->id);

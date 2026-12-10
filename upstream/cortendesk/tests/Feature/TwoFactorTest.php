@@ -6,6 +6,7 @@ use App\Models\ConsoleAudit;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\TwoFactor;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -85,18 +86,18 @@ it('rejects a wrong confirmation code during enrollment', function () {
 // --- Login challenge -------------------------------------------------------
 
 it('logs in directly when 2FA is not enabled', function () {
-    $user = User::factory()->create(['password' => Hash::make('secret-password')]);
+    $user = User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]);
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password'])
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('overview'));
 
     $this->assertAuthenticatedAs($user);
 });
 
 it('issues a challenge (does not log in) when 2FA is enabled', function () {
-    [$user] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password'])
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('login.2fa'));
 
     $this->assertGuest();
@@ -105,9 +106,9 @@ it('issues a challenge (does not log in) when 2FA is enabled', function () {
 
 it('passes the challenge with a valid TOTP inside the window', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
 
     $this->post('/login/2fa', ['code' => totpFor($secret)])
         ->assertRedirect(route('overview'));
@@ -117,9 +118,9 @@ it('passes the challenge with a valid TOTP inside the window', function () {
 
 it('rejects an invalid TOTP at the challenge', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
 
     $this->post('/login/2fa', ['code' => '000000'])
         ->assertSessionHasErrors('code');
@@ -131,10 +132,10 @@ it('rejects an invalid TOTP at the challenge', function () {
 
 it('rejects a replayed TOTP (already-used timestep)', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
     // First use succeeds.
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
     $code = totpFor($secret);
     $this->post('/login/2fa', ['code' => $code])->assertRedirect(route('overview'));
 
@@ -142,7 +143,7 @@ it('rejects a replayed TOTP (already-used timestep)', function () {
 
     // Log out, log back in, and try the SAME code (same timestep) again.
     $this->post('/logout');
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
 
     $this->post('/login/2fa', ['code' => $code])
         ->assertSessionHasErrors('code');
@@ -154,7 +155,7 @@ it('rejects a replayed TOTP (already-used timestep)', function () {
 
 it('accepts a recovery code once and warns when few remain', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    $user = User::factory()->create(['password' => Hash::make('secret-password')]);
+    $user = User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]);
     $secret = TwoFactor::generateSecret();
     $user->forceFill([
         'totp_secret' => $secret,
@@ -168,7 +169,7 @@ it('accepts a recovery code once and warns when few remain', function () {
         $user->recoveryCodes()->create(['code_hash' => Hash::make($c)]);
     }
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
     $this->post('/login/2fa', ['code' => 'AAAAA-BBBBB'])
         ->assertRedirect(route('overview'))
         ->assertSessionHas('twofactor_warning');
@@ -178,7 +179,7 @@ it('accepts a recovery code once and warns when few remain', function () {
 
     // The same code cannot be used a second time.
     $this->post('/logout');
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
     $this->post('/login/2fa', ['code' => 'AAAAA-BBBBB'])
         ->assertSessionHasErrors('code');
     $this->assertGuest();
@@ -295,9 +296,9 @@ it('does not enforce 2FA on an already-enrolled user', function () {
 
 it('expires the pending 2FA marker after 5 minutes', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
 
     // Jump past the 5-minute window.
     Carbon::setTestNow('2026-07-24 12:06:00');
@@ -311,13 +312,13 @@ it('expires the pending 2FA marker after 5 minutes', function () {
 // --- Rate limiting ---------------------------------------------------------
 
 it('rate-limits the password step', function () {
-    $user = User::factory()->create(['password' => Hash::make('secret-password')]);
+    $user = User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]);
 
     for ($i = 0; $i < 5; $i++) {
         $this->post('/login', ['username' => $user->username, 'password' => 'wrong']);
     }
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password'])
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD])
         ->assertSessionHasErrors('username');
 
     $this->assertGuest();
@@ -325,9 +326,9 @@ it('rate-limits the password step', function () {
 
 it('rate-limits the 2FA step', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
 
     for ($i = 0; $i < 5; $i++) {
         $this->post('/login/2fa', ['code' => '000000']);
@@ -399,9 +400,9 @@ it('still warns a local account signed in with its password', function () {
 // without limit.
 it('caps wrong 2FA codes per account whatever the address', function () {
     Carbon::setTestNow('2026-07-24 12:00:00');
-    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make('secret-password')]));
+    [$user, $secret] = enableTwoFactor(User::factory()->create(['password' => Hash::make(UserFactory::PASSWORD)]));
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
     foreach (range(1, 10) as $i) {
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.'.$i])
             ->post('/login/2fa', ['code' => '000000'])
@@ -414,6 +415,6 @@ it('caps wrong 2FA codes per account whatever the address', function () {
     $this->assertGuest();
 
     Carbon::setTestNow(now()->addMinutes(16));
-    $this->post('/login', ['username' => $user->username, 'password' => 'secret-password']);
+    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
     $this->post('/login/2fa', ['code' => totpFor($secret)])->assertRedirect(route('overview'));
 });

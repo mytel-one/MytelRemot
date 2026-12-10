@@ -17,6 +17,11 @@ use Livewire\Livewire;
 
 const NOTE_SESSION = '15532460215839577001'; // past PHP_INT_MAX on purpose
 
+// Audit posts are stored only for devices the console has registered.
+beforeEach(function () {
+    Device::firstOrCreate(['rustdesk_id' => '111'], ['uuid' => 'u']);
+});
+
 function noteToken(?User $user = null, ?string $device = '999888777'): array
 {
     // The request guard caches its user for the life of the app, and tests
@@ -175,7 +180,8 @@ it('shows the note in the connection log, its search and its CSV export', functi
 it('shows the note on the device page', function () {
     $row = openNoteSession();
     $row->update(['note' => 'Reset the VPN profile']);
-    $device = Device::create(['rustdesk_id' => '111', 'uuid' => 'note-uuid', 'hostname' => 'front-desk']);
+    $device = Device::where('rustdesk_id', '111')->sole();
+    $device->update(['hostname' => 'front-desk']);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/devices/'.$device->id)

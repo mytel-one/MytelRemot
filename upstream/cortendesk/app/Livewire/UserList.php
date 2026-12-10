@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Models\Role;
 use App\Models\Strategy;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -175,7 +176,7 @@ class UserList extends Component
             'is_admin' => ['boolean'],
             'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
             'is_active' => ['boolean'],
-            'password' => [$this->editing ? 'nullable' : 'required', 'string', 'min:8'],
+            'password' => [$this->editing ? 'nullable' : 'required', ...PasswordRules::rules()],
             'device_group_ids' => ['array'],
             'device_group_ids.*' => [Rule::exists('device_groups', 'id')],
         ]);

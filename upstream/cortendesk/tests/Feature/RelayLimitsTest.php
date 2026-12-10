@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\RelayLimits;
+use Database\Factories\UserFactory;
 use Livewire\Livewire;
 
 /** Stands in for hbbr's loopback console: remembers what it was sent, answers reads. */
@@ -40,7 +41,7 @@ beforeEach(function () {
     config(['cortendesk.embedded_server' => true, 'cortendesk.rustdesk_dir' => $this->dir]);
     $this->relay = new FakeRelayConsole;
     app()->instance(RelayConsole::class, $this->relay);
-    $this->actingAs(User::create(['username' => 'relay-admin', 'password' => 'secret-password', 'is_admin' => true]));
+    $this->actingAs(User::create(['username' => 'relay-admin', 'password' => UserFactory::PASSWORD, 'is_admin' => true]));
 });
 
 afterEach(function () {

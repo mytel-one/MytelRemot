@@ -5,7 +5,18 @@ use App\Support\UpdateChecker;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
+// The check is off unless it is switched on (config/brand.php).
+beforeEach(function () {
+    config(['brand.update_check' => true]);
+});
+
 afterEach(fn () => Cache::forget('cortendesk.latest_version'));
+
+/** The release page of a version, as the console links to it. */
+function releasePage(string $version): string
+{
+    return config('brand.releases_url').'/tag/v'.$version;
+}
 
 it('reports an upgrade when GitHub has a newer version', function () {
     config(['cortendesk.api_version' => '0.8.0-beta.1']);
@@ -43,7 +54,7 @@ it('shows the update badge once, in the sidebar, for admins only', function () {
 
     // One badge; its release-notes link appears again only in the About dialog.
     expect(substr_count($html, 'Update to v0.8.0-beta.2'))->toBe(1)
-        ->and(substr_count($html, 'https://github.com/marcpope/cortendesk/releases/tag/v0.8.0-beta.2'))->toBe(2)
+        ->and(substr_count($html, releasePage('0.8.0-beta.2')))->toBe(2)
         ->and($html)->not->toContain('Update available')
         ->and($html)->not->toContain('Up-to-Date');
 
@@ -53,7 +64,7 @@ it('shows the update badge once, in the sidebar, for admins only', function () {
 });
 
 it('makes no request and reports nothing when the update check is off (#89)', function () {
-    config(['cortendesk.update_check' => false, 'cortendesk.api_version' => '0.8.0-beta.1']);
+    config(['brand.update_check' => false, 'cortendesk.update_check' => true, 'cortendesk.api_version' => '0.8.0-beta.1']);
     // A cached newer version must not surface either.
     Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
     Http::fake();
@@ -66,7 +77,7 @@ it('makes no request and reports nothing when the update check is off (#89)', fu
 });
 
 it('hides the badge and the release status line when the update check is off (#89)', function () {
-    config(['cortendesk.update_check' => false, 'cortendesk.api_version' => '0.8.0-beta.1']);
+    config(['brand.update_check' => false, 'cortendesk.api_version' => '0.8.0-beta.1']);
     Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $this->actingAs(User::factory()->admin()->create())

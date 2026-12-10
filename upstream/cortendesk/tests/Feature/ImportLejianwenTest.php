@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Support\AuditLogStream;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -356,7 +357,7 @@ it('warns and continues when source tables are missing (older lejianwen)', funct
 it('wipes target tables first with --wipe', function () {
     User::create([
         'username' => 'stale',
-        'password' => 'irrelevant-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
         'is_active' => true,
     ]);
@@ -385,13 +386,13 @@ it('carries over unexpired client session tokens and drops expired ones', functi
     $this->artisan('cortendesk:import-lejianwen', ['path' => $path])->assertSuccessful();
 
     // The live token survives verbatim, bound to the remapped user...
-    $token = ClientToken::where('token', 'live-token-abc')->first();
+    $token = ClientToken::where('token_hash', ClientToken::hash('live-token-abc'))->first();
     expect($token)->not->toBeNull()
         ->and($token->device_id)->toBe('123456789')
         ->and($token->isValid())->toBeTrue()
         ->and($token->user->username)->toBe('alice');
 
     // ...while expired and orphaned (unknown user) tokens are dropped.
-    expect(ClientToken::where('token', 'dead-token-xyz')->exists())->toBeFalse()
-        ->and(ClientToken::where('token', 'orphan-token')->exists())->toBeFalse();
+    expect(ClientToken::where('token_hash', ClientToken::hash('dead-token-xyz'))->exists())->toBeFalse()
+        ->and(ClientToken::where('token_hash', ClientToken::hash('orphan-token'))->exists())->toBeFalse();
 });

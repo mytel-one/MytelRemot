@@ -7,6 +7,7 @@ use App\Models\AddressBookRule;
 use App\Models\ConsoleAudit;
 use App\Models\Tag;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -24,7 +25,7 @@ function member(): User
 {
     return User::create([
         'username' => 'm-'.uniqid(),
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
         'is_active' => true,
     ]);
@@ -35,7 +36,7 @@ beforeEach(function () {
         'username' => 'abtester',
         'name' => 'AB Tester',
         'email' => 'abtester@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
         'is_active' => true,
     ]);
@@ -84,7 +85,7 @@ it('defaults non-admins to the personal tab scoped to their own book', function 
         'username' => 'abmember',
         'name' => 'AB Member',
         'email' => 'abmember@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
         'is_active' => true,
     ]);

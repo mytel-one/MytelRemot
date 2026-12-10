@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Device;
 use App\Models\DeviceGroup;
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -14,12 +13,9 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        User::create([
-            'username' => 'admin',
-            'name' => 'Administrator',
-            'password' => 'changeme',
-            'is_admin' => true,
-        ]);
+        // No built-in administrator password: the first administrator comes
+        // from MYTEL_REMOTE_ADMIN_USERNAME / MYTEL_REMOTE_ADMIN_PASSWORD.
+        $this->call(MyTelSecuritySeeder::class);
 
         $groups = collect(['Office', 'Servers', 'Field Laptops'])
             ->map(fn ($name) => DeviceGroup::create(['name' => $name]));

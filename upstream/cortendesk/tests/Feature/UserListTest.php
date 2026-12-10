@@ -2,6 +2,7 @@
 
 use App\Livewire\UserList;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
@@ -26,7 +27,7 @@ it('creates a user from the modal', function () {
         ->set('email', 'jane@example.com')
         ->set('is_admin', false)
         ->set('is_active', true)
-        ->set('password', 'supersecret')
+        ->set('password', UserFactory::PASSWORD)
         ->call('save')
         ->assertHasNoErrors()
         ->assertSet('showModal', false);
@@ -37,7 +38,7 @@ it('creates a user from the modal', function () {
         ->and($user->email)->toBe('jane@example.com')
         ->and($user->is_admin)->toBeFalse()
         ->and($user->is_active)->toBeTrue()
-        ->and(Hash::check('supersecret', $user->password))->toBeTrue();
+        ->and(Hash::check(UserFactory::PASSWORD, $user->password))->toBeTrue();
 });
 
 it('requires a password when creating a user', function () {
@@ -74,7 +75,7 @@ it('prevents disabling yourself', function () {
 
 it('keeps the password when editing with a blank password', function () {
     $admin = User::factory()->admin()->create();
-    $user = User::factory()->create(['password' => 'original-pass']);
+    $user = User::factory()->create(['password' => UserFactory::PASSWORD]);
     $originalHash = $user->fresh()->getAuthPassword();
 
     Livewire::actingAs($admin)
@@ -90,7 +91,7 @@ it('keeps the password when editing with a blank password', function () {
     $user->refresh();
     expect($user->name)->toBe('Renamed Person')
         ->and($user->getAuthPassword())->toBe($originalHash)
-        ->and(Hash::check('original-pass', $user->password))->toBeTrue();
+        ->and(Hash::check(UserFactory::PASSWORD, $user->password))->toBeTrue();
 });
 
 it('force logout revokes client tokens, sessions and remember token', function () {

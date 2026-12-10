@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserGroup;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -30,7 +31,7 @@ function invitingAdmin(): User
     $admin = User::create([
         'username' => 'inviter',
         'email' => 'inviter@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => true,
     ]);
     test()->actingAs($admin);
@@ -204,8 +205,8 @@ it('creates the account, signs the invitee in and logs it', function () {
 
     test()->post(route('invite.accept', $plain), [
         'name' => 'New Bie',
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('overview'));
 
     $user = User::where('username', 'newbie')->first();
@@ -230,8 +231,8 @@ it('carries the administrator flag the inviter chose', function () {
     auth()->logout();
 
     test()->post(route('invite.accept', $plain), [
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ]);
 
     expect(User::where('username', 'boss')->first()->is_admin)->toBeTrue();
@@ -246,8 +247,8 @@ it('ignores privileges injected into the acceptance request', function () {
     auth()->logout();
 
     test()->post(route('invite.accept', $plain), [
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
         // Everything below is attacker-controlled and must be ignored.
         'is_admin' => 1,
         'is_active' => 1,
@@ -273,8 +274,8 @@ it('refuses a reused invitation', function () {
     auth()->logout();
 
     test()->post(route('invite.accept', $plain), [
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('overview'));
 
     auth()->logout();
@@ -295,8 +296,8 @@ it('refuses an expired invitation', function () {
 
     test()->get(route('invite.show', $plain))->assertNotFound();
     test()->post(route('invite.accept', $plain), [
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertNotFound();
 
     expect(User::where('username', 'newbie')->exists())->toBeFalse();
@@ -340,8 +341,8 @@ it('honours an invitation issued by a delegated user-manager', function () {
     test()->get(route('invite.show', $plain))->assertOk();
 
     test()->post(route('invite.accept', $plain), [
-        'password' => 'a-good-password',
-        'password_confirmation' => 'a-good-password',
+        'password' => UserFactory::PASSWORD,
+        'password_confirmation' => UserFactory::PASSWORD,
     ])->assertRedirect(route('overview'));
 
     $created = User::where('username', 'newbie')->first();
@@ -403,7 +404,7 @@ it('rejects a short or mismatched password', function () {
 
     test()->from(route('invite.show', $plain))
         ->post(route('invite.accept', $plain), [
-            'password' => 'a-good-password',
+            'password' => UserFactory::PASSWORD,
             'password_confirmation' => 'a-different-password',
         ])->assertSessionHasErrors('password');
 
@@ -413,13 +414,13 @@ it('rejects a short or mismatched password', function () {
 it('refuses when the username was claimed while the invite was pending', function () {
     $admin = invitingAdmin();
     [, $plain] = seedInvitation($admin);
-    User::create(['username' => 'newbie', 'password' => 'secret-password']);
+    User::create(['username' => 'newbie', 'password' => UserFactory::PASSWORD]);
     auth()->logout();
 
     test()->from(route('invite.show', $plain))
         ->post(route('invite.accept', $plain), [
-            'password' => 'a-good-password',
-            'password_confirmation' => 'a-good-password',
+            'password' => UserFactory::PASSWORD,
+            'password_confirmation' => UserFactory::PASSWORD,
         ])->assertSessionHasErrors('password');
 
     expect(User::where('username', 'newbie')->count())->toBe(1);

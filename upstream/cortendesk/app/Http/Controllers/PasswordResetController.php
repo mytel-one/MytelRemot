@@ -8,6 +8,7 @@ use App\Models\PasswordReset;
 use App\Models\User;
 use App\Services\MailSettings;
 use App\Services\OidcService;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -80,7 +81,7 @@ class PasswordResetController extends Controller
         }
 
         $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', ...PasswordRules::rules(), 'confirmed'],
         ]);
 
         $reset = PasswordReset::findValid($token);

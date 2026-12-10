@@ -9,6 +9,7 @@ use App\Models\UserGroup;
 use App\Services\OidcException;
 use App\Services\OidcService;
 use App\Services\OidcUserResolver;
+use Database\Factories\UserFactory;
 use Firebase\JWT\JWT;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -169,7 +170,7 @@ it('refuses password sign-in while local login is disabled', function () {
     configureOidc(['oidc_disable_local_login' => '1']);
     $user = User::factory()->create(['username' => 'admin']);
 
-    $this->post(route('login.attempt'), ['username' => 'admin', 'password' => 'password'])
+    $this->post(route('login.attempt'), ['username' => 'admin', 'password' => UserFactory::PASSWORD])
         ->assertSessionHasErrors('username');
 
     $this->assertGuest();
@@ -180,7 +181,7 @@ it('refuses client API password sign-in while local login is disabled', function
     configureOidc(['oidc_disable_local_login' => '1']);
     User::factory()->create(['username' => 'admin']);
 
-    $this->postJson('/api/login', ['username' => 'admin', 'password' => 'password', 'id' => '123', 'uuid' => 'u'])
+    $this->postJson('/api/login', ['username' => 'admin', 'password' => UserFactory::PASSWORD, 'id' => '123', 'uuid' => 'u'])
         ->assertOk()
         ->assertJsonMissingPath('access_token')
         ->assertJsonPath('error', 'Password sign-in is disabled. Use single sign-on.');
@@ -193,7 +194,7 @@ it('keeps client API password sign-in when the switch is on but SSO is unconfigu
     Setting::put('oidc_enabled', '1');
     User::factory()->create(['username' => 'admin']);
 
-    $this->postJson('/api/login', ['username' => 'admin', 'password' => 'password', 'id' => '123', 'uuid' => 'u'])
+    $this->postJson('/api/login', ['username' => 'admin', 'password' => UserFactory::PASSWORD, 'id' => '123', 'uuid' => 'u'])
         ->assertOk()
         ->assertJsonStructure(['access_token']);
 });
@@ -208,7 +209,7 @@ it('ignores disable-local-login when SSO is not configured', function () {
 
     $user = User::factory()->create(['username' => 'admin']);
 
-    $this->post(route('login.attempt'), ['username' => 'admin', 'password' => 'password'])
+    $this->post(route('login.attempt'), ['username' => 'admin', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('overview'));
 
     $this->assertAuthenticatedAs($user);
@@ -579,20 +580,20 @@ it('keeps a disabled account out even with a valid identity', function () {
 });
 
 it('blocks password sign-in for a provisioned SSO account', function () {
-    $user = User::factory()->create(['username' => 'ssouser', 'password' => 'known-password']);
+    $user = User::factory()->create(['username' => 'ssouser', 'password' => UserFactory::PASSWORD]);
     $user->forceFill(['auth_provider' => 'oidc'])->save();
 
-    $this->post(route('login.attempt'), ['username' => 'ssouser', 'password' => 'known-password'])
+    $this->post(route('login.attempt'), ['username' => 'ssouser', 'password' => UserFactory::PASSWORD])
         ->assertSessionHasErrors('username');
 
     $this->assertGuest();
 });
 
 it('blocks password sign-in for an account pending approval', function () {
-    $user = User::factory()->create(['username' => 'waiting', 'password' => 'known-password']);
+    $user = User::factory()->create(['username' => 'waiting', 'password' => UserFactory::PASSWORD]);
     $user->forceFill(['oidc_status' => 'pending'])->save();
 
-    $this->post(route('login.attempt'), ['username' => 'waiting', 'password' => 'known-password'])
+    $this->post(route('login.attempt'), ['username' => 'waiting', 'password' => UserFactory::PASSWORD])
         ->assertSessionHasErrors('username');
 
     $this->assertGuest();

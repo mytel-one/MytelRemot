@@ -15,6 +15,7 @@ use App\Models\Tag;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Models\UserGroup;
+use Database\Factories\UserFactory;
 
 /** Create a token with the given permission matrix; return the plaintext. */
 function apiTokenPlain(array $perms = [], ?User $creator = null): string
@@ -119,7 +120,7 @@ it('read token can GET but a write is forbidden with a 403 envelope', function (
     $this->getJson('/api/v1/users', apiHeaders($plain))->assertOk();
 
     $this->postJson('/api/v1/users', [
-        'username' => 'nope', 'password' => 'password123',
+        'username' => 'nope', 'password' => UserFactory::PASSWORD,
     ], apiHeaders($plain))
         ->assertForbidden()
         ->assertJsonPath('code', 403);
@@ -143,7 +144,7 @@ it('lists and creates users (happy) and denies create without rw', function () {
         ->assertJsonPath('data.0.username', 'findme');
 
     $this->postJson('/api/v1/users', [
-        'username' => 'api-created', 'password' => 'password123', 'is_admin' => false,
+        'username' => 'api-created', 'password' => UserFactory::PASSWORD, 'is_admin' => false,
     ], apiHeaders($rw))
         ->assertCreated()
         ->assertJsonPath('data.username', 'api-created');
@@ -153,7 +154,7 @@ it('lists and creates users (happy) and denies create without rw', function () {
     // denied: read-only token
     $r = apiTokenPlain(['user' => 'r']);
     $this->postJson('/api/v1/users', [
-        'username' => 'blocked', 'password' => 'password123',
+        'username' => 'blocked', 'password' => UserFactory::PASSWORD,
     ], apiHeaders($r))->assertForbidden();
 });
 
@@ -403,7 +404,7 @@ it('cannot create a console admin through the users API', function () {
     $this->withHeaders(apiHeaders($plain))
         ->postJson('/api/v1/users', [
             'username' => 'sneaky-admin',
-            'password' => 'password123',
+            'password' => UserFactory::PASSWORD,
             'is_admin' => true,          // must be ignored
             'is_active' => true,
         ])

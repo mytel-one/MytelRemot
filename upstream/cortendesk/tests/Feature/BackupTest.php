@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Backups\BackupService;
 use App\Services\Backups\FtpTarget;
 use App\Services\Backups\S3Target;
+use Database\Factories\UserFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -32,7 +33,7 @@ function removeBackupTestTree(string $dir): void
 
 function backupAdmin(): User
 {
-    $user = User::create(['username' => 'backup-admin', 'password' => 'secret-password', 'is_admin' => true]);
+    $user = User::create(['username' => 'backup-admin', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
     test()->actingAs($user);
 
     return $user;
@@ -116,13 +117,13 @@ it('restores every data table and stages the server files', function () {
     $service = app(BackupService::class);
 
     Setting::put('rdgen_url', 'before');
-    $kept = User::create(['username' => 'kept', 'password' => 'x']);
+    $kept = User::create(['username' => 'kept', 'password' => UserFactory::PASSWORD]);
     $backup = $service->create();
 
     Setting::put('rdgen_url', 'after');
     Setting::put('brand_new_key', 'added later');
     $kept->delete();
-    User::create(['username' => 'later', 'password' => 'x']);
+    User::create(['username' => 'later', 'password' => UserFactory::PASSWORD]);
 
     $result = $service->restore($backup['path']);
 
@@ -146,7 +147,7 @@ it('re-keys encrypted values when the archive came from another app key', functi
 
     swapAppKey($other);
     Setting::put('smtp_password', Crypt::encryptString('hunter2'));
-    $user = User::create(['username' => 'totp', 'password' => 'x']);
+    $user = User::create(['username' => 'totp', 'password' => UserFactory::PASSWORD]);
     $user->forceFill(['totp_secret' => 'JBSWY3DPEHPK3PXP'])->save();
     $backup = app(BackupService::class)->create();
 

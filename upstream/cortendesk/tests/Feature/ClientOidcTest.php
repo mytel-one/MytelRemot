@@ -191,7 +191,8 @@ it('completes the flow and returns a usable AuthBody', function () {
 
     $token = $response->json('access_token');
 
-    expect(ClientToken::query()->where('token', $token)->exists())->toBeTrue();
+    // Only the hash of a token is stored.
+    expect(ClientToken::query()->where('token_hash', ClientToken::hash($token))->exists())->toBeTrue();
 
     // And the token actually works against the client API.
     $this->withToken($token)->postJson('/api/currentUser', [])->assertOk();
@@ -208,7 +209,7 @@ it('binds the issued token to the device that asked', function () {
     $token = $this->getJson('/api/oidc/auth-query?code='.$pending->code.'&id=987654321&uuid=dXVpZA==')
         ->json('access_token');
 
-    $record = ClientToken::query()->where('token', $token)->first();
+    $record = ClientToken::query()->where('token_hash', ClientToken::hash($token))->first();
 
     expect($record->device_id)->toBe('987654321')
         ->and($record->device_uuid)->toBe('dXVpZA==')

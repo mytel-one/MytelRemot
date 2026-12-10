@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\TwoFactor;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -36,13 +37,13 @@ function verifiableUser(array $attributes = []): User
     return User::create(array_merge([
         'username' => 'operator',
         'email' => 'operator@example.com',
-        'password' => 'secret-password',
+        'password' => UserFactory::PASSWORD,
         'is_admin' => false,
     ], $attributes));
 }
 
 /** Sign in with the password and return the response. */
-function passwordLogin(string $username = 'operator', string $password = 'secret-password')
+function passwordLogin(string $username = 'operator', string $password = UserFactory::PASSWORD)
 {
     return test()->post('/login', ['username' => $username, 'password' => $password]);
 }
@@ -219,7 +220,7 @@ it('skips the challenge for a browser that already carries a trust cookie', func
     ]);
 
     test()->withUnencryptedCookie(TrustedDevice::COOKIE, $plain)
-        ->post('/login', ['username' => 'operator', 'password' => 'secret-password'])
+        ->post('/login', ['username' => 'operator', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('overview'));
 
     test()->assertAuthenticatedAs($user);
@@ -240,7 +241,7 @@ it('ignores another user\'s trust cookie', function () {
     ]);
 
     test()->withUnencryptedCookie(TrustedDevice::COOKIE, $plain)
-        ->post('/login', ['username' => 'operator', 'password' => 'secret-password'])
+        ->post('/login', ['username' => 'operator', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('login.email'));
 
     test()->assertGuest();
@@ -259,14 +260,14 @@ it('ignores an expired trust cookie', function () {
     ]);
 
     test()->withUnencryptedCookie(TrustedDevice::COOKIE, $plain)
-        ->post('/login', ['username' => 'operator', 'password' => 'secret-password'])
+        ->post('/login', ['username' => 'operator', 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('login.email'));
 });
 
 it('drops trusted browsers when access is revoked or the password changes', function () {
     enableEmailVerification();
     $user = verifiableUser();
-    $admin = User::create(['username' => 'boss', 'password' => 'secret-password', 'is_admin' => true]);
+    $admin = User::create(['username' => 'boss', 'password' => UserFactory::PASSWORD, 'is_admin' => true]);
 
     $user->trustedDevices()->create([
         'token_hash' => hash('sha256', 'a'),
@@ -282,9 +283,9 @@ it('drops trusted browsers when access is revoked or the password changes', func
     ]);
 
     Livewire::actingAs($user)->test(AccountProfile::class)
-        ->set('currentPassword', 'secret-password')
-        ->set('password', 'a-new-password')
-        ->set('passwordConfirmation', 'a-new-password')
+        ->set('currentPassword', UserFactory::PASSWORD)
+        ->set('password', UserFactory::FORMER_PASSWORD)
+        ->set('passwordConfirmation', UserFactory::FORMER_PASSWORD)
         ->call('updatePassword')
         ->assertHasNoErrors();
 
