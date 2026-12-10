@@ -65,7 +65,6 @@ magick -background none -density 384 "$REPO/branding/tray-icon-mono.svg" -resize
 
 # Transparent images keep their natural channel layout (the mono master is grey with alpha).
 ALPHA=(-colorspace sRGB)
-RGB=(-colorspace sRGB -type TrueColor -define png:color-type=2)
 square() { # <src> <size> <dst>: reduce a square image
   magick "$1" -resize "$2x$2" "${ALPHA[@]}" "${PNG[@]}" "$3"
 }
@@ -163,9 +162,9 @@ cat >"$AND/values/ic_launcher_background.xml" <<XML
 </resources>
 XML
 
-# ---- Write the output tree.
+# ---- Write the output tree. The manifest lists what apply.sh copies into a checkout.
 printf '%s\n' "Generated from branding/*.svg by clients/mytel-remote/icons/generate-icons.sh. Do not edit." >"$O/.generated"
-(cd "$O" && find . -type f ! -name MANIFEST.txt | LC_ALL=C sort) >"$O/MANIFEST.txt"
+(cd "$O" && find . -type f ! -name MANIFEST.txt ! -name .generated | LC_ALL=C sort) >"$O/MANIFEST.txt"
 if [ "$CHECK" = 1 ]; then
   if diff -r "$O" "$OUT" >/dev/null; then
     echo "icons/out matches the masters ($(($(wc -l <"$O/MANIFEST.txt") - 1)) files)"

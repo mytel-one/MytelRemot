@@ -1,18 +1,18 @@
-From 290f1e1895bb59c8af2bbaeabe1fc1c7af2b6c8f Mon Sep 17 00:00:00 2001
+From da10121d76eccd7768ca15ace66d24f1aee86f8b Mon Sep 17 00:00:00 2001
 From: MyTel Remote <noreply@mytel.one>
-Date: Thu, 10 Dec 2026 01:01:15 +0330
+Date: Thu, 10 Dec 2026 14:36:01 +0330
 Subject: [PATCH] config: MyTel Remote identity and build-time server defaults
 
 ---
- build.rs      | 58 +++++++++++++++++++++++++++++++++++++++++++++++++++
- src/config.rs | 19 +++++++++++++----
- 2 files changed, 73 insertions(+), 4 deletions(-)
+ build.rs      | 66 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/config.rs | 19 +++++++++++----
+ 2 files changed, 81 insertions(+), 4 deletions(-)
 
 diff --git a/build.rs b/build.rs
-index 43e3282..ea149ef 100644
+index 43e3282..4c00246 100644
 --- a/build.rs
 +++ b/build.rs
-@@ -11,4 +11,62 @@ fn main() {
+@@ -11,4 +11,70 @@ fn main() {
          .customize(protobuf_codegen::Customize::default().tokio_bytes(true))
          .run()
          .expect("Codegen failed.");
@@ -24,7 +24,8 @@ index 43e3282..ea149ef 100644
 +// Server defaults are fixed at build time. The values come from the edition configuration in
 +// clients/mytel-remote and are exported by its scripts before any cargo or flutter build.
 +// An empty value is valid and means "no default": the Universal edition sets all four empty,
-+// so it never talks to a server its user did not configure.
++// so it never talks to a server its user did not configure. A variable that is not set at all
++// stops the build: a tree must not be built without the environment of apply.sh.
 +const MYTEL_DEFAULTS: &[(&str, bool)] = &[
 +    ("MYTEL_DEFAULT_ID_SERVER", false),
 +    ("MYTEL_DEFAULT_RELAY_SERVER", false),
@@ -34,7 +35,14 @@ index 43e3282..ea149ef 100644
 +
 +fn mytel_build_defaults() {
 +    for (name, is_key) in MYTEL_DEFAULTS {
-+        let value = std::env::var(name).unwrap_or_default();
++        let value = match std::env::var(name) {
++            Ok(value) => value,
++            Err(_) => panic!(
++                "{name} is not set. The server defaults of this client come from the build \
++                 environment: run clients/mytel-remote/apply.sh and export the variables of the \
++                 file it writes. The Universal edition sets all four to an empty value."
++            ),
++        };
 +        validate_mytel_default(name, &value, *is_key);
 +        // The value reaches the crate through env!(); the rerun line makes a changed value
 +        // rebuild this crate, which otherwise cargo would not notice.
