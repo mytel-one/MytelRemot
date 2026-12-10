@@ -46,15 +46,20 @@ fi
 
 # The digest is resolved once, so every destination tag gets the same image
 # even if the source tag is moved in between.
-digest="$(manifest_digest "$source_name:${tags[0]}")"
+if ! digest="$(manifest_digest "$source_name:${tags[0]}")"; then
+    echo "error: no image for $source_name:${tags[0]}" >&2
+    exit 1
+fi
 if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
     echo "error: no digest for $source_name:${tags[0]}" >&2
     exit 1
 fi
 
 arguments=()
+targets=()
 for tag in "${tags[@]}"; do
     arguments+=(--tag "$destination:$tag")
+    targets+=("$destination:$tag")
 done
 docker buildx imagetools create "${arguments[@]}" "$source_name@$digest"
 
@@ -79,7 +84,7 @@ if [ "$failed" -ne 0 ]; then
 fi
 
 echo "Copied $source_name@$digest to:"
-printf '  %s\n' "${arguments[@]#--tag }"
+printf '  %s\n' "${targets[@]}"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     {
         echo "### Commercial registry"
