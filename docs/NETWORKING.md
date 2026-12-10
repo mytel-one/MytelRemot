@@ -158,8 +158,10 @@ installation is known to work over HTTPS.
 ## 7. Own ID and relay servers
 
 `MYTEL_REMOTE_ID_SERVER` and `MYTEL_REMOTE_RELAY_SERVER` (both or neither)
-point the console at servers run separately. The embedded servers are then not
-started and the ports 21115–21119 stay free on the console's host. See
+point the console at servers run separately, and
+`MYTEL_REMOTE_SERVER_PUBLIC_KEY` holds the public key of that ID server. The
+embedded servers are then not started and the ports 21115–21119 stay free on
+the console's host. See
 [DEPLOYMENT.md](DEPLOYMENT.md#own-id-and-relay-servers).
 
 ## 8. Bandwidth

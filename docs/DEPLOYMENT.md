@@ -157,6 +157,36 @@ matter; it adds a container and memory (section 9). Changing the type later is
 a migration, not a setting:
 [BACKUP_RESTORE.md](BACKUP_RESTORE.md#moving-to-another-database-type).
 
+## Own ID and relay servers
+
+The console can use an ID server and a relay server that run separately from
+it, instead of the two inside its own container. Three settings, in `.env`:
+
+| Setting | Meaning |
+|---|---|
+| `MYTEL_REMOTE_ID_SERVER` | the ID server, as `host:port`, for example `hbbs.example.com:21116` |
+| `MYTEL_REMOTE_RELAY_SERVER` | the relay server, as `host:port` |
+| `MYTEL_REMOTE_SERVER_PUBLIC_KEY` | the public key of that ID server: the one line of its `id_ed25519.pub` |
+
+Both servers or neither; with them, the key is required. The installer and
+the entry point refuse an installation that names servers without the key —
+it is never guessed — and `mytel-remote doctor` says so when it is missing
+later.
+
+With Compose by hand, add `compose.external-server.yml` to the files. With
+the installer, put the three lines in `/opt/mytel-remote/.env` and run it
+again (`bash install.sh --yes`): it keeps `.env` and the data, brings
+`compose.external-server.yml` into use and starts the stack. In both cases
+the embedded servers do not run and the ports 21115–21119 are not published,
+so they stay free on that host
+([NETWORKING.md](NETWORKING.md#7-own-id-and-relay-servers)).
+
+The key is a product setting. The entry point hands it to the application
+under the name the application knows; that name, `CORTENDESK_PUBLIC_KEY` in
+the environment of the container, still works where it was set directly. A
+public key is not a secret: `mytel-remote config` shows it with the other
+settings.
+
 ## 6. TLS
 
 | Setting | Ports | Certificates |
@@ -183,7 +213,7 @@ and keeps in the data volume: the server key pair, the application key and the
 server secret. None of these is ever printed twice or written to a log.
 
 `mytel-remote config` shows the settings of an installation with every secret
-masked.
+masked. A public key is not a secret: it is shown.
 
 ## 8. A small host
 
@@ -294,3 +324,4 @@ a port Docker publishes; the same rule in the forward hook, or in
 - **Restore onto another machine** was run in the same host container of the
   test, not across machines.
 - **The RouterOS rules** ([MIKROTIK.md](MIKROTIK.md)) were not run on a router.
+

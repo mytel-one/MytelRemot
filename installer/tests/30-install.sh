@@ -343,6 +343,28 @@ t_eq "running it again keeps the database passwords" "$(env_get MYTEL_REMOTE_DB_
 t_has "nothing about generating a password this time" "$out" "is installed"
 t_lacks "no password shown" "$out" "shown this once"
 
+t_group "servers of one's own: the settings are checked before anything is done"
+# The .env of a valid installation with servers of its own; KEY, when given,
+# is the name under which the public key of the ID server is written.
+own_servers_env() {
+    fresh_install_dir
+    mkdir -p "$T_WORK/install"
+    printf 'MYTEL_REMOTE_ADMIN_PASSWORD=%s\nMYTEL_REMOTE_ID_SERVER=hbbs.example.com:21116\nMYTEL_REMOTE_RELAY_SERVER=hbbs.example.com:21117\n' "$(new_password)" > "$T_WORK/install/.env"
+    [ -z "${1:-}" ] || printf '%s=%s\n' "$1" "$(head -c 32 /dev/urandom | base64 | tr -d '\n')" >> "$T_WORK/install/.env"
+}
+own_servers_env
+t_rc "without the key of the ID server: exit code 12" "$EXIT_CONFIG" try validate_settings
+t_has "names the setting that is missing" "$T_OUT" "MYTEL_REMOTE_SERVER_PUBLIC_KEY"
+own_servers_env MYTEL_REMOTE_SERVER_PUBLIC_KEY
+t_rc "with MYTEL_REMOTE_SERVER_PUBLIC_KEY: accepted" 0 try validate_settings
+own_servers_env CORTENDESK_PUBLIC_KEY
+t_rc "the key under the application's own name: accepted as before" 0 try validate_settings
+own_servers_env MYTEL_REMOTE_SERVER_PUBLIC_KEY
+sed -i '/^MYTEL_REMOTE_RELAY_SERVER=/d' "$T_WORK/install/.env"
+t_rc "the ID server without the relay server: exit code 12" "$EXIT_CONFIG" try validate_settings
+t_has "says both are needed" "$T_OUT" "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER"
+fresh_install_dir
+
 t_group "the bootstrap checks the checksum before it runs the installer"
 rel="$T_WORK/release"
 mkdir -p "$rel"

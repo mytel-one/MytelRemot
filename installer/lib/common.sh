@@ -215,7 +215,11 @@ config_show() {
         value="${line#*=}"
         case "$key" in
             *PASSWORD* | *SECRET* | *TOKEN* | *_KEY)
-                if [ -z "$value" ]; then value='' ; else value='******** (set)'; fi ;;
+                # A public key is meant to be published: it is shown as it is.
+                case "$key" in
+                    *PUBLIC_KEY) ;;
+                    *) if [ -z "$value" ]; then value='' ; else value='******** (set)'; fi ;;
+                esac ;;
         esac
         printf '%s=%s\n' "$key" "$value"
     done < "$(env_file)"

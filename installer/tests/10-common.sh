@@ -218,14 +218,18 @@ t_group "config: every secret masked, nothing else"
 admin_password="$(new_password)"
 db_password="$(new_password)"
 root_password="$(new_password)"
+# A public key is not a secret: it has to be shown.
+public_key="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
 printf '%s\n' '# comment' 'MYTEL_REMOTE_ADMIN_USERNAME=admin' "MYTEL_REMOTE_ADMIN_PASSWORD=$admin_password" \
     "DB_PASSWORD=$db_password" "MYTEL_REMOTE_DB_ROOT_PASSWORD=$root_password" 'SOMETHING_SECRET=abc' 'API_TOKEN=abc' 'MY_API_KEY=abc' \
+    "MYTEL_REMOTE_SERVER_PUBLIC_KEY=$public_key" \
     'MYTEL_REMOTE_DOMAIN=remote.example.com' 'MYTEL_REMOTE_ADMIN_PASSWORD_EMPTY=' > "$T_WORK/install/.env"
 try config_show
 t_eq "exit code" "$T_RC" 0
 for secret in "$admin_password" "$db_password" "$root_password"; do
     t_lacks "a generated password is not shown" "$T_OUT" "$secret"
 done
+t_has "a public key is shown: it is not a secret" "$T_OUT" "MYTEL_REMOTE_SERVER_PUBLIC_KEY=$public_key"
 t_matches "passwords are marked as set" "$T_OUT" '^MYTEL_REMOTE_ADMIN_PASSWORD=\*+ \(set\)$'
 t_matches "secrets are marked as set" "$T_OUT" '^SOMETHING_SECRET=\*+ \(set\)$'
 t_matches "tokens are marked as set" "$T_OUT" '^API_TOKEN=\*+ \(set\)$'

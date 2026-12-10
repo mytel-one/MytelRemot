@@ -40,8 +40,8 @@ validate_settings() {
     if external_servers; then
         [ -n "$(env_get MYTEL_REMOTE_ID_SERVER)" ] && [ -n "$(env_get MYTEL_REMOTE_RELAY_SERVER)" ] ||
             die "$EXIT_CONFIG" "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER to use your own servers, or neither."
-        [ -n "$(env_get CORTENDESK_PUBLIC_KEY)" ] ||
-            die "$EXIT_CONFIG" "MYTEL_REMOTE_ID_SERVER is set: CORTENDESK_PUBLIC_KEY must then hold the public key of that ID server (put it in .env)."
+        [ -n "$(env_get MYTEL_REMOTE_SERVER_PUBLIC_KEY)" ] || [ -n "$(env_get CORTENDESK_PUBLIC_KEY)" ] ||
+            die "$EXIT_CONFIG" "MYTEL_REMOTE_ID_SERVER is set: MYTEL_REMOTE_SERVER_PUBLIC_KEY must then hold the public key of that ID server (the line of its id_ed25519.pub, in .env)."
     fi
     if [ "$db" != sqlite ]; then
         for v in DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do

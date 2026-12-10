@@ -476,6 +476,44 @@ out="$(printf 'mytel-remote\n' | "$MR" uninstall --purge 2>&1)"
 t_eq "purged" "$?" 0
 t_eq "no container is left" "$(compose_ps | wc -l | tr -d ' ')" 0
 
+t_group "12c. servers of one's own: the installer moves the installation to them"
+ensure_image
+out="$(installer --yes --image "$E2E_IMAGE" </dev/null 2>&1)"
+t_eq "a plain installation first" "$?" 0
+t_eq "healthy" "$(app_state)" "running healthy"
+password="$(env_value MYTEL_REMOTE_ADMIN_PASSWORD)"
+secret "$password"
+# The ID and relay servers of the same image, as servers of their own on
+# another network, run the way the smoke test runs them.
+docker network create ext-servers >/dev/null 2>&1
+docker rm -f ext-id-server >/dev/null 2>&1
+docker run -d --name ext-id-server --network ext-servers --entrypoint sh "$E2E_IMAGE" -c \
+    'mkdir -p /ext && cd /ext && RELAY_SERVERS=ext-id-server hbbs -p 21116 -k _ >/dev/null 2>&1 & sleep 1; mkdir -p /ext; cd /ext; exec hbbr -p 21117 -k _' >/dev/null
+sleep 3
+pub="$(docker exec ext-id-server cat /ext/id_ed25519.pub 2>/dev/null | tr -d '\r\n')"
+t_nonempty "the ID server of the test made its key pair" "$pub"
+docker network connect mytel-remote_mytel-remote ext-id-server >/dev/null 2>&1
+# The three settings go into .env; then the installer runs again over the
+# installation.
+printf 'MYTEL_REMOTE_ID_SERVER=ext-id-server\nMYTEL_REMOTE_RELAY_SERVER=ext-id-server\nMYTEL_REMOTE_SERVER_PUBLIC_KEY=%s\n' "$pub" >> "$INSTALL_DIR/.env"
+out="$(installer --yes --image "$E2E_IMAGE" </dev/null 2>&1)"
+t_eq "the installer again, with the three settings in .env" "$?" 0
+t_eq "healthy, with the servers of the test" "$(app_state)" "running healthy"
+t_eq "the file for servers of one's own is in use" "$(tr '\n' ' ' < "$INSTALL_DIR/compose.files")" "compose.yml compose.external-server.yml "
+t_eq "only the port of the console is published" "$(published_ports)" "8080 "
+t_has "the readiness says the ID server of the test answers" "$(curl -s --max-time 20 "$(console /health/ready)")" '"id_server":true'
+t_has "the entry point was given the key of that server" "$(docker logs mytel-remote-app 2>&1)" "ID server ext-id-server, key $pub"
+t_signs_in "the administrator signs in" "$password"
+t_rc "doctor is content with servers of one's own" 0 try "$MR" doctor
+printf '%s\n' "$T_OUT" | sed -E 's/^/      /'
+t_has "it says where the servers run" "$T_OUT" "run elsewhere"
+out="$(printf 'mytel-remote\n' | "$MR" uninstall --purge 2>&1)"
+t_eq "purged" "$?" 0
+docker rm -f ext-id-server >/dev/null 2>&1
+docker network rm ext-servers >/dev/null 2>&1
+t_eq "no container of the installation is left" "$(compose_ps | wc -l | tr -d ' ')" 0
+t_others "servers of one's own"
+
 t_group "13. a port that is taken"
 docker rm -f other-project-web >/dev/null 2>&1
 ensure_image

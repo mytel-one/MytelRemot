@@ -293,7 +293,9 @@ variant_external() {
     else
         fail "the external ID server made its key pair" "no public key"
     fi
-    printf 'CORTENDESK_PUBLIC_KEY=%s\n' "$pub" >> "$WORK/.env"
+    # The key goes in under the product's name; the entry point hands it to the
+    # application under the application's own name.
+    printf 'MYTEL_REMOTE_SERVER_PUBLIC_KEY=%s\n' "$pub" >> "$WORK/.env"
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
     dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
@@ -301,6 +303,7 @@ variant_external() {
     common_checks external 8080
     check "only the port of the console is published" "$(published mytel-remote-app)" "8080 "
     check "no embedded ID or relay server runs in the console container" "$(inside 'ps -o args | grep -c -E "^(hbbs|hbbr)"')" 0
+    check "the key of the external ID server, given as MYTEL_REMOTE_SERVER_PUBLIC_KEY, reached the application" "$(docker logs mytel-remote-app 2>&1 | grep -c -F -- "ID server mytel-remote-smoke-ext-server, key $pub" | awk '{ print ($1 >= 1) ? "yes" : "no" }')" yes
     check "no server key pair is made in the console's data directory" "$(inside 'ls /data/rustdesk/id_ed25519 2>/dev/null | wc -l | tr -d " "')" 0
     docker rm -f mytel-remote-smoke-ext-server >/dev/null 2>&1
     say "   containers: $(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}}' | tr '\n' ' ')"

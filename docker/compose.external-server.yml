@@ -2,7 +2,8 @@
 #
 #   docker compose -f compose.yml -f compose.external-server.yml up -d
 #
-# Needs in .env: MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER (both).
+# Needs in .env: MYTEL_REMOTE_ID_SERVER, MYTEL_REMOTE_RELAY_SERVER and
+# MYTEL_REMOTE_SERVER_PUBLIC_KEY (the public key of that ID server).
 # The console then uses those servers and the embedded hbbs and hbbr are not
 # started. This file stops publishing the native protocol ports, so they stay
 # free for servers running on this same host. It can be combined with the

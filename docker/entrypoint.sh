@@ -183,11 +183,18 @@ esac
 
 ID_SERVER="$(clean "${MYTEL_REMOTE_ID_SERVER:-}")"
 RELAY_SERVER="$(clean "${MYTEL_REMOTE_RELAY_SERVER:-}")"
+# The public key of an ID server of the customer's own is a product setting;
+# the application knows it under its own name. One given under that name
+# directly (CORTENDESK_PUBLIC_KEY in the environment) is still honoured.
+if [ -n "${MYTEL_REMOTE_SERVER_PUBLIC_KEY:-}" ]; then
+    _key="$(clean "$MYTEL_REMOTE_SERVER_PUBLIC_KEY")"
+    export CORTENDESK_PUBLIC_KEY="${CORTENDESK_PUBLIC_KEY:-$_key}"
+fi
 if [ -n "$ID_SERVER" ] || [ -n "$RELAY_SERVER" ]; then
     [ -n "$ID_SERVER" ] && [ -n "$RELAY_SERVER" ] \
         || die "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER to use your own servers, or neither to use the embedded ones."
     [ -n "${CORTENDESK_PUBLIC_KEY:-}" ] \
-        || die "MYTEL_REMOTE_ID_SERVER is set: CORTENDESK_PUBLIC_KEY must then hold the public key of that ID server."
+        || die "MYTEL_REMOTE_ID_SERVER is set: MYTEL_REMOTE_SERVER_PUBLIC_KEY must then hold the public key of that ID server (the line of its id_ed25519.pub)."
     EMBEDDED=0
 else
     EMBEDDED=1
@@ -719,6 +726,8 @@ if [ "$EMBEDDED" = 1 ]; then
     say "server ${CORTENDESK_SERVER_VERSION:-?}, key $CORTENDESK_PUBLIC_KEY"
 else
     say "ready — listening on :$HTTP_PORT (ws bridge -> ${RUSTDESK_WS_HOST}:21118/21119)"
+    # The key is public: the line says which one the application was given.
+    say "ID server $ID_SERVER, key $CORTENDESK_PUBLIC_KEY"
 fi
 say "php-fpm $_fpm_max workers, nginx $NGINX_WORKER_CONNECTIONS connections per worker, $FD_LIMIT open files"
 
