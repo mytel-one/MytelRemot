@@ -1,0 +1,65 @@
+# PHPStan with Larastan, for the MyTel Remote console.
+#
+#   scripts/dev/stanal.sh                 locally, in a throwaway container
+#   vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+#                                         where PHP 8.5 and vendor/ exist
+#
+# Level 1 is the highest level the current code passes with a small baseline.
+# Measured on the vendored tree on 2026-12-10 (app/ only): level 0 = 1 error,
+# level 1 = 4, level 2 = 148, level 5 = 223, level 9 = 1119.
+#
+# Every ignoreErrors entry below is one known finding with its reason.
+# reportUnmatchedIgnoredErrors makes an entry that matches nothing an error,
+# so the list cannot grow by accident: fix the cause, then delete the entry.
+
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 1
+    paths:
+        - app
+        - bootstrap
+        - config
+        - database
+        - routes
+        - public/index.php
+    # tests/ is not analysed: Larastan does not understand Pest's chained
+    # calls (it(...)->actingAs(...)), which gives more than a thousand
+    # false "undefined method" errors at level 1.
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # Livewire computed properties: getHistoryStrategyProperty() and the
+        # two methods below it are read as $this->historyStrategy and so on.
+        # Framework convention, not a missing property.
+        -
+            message: '#^Access to an undefined property App\\Livewire\\StrategyList\:\:\$historyStrategy\.$#'
+            identifier: property.notFound
+            count: 1
+            path: app/Livewire/StrategyList.php
+        -
+            message: '#^Access to an undefined property App\\Livewire\\StrategyList\:\:\$revisionComparison\.$#'
+            identifier: property.notFound
+            count: 1
+            path: app/Livewire/StrategyList.php
+        -
+            message: '#^Access to an undefined property App\\Livewire\\StrategyList\:\:\$revisionHistory\.$#'
+            identifier: property.notFound
+            count: 1
+            path: app/Livewire/StrategyList.php
+        # Strategy::resolvedDevices() (app/Models/Strategy.php) has no return
+        # type, so Larastan does not recognise it as a relation. Declaring
+        # `: HasMany` on the method fixes this; delete the entry afterwards.
+        -
+            message: '#^Relation ''resolvedDevices'' is not found in App\\Models\\Strategy model\.$#'
+            identifier: larastan.relationExistence
+            count: 1
+            path: app/Livewire/StrategyList.php
+        # Real finding, left to the application owners: env() in a seeder
+        # returns null once the configuration is cached, which the container
+        # image does. Replace with config() or seed from the installer.
+        -
+            message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            count: 2
+            path: database/seeders/DockerSeeder.php
