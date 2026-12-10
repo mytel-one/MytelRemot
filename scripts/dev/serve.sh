@@ -38,7 +38,7 @@ if [ "${1:-}" = "__serve" ] || [ "${1:-}" = "__reseed" ]; then
     }
 
     if [ "$1" = "__serve" ]; then
-        rsync -a --delete --exclude vendor --exclude .git --exclude node_modules --exclude .env --exclude '*.sqlite*' /src/ /app/
+        rsync -a --delete --exclude /vendor --exclude .git --exclude node_modules --exclude .env --exclude '*.sqlite*' --exclude '/storage/demo-*' /src/ /app/
         composer install --no-interaction --no-progress --prefer-dist
     fi
 
@@ -56,12 +56,19 @@ if [ "${1:-}" = "__serve" ] || [ "${1:-}" = "__reseed" ]; then
     env_set LOG_CHANNEL stderr
     grep -qE '^APP_KEY=.+' .env || php artisan key:generate --ansi
 
-    if [ "$1" = "__reseed" ]; then
+    # Seed once: a restart keeps the database and its sign-in. "$0 seed" starts
+    # over. No sign-in file means the database is new or half-built, so it is
+    # wiped and built again rather than seeded twice.
+    seed_now=0
+    if [ "$SEED" = "1" ] && { [ "$1" = "__reseed" ] || [ ! -f storage/demo-login ]; }; then
+        seed_now=1
+    fi
+    if [ "$1" = "__reseed" ] || [ "$seed_now" = "1" ]; then
         php artisan db:wipe --force
     fi
     php artisan migrate --force
 
-    if [ "$SEED" = "1" ]; then
+    if [ "$seed_now" = "1" ]; then
         # The sign-in lives in the volume, never in the checkout.
         if [ -z "${MYTEL_DEMO_PASSWORD:-}" ]; then
             MYTEL_DEMO_PASSWORD="$(php -r 'echo bin2hex(random_bytes(8));')"
@@ -105,7 +112,7 @@ running() { [ "$(docker container inspect -f '{{.State.Running}}' "$NAME" 2>/dev
 code_in_container() {   # sync + clear compiled views, in the running container
     docker exec "$NAME" bash -c '
         set -euo pipefail
-        rsync -a --delete --exclude vendor --exclude .git --exclude node_modules --exclude .env --exclude "*.sqlite*" /src/ /app/
+        rsync -a --delete --exclude /vendor --exclude .git --exclude node_modules --exclude .env --exclude "*.sqlite*" --exclude "/storage/demo-*" /src/ /app/
         cd /app && php artisan view:clear >/dev/null' </dev/null
 }
 

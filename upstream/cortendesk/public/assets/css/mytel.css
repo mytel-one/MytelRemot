@@ -646,8 +646,7 @@ html[lang="fa"] .rd-stat-value {
 }
 
 .rd-dot {
-    margin-inline-end: 6px;
-    margin-right: 0;
+    margin-inline: 0 6px;
     width: 7px;
     height: 7px;
     border-radius: var(--mytel-radius-pill);
@@ -733,7 +732,10 @@ code {
 }
 
 .rd-empty-text {
+    max-width: 44ch;
+    margin-inline: auto;
     color: var(--mytel-text-3);
+    line-height: 1.6;
 }
 
 /* --- overlays ----------------------------------------------------------- */
@@ -956,7 +958,12 @@ html[lang="fa"] .mytel-brand-word {
 
 :root .rd-sidebar-logo {
     padding: 0 1.25rem;
+    background-color: var(--mytel-shell-a);
     text-align: start;
+}
+
+.rd-sidebar-logo .rd-logo-lg {
+    display: inline-flex;
 }
 
 .rd-sidebar-logo .rd-logo-lg img,
@@ -975,6 +982,16 @@ html[lang="fa"] .mytel-brand-word {
 .rd-topbar-logo img {
     width: 28px;
     height: 28px;
+}
+
+/* The top bar follows the theme, so its lock-up uses the theme's ink; the
+   accent word takes the accent colour that passes as text. */
+.rd-topbar-logo .mytel-brand-word {
+    color: var(--mytel-text);
+}
+
+.rd-topbar-logo .mytel-brand-word em {
+    color: var(--mytel-accent-ink);
 }
 
 .rd-sidebar-scroll {
@@ -1047,20 +1064,20 @@ html[lang="fa"] .rd-nav-title {
     background-image: var(--mytel-shell-indicator);
 }
 
+/* Disclosure arrow: points with the flow when closed, down when open. */
 :root .rd-nav-arrow {
+    inset-inline-end: 10px;
     color: var(--mytel-shell-text-3);
+    transform: translate(0, -50%);
 }
 
-:root .rd-nav-arrow::before {
-    content: "\ea4e";
-}
-
-:root .rd-nav-item > a[aria-expanded="true"] > .rd-nav-arrow {
-    transform: translate(0, -50%) rotate(-90deg);
-}
-
+:root .rd-nav-item > a[aria-expanded="true"] > .rd-nav-arrow,
 :root .rd-nav-item.rd-current > a:not(.collapsed) > .rd-nav-arrow {
-    transform: translate(0, -50%) rotate(-90deg);
+    transform: translate(0, -50%) rotate(90deg);
+}
+
+html[data-rd-sidebar="condensed"] .rd-nav-item .rd-nav-link .rd-nav-arrow {
+    display: none;
 }
 
 :root .rd-nav-sub {
@@ -1095,6 +1112,8 @@ html[lang="fa"] .rd-nav-title {
 /* Condensed rail: icons only; the label returns in the fly-out. */
 html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
     padding: 12px 0 0;
+    background-color: var(--mytel-shell-a);
+    text-align: center;
 }
 
 html[data-rd-sidebar="condensed"] .rd-nav-item:hover .rd-nav-link {
@@ -1163,7 +1182,9 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
 }
 
 .rd-topbar-menu {
+    order: 2;                  /* after the quick-connect bar on wide screens */
     gap: 0.375rem;
+    padding-inline-start: 0;   /* the browser's list padding has no place here */
 }
 
 .rd-topbar-menu .nav-link,
@@ -1228,6 +1249,7 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
 /* Quick connect: type an ID, connect. Uses the existing client route. */
 .mytel-quick {
     display: flex;
+    order: 1;
     flex: 1 1 0;
     align-items: center;
     gap: 0.5rem;
@@ -1553,6 +1575,15 @@ html[lang="fa"] .mytel-auth-copy p {
     margin-block-end: 1.5rem;
 }
 
+/* On a phone the lock-up sits on the stage, which follows the theme. */
+.mytel-auth-mobile-brand .mytel-brand-word {
+    color: var(--mytel-text);
+}
+
+.mytel-auth-mobile-brand .mytel-brand-word em {
+    color: var(--mytel-accent-ink);
+}
+
 .mytel-auth-col .card {
     border-radius: 1.5rem;
 }
@@ -1646,7 +1677,12 @@ html[lang="fa"] .rd-auth-title {
         padding-inline: 0.875rem;
     }
 
+    /* Two rows: the bar itself, then the quick-connect field across the full width. */
     .rd-topbar-inner {
+        flex-wrap: wrap;
+        column-gap: 0.5rem;
+        row-gap: 0.5rem;
+        padding-block: 0.5rem;
         padding-inline: 0.75rem;
     }
 
@@ -1663,6 +1699,29 @@ html[lang="fa"] .rd-auth-title {
     .form-control, .form-select, .mytel-quick-field .form-control {
         font-size: var(--mytel-text-lg);
         min-height: var(--mytel-control-h-lg);
+    }
+
+    .rd-menu-toggle {
+        width: 2.25rem;
+    }
+
+    .rd-topbar-inner > .d-flex {
+        gap: 0;
+    }
+
+    .rd-topbar-logo {
+        padding-inline-end: 0;
+    }
+
+    /* Lines are filled in order value, then document order: brand and menu
+       first, the quick-connect field on its own full-width line below. */
+    .rd-topbar-menu {
+        order: 0;
+        gap: 0.125rem;
+    }
+
+    .rd-topbar-menu .nav-link.rd-user-chip {
+        padding-inline: 0.375rem 0.5rem;
     }
 
     .mytel-quick {
@@ -1685,6 +1744,13 @@ html[lang="fa"] .rd-auth-title {
     .rd-stat-icon {
         width: 40px;
         height: 40px;
+    }
+}
+
+/* The narrowest phones: the icon stands for the name in the top bar. */
+@media (max-width: 379.98px) {
+    .rd-topbar-logo .mytel-brand-word {
+        display: none;
     }
 }
 

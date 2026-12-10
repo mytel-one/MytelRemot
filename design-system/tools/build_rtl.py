@@ -133,7 +133,17 @@ def declarations(body: str) -> list[Decl]:
 
 
 def prefixed(selector: str) -> str:
-    return ",".join(PREFIX + " " + part for part in tokens(selector, ","))
+    """The direction lives on <html>. A selector that already starts there
+    (html[data-rd-sidebar="offcanvas"] .rd-topbar) gets it attached; any
+    other gets it in front. A selector in front of html would never match."""
+    parts = []
+    for part in tokens(selector, ","):
+        part = part.strip()
+        if part.startswith("html"):
+            parts.append("html" + PREFIX + part[4:])
+        else:
+            parts.append(PREFIX + " " + part)
+    return ",".join(parts)
 
 
 def render(rules: list[Out]) -> str:

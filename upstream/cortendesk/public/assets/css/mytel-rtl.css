@@ -622,11 +622,11 @@
 :where([dir="rtl"]) .rd-nav,:where([dir="rtl"]) .rd-nav ul{padding-left:0;padding-inline-start:0;}
 :where([dir="rtl"]) .rd-nav-sub{padding-left:0!important;padding-inline-start:var(--rd-nav-icon-width)!important;}
 :where([dir="rtl"]) .rd-page-crumbs{float:inline-end;}
-:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-topbar,:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-main{margin-left:0;margin-inline-start:var(--rd-sidebar-width-sm);}
-:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-nav-item:hover .rd-nav-link span:not(.badge){margin-left:0;margin-inline-start:var(--rd-nav-pad-x);}
-:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapse > ul,:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul{left:auto;inset-inline-start:var(--rd-sidebar-width-sm);}
-:where([dir="rtl"]) html[data-rd-sidebar="offcanvas"] .rd-topbar,:where([dir="rtl"]) html[data-rd-sidebar="offcanvas"] .rd-main,:where([dir="rtl"]) html[data-rd-sidebar="offcanvas"].rd-sidebar-open .rd-sidebar{margin-left:0;margin-inline-start:0;}
-:where([dir="rtl"]) html[data-rd-sidebar="offcanvas"] .rd-sidebar{margin-left:0;margin-inline-start:calc(var(--rd-sidebar-width) * -1);}
+html:where([dir="rtl"])[data-rd-sidebar="condensed"] .rd-topbar,html:where([dir="rtl"])[data-rd-sidebar="condensed"] .rd-main{margin-left:0;margin-inline-start:var(--rd-sidebar-width-sm);}
+html:where([dir="rtl"])[data-rd-sidebar="condensed"] .rd-nav-item:hover .rd-nav-link span:not(.badge){margin-left:0;margin-inline-start:var(--rd-nav-pad-x);}
+html:where([dir="rtl"])[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapse > ul,html:where([dir="rtl"])[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul{left:auto;inset-inline-start:var(--rd-sidebar-width-sm);}
+html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-topbar,html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-main,html:where([dir="rtl"])[data-rd-sidebar="offcanvas"].rd-sidebar-open .rd-sidebar{margin-left:0;margin-inline-start:0;}
+html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-sidebar{margin-left:0;margin-inline-start:calc(var(--rd-sidebar-width) * -1);}
 :where([dir="rtl"]) .rd-nav .rd-current > .rd-nav-link::before{left:auto;inset-inline-start:-8px;border-radius:3px 0 0 3px;}
 :where([dir="rtl"]) .rd-sidebar-status .rd-dot,:where([dir="rtl"]) .rd-about-status .rd-dot{margin-right:0;margin-inline-end:0;}
 :where([dir="rtl"]) .rd-profile-menu .dropdown-item{text-align:start;}
@@ -672,18 +672,15 @@
     direction: ltr;
 }
 
-/* The sidebar disclosure arrow sits centred on the end edge of its row. */
-:where([dir="rtl"]) .rd-nav-arrow {
-    transform: translate(50%, -50%);
+/* The sidebar disclosure arrow points with the flow: left here, and still
+   down once its section is open. */
+:root:where([dir="rtl"]) .rd-nav-arrow {
+    transform: translate(0, -50%) scaleX(-1);
 }
 
-:where([dir="rtl"]) .rd-nav-item > a[aria-expanded="true"] > .rd-nav-arrow,
-:where([dir="rtl"]) .rd-nav-item.rd-current > a:not(.collapsed) > .rd-nav-arrow {
-    transform: translate(50%, -50%) rotate(90deg);
-}
-
-:where([dir="rtl"]) html[data-rd-sidebar="condensed"] .rd-nav-item .rd-nav-link .rd-nav-arrow {
-    transform: translate(50%, -50%) rotate(90deg);
+:root:where([dir="rtl"]) .rd-nav-item > a[aria-expanded="true"] > .rd-nav-arrow,
+:root:where([dir="rtl"]) .rd-nav-item.rd-current > a:not(.collapsed) > .rd-nav-arrow {
+    transform: translate(0, -50%) scaleX(-1) rotate(90deg);
 }
 
 /* Icons that point the way the flow goes are mirrored. An outbound arrow (up

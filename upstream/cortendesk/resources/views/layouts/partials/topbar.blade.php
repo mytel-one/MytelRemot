@@ -20,23 +20,6 @@
             </button>
         </div>
 
-        @if ($mytelQuickConnect)
-            {{-- Quick connect: a device ID and one click. It is a plain GET to
-                 the client route, in the tab the client already uses. --}}
-            <form class="mytel-quick" method="get" action="{{ route('webclient') }}" target="cortendesk-webclient" rel="noopener" role="search">
-                <div class="mytel-quick-field">
-                    <i class="ri-links-line mytel-quick-icon" aria-hidden="true"></i>
-                    <label class="visually-hidden" for="mytel-quick-id">{{ __('mytel_ui.nav_quick_connect') }}</label>
-                    <input type="text" class="form-control" id="mytel-quick-id" name="id" dir="ltr" inputmode="numeric"
-                           autocomplete="off" spellcheck="false" placeholder="{{ __('mytel_ui.nav_quick_connect_placeholder') }}"
-                           title="{{ __('mytel_ui.nav_quick_connect_help') }}">
-                </div>
-                <button type="submit" class="btn btn-primary" title="{{ __('mytel_ui.nav_quick_connect_help') }}">
-                    <i class="ri-links-line" aria-hidden="true"></i><span class="btn-start-label">{{ __('mytel_ui.nav_connect') }}</span>
-                </button>
-            </form>
-        @endif
-
         <ul class="rd-topbar-menu d-flex align-items-center">
 
             {{-- Reachable at every width: the one screen size where someone is
@@ -97,5 +80,22 @@
                 </div>
             </li>
         </ul>
+
+        @if ($mytelQuickConnect)
+            {{-- Quick connect: a device ID and one click. It is a plain GET to
+                 the client route, in the tab the client already uses. --}}
+            <form class="mytel-quick" method="get" action="{{ route('webclient') }}" target="cortendesk-webclient" rel="noopener" role="search">
+                <div class="mytel-quick-field">
+                    <i class="ri-links-line mytel-quick-icon" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="mytel-quick-id">{{ __('mytel_ui.nav_quick_connect') }}</label>
+                    <input type="text" class="form-control" id="mytel-quick-id" name="id" dir="ltr" inputmode="numeric"
+                           autocomplete="off" spellcheck="false" placeholder="{{ __('mytel_ui.nav_quick_connect_placeholder') }}"
+                           title="{{ __('mytel_ui.nav_quick_connect_help') }}">
+                </div>
+                <button type="submit" class="btn btn-primary" title="{{ __('mytel_ui.nav_quick_connect_help') }}">
+                    <i class="ri-links-line" aria-hidden="true"></i><span class="btn-start-label">{{ __('mytel_ui.nav_connect') }}</span>
+                </button>
+            </form>
+        @endif
     </div>
 </div>

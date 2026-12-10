@@ -22,14 +22,12 @@
 @endphp
 <div class="rd-sidebar">
 
-    <a href="{{ route('overview') }}" class="rd-sidebar-logo">
-        <span class="rd-logo-lg">
-            @include('layouts.partials.brand', ['url' => route('overview')])
-        </span>
-        <span class="rd-logo-sm">
-            @include('layouts.partials.brand', ['url' => route('overview'), 'size' => 'sm', 'class' => 'mytel-brand-icon-only'])
-        </span>
-    </a>
+    {{-- One lock-up for the wide sidebar, one icon-only for the condensed rail.
+         The brand partial is itself the link, so nothing wraps it. --}}
+    <div class="rd-sidebar-logo">
+        @include('layouts.partials.brand', ['url' => route('overview'), 'class' => 'rd-logo-lg'])
+        @include('layouts.partials.brand', ['url' => route('overview'), 'size' => 'sm', 'class' => 'rd-logo-sm mytel-brand-icon-only'])
+    </div>
 
     <div class="rd-sidebar-close" data-rd-dismiss="sidebar" role="button" aria-label="{{ __('nav.close_menu') }}">
         <i class="ri-close-fill align-middle"></i>
