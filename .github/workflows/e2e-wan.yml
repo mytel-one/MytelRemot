@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: Minutes the device stays online for manual sessions
+        description: Minutes the device stays online for manual sessions (5 to 40)
         type: number
         default: 20
 
@@ -25,12 +25,21 @@ jobs:
   device:
     name: Official client on an external network
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ fromJSON(inputs.minutes) + 20 }}
+    timeout-minutes: 60
     env:
       E2E_SERVER: ${{ vars.E2E_SERVER }}
       E2E_CONSOLE_URL: ${{ vars.E2E_CONSOLE_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the requested online time
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          if [ "$MINUTES" -lt 5 ] || [ "$MINUTES" -gt 40 ]; then
+            echo "minutes must be between 5 and 40"
+            exit 1
+          fi
 
       - name: Probe the public entry points
         run: bash tests/e2e/wan/probe.sh

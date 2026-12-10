@@ -7,7 +7,8 @@ was triggered. The first push shows whether the workflow definitions are
 accepted as written.
 
 Four workflows under `.github/workflows/`, named `ci`, `security`, `image`
-and `release`. `e2e-wan.yml` belongs to another package.
+and `release`. Two more belong to the test package and run by hand only:
+`e2e-wan.yml` and `e2e-session.yml`. All six are linted by the same script.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
@@ -35,8 +36,8 @@ SCL-002, SCL-003 and the provenance half of SCL-004. No artifact is signed.
 - **Pinned third-party code.** Actions are pinned to full commit SHAs with the
   tag in a comment (`uses: actions/checkout@3d3c42e… # v7.0.1`). Tools that run
   as container images are pinned by digest in `scripts/ci/`. `scripts/ci/actionlint.sh`
-  fails when a third-party action is not pinned that way, with one documented
-  exception: `e2e-wan.yml` (see below).
+  fails when a third-party action is not pinned that way; no exception is
+  listed at the moment.
 - **Concurrency.** `ci` and `security` cancel the older run of the same ref.
   `image` and `release` never cancel: a publication or an attestation runs to
   the end, and a second run of the same ref waits.
@@ -59,24 +60,22 @@ Measured on the tree of commit `5f31078` plus this package:
 | PHPStan (Larastan), level 1 | no errors with six explained entries in `phpstan.neon` |
 | gitleaks | 0 findings on this branch with `.github/gitleaks.toml`; 17 false positives without it. A second exception covers one made-up password in the breach-check test that branch `wp/security-hardening` adds, in that file only |
 | ShellCheck | clean: the scripts of this package, `scripts/dev/test-php.sh`, and the four `tests/e2e` scripts of `main` |
-| actionlint | clean on the four workflows of this package; `e2e-wan.yml` is not linted (see below) |
+| actionlint | clean on the four workflows of this package and, since 2026-12-10, on the two `e2e` workflows of the test package (six files, exit 0) |
 | Trivy image scan | not run: `docker/Dockerfile` does not exist yet; the job ends with a notice until it does |
 | `image` workflow | ends with a notice until `docker/Dockerfile` exists |
 
-## `e2e-wan.yml` is not linted
+## Workflows of other packages
 
-`.github/workflows/e2e-wan.yml` belongs to another package, and it does not
-pass the checks of `scripts/ci/actionlint.sh`:
-
-- `uses: actions/checkout@v4` is a moving tag, not a commit SHA with a version
-  comment. Pin it as in `ci.yml`: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`.
-- Line 28, `${{ fromJSON(inputs.minutes) + 20 }}`: actionlint 1.7.12 stops
-  with a syntax error at `+`. Whether GitHub itself accepts `+` in an
-  expression was not determined; if it does not, the workflow fails to load.
-
-Until both are fixed, the script skips that file and prints a warning on
-every run. After the fix, remove `e2e-wan.yml` from `other_package` in
-`scripts/ci/actionlint.sh`.
+`scripts/ci/actionlint.sh` checks every workflow file, including those that
+belong to another package. A file that does not pass yet is listed in
+`other_package` in that script, is skipped with a warning on every run, and
+is removed from the list as soon as it is fixed. The list is empty since
+2026-12-10: `e2e-wan.yml` and `e2e-session.yml` pin their actions to commit
+SHA values with version comments (`checkout` v7.0.1 and `upload-artifact`
+v4.6.2, both verified through the GitHub API), and `e2e-wan.yml` uses a fixed
+job timeout with a checked input instead of an addition inside an expression.
+The `clients-*` workflows of the native client package are checked the same
+way when they arrive.
 
 ## Commercial registry (Docker Hub): by hand only
 
@@ -230,6 +229,7 @@ These are settings for the owner; a workflow cannot set them.
   exists.
 - `CodeQL`-style code scanning is not configured; `security` covers secrets,
   dependencies and the image.
-- `e2e-wan.yml` is not linted (see above).
+- The two `e2e` workflows run by hand only and need repository variables and
+  secrets for a deployment; neither has run on GitHub yet.
 - The copy to the commercial registry was tested only against a throwaway
   registry inside WSL, never against Docker Hub: no credential exists.

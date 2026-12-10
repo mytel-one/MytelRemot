@@ -28,11 +28,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 image='rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667' # 1.7.12
 
-other_package=(
-    # Uses actions/checkout@v4 (not pinned to a commit SHA), and line 28 has
-    # an expression with "+" that actionlint 1.7.12 does not parse.
-    e2e-wan.yml
-)
+# Empty since 2026-12-10: the e2e workflows of the test package pin their actions.
+other_package=()
 
 # uses: owner/action@<40 hex digits> # <version: optional v, then a digit>
 pinned='^[[:space:]]*(- )?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}[[:space:]]+# v?[0-9][^[:space:]]*[[:space:]]*$'
