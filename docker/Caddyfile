@@ -15,18 +15,20 @@
 	# No administration API: the configuration is this file, nothing can be
 	# changed over HTTP.
 	admin off
-}
 
-{$MYTEL_REMOTE_DOMAIN} {
 	# HTTP/1.1 and HTTP/2 on TCP 443: the public entry points are TCP 80 and
 	# 443, so HTTP/3 (UDP 443) is not offered.
 	servers {
 		protocols h1 h2
 	}
+}
 
+{$MYTEL_REMOTE_DOMAIN} {
 	# HSTS is opt-in. It is sent only over HTTPS (this block is the HTTPS
 	# site; the port-80 redirect is a separate server Caddy derives from it).
-	@hsts expression `{$MYTEL_REMOTE_HSTS:off}` == "on"
+	# The setting is read from the environment of the Caddy container
+	# (compose.tls.yml passes it) when a request comes in.
+	@hsts expression `{env.MYTEL_REMOTE_HSTS} == "on"`
 	header @hsts Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	encode zstd gzip
