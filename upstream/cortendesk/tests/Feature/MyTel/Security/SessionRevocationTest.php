@@ -34,13 +34,22 @@ beforeEach(function () {
 });
 
 /**
- * Start every request with a fresh session store, the way a real server
- * answers each request on its own: only what the database holds for the
- * cookie presented decides whether its browser is still signed in.
+ * Start every request with a fresh session store and fresh auth guards, the
+ * way a real server answers each request on its own: only what the database
+ * holds for the cookie presented decides whether its browser is still signed
+ * in. Tests reuse one app, which otherwise carries the session store, the
+ * default guard and the signed-in user over from the previous request.
  */
 function forgetInMemorySession(): void
 {
+    app()->forgetInstance('session.store');
+    app()->forgetInstance('auth.driver');
+    app()->forgetInstance(\Illuminate\Contracts\Auth\Guard::class);
+    app('auth')->forgetGuards();
     app('session')->forgetDrivers();
+
+    // An "auth:api-token" route moves the default guard to its own for good.
+    config(['auth.defaults.guard' => 'web']);
 }
 
 /** Sign in the way a browser does and return the session cookie it was given. */
@@ -104,6 +113,8 @@ it('ends a session open in another browser when an administrator forces a logout
     // It is a live session: the cookie still opens an authenticated page.
     browserRequest($stolen, 'GET', '/account')->assertOk();
 
+    // The administrator acts from a request of their own.
+    forgetInMemorySession();
     $this->withToken(userManagerToken())
         ->postJson("/api/v1/users/{$victim->id}/force-logout")
         ->assertOk();
@@ -117,6 +128,8 @@ it('ends a session open in another browser when an administrator disables the ac
     $victim = User::factory()->create();
     $stolen = browserSignIn($victim);
 
+    // The administrator acts from a request of their own.
+    forgetInMemorySession();
     $this->withToken(userManagerToken())
         ->postJson("/api/v1/users/{$victim->id}/disable")
         ->assertOk();
@@ -129,6 +142,9 @@ it('ends a session open in another browser when the console forces a logout', fu
     $victim = User::factory()->create();
     $stolen = browserSignIn($victim);
 
+    // The administrator acts from a request of their own: sharing the
+    // browser's session store would write the administrator's id on its row.
+    forgetInMemorySession();
     Livewire::actingAs($admin)->test(UserList::class)->call('forceLogout', $victim->id);
 
     expect(liveSessionsOf($victim))->toBe(0);
@@ -150,11 +166,16 @@ it('ends a session open in another browser when the password is reset', function
 
     expect(liveSessionsOf($user))->toBe(0);
 
-    // The stolen session is gone, and the old password with it.
+    // The stolen session is gone...
     browserRequest($stolen, 'GET', '/account')->assertRedirect(route('login'));
 
-    $this->post('/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD])
-        ->assertSessionHasErrors('username');
+    // ...and the old password with it: a sign-in attempt opens no session for
+    // the account, where the new one opens one.
+    browserRequest(null, 'POST', '/login', ['username' => $user->username, 'password' => UserFactory::PASSWORD]);
+    expect(liveSessionsOf($user))->toBe(0);
+
+    browserRequest(null, 'POST', '/login', ['username' => $user->username, 'password' => UserFactory::FORMER_PASSWORD]);
+    expect(liveSessionsOf($user))->toBe(1);
 });
 
 it('leaves the sessions of everyone else alone', function () {
@@ -163,6 +184,8 @@ it('leaves the sessions of everyone else alone', function () {
     browserSignIn($victim);
     $otherSession = browserSignIn($other);
 
+    // The administrator acts from a request of their own.
+    forgetInMemorySession();
     $this->withToken(userManagerToken())
         ->postJson("/api/v1/users/{$victim->id}/force-logout")
         ->assertOk();
