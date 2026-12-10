@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DeviceGroup extends Model
 {
+    use BelongsToOrganization;
+
     protected $fillable = ['name', 'note'];
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Device extends Model
 {
-    use SoftDeletes;
+    use BelongsToOrganization, SoftDeletes;
 
     /** Approval states for the deployment gate (PLAN B3). */
     public const STATUS_ACTIVE = 'active';

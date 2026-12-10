@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,8 @@ use Illuminate\Support\Str;
 #[Hidden(['token_hash'])]
 class Invitation extends Model
 {
+    use BelongsToOrganization;
+
     /** Default lifetime of an invitation link, in hours (PLAN D1: 48h). */
     public const DEFAULT_EXPIRY_HOURS = 48;
 

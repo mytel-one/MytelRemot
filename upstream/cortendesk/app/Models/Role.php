@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\MyTel\Tenancy\BelongsToOrganization;
 use App\Support\Permissions;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -18,10 +19,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * `is_admin` remains the super-admin flag and always outranks any role; role
  * administration itself is reserved to it.
+ *
+ * A role belongs to an organization, which may define its own, or to the platform:
+ * the system roles (`is_system`) are defined once and shared with every organization.
  */
 #[Fillable(['name', 'description', 'permissions', 'require_two_factor'])]
 class Role extends Model
 {
+    use BelongsToOrganization;
+
     protected function casts(): array
     {
         return [
