@@ -129,7 +129,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | NTV-016 | Signing status labeled accurately; no false Authenticode, notarization or store-approval claims | native | doc | NOT_RUN | — |
 | NTV-017 | Every published package verified to start (none described as verified if untested) | native | e2e | NOT_RUN | — |
 | LOC-001 | Complete, natural Persian translations reviewed for professional wording | web | manual | NOT_RUN | — |
-| LOC-002 | Complete English translations | web | auto | PASS | English catalog complete and guarded against drift: php artisan lang:check reports 2346 keys, 15 languages, no drift<br>run in the ci workflow on commit 0edbeba (run 48549341503, success) |
+| LOC-002 | Complete English translations | web | auto | PASS | English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2361 keys, 15 languages, no drift, on MariaDB 10.6 and on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269, success) |
 | LOC-003 | RTL and LTR layouts | web | e2e | NOT_RUN | — |
 | LOC-004 | Persian and English typography correct | web | visual | NOT_RUN | — |
 | LOC-005 | Mixed-language behavior: IP addresses, device IDs, password fields and URLs | web | e2e | NOT_RUN | — |
@@ -137,7 +137,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | LOC-007 | Persistent language selection | web | e2e | NOT_RUN | — |
 | LOC-008 | Localized error messages, notifications and email templates | web | e2e | NOT_RUN | — |
 | LOC-009 | Localized installation instructions and user guides (Persian and English) | docs | doc | NOT_RUN | — |
-| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>commit 0edbeba, run 48549341503, success |
+| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>commit c55074e, run 48587613269, success |
 | LOC-011 | RTL and LTR visual regression tests | web | auto | NOT_RUN | — |
 | LOC-012 | No supported screen with missing translations, overlapping text, incorrect alignment or unreadable mixed-language content | web | visual | NOT_RUN | — |
 | RDP-001 | Remote screen viewing | native | e2e | NOT_RUN | — |
@@ -316,8 +316,8 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | PRF-006 | Concurrent sessions 1, 5, 10, 25, 50 and 100 where resources permit; simulated load distinguished from real graphical sessions | server | measure | NOT_RUN | — |
 | PRF-007 | Soak tests 1 h, 6 h, 24 h and 72 h where justified; pre/post resource comparison; no persistent abnormal memory growth | server | measure | NOT_RUN | — |
 | PRF-008 | Multiple relay servers and configurable relay endpoints validated; single-server installation stays simple | server | e2e | NOT_RUN | — |
-| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1568 passed, 3 skipped, 6872 assertions in the ci workflow on commit 0edbeba (run 48549341503, MariaDB 10.6 service container)<br>browser client: 738 passed, 1 skipped in the same workflow |
-| TST-002 | Integration tests | repo | auto | PASS | Integration tests with a real database in the ci workflow on commit 0edbeba (run 48549341503)<br>the same suite passes locally on MySQL 8.4 as well as MariaDB 10.6 |
+| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1694 passed, 0 skipped, 7506 assertions on MariaDB 10.6 and the same on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269)<br>browser client: 738 passed, 1 skipped in the same workflow<br>ID and relay servers: 105 passed (cargo test, local) |
+| TST-002 | Integration tests | repo | auto | PASS | Integration tests with real databases in the ci workflow on commit c55074e (run 48587613269): the whole suite passes on MariaDB 10.6 and on MySQL 8.4 (1694 passed each)<br>the same suite with the updated dependency locks also passed locally on both (1693 passed, 1 skipped, 7505 assertions: the local runner does not mount the design-system folder) |
 | TST-003 | API contract tests and database migration tests | repo | auto | NOT_RUN | — |
 | TST-004 | Authentication, authorization and tenant isolation tests | repo | auto | NOT_RUN | — |
 | TST-005 | Browser workflow tests | repo | auto | NOT_RUN | — |
@@ -384,7 +384,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DOC-004 | No fabricated badges or nonexistent download links; no private deployment details | docs | doc | NOT_RUN | — |
 | DOC-005 | Website integration pages (landing, features, download, self-hosting, installation, compatibility, FAQ, security, support, documentation links) in Persian and English with responsive design, metadata, canonical URLs and structured data | web | doc | NOT_RUN | — |
 | LIC-001 | Complete license inventory; AGPL-3.0 obligations met (copyright notices, license texts, attribution, modification notices, corresponding source, build information); fonts, icons and graphics redistributable; LICENSE and THIRD_PARTY_NOTICES published | repo | doc | NOT_RUN | — |
-| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit 0edbeba (run 48549341503): ShellCheck, actionlint with commit-pinned actions, Pint on changed files and PHPStan level 1 all green on GitHub |
+| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit c55074e (run 48587613269, all eight jobs green on GitHub): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2 |
 | CI-002 | CI: unit, integration, browser and compatibility tests | repo | auto | NOT_RUN | — |
 | CI-003 | CI: dependency, secret and container scanning | repo | auto | NOT_RUN | — |
 | CI-004 | CI: Docker multi-architecture builds, native application builds and artifact packaging | repo | build | NOT_RUN | — |

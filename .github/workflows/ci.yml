@@ -199,3 +199,16 @@ jobs:
           persist-credentials: false
       - name: Build kit on bash 3.2
         run: scripts/ci/kit-bash32.sh
+
+  servers:
+    name: ID and relay servers (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Tests of the ID and relay servers
+        run: scripts/ci/servers-test.sh
