@@ -12,11 +12,12 @@
 #   scripts/dev/test-installer.sh --distro debian:13
 #       The same on another Debian or Ubuntu (--distro may be repeated).
 #   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0
-#       A real installation. A container is the "host" (Debian 12, with the
-#       Docker command line of this machine); the engine is the one DOCKER_HOST
-#       names, else the local one. installer/tests/e2e.sh installs, backs up,
-#       restores, updates, rolls back, resets the password and uninstalls, and
-#       checks after each step that nothing of another project was touched.
+#       A real installation. A container is the "host" (Debian 12, with the Docker
+#       command line of this machine); the engine is the one DOCKER_HOST names,
+#       else the local one, whose socket is mounted into that container.
+#       installer/tests/e2e.sh installs, backs up, restores, updates, rolls back,
+#       resets the password and uninstalls, and checks after each step that
+#       nothing of another project was touched.
 #   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0 --also-unit
 #       Both.   Other options: --scratch DIR, --rebuild, -h
 #
@@ -26,8 +27,10 @@
 # under --scratch DIR (default /var/tmp/mytel-remote-test) instead of the
 # product's default paths, and mounts that directory at the same path into
 # the "host" container: the engine resolves the path of every bind mount on
-# its own host, so for another engine that host must have the directory at
-# the same path, and the Docker command line at the paths this machine has it.
+# its own host. For another engine than the local one that host must have the
+# directory at the same path, the Docker command line at the paths this
+# machine has it, and E2E_CONSOLE_HOST and E2E_DOCKER_HOST must say where the
+# container reaches the engine's host and the engine.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -132,28 +135,55 @@ host_docker_cli() {
     COMPOSE_BIN_DIR="$(dirname "$COMPOSE_BIN")"
 }
 
+# Where the engine of this machine is reached: DOCKER_HOST, else the endpoint
+# of the current context (the default: the socket /var/run/docker.sock).
+engine_endpoint() {
+    if [ -n "${DOCKER_HOST:-}" ]; then
+        printf '%s\n' "$DOCKER_HOST"
+    else
+        docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null || printf '%s\n' 'unix:///var/run/docker.sock'
+    fi
+}
+
 run_e2e() {
-    local distro="$1" d r
+    local distro="$1" d r endpoint socket gateway
     host_docker_cli
     mkdir -p "$scratch" && chmod 711 "$scratch"
     for d in opt mytel-remote-data backups tmp; do mkdir -p "$scratch/$d"; done
+    endpoint="$(engine_endpoint)"
     say
-    say "=== End to end on $distro: image $image, engine ${DOCKER_HOST:-local} ==="
+    say "=== End to end on $distro: image $image, engine $endpoint ==="
     # The Docker command line of this machine is mounted at its own paths,
-    # which the engine must know too (a local engine does). --scratch is
-    # mounted at the same path on both sides and holds the installation
-    # directory, the data, the backups and the temporary files of the test:
-    # the engine resolves every path of a bind mount on its own host.
-    # E2E_CONSOLE_HOST says where the engine's ports are reached from the
-    # container (127.0.0.1 for a local engine), E2E_DOCKER_HOST where the
-    # container reaches the engine (DOCKER_HOST itself for a local one).
-    docker run --rm --name "mytel-remote-installer-e2e-$$" \
-        -v "$ROOT:/src:ro" -v "$scratch:$scratch" \
-        -v "$DOCKER_CLI:$DOCKER_CLI:ro" -v "$COMPOSE_BIN:$COMPOSE_BIN:ro" \
-        -e PATH="$DOCKER_CLI_DIR:$COMPOSE_BIN_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-        -e TESTS_DIR=/src/installer/tests -e E2E_IMAGE="$image" -e E2E_SHARED="$scratch" -e E2E_CONSOLE_HOST="${E2E_CONSOLE_HOST:-127.0.0.1}" \
-        -e DOCKER_HOST="${E2E_DOCKER_HOST:-${DOCKER_HOST:-}}" -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG \
-        "$(sandbox_tag "$distro")" bash /src/installer/tests/e2e.sh
+    # which the engine must know too. --scratch is mounted at the same path
+    # on both sides and holds the installation directory, the data, the
+    # backups and the temporary files of the test: the engine resolves every
+    # path of a bind mount on its own host.
+    local -a run=(-v "$ROOT:/src:ro" -v "$scratch:$scratch"
+        -v "$DOCKER_CLI:$DOCKER_CLI:ro" -v "$COMPOSE_BIN:$COMPOSE_BIN:ro"
+        -e PATH="$DOCKER_CLI_DIR:$COMPOSE_BIN_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        -e TESTS_DIR=/src/installer/tests -e E2E_IMAGE="$image" -e E2E_SHARED="$scratch")
+    case "$endpoint" in
+        unix://*)
+            # The engine of this machine: its socket is mounted into the
+            # "host" container. The ports it publishes answer for that
+            # container at the gateway of Docker's default bridge, which is
+            # another machine to them: a port the engine binds to the
+            # loopback interface of the host alone does not answer there.
+            socket="${endpoint#unix://}"
+            [ -S "$socket" ] || die "the socket of the engine ($socket) does not exist."
+            gateway="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}' 2>/dev/null || true)"
+            [ -n "$gateway" ] || die "the gateway of Docker's default bridge network could not be read."
+            run+=(-v "$socket:$socket" -e DOCKER_HOST="$endpoint" -e E2E_CONSOLE_HOST="${E2E_CONSOLE_HOST:-$gateway}")
+            ;;
+        *)
+            # Another engine: E2E_CONSOLE_HOST says where its ports are reached
+            # from the container, E2E_DOCKER_HOST where the container reaches
+            # the engine (DOCKER_HOST itself when not given).
+            run+=(-e DOCKER_HOST="${E2E_DOCKER_HOST:-$endpoint}" -e E2E_CONSOLE_HOST="${E2E_CONSOLE_HOST:-127.0.0.1}"
+                -e DOCKER_TLS_VERIFY -e DOCKER_CERT_PATH -e DOCKER_CONFIG)
+            ;;
+    esac
+    docker run --rm --name "mytel-remote-installer-e2e-$$" "${run[@]}" "$(sandbox_tag "$distro")" bash /src/installer/tests/e2e.sh
     r=$?
     if [ "$r" = 0 ]; then say "End to end on $distro: passed"; else say "End to end on $distro: FAILED"; fi
     return $r

@@ -319,7 +319,12 @@ variant_tls() {
     # The Caddyfile of the product, with one line that makes Caddy issue the
     # certificate itself instead of asking a public authority.
     awk '{ print } /^\{\$MYTEL_REMOTE_DOMAIN\} \{$/ { print "\ttls internal" }' "$ROOT/docker/Caddyfile" > "$WORK/Caddyfile"
-    check "the Caddyfile of the product is used, with exactly one line added" "$(diff "$ROOT/docker/Caddyfile" "$WORK/Caddyfile" | grep -c '^>')" 1
+    # Counted without diff, whose output format is not the same everywhere:
+    # the line must be the only difference.
+    tls_line=$'\ttls internal'
+    added="$(grep -c -x -F -- "$tls_line" "$WORK/Caddyfile")"
+    if cmp -s <(grep -v -x -F -- "$tls_line" "$WORK/Caddyfile") "$ROOT/docker/Caddyfile"; then rest=same; else rest=differ; fi
+    check "the Caddyfile of the product is used, with exactly one line added" "$added $rest" "1 same"
     out="$(docker run --rm -v "$WORK/Caddyfile:/etc/caddy/Caddyfile:ro" -e MYTEL_REMOTE_DOMAIN=remote.example.com caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1)"
     has "Caddy accepts the Caddyfile" "$out" "Valid configuration"
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
