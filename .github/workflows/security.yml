@@ -1,6 +1,7 @@
 # Security checks: secrets in the history, known vulnerabilities in the locked
-# dependencies and in the image built from this commit, and the dependencies a
-# pull request adds. Any failure fails the run.
+# dependencies and in the image built from this commit, the dependencies a
+# pull request adds, and the licences of everything the product distributes.
+# Any failure fails the run.
 #
 # Third-party actions are pinned to full commit SHAs (the tag is in the
 # trailing comment). Bump them by hand and verify the new SHA with:
@@ -84,6 +85,19 @@ jobs:
           node-version: '22'
       - name: npm audit
         run: npm audit
+
+  license-inventory:
+    name: Licence inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the tree only; the image is pinned by digest inside the script.
+      - name: Licence inventory
+        run: scripts/ci/license-inventory.sh
 
   image-scan:
     name: Image scan (Trivy, image built from this commit)
