@@ -148,11 +148,11 @@ t_eq "and Docker was not asked anything" "$(docker_calls)" 0
 
 t_group "an external database: the connection comes from the environment"
 external_db_all() {
-    export DB_HOST=10.20.30.40 DB_PORT=3307 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
+    export DB_HOST=192.0.2.10 DB_PORT=3307 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
     installer_main "$@"
 }
 external_db_no_port() {
-    export DB_HOST=10.20.30.40 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
+    export DB_HOST=192.0.2.10 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
     installer_main "$@"
 }
 t_installerf "with all five values it passes the checks (dry run)" 0 external_db_all --yes --dry-run --db external
