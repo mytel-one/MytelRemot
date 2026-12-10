@@ -29,7 +29,8 @@ case $(bash -c 'echo $BASH_VERSION') in
     *) echo "this image has bash $(bash -c 'echo $BASH_VERSION'), not 3.2" >&2; exit 1 ;;
 esac
 
-for script in validate-edition.sh apply.sh inspect-artifact.sh ci/build-info.sh; do
+for script in validate-edition.sh apply.sh inspect-artifact.sh ci/build-info.sh ci/build-macos.sh \
+    ci/unzip-shim.sh; do
     if bash -n "/kit/$script"; then
         echo "syntax ok: $script"
     else
@@ -111,6 +112,26 @@ check 'the build info needs the build environment' 1 \
 check 'the build info records the tools' 0 \
     env MYTEL_EDITION=universal MYTEL_PRODUCT_VERSION=2.0.0 MYTEL_BUILD_NUMBER=3 \
     bash -c 'bash /kit/ci/build-info.sh --platform linux --arch x86_64 --artefact x --tool flutter=3.24.5 --tool rust=1.75 | grep -F "\"tools\": {\"flutter\": \"3.24.5\", \"rust\": \"1.75\"}" >/dev/null'
+
+# ci/unzip-shim.sh hands the archive and the directory to the tar of Windows, which this image
+# does not have: a stand-in at its path records what it is given. It only reads the arguments;
+# that the real tar opens a zip archive was checked on Windows itself.
+rm -rf /tmp/unzip-shim
+mkdir -p /tmp/unzip-shim /c/Windows/System32
+printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$@" > /tmp/unzip-shim/arguments' > /c/Windows/System32/tar.exe
+chmod 755 /c/Windows/System32/tar.exe
+printf 'the stand-in does not look at the archive\n' > /tmp/unzip-shim/sdk.zip
+check 'the unzip shim passes the archive and the directory to the tar' 0 \
+    bash /kit/ci/unzip-shim.sh -q -o /tmp/unzip-shim/sdk.zip -d /tmp/unzip-shim/out
+check 'the tar of Windows was asked to extract the archive into that directory' 0 \
+    bash -c '[ "$(cat /tmp/unzip-shim/arguments)" = "-xf
+/tmp/unzip-shim/sdk.zip
+-C
+/tmp/unzip-shim/out" ] && [ -d /tmp/unzip-shim/out ]'
+check 'the unzip shim refuses an option it does not implement' 2 \
+    bash /kit/ci/unzip-shim.sh -l /tmp/unzip-shim/sdk.zip
+check 'the unzip shim reports a missing archive' 9 \
+    bash /kit/ci/unzip-shim.sh /tmp/unzip-shim/none.zip
 
 echo "checks failed: $fails"
 exit "$fails"
