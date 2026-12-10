@@ -363,6 +363,31 @@ it('creates a webhook and shows its secret once, rotates it, and tries it', func
     expect(Webhook::find($id))->toBeNull();
 });
 
+it('subscribes a webhook to every event the console sends, and to no other name', function () {
+    config(['mytel.webhooks.allow_private_networks' => true]);
+    Http::fake();
+    $world = ApiWorld::world();
+    $token = ApiWorld::token($world['platform']);
+
+    // The names are the model's; the document must say the same (OpenApiContractTest).
+    expect(Webhook::EVENTS)->toBe(['support_case.created', 'support_case.updated', 'customer.created', 'device.pending_approval']);
+
+    foreach (Webhook::EVENTS as $event) {
+        ApiWorld::call($this, 'POST', '/api/v1/webhooks', $token, [
+            'name' => $event, 'url' => 'http://127.0.0.1:9999/hook', 'events' => [$event],
+            'organization_id' => $world['acme']->getKey(),
+        ])->assertCreated()->assertJsonPath('data.events', [$event]);
+    }
+
+    // A name the document once had, and the console never sends.
+    ApiWorld::call($this, 'POST', '/api/v1/webhooks', $token, [
+        'name' => 'Old name', 'url' => 'http://127.0.0.1:9999/hook', 'events' => ['device.pending'],
+        'organization_id' => $world['acme']->getKey(),
+    ])->assertStatus(422)->assertJsonValidationErrors('events.0');
+
+    expect(Webhook::count())->toBe(6);   // one per event, and the world's two
+});
+
 it('refuses a webhook address inside a private network, and sends nothing to it', function () {
     $world = ApiWorld::world();
     $token = ApiWorld::token($world['platform']);

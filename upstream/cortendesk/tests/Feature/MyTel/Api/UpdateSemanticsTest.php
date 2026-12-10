@@ -211,6 +211,27 @@ it('refuses a DELETE whose body cannot be read, and deletes nothing', function (
         'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => 'application/x-www-form-urlencoded',
     ], 'remove_from_address_books=1')->assertStatus(400);
 
+    // A good JSON body under a content type the framework does not read as fields is refused too:
+    // read as empty, it would delete the device without the cleanup it asks for.
+    $notJson = ApiWorld::error(400, 'Send the body as JSON, with Content-Type: application/json.');
+
+    foreach (['text/plain', 'application/xml'] as $contentType) {
+        app('auth')->forgetGuards();
+
+        $this->call('DELETE', $device, [], [], [], [
+            'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => $contentType,
+        ], '{"remove_from_address_books":true}')->assertStatus(400)->assertExactJson($notJson);
+    }
+
+    // The same on an update: the fields would be dropped, and the answer would say "updated".
+    app('auth')->forgetGuards();
+
+    $this->call('PUT', '/api/v1/customers/'.$world['acmeCustomer']->getKey(), [], [], [], [
+        'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => 'text/plain',
+    ], '{"note": "Dropped on the floor"}')->assertStatus(400)->assertExactJson($notJson);
+
+    expect(Customer::findOrFail($world['acmeCustomer']->getKey())->note)->toBeNull();
+
     // A body that names no row is refused before the route asks for it.
     ApiWorld::call($this, 'DELETE', '/api/v1/user-groups/'.$world['acmeUserGroup']->getKey().'/members', $token, '{"user_id": ')
         ->assertStatus(400);

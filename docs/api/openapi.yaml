@@ -741,7 +741,7 @@ paths:
                 data: null
                 message: "User deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -1210,7 +1210,7 @@ paths:
                 data: null
                 message: "Device deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -1717,7 +1717,7 @@ paths:
                   users_count: 0
                 message: "User group updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -1774,7 +1774,7 @@ paths:
                 data: null
                 message: "User group deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -1914,7 +1914,7 @@ paths:
                 data: null
                 message: "Member removed."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -2200,7 +2200,7 @@ paths:
                   devices_count: 0
                 message: "Device group updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -2257,7 +2257,7 @@ paths:
                 data: null
                 message: "Device group deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -2399,7 +2399,7 @@ paths:
                 data: null
                 message: "Device removed."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -2721,7 +2721,7 @@ paths:
                   rules_count: 1
                 message: "Address book updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -2778,7 +2778,7 @@ paths:
                 data: null
                 message: "Address book deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3285,7 +3285,7 @@ paths:
                   has_password: false
                 message: "Peer updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3342,7 +3342,7 @@ paths:
                 data: null
                 message: "Peer deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3419,7 +3419,7 @@ paths:
                   permission: 1
                 message: "Rule updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3476,7 +3476,7 @@ paths:
                 data: null
                 message: "Rule deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3553,7 +3553,7 @@ paths:
                   color: "#1B5E20"
                 message: "Tag updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -3610,7 +3610,7 @@ paths:
                 data: null
                 message: "Tag deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -4636,7 +4636,7 @@ paths:
                   updated_at: "2026-12-10T14:41:24+00:00"
                 message: "Organization updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -4693,7 +4693,7 @@ paths:
                 data: null
                 message: "Organization deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5139,7 +5139,7 @@ paths:
                   updated_at: "2026-12-10T14:41:24+00:00"
                 message: "Department updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5196,7 +5196,7 @@ paths:
                 data: null
                 message: "Department deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5501,7 +5501,7 @@ paths:
                       contact_person: "Ann Acme"
                 message: "Team updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5558,7 +5558,7 @@ paths:
                 data: null
                 message: "Team deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5817,7 +5817,7 @@ paths:
                   customers: []
                 message: "Customer unassigned."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -5897,7 +5897,7 @@ paths:
                       contact_person: "Ann Acme"
                 message: "Member removed."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -6251,7 +6251,7 @@ paths:
                   updated_at: "2026-12-10T14:41:25+00:00"
                 message: "Customer updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -6308,7 +6308,7 @@ paths:
                 data: null
                 message: "Customer deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -6769,7 +6769,7 @@ paths:
                 data: null
                 message: "Device unassigned."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -7163,7 +7163,7 @@ paths:
                   updated_at: "2026-12-10T14:41:26+00:00"
                 message: "Support case updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -7220,7 +7220,7 @@ paths:
                 data: null
                 message: "Support case deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -7541,7 +7541,7 @@ paths:
                   updated_at: "2026-12-10T14:41:26+00:00"
                 message: "Webhook updated."
         400:
-          description: "The body is not one JSON object: it is malformed, a list with something in it, or a bare value. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list with something in it, a bare value, or it came under a content type that is neither JSON nor a form. The framework would not read it, so it is refused instead. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -7598,7 +7598,7 @@ paths:
                 data: null
                 message: "Webhook deleted."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -7986,7 +7986,7 @@ paths:
                   revoked: true
                 message: "Invitation revoked."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -8265,7 +8265,7 @@ paths:
                   revoked_at: "2026-12-10T14:41:26+00:00"
                 message: "Token revoked."
         400:
-          description: "The body is not one JSON object, whatever its content type: malformed, a list, a bare value, or a form. Nothing is deleted. No body and an empty list are not that."
+          description: "The body is not one JSON object sent as JSON: it is malformed, a list, a bare value, a form, or it came under a content type other than JSON. The framework would not read it as fields, so it is refused instead. Nothing is deleted. No body and an empty list are not that."
           content:
             application/json:
               schema:
@@ -9560,7 +9560,7 @@ components:
           type: "array"
           items:
             type: "string"
-            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending"]
+            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending_approval"]
           description: "The events the receiver is told about."
         is_active:
           type: "boolean"
@@ -11736,7 +11736,7 @@ components:
           type: "array"
           items:
             type: "string"
-            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending"]
+            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending_approval"]
           minItems: 1
         is_active:
           type: "boolean"
@@ -11758,7 +11758,7 @@ components:
           type: "array"
           items:
             type: "string"
-            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending"]
+            enum: ["support_case.created", "support_case.updated", "customer.created", "device.pending_approval"]
           minItems: 1
         is_active:
           type: "boolean"

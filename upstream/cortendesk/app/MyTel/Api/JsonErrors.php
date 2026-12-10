@@ -36,6 +36,9 @@ final class JsonErrors
         429 => 'Too Many Attempts.',
     ];
 
+    /** What a body is told when it came under a content type its method does not read. */
+    private const NOT_JSON = 'Send the body as JSON, with Content-Type: application/json.';
+
     /** The only headers of a refused answer that a client acts on. */
     private const CARRY = ['Allow', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'];
 
@@ -45,30 +48,53 @@ final class JsonErrors
     }
 
     /**
-     * Why the JSON body of a write cannot be read as one object, or null when
-     * it can (JsonObjectBody answers the 400).
+     * Why the body of a write cannot be read, or null when it can
+     * (JsonObjectBody answers the 400).
      *
-     * DELETE is held tighter than the other methods. Its body names a row to
-     * take out or a cleanup to do first, and nothing it asks for can be taken
-     * back: read as empty, a malformed body would delete a device without the
-     * address-book cleanup it asked for. So a DELETE body is read as one JSON
-     * object or refused, whatever its content type. For POST, PUT and PATCH a
-     * body that is not JSON at all is left to the framework, as ever: some
-     * routes take none, and a form post is read as a form post.
+     * The framework reads a body as fields only when its content type says
+     * JSON — or a form, which it parses itself. Under any other content type
+     * the fields are dropped on the floor: an update answers success and
+     * changes nothing, and a device is deleted for good without the
+     * address-book cleanup it asked for. So a body is refused when its method
+     * would not read it.
+     *
+     * DELETE is held the tightest: only JSON is read there, one object, and
+     * anything else is refused. Its body names a row to take out or a cleanup
+     * to do first, and nothing it asks for can be taken back. PUT and PATCH
+     * refuse everything but JSON and a form. POST is as it ever was: some
+     * routes take no body, and a form post is read as a form post.
      */
     public static function bodyProblem(Request $request): ?string
     {
-        $body = trim((string) $request->getContent());
+        $method = $request->method();
 
-        if ($request->method() === 'DELETE') {
-            return $body === '' ? null : self::objectProblem($body);
-        }
-
-        if (! in_array($request->method(), ['POST', 'PUT', 'PATCH'], true) || ! $request->isJson()) {
+        if (! in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             return null;
         }
 
-        return $body === '' ? null : self::objectProblem($body);
+        $body = trim((string) $request->getContent());
+
+        if ($body === '') {
+            return null;
+        }
+
+        if (! $request->isJson()) {
+            if ($method === 'POST' || ($method !== 'DELETE' && self::isForm($request))) {
+                return null;
+            }
+
+            return self::NOT_JSON;
+        }
+
+        return self::objectProblem($body);
+    }
+
+    /** A content type the framework reads as a form. */
+    private static function isForm(Request $request): bool
+    {
+        $type = strtolower((string) $request->header('Content-Type'));
+
+        return str_starts_with($type, 'application/x-www-form-urlencoded') || str_starts_with($type, 'multipart/form-data');
     }
 
     private static function objectProblem(string $body): ?string

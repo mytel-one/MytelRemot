@@ -203,13 +203,18 @@ Accept: application/json           optional: the API answers JSON whatever is se
 Content-Type: application/json     with a body
 ```
 
-- A write sends **one JSON object**. No body and `[]` both mean "no fields".
-  A body that is malformed JSON, a list with something in it, or a bare value is
-  answered 400 before the route sees it.
-- A `DELETE` body is held to that whatever its `Content-Type`: a body that is
-  not one JSON object is 400 and nothing is deleted. A form-encoded body on a
-  `DELETE` is refused too — it would otherwise be read as empty, and a device
-  would be deleted without the address-book cleanup it asked for.
+- A write sends **one JSON object**, with `Content-Type: application/json`. No
+  body and `[]` both mean "no fields". A body that is malformed JSON, a list
+  with something in it, or a bare value is answered 400 before the route sees it.
+- Send that content type. The framework reads a body as fields only under it
+  (a form is parsed for a `POST`). Under another content type the fields would
+  be dropped on the floor, so the API refuses the body instead:
+  - on a `DELETE`, anything but one JSON object under a JSON content type is
+    400 and nothing is deleted — a form, or a good JSON body under
+    `text/plain`. Read as empty, it would delete a device for good without the
+    address-book cleanup it asked for;
+  - on `PUT` and `PATCH`, a body under a content type that is neither JSON nor
+    a form is 400 — it would answer "updated" and change nothing.
 - A field that is sent is set; one that is left out keeps its value. To clear a
   nullable field send `null`. `organization_id` cannot be changed on an
   existing row (422), and neither can an organization's `slug`.
@@ -427,7 +432,8 @@ X-MyTel-Signature: sha256=<hex HMAC-SHA256 of "<X-MyTel-Timestamp>.<body>" with 
 ```
 
 The events are `support_case.created`, `support_case.updated`,
-`customer.created` and `device.pending`.
+`customer.created` and `device.pending_approval`. These four are the console's
+own names (`Webhook::EVENTS`); any other is 422 on `events.0`.
 
 ### 5.11 Invitations
 
@@ -477,7 +483,7 @@ and on 422 the fields:
 
 | Status | When |
 |---|---|
-| 400 | The body of a write is not one JSON object. On a `DELETE` that holds whatever the `Content-Type`. |
+| 400 | The body of a write is not one JSON object, or came under a content type its method would not read: on a `DELETE`, anything but JSON; on `PUT` and `PATCH`, anything but JSON or a form. |
 | 401 | No token, or one that is unknown, revoked, expired, or whose owner is gone, disabled or may no longer manage tokens. |
 | 403 | The token does not hold the permission the route needs; the resource is for platform administrators only; or a token without `address_book:rw` asks to remove a device from address books. |
 | 404 | A row with this id that the caller may see does not exist — one of another organization included; or a path under `/api/v1` that is not served. |

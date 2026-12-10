@@ -16,6 +16,7 @@
 | so and skip rather than pass over a document they never opened.
 */
 
+use App\MyTel\Models\Webhook;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\MyTel\Api\ApiSpec;
 use Tests\Feature\MyTel\Api\ApiWorld;
@@ -201,5 +202,35 @@ it('is a readable OpenAPI 3.1 document that defines every schema it refers to', 
 
     foreach (array_unique($names) as $name) {
         expect(array_key_exists($name, $document['components']['schemas']))->toBeTrue("$name is referred to and not defined");
+    }
+});
+
+it('names the webhook events as the console does, everywhere it names them', function () {
+    ApiSpec::reachable() || $this->markTestSkipped(ApiSpec::UNREACHABLE);
+
+    // Every list of the document that holds one of the events: the bodies of create and
+    // update, and the answer. A name the document made up would be a 422 for a reader.
+    $enums = [];
+
+    $walk = function (mixed $node, mixed $key = null) use (&$walk, &$enums): void {
+        if (! is_array($node)) {
+            return;
+        }
+
+        if ($key === 'enum' && in_array('support_case.created', $node, true)) {
+            $enums[] = $node;
+        }
+
+        foreach ($node as $name => $child) {
+            $walk($child, $name);
+        }
+    };
+
+    $walk(ApiSpec::load());
+
+    expect($enums)->toHaveCount(3);
+
+    foreach ($enums as $enum) {
+        expect($enum)->toBe(Webhook::EVENTS);
     }
 });
