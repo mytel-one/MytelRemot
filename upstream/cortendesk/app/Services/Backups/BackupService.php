@@ -5,6 +5,7 @@ namespace App\Services\Backups;
 use App\Models\Device;
 use App\Models\Setting;
 use App\Services\OidcService;
+use App\Support\Locale;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Encryption\Encrypter;
@@ -882,18 +883,22 @@ class BackupService
         @rmdir($dir);
     }
 
-    public static function humanSize(int $bytes): string
+    /**
+     * The size for a person to read ("12.3 MB"), in the digits of the locale
+     * (null: the console's). The artisan command passes "en": its lines are English.
+     */
+    public static function humanSize(int $bytes, ?string $locale = null): string
     {
         if ($bytes >= 1073741824) {
-            return round($bytes / 1073741824, 2).' GB';
+            return Locale::number(round($bytes / 1073741824, 2), $locale).' GB';
         }
         if ($bytes >= 1048576) {
-            return round($bytes / 1048576, 1).' MB';
+            return Locale::number(round($bytes / 1048576, 1), $locale).' MB';
         }
         if ($bytes >= 1024) {
-            return round($bytes / 1024).' KB';
+            return Locale::number(round($bytes / 1024), $locale).' KB';
         }
 
-        return $bytes.' B';
+        return Locale::number($bytes, $locale).' B';
     }
 }

@@ -138,7 +138,7 @@ return [
     'misc_full_control' => '完全控制',
     'misc_platform_other' => '其他',
     'misc_platform_unknown' => '未知',
-    'misc_type_n' => '类型 :n',
+    'misc_type_n' => '类型 :type',
     'resource_address_book' => '地址簿',
     'resource_audit' => '日志',
     'resource_device' => '设备',

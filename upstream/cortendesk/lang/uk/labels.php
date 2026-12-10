@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Повне керування',
     'misc_platform_other' => 'Інше',
     'misc_platform_unknown' => 'Невідомо',
-    'misc_type_n' => 'Тип :n',
+    'misc_type_n' => 'Тип :type',
     'resource_address_book' => 'Адресні книги',
     'resource_audit' => 'Журнали',
     'resource_device' => 'Пристрої',

@@ -33,6 +33,7 @@ return [
     'count_device_s' => ':count device|:count devices',
     'count_in_force' => ':count in force',
     'count_managed_option_s_will' => ':count managed option will reset to the client default:|:count managed options will reset to the client default:',
+    'count_option_s' => ':count option(s)',
     'default' => 'Default',
     'default_strategy' => 'Default strategy',
     'delete_strategy' => 'Delete strategy',

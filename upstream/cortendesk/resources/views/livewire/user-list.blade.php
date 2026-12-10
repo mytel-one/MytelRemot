@@ -69,7 +69,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>{{ $user->email ?: '—' }}</td>
+                            <td>{{ \App\Support\Locale::identifier($user->email ?: '—') }}</td>
                             <td>
                                 @forelse ($user->groups as $g)
                                     <span class="badge bg-secondary-subtle text-secondary">{{ $g->name }}</span>
@@ -98,9 +98,9 @@
                                     <span class="badge bg-info-subtle text-info" title="{{ __('users.two_factor_authentication_enabled') }}"><i class="ri-shield-keyhole-line"></i> {{ __('common.2fa') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $user->devices_count }}</td>
+                            <td>{{ \App\Support\Locale::number($user->devices_count) }}</td>
                             <td>
-                                <span class="text-nowrap" title="{{ $user->created_at }}">{{ $user->created_at?->format('Y-m-d') }}</span>
+                                <span class="text-nowrap" title="{{ \App\Support\Locale::title($user->created_at) }}">{{ $user->created_at ? \App\Support\Locale::date($user->created_at) : '' }}</span>
                             </td>
                             <td class="text-end rd-rowact">
                                 <a href="{{ route('users.show', $user->id) }}" class="rd-act me-2" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>
@@ -190,7 +190,7 @@
                             <span class="rd-mini-sub mt-2">
                                 {{ $user->groups->isNotEmpty() ? $user->groups->pluck('name')->join(', ') : __('devices.no_group') }} ·
                                 {{ trans_choice('common.count_devices', $user->devices_count) }} ·
-                                <span class="text-nowrap">{{ $user->created_at?->format('Y-m-d') }}</span>
+                                <span class="text-nowrap">{{ $user->created_at ? \App\Support\Locale::date($user->created_at) : '' }}</span>
                             </span>
                             <div class="rd-mini-acts justify-content-end mt-2">
                                 <a href="{{ route('users.show', $user->id) }}" class="rd-iconbtn" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>

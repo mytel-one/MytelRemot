@@ -53,7 +53,7 @@
                         </td>
                         <td>{{ $download->humanSize() }}</td>
                         <td>{{ $download->version ?: '—' }}</td>
-                        <td><span class="badge bg-secondary-subtle text-secondary">{{ $download->download_count }}</span></td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">{{ \App\Support\Locale::number($download->download_count) }}</span></td>
                         <td>
                             @if ($download->is_published)
                                 <span class="badge bg-success-subtle text-success">{{ __('downloads.published') }}</span>
@@ -111,7 +111,7 @@
                     </div>
                     <div class="rd-mini-foot">
                         <span class="rd-mini-sub">
-                            {{ $download->humanSize() }}@if ($download->version) · {{ $download->version }}@endif ·
+                            {{ $download->humanSize() }}@if ($download->version) · {{ \App\Support\Locale::identifier($download->version) }}@endif ·
                             {{ __('downloads.count_downloads', ['count' => $download->download_count]) }}
                         </span>
                         <div class="rd-mini-acts">

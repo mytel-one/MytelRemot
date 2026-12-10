@@ -164,7 +164,7 @@ return [
     'misc_full_control' => 'Full Control',
     'misc_platform_other' => 'Other',
     'misc_platform_unknown' => 'Unknown',
-    'misc_type_n' => 'Type :n',
+    'misc_type_n' => 'Type :type',
     'resource_address_book' => 'Address books',
     'resource_audit' => 'Logs',
     'resource_customer' => 'Customers',

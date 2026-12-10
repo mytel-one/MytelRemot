@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AuthorizesConsole;
+use App\Livewire\Concerns\FiltersByJalaliDate;
 use App\Models\LoginLog;
 use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,9 +14,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LoginLogList extends Component
 {
-    use AuthorizesConsole, WithPagination;
+    use AuthorizesConsole, FiltersByJalaliDate, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
+
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
 
     #[Url(except: '')]
     public string $search = '';
@@ -36,6 +43,7 @@ class LoginLogList extends Component
     public function mount(): void
     {
         $this->authorizeConsole('audit', 'rw');
+        $this->syncJalaliFilters();
     }
 
     public function updatedSearch(): void
@@ -60,7 +68,7 @@ class LoginLogList extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'dateFrom', 'dateTo');
+        $this->reset('search', 'dateFrom', 'dateTo', 'dateFromJalali', 'dateToJalali');
         $this->resetPage();
     }
 

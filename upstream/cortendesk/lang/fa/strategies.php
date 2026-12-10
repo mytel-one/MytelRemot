@@ -33,6 +33,7 @@ return [
     'count_device_s' => ':count دستگاه|:count دستگاه',
     'count_in_force' => ':count لازم‌الاجرا',
     'count_managed_option_s_will' => ':count گزینه‌ی مدیریت‌شده به مقدار پیش‌فرض کلاینت بازمی‌گردد:|:count گزینه‌ی مدیریت‌شده به مقدار پیش‌فرض کلاینت بازمی‌گردد:',
+    'count_option_s' => ':count گزینه|:count گزینه',
     'default' => 'پیش‌فرض',
     'default_strategy' => 'راهبرد پیش‌فرض',
     'delete_strategy' => 'حذف راهبرد',

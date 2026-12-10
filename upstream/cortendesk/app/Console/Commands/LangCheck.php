@@ -199,12 +199,13 @@ TXT;
     /**
      * Keys looked up at runtime rather than written out in code: Laravel's
      * validation messages, Label::get() names (labels.*), the device column
-     * headers ('devices.col_'.$column), the diagnostics status badges and the
-     * web client's strings (webclient.*, looked up from TypeScript).
+     * headers ('devices.col_'.$column), the diagnostics status badges, the
+     * Jalali month names ('calendar.month_'.number) and the web client's
+     * strings (webclient.*, looked up from TypeScript).
      */
     private function isDynamic(string $key): bool
     {
-        foreach (['validation.', 'labels.', 'devices.col_', 'diagnostics.status_', 'webclient.', 'pagination.'] as $prefix) {
+        foreach (['validation.', 'labels.', 'devices.col_', 'diagnostics.status_', 'calendar.month_', 'webclient.', 'pagination.'] as $prefix) {
             if (str_starts_with($key, $prefix)) {
                 return true;
             }

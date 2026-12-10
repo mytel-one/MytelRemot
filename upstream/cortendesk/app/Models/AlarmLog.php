@@ -80,7 +80,7 @@ class AlarmLog extends Model
 
     public function typeLabel(): string
     {
-        return Label::get('alarm_type', $this->typ, self::TYPES[$this->typ]['label'] ?? __('labels.misc_type_n', ['n' => $this->typ]));
+        return Label::get('alarm_type', $this->typ, self::TYPES[$this->typ]['label'] ?? __('labels.misc_type_n', ['type' => $this->typ]));
     }
 
     /** Bootstrap severity suffix (danger|warning|info|secondary) for the badge. */

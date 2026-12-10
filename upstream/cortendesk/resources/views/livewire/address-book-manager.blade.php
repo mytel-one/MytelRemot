@@ -15,14 +15,14 @@
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'personal' ? 'active' : '' }}"
                        wire:click="setTab('personal')">
                         <i class="ri-user-line me-1"></i>{{ __('address_books.personal') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $personalCount }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($personalCount) }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'shared' ? 'active' : '' }}"
                        wire:click="setTab('shared')">
                         <i class="ri-share-line me-1"></i>{{ __('address_books.shared') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $sharedCount }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($sharedCount) }}</span>
                     </a>
                 </li>
             </ul>
@@ -251,7 +251,7 @@
                                                 <span class="text-muted">—</span>
                                             @endforelse
                                         </td>
-                                        <td><span title="{{ $entry->created_at }}">{{ $entry->created_at?->diffForHumans() ?? '—' }}</span></td>
+                                        <td><span title="{{ \App\Support\Locale::title($entry->created_at) }}">{{ $entry->created_at?->diffForHumans() ?? '—' }}</span></td>
                                         <td class="text-end rd-rowact">
                                             @if ($canWriteEntries)
                                                 <a href="javascript:void(0);" class="rd-act me-2" wire:click="openEditEntry({{ $entry->id }})">{{ __('common.edit') }}</a>

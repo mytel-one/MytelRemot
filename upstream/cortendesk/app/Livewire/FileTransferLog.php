@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AuthorizesConsole;
+use App\Livewire\Concerns\FiltersByJalaliDate;
 use App\Models\AuditFileTransfer;
 use App\Models\Device;
 use App\Support\Csv;
@@ -14,9 +15,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FileTransferLog extends Component
 {
-    use AuthorizesConsole, WithPagination;
+    use AuthorizesConsole, FiltersByJalaliDate, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
+
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
 
     #[Url(except: '')]
     public string $search = '';
@@ -37,6 +44,7 @@ class FileTransferLog extends Component
     public function mount(): void
     {
         $this->authorizeConsole('audit', 'r');
+        $this->syncJalaliFilters();
     }
 
     public function updatedSearch(): void
@@ -61,7 +69,7 @@ class FileTransferLog extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'dateFrom', 'dateTo');
+        $this->reset('search', 'dateFrom', 'dateTo', 'dateFromJalali', 'dateToJalali');
         $this->resetPage();
     }
 

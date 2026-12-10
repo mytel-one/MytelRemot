@@ -164,7 +164,7 @@ return [
     'misc_full_control' => 'کنترل کامل',
     'misc_platform_other' => 'دیگر',
     'misc_platform_unknown' => 'نامشخص',
-    'misc_type_n' => 'نوع :n',
+    'misc_type_n' => 'نوع :type',
     'resource_address_book' => 'دفترچه‌های آدرس',
     'resource_audit' => 'گزارش‌ها',
     'resource_customer' => 'مشتریان',

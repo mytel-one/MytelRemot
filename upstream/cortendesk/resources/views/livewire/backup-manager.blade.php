@@ -46,7 +46,7 @@
                         @forelse ($backups as $backup)
                             <tr wire:key="bk-{{ $backup['name'] }}">
                                 <td>
-                                    <span class="fw-semibold">{{ $backup['created_at']->format('Y-m-d H:i') }}</span>
+                                    <span class="fw-semibold">{{ \App\Support\Locale::dateTime($backup['created_at']) }}</span>
                                     <span class="d-block rd-mono fs-13 text-muted">{{ $backup['name'] }}</span>
                                 </td>
                                 <td>{{ \App\Services\Backups\BackupService::humanSize($backup['size']) }}</td>
@@ -81,8 +81,8 @@
                         <div class="rd-mini" wire:key="mbk-{{ $backup['name'] }}">
                             <div class="rd-mini-head">
                                 <div class="min-width-0">
-                                    <span class="rd-mini-title">{{ $backup['created_at']->format('Y-m-d H:i') }}</span>
-                                    <span class="rd-mini-sub">{{ \App\Services\Backups\BackupService::humanSize($backup['size']) }} · v{{ $backup['manifest']['app_version'] ?? '?' }} · {{ $backup['manifest']['trigger'] ?? __('common.unknown') }}</span>
+                                    <span class="rd-mini-title">{{ \App\Support\Locale::dateTime($backup['created_at']) }}</span>
+                                    <span class="rd-mini-sub">{{ \App\Services\Backups\BackupService::humanSize($backup['size']) }} · {{ \App\Support\Locale::identifier('v'.($backup['manifest']['app_version'] ?? '?')) }} · {{ $backup['manifest']['trigger'] ?? __('common.unknown') }}</span>
                                 </div>
                             </div>
                             @if ($canManage)

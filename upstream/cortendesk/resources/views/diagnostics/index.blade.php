@@ -57,9 +57,9 @@
                         <div class="text-muted fs-13">{{ $label }}</div>
                         <div class="fs-4 fw-semibold">
                             @if ($key === 'possible_duplicates' && $report['fleet'][$key] > 0)
-                                <a href="{{ route('devices', ['status' => 'duplicates']) }}" title="{{ __('diagnostics.list_them_on_devices_page') }}">{{ $report['fleet'][$key] }}</a>
+                                <a href="{{ route('devices', ['status' => 'duplicates']) }}" title="{{ __('diagnostics.list_them_on_devices_page') }}">{{ \App\Support\Locale::number($report['fleet'][$key]) }}</a>
                             @else
-                                {{ $report['fleet'][$key] }}
+                                {{ \App\Support\Locale::number($report['fleet'][$key]) }}
                             @endif
                         </div>
                     </div>
@@ -78,7 +78,7 @@
                             @foreach ($report['fleet']['versions'] as $version)
                                 <tr>
                                     <td class="rd-mono">{{ $version['version'] }}</td>
-                                    <td>{{ $version['count'] }}</td>
+                                    <td>{{ \App\Support\Locale::number($version['count']) }}</td>
                                     <td>{{ \App\Support\Label::text($version['status']) }}</td>
                                 </tr>
                             @endforeach

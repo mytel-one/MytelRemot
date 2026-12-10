@@ -7,26 +7,26 @@
         <button type="button" class="rd-chip rd-chip-btn rd-tone-blue @if(! $trashed && ! $pendingTab && $status === 'all') rd-chip-active @endif"
                 wire:click="filterByChip('all')" title="{{ __('devices.show_every_device') }}">
             <i class="ri-computer-line rd-chip-icon"></i>
-            <span class="rd-chip-value">{{ $totalCount }}</span>
+            <span class="rd-chip-value">{{ \App\Support\Locale::number($totalCount) }}</span>
             <span class="rd-chip-label">{{ __('common.devices') }}</span>
         </button>
         <button type="button" class="rd-chip rd-chip-btn rd-tone-green @if(! $trashed && ! $pendingTab && $status === 'online') rd-chip-active @endif"
                 wire:click="filterByChip('online')" title="{{ __('devices.only_devices_online_now') }}">
             <span class="rd-chip-dot"></span>
-            <span class="rd-chip-value">{{ $onlineCount }}</span>
+            <span class="rd-chip-value">{{ \App\Support\Locale::number($onlineCount) }}</span>
             <span class="rd-chip-label">{{ __('common.online') }}</span>
         </button>
         <button type="button" class="rd-chip rd-chip-btn rd-tone-muted @if(! $trashed && ! $pendingTab && $status === 'offline') rd-chip-active @endif"
                 wire:click="filterByChip('offline')" title="{{ __('devices.only_devices_currently_offline') }}">
             <span class="rd-chip-dot"></span>
-            <span class="rd-chip-value">{{ $totalCount - $onlineCount }}</span>
+            <span class="rd-chip-value">{{ \App\Support\Locale::number($totalCount - $onlineCount) }}</span>
             <span class="rd-chip-label">{{ __('devices.offline') }}</span>
         </button>
         @if ($duplicates && ($duplicates->count() > 0 || $status === 'duplicates'))
             <button type="button" class="rd-chip rd-chip-btn rd-tone-amber @if(! $trashed && ! $pendingTab && $status === 'duplicates') rd-chip-active @endif"
                     wire:click="filterByChip('duplicates')" title="{{ __('devices.devices_that_look_like_another') }}">
                 <i class="ri-file-copy-2-line rd-chip-icon"></i>
-                <span class="rd-chip-value">{{ $duplicates->count() }}</span>
+                <span class="rd-chip-value">{{ \App\Support\Locale::number($duplicates->count()) }}</span>
                 <span class="rd-chip-label">{{ __('devices.possible_duplicates') }}</span>
             </button>
         @endif
@@ -34,7 +34,7 @@
             <button type="button" class="rd-chip rd-chip-btn rd-tone-amber @if($pendingTab) rd-chip-active @endif"
                     wire:click="openPending" title="{{ __('devices.devices_waiting_for_approval') }}">
                 <i class="ri-time-line rd-chip-icon"></i>
-                <span class="rd-chip-value">{{ $pendingCount }}</span>
+                <span class="rd-chip-value">{{ \App\Support\Locale::number($pendingCount) }}</span>
                 <span class="rd-chip-label">{{ __('common.pending') }}</span>
             </button>
         @endif
@@ -119,7 +119,7 @@
                 @if ($pendingCount > 0)
                     <a href="javascript:void(0);" class="fs-13 text-warning fw-semibold" wire:click="$set('pendingTab', true)">
                         <i class="ri-time-line me-1"></i>{{ __('devices.pending_approval') }}
-                        <span class="badge bg-warning-subtle text-warning ms-1">{{ $pendingCount }}</span>
+                        <span class="badge bg-warning-subtle text-warning ms-1">{{ \App\Support\Locale::number($pendingCount) }}</span>
                     </a>
                 @endif
                 <a href="javascript:void(0);" class="fs-13 text-muted ms-auto" wire:click="$set('trashed', true)">
@@ -314,14 +314,14 @@
                             <td><span class="rd-mono fs-13" title="{{ $device->uuid }}">{{ $device->uuid ? \Illuminate\Support\Str::limit($device->uuid, 12) : '—' }}</span></td>
                         @endif
                         @if ($cols['first_seen'])
-                            <td><span title="{{ $device->created_at }}">{{ $device->created_at?->format('Y-m-d') ?? '—' }}</span></td>
+                            <td><span title="{{ \App\Support\Locale::title($device->created_at) }}">{{ $device->created_at ? \App\Support\Locale::date($device->created_at) : '—' }}</span></td>
                         @endif
                         @if ($cols['last_seen'])
                             <td>
                                 @if (! $device->last_online_at && ! $device->canBeControlled())
                                     <span class="text-muted" title="{{ __('devices.ios_no_presence') }}">—</span>
                                 @else
-                                    <span title="{{ $device->last_online_at }}">
+                                    <span title="{{ \App\Support\Locale::title($device->last_online_at) }}">
                                         {{ $device->last_online_at?->diffForHumans() ?? __('common.never') }}
                                     </span>
                                 @endif
@@ -462,7 +462,7 @@
                     @endif
                     <div class="rd-mini-foot">
                         <span class="rd-mini-sub min-width-0">
-                            {{ $device->username }}@if ($device->version) · v{{ $device->version }}@endif
+                            {{ $device->username }}@if ($device->version) · {{ \App\Support\Locale::identifier('v'.$device->version) }}@endif
                             @if ($device->last_online_at || $device->canBeControlled())
                                 · <span class="text-nowrap">{{ $device->last_online_at?->diffForHumans(short: true) ?? __('common.never') }}</span>
                             @endif

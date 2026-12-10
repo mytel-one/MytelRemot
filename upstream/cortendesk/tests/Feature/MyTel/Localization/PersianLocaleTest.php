@@ -107,14 +107,15 @@ it('picks the one and other plural forms in Persian', function (int $count, stri
     expect(LangCheck::pluralForms('fa'))->toBe(2)
         ->and(LangCheck::pluralForms('fa_IR'))->toBe(2);
 
+    // The count itself is written in Persian digits (LocaleTranslator).
     app()->setLocale('fa');
     expect(trans_choice('common.count_devices', $count))->toBe($devices)
         ->and(trans_choice('shares.max_viewers_short', $count))->toBe($viewers)
         ->and(trans_choice('messages.devices_recycled', $count))->toContain($devices);
 })->with([
-    [0, '0 دستگاه', 'تا 0 بیننده'],
-    [1, '1 دستگاه', '۱ بیننده'],
-    [7, '7 دستگاه', 'تا 7 بیننده'],
+    [0, '۰ دستگاه', 'تا ۰ بیننده'],
+    [1, '۱ دستگاه', '۱ بیننده'],
+    [7, '۷ دستگاه', 'تا ۷ بیننده'],
 ]);
 
 it('localizes validation field names and flash messages in Persian', function () {

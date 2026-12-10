@@ -35,8 +35,8 @@
                 @forelse ($teams as $teamRow)
                     <tr wire:key="t{{ $teamRow->id }}">
                         <td><span class="fw-medium">{{ $teamRow->name }}</span></td>
-                        <td>{{ $teamRow->members_count }}</td>
-                        <td>{{ $teamRow->customers_count }}</td>
+                        <td>{{ \App\Support\Locale::number($teamRow->members_count) }}</td>
+                        <td>{{ \App\Support\Locale::number($teamRow->customers_count) }}</td>
                         <td class="rd-rowact">
                             <a href="javascript:void(0);" class="rd-act me-2" wire:click="select({{ $teamRow->id }})">{{ __('mytel.open_team') }}</a>
                             @if ($canManage)

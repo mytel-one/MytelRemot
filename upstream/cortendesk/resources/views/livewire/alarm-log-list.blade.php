@@ -16,12 +16,12 @@
                     <option value="{{ $typ }}">{{ \App\Support\Label::get('alarm_type', $typ, $meta['label']) }}</option>
                 @endforeach
             </select>
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}">
-            <input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}">
+            <x-jalali-date-filter property="dateFromJalali" label="logs.from_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}"></x-jalali-date-filter>
+            <x-jalali-date-filter property="dateToJalali" label="logs.to_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}"></x-jalali-date-filter>
             <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">20</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
+                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
+                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
+                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
@@ -47,7 +47,7 @@
                 @forelse ($alarms as $alarm)
                     <tr wire:key="a{{ $alarm->id }}">
                         <td>
-                            <span title="{{ $alarm->created_at }}">{{ $alarm->created_at?->diffForHumans() }}</span>
+                            <span title="{{ \App\Support\Locale::title($alarm->created_at) }}">{{ $alarm->created_at?->diffForHumans() }}</span>
                         </td>
                         <td>
                             @if ($alarm->rustdesk_id === \App\Models\AlarmLog::CONSOLE_SOURCE)
@@ -111,7 +111,7 @@
                             </small>
                         @endif
                         <span class="rd-mini-sub">
-                            @if ($alarm->conn_id)conn {{ $alarm->conn_id }} · @endif{{ $alarm->created_at?->diffForHumans(short: true) }}
+                            @if ($alarm->conn_id){{ strtolower(__('logs.conn')) }} {{ \App\Support\Locale::identifier($alarm->conn_id) }} · @endif{{ $alarm->created_at?->diffForHumans(short: true) }}
                         </span>
                     </div>
                 </div>

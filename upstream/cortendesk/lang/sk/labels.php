@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Úplná správa',
     'misc_platform_other' => 'Iné',
     'misc_platform_unknown' => 'Neznáma',
-    'misc_type_n' => 'Typ :n',
+    'misc_type_n' => 'Typ :type',
     'resource_address_book' => 'Adresáre',
     'resource_audit' => 'Denníky',
     'resource_device' => 'Zariadenia',

@@ -25,6 +25,8 @@ return [
     'files_moved_during_remote_session' => 'فایل‌هایی که در جریان یک نشست از راه دور جابه‌جا می‌شوند اینجا ثبت می‌شوند.',
     'from_date' => 'از تاریخ',
     'from_peer' => 'از :peer',
+    'jalali_date_help' => 'تاریخ شمسی به شکل سال/ماه/روز؛ برای نمونه ۱۴۰۵/۰۹/۱۹.',
+    'jalali_date_placeholder' => '۱۴۰۵/۰۹/۱۹',
     'login_log' => 'گزارش ورودها',
     'mobile' => 'موبایل',
     'no_alarms_match_your_filters' => 'هیچ هشداری با فیلترهای شما مطابقت ندارد.',

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AuthorizesConsole;
+use App\Livewire\Concerns\FiltersByJalaliDate;
 use App\Models\AlarmLog;
 use App\Models\Device;
 use App\Support\Csv;
@@ -14,9 +15,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AlarmLogList extends Component
 {
-    use AuthorizesConsole, WithPagination;
+    use AuthorizesConsole, FiltersByJalaliDate, WithPagination;
 
     protected string $paginationTheme = 'bootstrap';
+
+    /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
+    public function paginationView()
+    {
+        return 'livewire.partials.pagination';
+    }
 
     #[Url(except: '')]
     public string $search = '';
@@ -40,6 +47,7 @@ class AlarmLogList extends Component
     public function mount(): void
     {
         $this->authorizeConsole('audit', 'r');
+        $this->syncJalaliFilters();
     }
 
     public function updatedSearch(): void
@@ -69,7 +77,7 @@ class AlarmLogList extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'type', 'dateFrom', 'dateTo');
+        $this->reset('search', 'type', 'dateFrom', 'dateTo', 'dateFromJalali', 'dateToJalali');
         $this->resetPage();
     }
 

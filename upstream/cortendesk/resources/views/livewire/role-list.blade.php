@@ -55,7 +55,7 @@
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
-                            <td>{{ $role->users_count }}</td>
+                            <td>{{ \App\Support\Locale::number($role->users_count) }}</td>
                             <td class="text-end rd-rowact">
                                 <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $role->id }})">{{ __('common.edit') }}</a>
                                 <a href="javascript:void(0);" class="text-danger"

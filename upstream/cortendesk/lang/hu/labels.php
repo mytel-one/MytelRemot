@@ -138,7 +138,7 @@ return [
     'misc_full_control' => 'Teljes irányítás',
     'misc_platform_other' => 'Egyéb',
     'misc_platform_unknown' => 'Ismeretlen',
-    'misc_type_n' => ':n. típus',
+    'misc_type_n' => ':type. típus',
     'resource_address_book' => 'Címjegyzékek',
     'resource_audit' => 'Naplók',
     'resource_device' => 'Eszközök',

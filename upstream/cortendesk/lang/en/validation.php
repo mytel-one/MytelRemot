@@ -46,6 +46,7 @@ return [
     'ip' => 'The :attribute field must be a valid IP address.',
     'ipv4' => 'The :attribute field must be a valid IPv4 address.',
     'ipv6' => 'The :attribute field must be a valid IPv6 address.',
+    'jalali_date' => 'That date does not exist. Enter a Jalali date as year/month/day, for example 1405/09/19.',
     'json' => 'The :attribute field must be a valid JSON string.',
     'lowercase' => 'The :attribute field must be lowercase.',
     'lt' => [

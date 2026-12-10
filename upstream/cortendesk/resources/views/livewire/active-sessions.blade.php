@@ -72,7 +72,7 @@
                                 </td>
                                 <td class="text-nowrap">
                                     <span class="rd-cell-title fw-normal"><i class="rd-dot text-success"></i><span
-                                            title="{{ $s->created_at }}">{{ $s->created_at->diffForHumans(short: true) }}</span></span>
+                                            title="{{ \App\Support\Locale::title($s->created_at) }}">{{ $s->created_at->diffForHumans(short: true) }}</span></span>
                                 </td>
                                 @if ($canDisconnect)
                                     <td class="text-end text-nowrap">
@@ -127,9 +127,9 @@
                             @endif
                             <div class="rd-mini-foot">
                                 <a href="{{ \App\Support\ClientLink::to($s->rustdesk_id) }}" title="{{ __('common.connect_with_rustdesk') }}"
-                                   class="fs-13 text-truncate">@if ($targetName){{ $targetName }} · @endif{{ $s->rustdesk_id }}</a>
+                                   class="fs-13 text-truncate">@if ($targetName){{ $targetName }} · @endif{{ \App\Support\Locale::identifier($s->rustdesk_id) }}</a>
                                 <span class="rd-mini-sub text-nowrap"><i class="rd-dot text-success"></i><span
-                                        title="{{ $s->created_at }}">{{ $s->created_at->diffForHumans(short: true) }}</span></span>
+                                        title="{{ \App\Support\Locale::title($s->created_at) }}">{{ $s->created_at->diffForHumans(short: true) }}</span></span>
                             </div>
                         </div>
                     @endforeach

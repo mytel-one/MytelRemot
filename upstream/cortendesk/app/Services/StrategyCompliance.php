@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Device;
 use App\Models\Strategy;
 use App\Models\StrategyRevision;
+use App\Support\Locale;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -205,8 +206,9 @@ class StrategyCompliance
         ];
     }
 
+    /** The moment as the compliance table shows it; Persian writes the Jalali day. */
     private function when(?Carbon $at): ?string
     {
-        return $at?->timezone(config('app.timezone'))->format('M j, Y g:i A T');
+        return $at === null ? null : Locale::format($at->timezone(config('app.timezone')), 'M j, Y g:i A T');
     }
 }

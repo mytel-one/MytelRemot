@@ -8,7 +8,7 @@
                     <span class="rd-stat-icon"><i class="ri-computer-line"></i></span>
                     <div class="min-width-0">
                         <div class="rd-stat-label">{{ __('common.devices') }}</div>
-                        <div class="rd-stat-value">{{ $devices }}</div>
+                        <div class="rd-stat-value">{{ \App\Support\Locale::number($devices) }}</div>
                     </div>
                 </div>
                 @if ($deviceTrend > 0)
@@ -34,7 +34,7 @@
                     <span class="rd-stat-icon"><i class="ri-pulse-line"></i></span>
                     <div class="min-width-0">
                         <div class="rd-stat-label">{{ __('overview.online_now') }}</div>
-                        <div class="rd-stat-value">{{ $online }}</div>
+                        <div class="rd-stat-value">{{ \App\Support\Locale::number($online) }}</div>
                     </div>
                 </div>
                 <div class="rd-stat-foot">
@@ -57,7 +57,7 @@
                         <span class="rd-stat-icon"><i class="ri-group-line"></i></span>
                         <div class="min-width-0">
                             <div class="rd-stat-label">{{ __('common.users') }}</div>
-                            <div class="rd-stat-value">{{ $users }}</div>
+                            <div class="rd-stat-value">{{ \App\Support\Locale::number($users) }}</div>
                         </div>
                     </div>
                     <div class="rd-stat-foot">{{ __('overview.count_signed_in_today', ['count' => $usersToday]) }}</div>
@@ -76,7 +76,7 @@
                     <span class="rd-stat-icon"><i class="ri-broadcast-line"></i></span>
                     <div class="min-width-0">
                         <div class="rd-stat-label">{{ __('common.sessions') }}</div>
-                        <div class="rd-stat-value">{{ $sessions }}</div>
+                        <div class="rd-stat-value">{{ \App\Support\Locale::number($sessions) }}</div>
                     </div>
                 </div>
                 <div class="rd-stat-foot">
@@ -100,7 +100,7 @@
                     <span class="rd-stat-icon"><i class="ri-links-line"></i></span>
                     <div class="min-width-0">
                         <div class="rd-stat-label">{{ __('common.connections') }}</div>
-                        <div class="rd-stat-value">{{ $connectionsToday }}</div>
+                        <div class="rd-stat-value">{{ \App\Support\Locale::number($connectionsToday) }}</div>
                     </div>
                 </div>
                 @if ($connectionTrend > 0)
@@ -126,7 +126,7 @@
                     <span class="rd-stat-icon"><i class="ri-alarm-warning-line"></i></span>
                     <div class="min-width-0">
                         <div class="rd-stat-label">{{ __('overview.alarms_24h') }}</div>
-                        <div class="rd-stat-value">{{ $alarms24h }}</div>
+                        <div class="rd-stat-value">{{ \App\Support\Locale::number($alarms24h) }}</div>
                     </div>
                 </div>
                 <div class="rd-stat-foot">

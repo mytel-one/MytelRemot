@@ -72,7 +72,7 @@
                                 <span class="badge {{ $webhook->last_status !== null && $webhook->last_status < 300 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
                                     {{ $webhook->last_status ?? '—' }}
                                 </span>
-                                <span class="rd-cell-sub">{{ $webhook->last_delivery_at->format('Y-m-d H:i') }}</span>
+                                <span class="rd-cell-sub">{{ \App\Support\Locale::dateTime($webhook->last_delivery_at) }}</span>
                                 @if ($webhook->last_error)
                                     <span class="rd-cell-sub text-break">{{ $webhook->last_error }}</span>
                                 @endif

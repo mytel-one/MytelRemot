@@ -56,7 +56,7 @@
                 @if (empty($recoveryCodes))
                     <p class="text-muted mb-3">
                         {{ __('account.two_factor_authentication_is_protecting') }}
-                        @if ($confirmedAt){{ __('account.enabled_since_date', ['date' => $confirmedAt->format('Y-m-d')]) }}@endif
+                        @if ($confirmedAt){{ __('account.enabled_since_date', ['date' => \App\Support\Locale::date($confirmedAt)]) }}@endif
                         {{ trans_choice('account.you_have_count_recovery_code', $remaining) }}
                         @if ($remaining <= 2)
                             <span class="badge bg-warning-subtle text-warning ms-1">{{ __('account.running_low_regenerate_soon') }}</span>

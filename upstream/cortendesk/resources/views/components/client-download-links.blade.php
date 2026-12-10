@@ -16,7 +16,7 @@
                 <span class="rd-dl-text">
                     <span class="rd-dl-label">{{ $download->label }}</span>
                     <span class="rd-dl-meta">
-                        {{ $download->humanSize() }}@if ($download->version) · {{ $download->version }}@endif
+                        {{ $download->humanSize() }}@if ($download->version) · {{ \App\Support\Locale::identifier($download->version) }}@endif
                     </span>
                 </span>
                 <i class="ri-download-2-line rd-dl-arrow"></i>

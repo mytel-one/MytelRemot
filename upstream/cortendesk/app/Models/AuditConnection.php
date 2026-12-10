@@ -118,7 +118,8 @@ class AuditConnection extends Model
 
     public static function typeLabel(int $type): string
     {
-        return Label::get('conn_type', $type, self::TYPE_LABELS[$type] ?? __('labels.misc_type_n', ['n' => $type]));
+        // ":type", not ":n": the number is a code to report, and keeps its Latin digits.
+        return Label::get('conn_type', $type, self::TYPE_LABELS[$type] ?? __('labels.misc_type_n', ['type' => $type]));
     }
 
     /** Remix icon class for a session type. */
