@@ -263,8 +263,13 @@ export CORTENDESK_UPDATE_CHECK="${CORTENDESK_UPDATE_CHECK:-${MYTEL_REMOTE_UPDATE
 # wrote. The console reads it wherever it names its version: the sidebar, the
 # About box, the update check and GET /api/version. Without it the console would
 # report the version of the upstream tree it was built from.
+# The release date belongs to the version that is named. The tree carries the
+# date of its own last release, which is not the product's; so the product
+# names its date too (MYTEL_REMOTE_RELEASED_AT, YYYY-MM-DD), and until a
+# release records one the About box shows none rather than a date of another version.
 if [ -n "${MYTEL_REMOTE_VERSION:-}" ]; then
     export CORTENDESK_API_VERSION="${CORTENDESK_API_VERSION:-$MYTEL_REMOTE_VERSION}"
+    export CORTENDESK_RELEASED_AT="${CORTENDESK_RELEASED_AT-${MYTEL_REMOTE_RELEASED_AT:-}}"
 fi
 
 # --- administrator (first start only) -------------------------------------------
