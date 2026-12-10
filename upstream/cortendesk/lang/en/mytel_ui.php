@@ -31,6 +31,7 @@ return [
 
     'about_tagline' => 'Self-hosted remote desktop and support, on infrastructure you control.',
     'about_source' => 'Source code',
+    'about_source_of' => 'Source code of this version',
     'about_releases' => 'Releases',
     'about_license_note' => ':product is free software under the GNU AGPL-3.0 license.',
     'about_credit' => 'Based on :upstream, © :year :author and contributors.',

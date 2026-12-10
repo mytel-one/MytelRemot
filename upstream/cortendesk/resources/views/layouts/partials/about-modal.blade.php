@@ -10,6 +10,10 @@
         $aboutNotes = static fn (string $version): ?string => $aboutReleases === ''
             ? null
             : rtrim($aboutReleases, '/') . '/tag/v' . $version;
+        // The source of the version that runs here. The AGPL (section 13)
+        // asks for it by name; the installer writes MYTEL_REMOTE_VERSION.
+        $aboutVersionInstalled = (string) config('brand.version');
+        $aboutSourceOfVersion = $aboutVersionInstalled === '' ? null : $aboutNotes($aboutVersionInstalled);
         // The credit the AGPL requires. The names and addresses come from the
         // brand configuration; the wording is translated.
         $aboutCredit = [
@@ -59,10 +63,16 @@
                 @endif
 
                 {{-- Open-source notice. The AGPL requires it, so it stays while
-                     every donation link is gone. --}}
+                     every donation link is gone. The first link is the offer of the
+                     Corresponding Source of this version to the users of the network
+                     service (section 13): the release of that version, where its source
+                     and its build information are published. --}}
                 <div class="rd-about-foot">
                     <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => config('brand.name')]) }}</p>
                     <nav class="rd-about-links" aria-label="{{ __('nav.about_license') }}">
+                        @if ($aboutSourceOfVersion)
+                            <a href="{{ $aboutSourceOfVersion }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_source_of') }}</a>
+                        @endif
                         @if (config('brand.source_url'))
                             <a href="{{ config('brand.source_url') }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_source') }}</a>
                         @endif

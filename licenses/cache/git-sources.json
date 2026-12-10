@@ -1,0 +1,92 @@
+{
+ "git": {
+  "async-speed-limit@0.3.1-1": {
+   "repository": "https://github.com/open-trade/async-speed-limit",
+   "commit": "8d1851d967b1014eb263bae23053a0e513431a9f",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/tikv/async-speed-limit",
+   "license_files": [
+    "LICENSE-Apache",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-10"
+  },
+  "confy@0.4.0-2": {
+   "repository": "https://github.com/rustdesk-org/confy",
+   "commit": "83db9ec19a2f97e9718aef69e4fc5611bb382479",
+   "license": "MIT/X11 OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/rust-cli/confy",
+   "license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-10"
+  },
+  "default_net@0.1.0": {
+   "repository": "https://github.com/rustdesk-org/default_net",
+   "commit": "78f8f70cd85151a3a2c4a3230d80d5272703c02e",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [],
+   "read": "2026-12-10"
+  },
+  "machine-uid@0.3.0": {
+   "repository": "https://github.com/rustdesk-org/machine-uid",
+   "commit": "381ff579c1dc3a6c54db9dfec47c44bcb0246542",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/Hanaasagi/machine-uid",
+   "license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-10"
+  },
+  "reqwest@0.12.24": {
+   "repository": "https://github.com/rustdesk-org/reqwest",
+   "commit": "916508c1d1b4a5f8adaf70cf91add62d22fcda52",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/seanmonstar/reqwest",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-10"
+  },
+  "sysinfo@0.29.10": {
+   "repository": "https://github.com/rustdesk-org/sysinfo",
+   "commit": "90b1705d909a4902dbbbdea37ee64db17841077d",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/GuillaumeGomez/sysinfo",
+   "license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-10"
+  },
+  "tokio-socks@0.5.2-3": {
+   "repository": "https://github.com/rustdesk-org/tokio-socks",
+   "commit": "bdb9aa3de5bac41602d0742b8ef6bbc6bfebd127",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/sticnarf/tokio-socks",
+   "license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-10"
+  },
+  "tokio-tungstenite@0.29.0": {
+   "repository": "https://github.com/rustdesk-org/tokio-tungstenite",
+   "commit": "c241b11b03de4881faf1ecd2fe6e867c92f3013b",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/snapview/tokio-tungstenite",
+   "license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-10"
+  }
+ }
+}

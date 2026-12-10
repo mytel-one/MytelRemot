@@ -1,0 +1,171 @@
+{
+  "note": "The container images the Dockerfiles under docker/ and installer/ and the Compose files under docker/ reference, with the licence of the principal software of each and where it was read. Every image a file references needs an entry here, and every entry names the files that declare it with the role it has there: runtime (part of what is distributed), build (a build stage; nothing of it reaches the image) or development (a development or test image). An entry whose file is not on the revision is listed and not counted as a finding; as soon as the file is there, the check compares the two. An image is an aggregate: beside its principal software it holds the operating system and other packages of the image, each under its own licence. The package-level list of the product image is in the SBOM of each release, not here (docs/LICENSING.md). The image's own image (mytel-remote) is not listed: it carries the licence of this repository.",
+  "pending_from": "branch wp/ops: read at commit 2a3d8a5 on 2026-12-10 and found unchanged for images at 5863b2b",
+  "images": [
+    {
+      "image": "php:8.5-fpm-alpine",
+      "software": "PHP (php-fpm), official image on Alpine",
+      "version": "PHP 8.5.13 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+      "license": "PHP-3.01",
+      "license_source": "LICENSE of php/php-src at tag php-8.5.13: \"The PHP License, version 3.01\". The image carries no licence label.",
+      "copyright": "Copyright (c) 1999 - 2024 The PHP Group. All rights reserved.",
+      "copyright_source": "LICENSE of php/php-src at tag php-8.5.13",
+      "homepage": "https://www.php.net",
+      "source": "https://github.com/php/php-src",
+      "declarations": [
+        {"file": "docker/Dockerfile", "role": "runtime"}
+      ],
+      "evidence": [
+        "https://github.com/php/php-src/blob/php-8.5.13/LICENSE",
+        "https://hub.docker.com/_/php",
+        "PHP_VERSION in the image config, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "Base of the product image (ARG PHP_IMAGE). The licence of PHP changed on the development branch after 8.5 (a BSD-3-Clause text); the 8.5 releases carry the PHP License 3.01."
+    },
+    {
+      "image": "php:8.5-cli-alpine",
+      "software": "PHP (command line), official image on Alpine",
+      "version": "PHP 8.5.13 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+      "license": "PHP-3.01",
+      "license_source": "LICENSE of php/php-src at tag php-8.5.13: \"The PHP License, version 3.01\". The image carries no licence label.",
+      "copyright": "Copyright (c) 1999 - 2024 The PHP Group. All rights reserved.",
+      "copyright_source": "LICENSE of php/php-src at tag php-8.5.13",
+      "homepage": "https://www.php.net",
+      "source": "https://github.com/php/php-src",
+      "declarations": [
+        {"file": "docker/dev/Dockerfile.php", "role": "development"}
+      ],
+      "evidence": [
+        "https://github.com/php/php-src/blob/php-8.5.13/LICENSE"
+      ],
+      "read": "2026-12-10",
+      "note": "The development image the console test suite runs in. Not distributed."
+    },
+    {
+      "image": "composer:2",
+      "software": "Composer, official image",
+      "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+      "license": "MIT",
+      "license_source": "LICENSE of composer/composer. The image carries no licence label.",
+      "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
+      "copyright_source": "LICENSE of composer/composer",
+      "homepage": "https://getcomposer.org",
+      "source": "https://github.com/composer/composer",
+      "declarations": [
+        {"file": "docker/Dockerfile", "role": "build"},
+        {"file": "docker/dev/Dockerfile.php", "role": "development"}
+      ],
+      "evidence": [
+        "https://github.com/composer/composer/blob/main/LICENSE",
+        "COMPOSER_VERSION in the image config, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "Build stage of the dependencies of the console. Nothing of the image reaches the product image; in the development image only its composer binary is copied."
+    },
+    {
+      "image": "rust:1.100-alpine",
+      "software": "Rust toolchain, official image on Alpine",
+      "version": "Rust 1.100.1 on Alpine 3.24.4 (the tag moves; resolved 2026-12-10)",
+      "license": "MIT OR Apache-2.0",
+      "license_source": "LICENSE-MIT and LICENSE-APACHE of rust-lang/rust. The image carries no licence label.",
+      "copyright": "Copyright (c) The Rust Project Contributors",
+      "copyright_source": "LICENSE-MIT of rust-lang/rust",
+      "homepage": "https://www.rust-lang.org",
+      "source": "https://github.com/rust-lang/rust",
+      "declarations": [
+        {"file": "docker/Dockerfile", "role": "build"}
+      ],
+      "evidence": [
+        "https://github.com/rust-lang/rust/blob/main/LICENSE-MIT",
+        "https://github.com/rust-lang/rust/blob/main/LICENSE-APACHE",
+        "RUST_VERSION in the image config, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "Build stage of the ID and relay servers. The product relies on the MIT licence. Nothing of the image reaches the product image."
+    },
+    {
+      "image": "node:24-alpine",
+      "software": "Node.js, official image on Alpine",
+      "version": "Node.js 24.24.0 on Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+      "license": "MIT",
+      "license_source": "LICENSE of nodejs/node at tag v24.24.0: Node.js under the MIT License. The 44 components the distribution bundles are listed in that file, each under its own licence. The image carries no licence label.",
+      "copyright": "Copyright Node.js contributors. All rights reserved.",
+      "copyright_source": "LICENSE of nodejs/node at tag v24.24.0",
+      "homepage": "https://nodejs.org",
+      "source": "https://github.com/nodejs/node",
+      "declarations": [
+        {"file": "docker/Dockerfile", "role": "build"}
+      ],
+      "evidence": [
+        "https://github.com/nodejs/node/blob/v24.24.0/LICENSE",
+        "NODE_VERSION in the image config, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "Build stage of the browser client. Not distributed: nothing of the image reaches the product image. Node.js itself bundles components under other licences, Artistic-2.0 among them, which the allow-list does not admit for a distributed component."
+    },
+    {
+      "image": "mariadb:11.4",
+      "software": "MariaDB Server, official image",
+      "version": "11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10)",
+      "license": "GPL-2.0-only",
+      "license_source": "org.opencontainers.image.licenses=GPL-2.0 in the image; MariaDB/server: COPYING is the GNU GPL version 2 and README.md says \"GPLv2\" without the \"any later version\" clause (tag mariadb-11.4.14).",
+      "copyright": "Copyright (c) 2008, 2026, MariaDB plc.",
+      "copyright_source": "header of sql/mysqld.cc at tag mariadb-11.4.14 of MariaDB/server",
+      "homepage": "https://mariadb.org",
+      "source": "https://github.com/MariaDB/server",
+      "declarations": [
+        {"file": "docker/compose.mariadb.yml", "role": "runtime"}
+      ],
+      "evidence": [
+        "https://github.com/MariaDB/server/blob/mariadb-11.4.14/README.md",
+        "https://github.com/MariaDB/server/blob/mariadb-11.4.14/COPYING",
+        "https://github.com/MariaDB/server/blob/mariadb-11.4.14/sql/mysqld.cc",
+        "https://github.com/MariaDB/mariadb-docker",
+        "labels of the image, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "The optional variant with MariaDB as a private service instead of SQLite. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it, link into it or redistribute it. It is admitted for that use only (see the policy). Its THIRDPARTY file lists the components of the server."
+    },
+    {
+      "image": "caddy:2.11-alpine",
+      "software": "Caddy, official image on Alpine",
+      "version": "v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10)",
+      "license": "Apache-2.0",
+      "license_source": "org.opencontainers.image.licenses=Apache-2.0 in the image; LICENSE of caddyserver/caddy is the Apache License 2.0.",
+      "copyright": null,
+      "copyright_source": "not stated: the licence file carries its template line only",
+      "homepage": "https://caddyserver.com",
+      "source": "https://github.com/caddyserver/caddy",
+      "declarations": [
+        {"file": "docker/compose.tls.yml", "role": "runtime"}
+      ],
+      "evidence": [
+        "https://github.com/caddyserver/caddy/blob/master/LICENSE",
+        "https://github.com/caddyserver/caddy-docker",
+        "labels of the image, read 2026-12-10"
+      ],
+      "read": "2026-12-10",
+      "note": "The optional variant with built-in TLS. Pulled unmodified from Docker Hub by the customer's engine; MyTel Remote does not modify it or redistribute it."
+    },
+    {
+      "image": "debian:12",
+      "software": "Debian GNU/Linux, official image",
+      "version": "the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release)",
+      "license": null,
+      "license_source": "none stated: an operating-system distribution has no single licence; every package of it carries its own",
+      "copyright": null,
+      "copyright_source": "not stated",
+      "homepage": "https://www.debian.org",
+      "source": null,
+      "declarations": [
+        {"file": "installer/tests/Dockerfile.sandbox", "role": "development"}
+      ],
+      "evidence": [
+        "ARG BASE=debian:12 and FROM $BASE in installer/tests/Dockerfile.sandbox"
+      ],
+      "read": "2026-12-10",
+      "note": "The sandbox in which the end-to-end tests of the installer run. Development only: nothing of it is distributed, so no licence is gated."
+    }
+  ]
+}

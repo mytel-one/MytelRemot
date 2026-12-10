@@ -31,6 +31,15 @@ built-in password.
 | `MYTEL_REMOTE_PUBLIC_IPV4` | no | empty | Public address when the host is behind one-to-one address translation |
 | `MYTEL_REMOTE_ID_SERVER` | no | empty | External ID server instead of the embedded one |
 | `MYTEL_REMOTE_RELAY_SERVER` | no | empty | External relay server instead of the embedded one |
+| `MYTEL_REMOTE_SERVER_PUBLIC_KEY` | with `MYTEL_REMOTE_ID_SERVER` | empty | The public key of that ID server: the one line of its `id_ed25519.pub` |
+
+## Deployment
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `MYTEL_REMOTE_TRUSTED_PROXIES` | no | `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` (loopback and the private networks) | The reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` the console honours; set it when a proxy reaches the console from a public address |
+| `MYTEL_REMOTE_DATA_DIR` | no | `mytel-remote-data`, a Docker volume; the installer writes `/var/lib/mytel-remote` | Where `/data` is kept: the name of a Docker volume or an absolute path on the host |
+| `MYTEL_REMOTE_DB_ROOT_PASSWORD` | with `MYTEL_REMOTE_DB=mariadb` | empty; the installer generates it | Password of the root account of the private MariaDB service, for maintenance by hand |
 
 ## Database
 
@@ -50,7 +59,7 @@ Every value below ships with its safe default; an offline installation works wit
 | `MYTEL_REMOTE_REQUIRE_DEVICE_APPROVAL` | no | `true` | A newly registered device waits for approval before it can be used |
 | `MYTEL_REMOTE_CSP_ENFORCE` | no | `false` | Enforce the full Content-Security-Policy instead of reporting only. Enforcing needs the inline scripts removed from the views named in `docs/SECURITY_HARDENING.md` |
 | `MYTEL_REMOTE_CSP_REPORT_URI` | no | empty | Address that receives the policy violation reports |
-| `MYTEL_REMOTE_HSTS` | no | `true` | Send `Strict-Transport-Security` over HTTPS (30 days, this host only, no subdomains) |
+| `MYTEL_REMOTE_HSTS` | no | `off` | With built-in TLS, `on` makes Caddy send `Strict-Transport-Security` for a year, subdomains of this host included. The application adds a header of its own, 30 days and this host only, whenever the value is `on` or unset ([DEPLOYMENT.md](DEPLOYMENT.md)) |
 | `MYTEL_REMOTE_UPDATE_CHECK` | no | `false` | Let the console read the published version file to show an update notice; off means no outbound request |
 
 ## Rules
