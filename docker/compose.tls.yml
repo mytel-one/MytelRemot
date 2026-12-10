@@ -39,11 +39,13 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      MYTEL_REMOTE_DOMAIN: ${MYTEL_REMOTE_DOMAIN:?Set MYTEL_REMOTE_DOMAIN in .env: the certificate is issued for it}
+      # Quoted: the message of the required variable contains ": ", which
+      # YAML would read as a mapping.
+      MYTEL_REMOTE_DOMAIN: "${MYTEL_REMOTE_DOMAIN:?Set MYTEL_REMOTE_DOMAIN in .env: the certificate is issued for it}"
       # on: send HSTS (browsers keep HTTPS for a year). Off until the
       # installation is known to work over HTTPS, because turning it on is
       # remembered by every browser that has visited.
-      MYTEL_REMOTE_HSTS: ${MYTEL_REMOTE_HSTS:-off}
+      MYTEL_REMOTE_HSTS: "${MYTEL_REMOTE_HSTS:-off}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # Certificates and the ACME account: keep them, or a recreated
