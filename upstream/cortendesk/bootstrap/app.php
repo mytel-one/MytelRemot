@@ -33,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // never the configured default store (which can be database-backed).
             Route::get('/health/live', [HealthController::class, 'live'])->middleware('health-probe:live');
             Route::get('/health/ready', [HealthController::class, 'ready'])->middleware('health-probe:ready');
+
+            // MyTel Remote pages (ADR-002): kept in their own route file, out of the upstream ones.
+            require __DIR__.'/../routes/mytel.php';
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
