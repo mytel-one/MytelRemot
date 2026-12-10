@@ -1,0 +1,34 @@
+# Dependabot: weekly version updates, each one a pull request that runs the
+# CI and Security workflows.
+#
+#   github-actions  the third-party actions, pinned to commit SHAs
+#                   (Dependabot moves the SHA and keeps the version comment)
+#   composer        upstream/cortendesk/composer.lock
+#   npm             upstream/cortendesk/webclient/package-lock.json
+#
+# The workflow files under upstream/ are not covered on purpose: they are not
+# active there, and editing them would show up as a difference from upstream.
+# Container images pinned by digest in scripts/ci/ are updated by hand; see
+# docs/CONTINUOUS_INTEGRATION.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: composer
+    directory: /upstream/cortendesk
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /upstream/cortendesk/webclient
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
