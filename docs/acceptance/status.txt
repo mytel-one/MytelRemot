@@ -12,8 +12,8 @@ INF-006|PASS|Read-only router discovery completed 2026-12-09; private deployment
 GOV-004|PASS|docs/acceptance/register-*.txt + status.txt rendered by scripts/acceptance_report.py into docs/ACCEPTANCE_MATRIX.md and docs/acceptance/matrix.json
 DOCK-011|BLOCKED|No Docker Hub credential is available in any approved secure store; publication resumes when the owner supplies it
 DOCK-010|BLOCKED|Depends on DOCK-011
-LOC-002|PASS|English catalog complete and guarded against drift: php artisan lang:check reports 2346 keys, 15 languages, no drift; run in the ci workflow on commit 0edbeba (run 48549341503, success)
-LOC-010|PASS|The ci workflow runs php artisan lang:check after the console suite and fails on drift; commit 0edbeba, run 48549341503, success
-CI-001|PASS|ci workflow on commit 0edbeba (run 48549341503): ShellCheck, actionlint with commit-pinned actions, Pint on changed files and PHPStan level 1 all green on GitHub
-TST-001|PASS|Unit and feature suite of the console: 1568 passed, 3 skipped, 6872 assertions in the ci workflow on commit 0edbeba (run 48549341503, MariaDB 10.6 service container); browser client: 738 passed, 1 skipped in the same workflow
-TST-002|PASS|Integration tests with a real database in the ci workflow on commit 0edbeba (run 48549341503); the same suite passes locally on MySQL 8.4 as well as MariaDB 10.6
+LOC-002|PASS|English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2361 keys, 15 languages, no drift, on MariaDB 10.6 and on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269, success)
+LOC-010|PASS|The ci workflow runs php artisan lang:check after the console suite and fails on drift; commit c55074e, run 48587613269, success
+CI-001|PASS|ci workflow on commit c55074e (run 48587613269, all eight jobs green on GitHub): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2
+TST-001|PASS|Unit and feature suite of the console: 1694 passed, 0 skipped, 7506 assertions on MariaDB 10.6 and the same on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269); browser client: 738 passed, 1 skipped in the same workflow; ID and relay servers: 105 passed (cargo test, local)
+TST-002|PASS|Integration tests with real databases in the ci workflow on commit c55074e (run 48587613269): the whole suite passes on MariaDB 10.6 and on MySQL 8.4 (1694 passed each); the same suite with the updated dependency locks also passed locally on both (1693 passed, 1 skipped, 7505 assertions: the local runner does not mount the design-system folder)

@@ -90,8 +90,13 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
 
 - The installation, user, MikroTik, enterprise and developer guides are not
   written yet; `README.md` and `README.fa.md` describe the project.
-- The third-party notices are a draft: the notices of the native client exist
-  in part, those of the console, the browser client and the servers are to be
-  generated before anything is distributed (LIC-001).
+- The third-party notices cover every component (`THIRD_PARTY_NOTICES.md`,
+  `licenses/INVENTORY.md`, `docs/LICENSING.md`), and the `Licence inventory` job of the
+  `security` workflow checks them (LIC-001). **That job fails on every revision** until the
+  owner settles one crate of the servers that states no licence (`hbb_common`); the second,
+  `default_net`, was removed on 2026-12-10. Still open: the copyright lines of the crates of the
+  servers, the notices
+  inside the product image, the source offer for console users without settings access, the
+  dependency lists of the native clients (`docs/LICENSING.md`, section 6).
 - The website integration package is in preparation; the live website is not
   changed.

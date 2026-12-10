@@ -136,3 +136,45 @@ Renumber if a patch is inserted in the middle.
    and for new artwork; `inspect-artifact.sh` fails on the identifiers that must not be there.
 5. Re-read `LICENCE` and the licences of the submodules of the new version for
    `docs/CLIENTS.md`.
+
+## Servers: CortenDesk Server v1.5.1
+
+*Owner: the operations workstream.*
+
+### Pins
+
+| Item | Value |
+| --- | --- |
+| Repository | `https://github.com/marcpope/cortendesk-server` |
+| Tag | `v1.5.1` (`a0b469ed`), imported as a git subtree under `upstream/cortendesk-server` in `732cc8b` |
+| Submodule `libs/hbb_common` | `https://github.com/rustdesk/hbb_common` at `229b904508364c8997aad0fb5af57effac859f60` |
+| Licence | GNU AGPL v3 (file `LICENSE` in the tree) |
+
+The tree itself is a plain directory of this repository and carries its changes as ordinary
+commits (`git log -- upstream/cortendesk-server`). `libs/hbb_common` stays a submodule at the
+pinned commit, untouched: its changes are patches.
+
+### Patches to the shared library
+
+`docker/patches/hbb_common/` holds one patch per change, applied in file name order to the
+pinned commit. Two places apply them, and they must stay the same:
+
+- the server stage of `docker/Dockerfile`, which fetches the submodule at the pinned commit;
+- `scripts/ci/servers-test.sh`, the `servers` job of the `ci` workflow.
+
+`upstream/cortendesk-server/Cargo.lock` is generated with the patches applied, so that
+`cargo build --locked` holds. After a change to a patch or to the manifest of the library,
+regenerate it in the image of the server stage and commit it.
+
+| # | Subject | What it changes |
+| --- | --- | --- |
+| 1 | licence: drop `default_net`, whose repository states no licence | `Cargo.toml` loses the dependency; `src/fingerprint.rs` reads the hardware address with `mac_address` only (it was already the fallback). No server calls that function. The native client's series is to carry the same change before its first release (`docs/CLIENTS.md`) |
+
+The upstream `NOTICE` describes `libs/hbb_common` as used unmodified; from patch 1 on that is
+no longer so, and `THIRD_PARTY_NOTICES.md` says what was changed.
+
+### Verifying
+
+`scripts/ci/servers-test.sh` runs `cargo test --locked` of the whole tree in the image of the
+server stage, bounded. Measured on 2026-12-10 with patch 1: 105 passed, 0 failed
+(`hbb_common` 50, `hbbr` 15, the integration tests of `hbbs` 40).

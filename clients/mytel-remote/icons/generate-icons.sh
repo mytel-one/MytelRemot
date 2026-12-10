@@ -9,8 +9,13 @@
 #
 # The output tree mirrors the paths of the RustDesk source tree: apply.sh copies it over a
 # patched checkout (the patch series deletes the upstream artwork at the same paths).
-#   branding/product-icon.svg    application icons, splash images, UI icon, home-page logo
-#   branding/tray-icon-mono.svg  tray glyph, Android adaptive-icon foreground, notification icon
+#   branding/product-icon.svg          application icons, splash images, UI icon
+#   branding/product-icon-small.svg    the same mark reduced to ring and pointer: 32 px or less
+#   branding/tray-icon-mono.svg        macOS tray template, Android adaptive-icon foreground, notification icon
+#   branding/png/lockup-*-2x.png       home-page logo of the client, one for each theme
+#
+# The masters are written by branding/tools/build.py from the official MyTel emblem. This script
+# draws them with ImageMagick's own SVG renderer, which fills shapes and draws no stroke.
 #
 # Usage: generate-icons.sh [--repo DIR] [--out DIR] [--check]
 #   --repo   directory that holds branding/ (default: three levels above this script)
@@ -34,8 +39,10 @@ command -v magick >/dev/null || {
   echo "generate-icons.sh: ImageMagick 7 (magick) is required; use the pinned container" >&2
   exit 1
 }
-[ -f "$REPO/branding/product-icon.svg" ] && [ -f "$REPO/branding/tray-icon-mono.svg" ] || {
-  echo "generate-icons.sh: SVG masters not found under $REPO/branding" >&2
+[ -f "$REPO/branding/product-icon.svg" ] && [ -f "$REPO/branding/product-icon-small.svg" ] \
+  && [ -f "$REPO/branding/tray-icon-mono.svg" ] && [ -f "$REPO/branding/png/lockup-light-2x.png" ] \
+  && [ -f "$REPO/branding/png/lockup-dark-2x.png" ] || {
+  echo "generate-icons.sh: SVG masters or lock-ups not found under $REPO/branding (run branding/tools/build.sh)" >&2
   exit 1
 }
 
@@ -59,8 +66,10 @@ for dpi in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$AND/mipmap-$dpi"; done
 # Rasterise the masters at four times their size; everything is reduced from these. The SVG
 # renderer scales the canvas with the density, so the result is fitted to exactly 4096 px.
 magick -background none -density 384 "$REPO/branding/product-icon.svg" -resize '4096x4096!' -define png:bit-depth=8 PNG32:"$T/icon.png"
+magick -background none -density 384 "$REPO/branding/product-icon-small.svg" -resize '4096x4096!' -define png:bit-depth=8 PNG32:"$T/icon-small.png"
 magick -background none -density 384 "$REPO/branding/tray-icon-mono.svg" -resize '2880x2880!' -define png:bit-depth=8 PNG32:"$T/mono.png"
 [ "$(magick identify -format %w "$T/icon.png")" = 4096 ] || { echo "product-icon.svg did not render at 4096 px" >&2; exit 1; }
+[ "$(magick identify -format %w "$T/icon-small.png")" = 4096 ] || { echo "product-icon-small.svg did not render at 4096 px" >&2; exit 1; }
 [ "$(magick identify -format %w "$T/mono.png")" = 2880 ] || { echo "tray-icon-mono.svg did not render at 2880 px" >&2; exit 1; }
 
 # Transparent images keep their natural channel layout (the mono master is grey with alpha).
@@ -72,23 +81,32 @@ square() { # <src> <size> <dst>: reduce a square image
 # ---- Windows, Linux: executable icon, package icons, UI icon and logo.
 square "$T/icon.png" 1024 "$RES/icon.png"
 square "$T/icon.png" 1024 "$RES/mac-icon.png"
-for size in 32 64 128; do square "$T/icon.png" "$size" "$RES/$size.png"; done
+square "$T/icon-small.png" 32 "$RES/32x32.png"   # at 32 px the bars and the display blur; ring and pointer hold
+for size in 64 128; do square "$T/icon.png" "$size" "$RES/${size}x$size.png"; done
 square "$T/icon.png" 256 "$RES/128x128@2x.png"
-magick "$T/icon.png" \( -clone 0 -resize 16x16 \) \( -clone 0 -resize 20x20 \) \
-  \( -clone 0 -resize 24x24 \) \( -clone 0 -resize 32x32 \) \( -clone 0 -resize 40x40 \) \
-  \( -clone 0 -resize 48x48 \) \( -clone 0 -resize 64x64 \) \( -clone 0 -resize 96x96 \) \
-  \( -clone 0 -resize 128x128 \) \( -clone 0 -resize 256x256 \) -delete 0 "$RES/icon.ico"
+# The Windows icon carries its own frames: the reduced mark up to 32 px, the full one from 40 px.
+magick \( "$T/icon-small.png" -resize 16x16 \) \( "$T/icon-small.png" -resize 20x20 \) \
+  \( "$T/icon-small.png" -resize 24x24 \) \( "$T/icon-small.png" -resize 32x32 \) \
+  \( "$T/icon.png" -resize 40x40 \) \( "$T/icon.png" -resize 48x48 \) \( "$T/icon.png" -resize 64x64 \) \
+  \( "$T/icon.png" -resize 96x96 \) \( "$T/icon.png" -resize 128x128 \) \
+  \( "$T/icon.png" -resize 256x256 \) "$RES/icon.ico"
 cp "$RES/icon.ico" "$O/flutter/windows/runner/resources/app_icon.ico"
 cp "$REPO/branding/product-icon.svg" "$RES/scalable.svg"
 cp "$REPO/branding/product-icon.svg" "$O/flutter/assets/icon.svg"
-# Home-page logo: the UI shows it in a 300x60 logical box.
-magick "$T/icon.png" -resize 120x120 -background none -gravity center -extent 600x120 \
-  "${ALPHA[@]}" "${PNG[@]}" "$O/flutter/assets/logo.png"
+square "$T/icon.png" 256 "$O/flutter/assets/icon.png"
+# Home-page logo of the client, shown in a 300x60 logical box: the lock-ups that
+# branding/tools/build.py renders (branding/png), at four times that height. The
+# client shows the one of its theme; logo.png is the fallback and the dark one.
+for variant in light dark; do
+  magick "$REPO/branding/png/lockup-$variant-2x.png" -resize x240 "${ALPHA[@]}" "${PNG[@]}" \
+    "$O/flutter/assets/logo_$variant.png"
+done
+cp "$O/flutter/assets/logo_dark.png" "$O/flutter/assets/logo.png"
 
-# ---- Tray: a template image on macOS, a coloured glyph on Windows and Linux.
+# ---- Tray: the reduced mark on Windows and Linux, a template image on macOS.
+magick "$T/icon-small.png" -resize 32x32 -colorspace sRGB -depth 8 "$RES/tray-icon.ico"
 square "$T/mono.png" 60 "$RES/mac-tray-dark-x2.png"
-magick -size 32x32 "xc:$TILE" "$T/mono.png" -resize 32x32 -alpha off -compose CopyOpacity \
-  -composite -depth 8 "$RES/tray-icon.ico"
+square "$T/mono.png" 60 "$RES/mac-tray-light-x2.png"
 
 # ---- macOS: the artwork inset on a transparent canvas, as the platform guidelines ask.
 magick "$T/icon.png" -resize 824x824 "$T/tile.png"

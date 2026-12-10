@@ -328,6 +328,9 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   `<html lang="…" dir="{{ $direction }}">`.
 - Use logical CSS properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) so one
   stylesheet serves both directions.
+- The browser client's own stylesheets follow the same rule. `webclient/src/ui/logical-properties.test.ts`
+  fails on a physical left or right value that carries no `rtl-ignore` marker, so a value that must stay
+  physical — a cursor, a safe-area inset, a bar docked at a chosen edge — gets the marker and a reason.
 - Keep technical values left-to-right and isolated: device IDs, addresses, URLs, keys, ports.
 
 ## 8. Tests
@@ -346,6 +349,9 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   that `--accept-optional` rewrites the baseline without changing it.
 - `ProductNameTest.php`: no language file names the upstream product; the translation
   loader fills `:product`; no console page shows the placeholder.
+- `ConsoleAuditLabelsTest.php`: the audit filter follows the console language — every action and
+  area named in both catalogs, the English names equal to the component's fallbacks, no name left
+  for an action that is gone, the filter and the audit page rendered in both languages.
 - `tests/Feature/LocaleTest.php`: `lang:check` succeeds.
 
 ## 9. Open integration items
@@ -354,13 +360,13 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
   `share.blade.php` and `mail/layout.blade.php` (the browser client page prints it). Until they
   print `dir="{{ $direction }}"`, Persian pages render left-to-right. Three tests in `PersianLocaleTest.php`
   skip themselves until then.
-- The web client's own CSS (`webclient/src/ui/app.css`, `file-panel.css`) has no right-to-left rules.
 - Numbers that arrive through placeholders (`:count`, `:total`) are Latin digits in Persian text.
 - The browser client page carries the document direction and takes its product name from the
-  console (titles, wordmark, add-to-home-screen manifest). Its 44 stylesheet rules that position
-  elements with physical left and right values still need logical properties; the Persian
-  session is unverified in a browser (DEF-006).
-- The action and area names of the audit filter (`ConsoleAuditList`) are English literals
-  (DEF-008), and two upstream views carry hard-coded English: `livewire/device-list.blade.php`
+  console (titles, wordmark, add-to-home-screen manifest). Its stylesheets place and align with
+  logical properties since DEF-006. Checked in a browser engine with the built bundle, not in a
+  live session: a session with a remote device, fullscreen and the light theme are still unverified.
+- The browser client has one label outside its catalog: the frame-rate slider reads `Custom FPS` or
+  `Maximum FPS` in every language (`webclient/src/ui/app.ts`).
+- Two upstream views carry hard-coded English: `livewire/device-list.blade.php`
   (`Last seen during a connection`, `LAN IP`) and `livewire/account-profile.blade.php`
   (`aria-label="Theme"`).

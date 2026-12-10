@@ -118,9 +118,17 @@ trait EditsDevices
 
                 return;
             }
+            // A row added by hand carries no identifier yet. Created active it
+            // could be taken over by whoever posted its ID first, within the
+            // claim window (DEF-013), and an approved device is what a session
+            // can be opened to. So it follows the rule of a device that signs
+            // in or registers itself: pending while the approval gate is on,
+            // until its own client has reported and an operator has approved.
+            // What was chosen here (owner, group, alias) is kept for then.
             Device::create($attributes + [
                 'rustdesk_id' => $data['formRustdeskId'],
                 'uuid' => '',
+                'status' => Device::approvalGateEnabled() ? Device::STATUS_PENDING : Device::STATUS_ACTIVE,
             ]);
             ConsoleAudit::record('device.create', 'Created device '.$data['formRustdeskId'], 'device', $data['formRustdeskId']);
         } else {

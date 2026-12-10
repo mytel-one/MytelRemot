@@ -10,6 +10,8 @@ use App\Models\OidcAuthRequest;
 use App\Services\DeviceEnrollment;
 use App\Services\OidcException;
 use App\Services\OidcService;
+use App\Services\OidcUserResolver;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -113,7 +115,11 @@ class ClientOidcController extends Controller
             return response()->json(['error' => 'That account is no longer available.']);
         }
 
-        $token = $pending->access_token;
+        try {
+            $token = $pending->access_token;
+        } catch (DecryptException) {
+            return $this->unreadableToken($pending);
+        }
 
         // One-shot: the code cannot be redeemed twice.
         $pending->delete();
@@ -136,7 +142,7 @@ class ClientOidcController extends Controller
      * Runs in the browser the client opened, so there is no console session
      * involved — everything needed was persisted when the flow started.
      */
-    public function browserCallback(Request $request, \App\Services\OidcUserResolver $resolver)
+    public function browserCallback(Request $request, OidcUserResolver $resolver)
     {
         $pending = OidcAuthRequest::query()
             ->where('state', (string) $request->query('state', ''))
@@ -203,6 +209,22 @@ class ClientOidcController extends Controller
             'ok' => true,
             'message' => __('messages.signed_in_as', ['name' => $user->displayName()]),
         ]);
+    }
+
+    /**
+     * The row holds a token that cannot be decrypted: one written in clear
+     * before tokens were stored encrypted (DEF-012), or under another app
+     * key. Nothing is handed out of it, and it could never answer, so the row
+     * goes and the client is told to start again instead of polling on until
+     * its own timeout. A request is five minutes old at most, so this only
+     * meets a sign-in that was in flight across the upgrade.
+     */
+    private function unreadableToken(OidcAuthRequest $pending): JsonResponse
+    {
+        Log::warning('OIDC: client token unreadable', ['request' => $pending->getKey()]);
+        $pending->delete();
+
+        return response()->json(['error' => __('messages.oidc_request_expired')]);
     }
 
     /** Record the failure for the poller, then show it in the browser. */

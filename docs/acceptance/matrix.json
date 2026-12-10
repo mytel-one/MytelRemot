@@ -703,8 +703,7 @@
    "title": "Complete English translations",
    "status": "PASS",
    "evidence": [
-    "English catalog complete and guarded against drift: php artisan lang:check reports 2346 keys, 15 languages, no drift",
-    "run in the ci workflow on commit 0edbeba (run 48549341503, success)"
+    "English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2361 keys, 15 languages, no drift, on MariaDB 10.6 and on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269, success)"
    ]
   },
   {
@@ -779,7 +778,7 @@
    "status": "PASS",
    "evidence": [
     "The ci workflow runs php artisan lang:check after the console suite and fails on drift",
-    "commit 0edbeba, run 48549341503, success"
+    "commit c55074e, run 48587613269, success"
    ]
   },
   {
@@ -2408,8 +2407,9 @@
    "title": "Unit tests",
    "status": "PASS",
    "evidence": [
-    "Unit and feature suite of the console: 1568 passed, 3 skipped, 6872 assertions in the ci workflow on commit 0edbeba (run 48549341503, MariaDB 10.6 service container)",
-    "browser client: 738 passed, 1 skipped in the same workflow"
+    "Unit and feature suite of the console: 1694 passed, 0 skipped, 7506 assertions on MariaDB 10.6 and the same on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269)",
+    "browser client: 738 passed, 1 skipped in the same workflow",
+    "ID and relay servers: 105 passed (cargo test, local)"
    ]
   },
   {
@@ -2420,8 +2420,8 @@
    "title": "Integration tests",
    "status": "PASS",
    "evidence": [
-    "Integration tests with a real database in the ci workflow on commit 0edbeba (run 48549341503)",
-    "the same suite passes locally on MySQL 8.4 as well as MariaDB 10.6"
+    "Integration tests with real databases in the ci workflow on commit c55074e (run 48587613269): the whole suite passes on MariaDB 10.6 and on MySQL 8.4 (1694 passed each)",
+    "the same suite with the updated dependency locks also passed locally on both (1693 passed, 1 skipped, 7505 assertions: the local runner does not mount the design-system folder)"
    ]
   },
   {
@@ -3026,7 +3026,7 @@
    "title": "CI: formatting, linting and static analysis",
    "status": "PASS",
    "evidence": [
-    "ci workflow on commit 0edbeba (run 48549341503): ShellCheck, actionlint with commit-pinned actions, Pint on changed files and PHPStan level 1 all green on GitHub"
+    "ci workflow on commit c55074e (run 48587613269, all eight jobs green on GitHub): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2"
    ]
   },
   {

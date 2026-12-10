@@ -42,6 +42,23 @@ another driver does not get this: `SESSION_DRIVER` must be `database`.
 `2026_12_11_000001_hash_client_tokens.php` hashes the rows that were stored in clear before, so those clients
 stay signed in. Its `down()` drops the hashes, because the plaintext cannot be recovered.
 
+## Single sign-on tokens
+
+A RustDesk client that signs in through single sign-on polls `oidc_auth_requests` for the access token the
+identity provider issued. The column stores it encrypted with the application key
+(`OidcAuthRequest::access_token`, encrypted cast; DEF-012), and the model hides it from JSON together with
+the code, state, nonce and verifier. The client still receives the clear token once, by the poll it already
+makes. Nothing logs it.
+
+Migration `2026_12_11_000090_encrypt_oidc_auth_request_tokens.php` widens the column to `text` and encrypts
+the rows that were stored in clear before, in place, so a sign-in that is waiting across the upgrade
+completes. Run it as part of the release switch: run ahead of the new code, it would hand the old code an
+encrypted value. Its `down()` empties the column, because there is no way back to clear.
+
+A row whose value cannot be decrypted — written under another application key — is refused with the expiry
+message and deleted, and the warning in the log names the request, not the value. Changing `APP_KEY` therefore
+makes every sign-in in flight start again.
+
 ## Client sign-in throttling
 
 `POST /api/login` fails five times per account and address a minute, and twenty times per address, counting
@@ -57,8 +74,11 @@ by anyone who knew its ID and sent a sysinfo. Now it can be written only while i
 device, which must carry the same uuid when it carries one. A device with a stored uuid accepts only that
 uuid. Heartbeats still report presence without it.
 
-Consequence: a device added by hand in the console (no uuid) that has been approved and is older than the
-window can no longer be written by a client without a token. See "Open points".
+A device added by hand on the Devices screen or on the device detail page is created pending while the
+approval gate is on (DEF-013), like a device that registers itself: a client that posts its ID only moves
+it within the Pending tab, and it becomes active when an operator approves it after its client has
+reported. With the gate off it is created approved, as any other new device. An operator who approves
+such a row before its client has reported leaves it claimable for the rest of the window.
 
 ## Audit ingestion
 
@@ -77,8 +97,8 @@ history, whatever addresses it sends from.
 - `Permissions-Policy`: camera, microphone and geolocation denied, except that the browser client and the
   share pages allow camera and microphone
 - `Content-Security-Policy`, enforced: `frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`
-- `Strict-Transport-Security: max-age=2592000` when the request is HTTPS and `MYTEL_REMOTE_HSTS` is on
-  (default on)
+- `Strict-Transport-Security: max-age=2592000` when `MYTEL_REMOTE_HSTS` is exactly `on` and the request
+  is HTTPS (default off; no header before the operator switches it on)
 
 The full policy is sent as `Content-Security-Policy-Report-Only` until `MYTEL_REMOTE_CSP_ENFORCE=1`:
 
@@ -95,7 +115,8 @@ tests on the response, not in a real browser.
 ## Secrets in JSON
 
 `AddressBookEntry` no longer serialises `password_enc` and `hash`. The token hash of `ClientToken` and
-`ApiToken`, and the password fields of `User`, are hidden as well (`HiddenSecretsTest`).
+`ApiToken`, and the password fields of `User`, are hidden as well (`HiddenSecretsTest`). The access token
+of a single sign-on request is hidden with its code, state, nonce and verifier (`OidcTokenAtRestTest`).
 
 ## Update check
 
@@ -115,7 +136,7 @@ All knobs are in `upstream/cortendesk/config/mytel.php`.
 | `MYTEL_REMOTE_REQUIRE_DEVICE_APPROVAL` | on | Stored as the approval setting when it does not exist |
 | `MYTEL_REMOTE_CSP_ENFORCE` | off | Send the full Content-Security-Policy enforced |
 | `MYTEL_REMOTE_CSP_REPORT_URI` | none | Where browsers report violations of the Report-Only policy |
-| `MYTEL_REMOTE_HSTS` | on | HSTS on HTTPS responses |
+| `MYTEL_REMOTE_HSTS` | off | `on` sends HSTS on HTTPS responses; any other value, or none, sends nothing |
 
 ## Server
 
@@ -149,12 +170,10 @@ For integration and deployment; none of these files was changed here.
 - `app/Services/ServerLink.php` keys the access tokens it sends the server by the empty `token` column; it
   must send `token_hash`.
 - `ImportLejianwen` matches client tokens on `token`; it must match on `token_hash`.
-- `ClientOidcController` keeps the plaintext access token in `oidc_auth_requests` until the client polls.
 - Hints that still say "At least 8 characters" in the language files and three views.
 - `Device.php`, `SettingsPage.php` and `SetupWizard.php` fall back to "approval off" when the setting row is
   missing; the seeder now stores the row.
-- Devices added by hand in the console are created active without a uuid.
-- `PasswordReset`, `DeviceShare` and `OidcAuthRequest` do not hide their token columns from JSON.
+- `PasswordReset` and `DeviceShare` do not hide their token columns from JSON.
 - `config/cortendesk.php` `update_check` has no effect any more.
 - Enforcing the full Content-Security-Policy needs the inline scripts removed from four views and the
   browser-side components built for it.

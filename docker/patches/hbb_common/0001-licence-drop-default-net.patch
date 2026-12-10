@@ -1,0 +1,61 @@
+From: MyTel Remote <noreply@mytel.one>
+Subject: [PATCH 1/1] licence: drop default_net, whose repository states no licence
+
+rustdesk-org/default_net (78f8f70c, the commit Cargo.lock pins) has no licence
+file, no `license` field in its manifest and no licence on GitHub, so it may not
+be distributed. It was the first reader of the MAC address that the device
+fingerprint uses; `mac_address` (MIT OR Apache-2.0), already the fallback, is
+now the only reader. No server calls that function.
+
+Applied to libs/hbb_common at 229b904508364c8997aad0fb5af57effac859f60 by
+docker/Dockerfile and by scripts/ci/servers-test.sh. The Cargo.lock of the
+server tree is regenerated with this patch applied.
+---
+ Cargo.toml       | 5 +++--
+ src/fingerprint.rs | 18 +++++++-----------
+ 2 files changed, 10 insertions(+), 13 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index e8a7228..bb5d3ab 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -74,9 +74,11 @@ async-recursion = "1.1"
+ webrtc = { version = "0.13.0", optional = true }
+ libloading = "0.8"
+ 
++# MyTel Remote, 2026-12-10: `default_net` (rustdesk-org/default_net) is removed. Its
++# repository states no licence, so it may not be distributed; `mac_address` reads the
++# address instead (src/fingerprint.rs).
+ [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+ mac_address = "1.1"
+-default_net = { git = "https://github.com/rustdesk-org/default_net" }
+ machine-uid = { git = "https://github.com/rustdesk-org/machine-uid" }
+ 
+ [build-dependencies]
+diff --git a/src/fingerprint.rs b/src/fingerprint.rs
+index 2d8985e..af8bb7e 100644
+--- a/src/fingerprint.rs
++++ b/src/fingerprint.rs
+@@ -227,14 +227,14 @@ impl FingerprintingInfo {
+             addr: "0".repeat(16),
+             #[cfg(not(any(target_os = "android", target_os = "ios")))]
+             addr: {
+-                let mut addr = default_net::get_mac().map(|m| m.addr).unwrap_or_default();
+-                if addr.is_empty() {
+-                    addr = mac_address::get_mac_address()
+-                        .ok()
+-                        .and_then(|mac| mac)
+-                        .map(|mac| mac.to_string())
+-                        .unwrap_or_else(|| "".to_string());
+-                }
++                // MyTel Remote, 2026-12-10: `default_net` is no longer a dependency, because
++                // its repository states no licence anywhere. `mac_address`, which was already
++                // the fallback, is the one reader. No server calls this function.
++                let mut addr = mac_address::get_mac_address()
++                    .ok()
++                    .and_then(|mac| mac)
++                    .map(|mac| mac.to_string())
++                    .unwrap_or_else(|| "".to_string());
+                 addr = addr.replace(":", "");
+                 format!("{:0<16}", addr)
+             },

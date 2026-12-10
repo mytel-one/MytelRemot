@@ -19,6 +19,10 @@
                             @error('formRustdeskId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             @if ($editingId === 0)
                                 <div class="form-text">{{ __('devices.pre_register_device_by_its') }}</div>
+                                {{-- While the approval gate is on, a row added by hand waits like any new device. --}}
+                                @if (\App\Models\Device::approvalGateEnabled())
+                                    <div class="form-text">{{ __('devices.waits_in_pending_tab_like_any') }}</div>
+                                @endif
                             @endif
                         </div>
                         <div class="mb-3">

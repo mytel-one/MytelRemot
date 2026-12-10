@@ -13,9 +13,11 @@ use Illuminate\Validation\Rule;
 
 class UsersController extends AdminApiController
 {
-    /** GET /api/v1/users — fuzzy name search + group filter. */
+    /** GET /api/v1/users — fuzzy name search + group filter; `organization` (id or slug) for a platform administrator. */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['organization' => ['nullable', 'string', 'max:100']]);
+
         $users = User::query()
             ->with('groups')
             ->when($request->filled('name'), function ($q) use ($request) {
@@ -32,8 +34,9 @@ class UsersController extends AdminApiController
             })
             ->when($request->filled('status'), fn ($q) => $q
                 ->where('is_active', $request->query('status') === 'active'))
-            ->orderBy('username')
-            ->paginate($this->perPage($request));
+            ->orderBy('username');
+
+        $users = $this->organizationFilter($request, $users)->paginate($this->perPage($request));
 
         return $this->paginated($users, fn (User $u) => $this->serialize($u));
     }
@@ -85,7 +88,7 @@ class UsersController extends AdminApiController
     public function disable(Request $request, User $user): JsonResponse
     {
         if ($user->id === $request->user()->id) {
-            return $this->fail('You cannot disable the token owner account.', 422);
+            $this->refuse('user', 'You cannot disable the account that signed this request.');
         }
 
         $user->update(['is_active' => false]);
@@ -110,7 +113,7 @@ class UsersController extends AdminApiController
     public function destroy(Request $request, User $user): JsonResponse
     {
         if ($user->id === $request->user()->id) {
-            return $this->fail('You cannot delete the token owner account.', 422);
+            $this->refuse('user', 'You cannot delete the account that signed this request.');
         }
 
         $username = $user->username;
@@ -149,6 +152,7 @@ class UsersController extends AdminApiController
             'note' => $user->note,
             'is_admin' => (bool) $user->is_admin,
             'is_active' => (bool) $user->is_active,
+            'organization_id' => $user->organization_id === null ? null : (int) $user->organization_id,
             'groups' => $user->relationLoaded('groups')
                 ? $user->groups->map(fn ($g) => ['id' => $g->id, 'name' => $g->name])->all()
                 : [],

@@ -64,3 +64,44 @@ id = "generic-api-key"
   paths = [
     '''^upstream/cortendesk/tests/Feature/MyTel/Tenancy/LimitsTest\.php$''',
   ]
+
+  # Exception 4: the made-up values in the examples of the automation API's two
+  # documents (docs/API.md and docs/api/openapi.yaml, first written in commit
+  # f087837 of 2026-12-10): the token an answer shows once, its prefix, the
+  # secret of a webhook and the password of one documented request. Both files
+  # show the shape of an answer and hold no real value. Each entry is narrow to
+  # its file and to the one shape of the line: the same line anywhere else, and
+  # anything else in these files, is reported.
+  [[rules.allowlists]]
+  description = "Made-up token and token prefix in the documents of the automation API"
+  condition = "AND"
+  regexTarget = "line"
+  regexes = [
+    '''^\s*"?(token|token_prefix)"?: "cdk_[A-Za-z0-9]{8,40}",?\s*$''',
+  ]
+  paths = [
+    '''^docs/API\.md$''',
+    '''^docs/api/openapi\.yaml$''',
+  ]
+
+  [[rules.allowlists]]
+  description = "Made-up webhook secret in the document of the automation API"
+  condition = "AND"
+  regexTarget = "line"
+  regexes = [
+    '''^\s*secret: "whsec_[0-9a-f]{59}"\s*$''',
+  ]
+  paths = [
+    '''^docs/api/openapi\.yaml$''',
+  ]
+
+  [[rules.allowlists]]
+  description = "Made-up password of one documented request in docs/API.md"
+  condition = "AND"
+  regexTarget = "line"
+  regexes = [
+    '''^\s*"password": "[A-Za-z]+(-[A-Za-z]+)*-[0-9]{4}", "note": "Created by the inventory sync"}'\s*$''',
+  ]
+  paths = [
+    '''^docs/API\.md$''',
+  ]
