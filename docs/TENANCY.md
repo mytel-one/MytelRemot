@@ -252,9 +252,7 @@ Whole suite on this branch, PHP 8.5.13, 180 seconds:
 
 - MariaDB 10.6: 1349 passed, 2 failed, 5567 assertions. The two are the upstream tests
   named in section 9 (the audit action list, the catalogs); both wait on integration.
-- MySQL 8.4: 1348 passed, 3 failed, 5525 assertions, measured one commit earlier. The
-  third failure was one of these tests comparing a JSON column by key order, which MySQL
-  changes; it is corrected, not re-measured on MySQL.
+- MySQL 8.4: 1349 passed, 2 failed, 5567 assertions, 141 seconds, the same two.
 
 `php artisan lang:check` on this branch: 1989 problems, all of them the 153 keys of
 `lang/en/mytel.php` missing from the 13 other catalogs, the one integration point of
