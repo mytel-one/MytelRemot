@@ -186,6 +186,7 @@ return [
     'unassigned' => 'Unassigned',
     'uuid' => 'UUID',
     'view_only' => 'View only',
+    'waits_in_pending_tab_like_any' => 'It waits in the Pending tab like any new device. Approve it once its client has reported.',
     'wins' => 'Wins',
     'your_selection_is_saved_to' => 'Your selection is saved to your account.',
 ];

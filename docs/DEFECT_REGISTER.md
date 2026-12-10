@@ -17,8 +17,8 @@ Last updated: 2026-12-10
 - Actual: the page now carries the document direction and the Persian strings, but 44 stylesheet rules still position elements with physical left and right values
 - Root cause: upstream stylesheet written for left-to-right only
 - Proposed solution: replace the physical values with logical properties and verify in a real Persian session on desktop and mobile widths
-- Regression test: browser check of a Persian session in the acceptance scenarios
-- Status: **Open**
+- Regression test: `logical-properties.test.ts` of the web client (twelve tests: no unmarked physical left or right value in either stylesheet, no stale or reason-less marker, Latin tracking dropped in right-to-left, the side panel docks and parks at the inline end, the direction-following icons flip and keep their quarter turn)
+- Status: **Resolved** (2026-12-10: the two stylesheets of the browser client place and align with logical properties, so the top bar, the menus, the Files, Chat and Details panel, the transfer table, the monitor menu, the camera panel and the phone toolbars follow the document direction. The values that must stay physical — the trackpad cursor, safe-area insets, a toolbar docked at a chosen edge, the centred toast — carry a justified marker. The three icons whose meaning follows the reading order are flipped in a right-to-left session and keep their quarter turn inside the stacked Files pane; Persian tracking is dropped and the local-pane hint gets more leading. Checked in a browser engine with a page that loads the real built bundle and the real catalogs: against the previous build the left-to-right layout is identical box for box in twenty-three state and width combinations, and in right-to-left every box is the exact mirror of its left-to-right box except icon interiors and the Latin wordmark. Persian screenshots were taken at desktop and phone widths. Not verified: a live session with a remote device, fullscreen, and the light theme)
 
 ## DEF-007 — Rolling usage limit of the engineering account stops parallel work
 
@@ -43,8 +43,8 @@ Last updated: 2026-12-10
 - Actual: `ConsoleAuditList::ACTIONS` and `AREAS` carry English literals for every entry, the twenty-one added with the organizations package included
 - Root cause: upstream design
 - Proposed solution: move the labels into the language catalogs (English and Persian complete)
-- Regression test: catalog parity test of `lang:check`
-- Status: **Open**
+- Regression test: `ConsoleAuditLabelsTest` (nine tests: every action and area named in English and Persian, the English names equal to the component's fallbacks, no name left for an action that is gone, the whole filter rendered in both languages, the audit page in both languages)
+- Status: **Resolved** (2026-12-10: the names of the audit filter's actions and areas moved from the component into the language catalogs, twenty-six of them, complete in English and Persian; the thirteen optional languages fall back to English until they are translated. Every value of the filter is unchanged, so saved filters and links keep working, and an action added later without a name fails the test instead of reading English in every language)
 
 ## DEF-009 — Accounts created outside the organizations pages get no organization
 
@@ -95,8 +95,8 @@ Last updated: 2026-12-10
 - Actual: `OidcAuthRequest` keeps the token the identity provider issued until the RustDesk client fetches it; the row now hides it from JSON
 - Root cause: upstream flow design
 - Proposed solution: encrypt the value at rest or store only what the client needs to re-request it
-- Regression test: single sign-on tests
-- Status: **Open**
+- Regression test: `OidcTokenAtRestTest` (eight tests: stored encrypted, handed to the client once and working, absent from every serialized form, never logged, a clear or foreign-key row refused with the row deleted, the pending answer unchanged, and the migration that widens the column and encrypts existing rows in place)
+- Status: **Resolved** (2026-12-10: the access token of a single sign-on request is stored with the encrypted cast, as the console already stores the sign-in secret of an account and the secret of a webhook. A migration widens the column and encrypts rows written before the change in place. The client still receives the token once, by the poll it already makes. A row whose value cannot be decrypted — written under another application key — is refused with the expiry message and deleted, and the warning in the log names the request, not the value. Needs `php artisan migrate` and an application key that does not change between requests)
 
 ## DEF-013 — A device added by hand on the Devices screen is claimable for fifteen minutes
 
@@ -108,8 +108,8 @@ Last updated: 2026-12-10
 - Actual: the row is created as active without an identifier, so the first client that sends one may claim it within the claim window
 - Root cause: claim rule of the security package applies to every row without an identifier
 - Proposed solution: create the row as pending, or tie it to the account that adds it
-- Regression test: device claim tests of the security package
-- Status: **Open**
+- Regression test: `ManualDeviceClaimTest` (eight tests: pending while the approval gate is on, a posted identifier or a heartbeat moves it only within the Pending tab, what the operator chose is kept until approval, a second registration is refused, the hint appears only while the gate is on, approved at creation when the gate is off); `DeviceClaimTest` of the security package unchanged and green
+- Status: **Resolved** (2026-12-10: a device added by hand on the Devices screen or on the device detail page is created pending while the approval gate is on, like a device that signs in or registers itself, and stays so until its own client has reported and an operator approves it. What the operator chose — owner, group, alias, note — is kept for then, and the form says so. With the gate off the row is created approved, as before: the operator has chosen to trust devices on first sight. The claim rule itself is unchanged, so an operator who approves such a row before its client has reported leaves it claimable for the rest of the fifteen-minute window)
 
 ## DEF-014 — The full content security policy cannot be enforced yet
 

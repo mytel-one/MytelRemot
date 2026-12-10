@@ -25,7 +25,7 @@ INFRASTRUCTURE_SAFETY_STATUS: deployment host hardened (three controlled changes
 PRODUCTION_DEPLOYMENT_STATUS: not deployed
 DOCKER_PUBLICATION_STATUS: blocked (credential unavailable); image workflow publishes to GitHub Container Registry once the image is on the default branch
 GITHUB_PUBLICATION_STATUS: source and workflows on the default branch; ci and security workflows green at the previous commit; native client build fixes merged, the platform builds have not been run again
-NEXT_REQUIRED_ACTIONS: operations package; build and publish the image; private staging; controlled network change and TLS; versioned API; redesign of the remaining pages; DEF-006, DEF-008 and DEF-012 to DEF-014; documentation; review cycles
+NEXT_REQUIRED_ACTIONS: operations package; build and publish the image; private staging; controlled network change and TLS; versioned API; redesign of the remaining pages; DEF-014; documentation; review cycles
 EXTERNAL_BLOCKERS: Docker Hub account credential; rolling usage limit of the engineering account
 ```
 

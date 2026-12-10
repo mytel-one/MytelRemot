@@ -291,10 +291,12 @@ customers sees only its own customer, its devices and its cases.
 
 ## 9. Integration points
 
-- `ConsoleAuditList::ACTIONS` and `AREAS` do not list the actions and areas this package
-  records (`customer.*`, `support_case.*`, `team.*`, `department.*`, `organization.*`,
-  `webhook.*`). Until they do, `ConsoleAuditTest > it lists every action the code records in
-  the filter` fails and the audit screen cannot filter by them.
+- `ConsoleAuditList::ACTIONS` and `AREAS` list the actions and areas this package records
+  (`customer.*`, `support_case.*`, `team.*`, `department.*`, `organization.*`,
+  `webhook.*`). Their names come from the `labels.<group>_<slug>` keys of the language
+  catalogs since DEF-008 — English and Persian, the other languages fall back to English —
+  so an action this package adds needs a name in `lang/en/labels.php` and `lang/fa/labels.php`;
+  `ConsoleAuditLabelsTest` fails without one.
 - Every string of this package is in the one catalog `lang/en/mytel.php` (English only, by
   design). `lang:check` requires each English key to have a Persian twin, so on a branch
   that has this catalog and no `lang/fa/mytel.php` it fails, and

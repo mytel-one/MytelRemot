@@ -522,6 +522,19 @@ export const ICONS: Record<IconName, { ri: string; svg: string }> = {
   },
 };
 
+/**
+ * Icons whose meaning follows the reading order: the transfer arrows between
+ * the two file panes and the paper plane. iconHtml() marks them so the
+ * stylesheet can flip them in a right-to-left session (`.rd-dir-icon` in
+ * app.css). Icons of things that do not change with the language (play, keys,
+ * cursors, folders, a monitor) are never marked.
+ */
+export const DIRECTIONAL_ICONS: ReadonlySet<IconName> = new Set<IconName>([
+  'send',
+  'sendRight',
+  'sendLeft',
+]);
+
 let remixAvailable: boolean | undefined;
 function hasRemixIcons(): boolean {
   if (remixAvailable === undefined) {
@@ -536,11 +549,14 @@ function hasRemixIcons(): boolean {
 
 export function iconHtml(name: IconName): string {
   const ic = ICONS[name];
+  const dirClass = DIRECTIONAL_ICONS.has(name) ? 'rd-dir-icon' : '';
   // An entry with no ri class always renders its inline svg — used for icons
   // whose Remix name is not stable across the font versions installs carry.
-  if (ic.ri && hasRemixIcons()) return `<i class="${ic.ri}"></i>`;
+  if (ic.ri && hasRemixIcons()) {
+    return `<i class="${ic.ri}${dirClass ? ' ' + dirClass : ''}"></i>`;
+  }
   return (
-    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+    `<svg${dirClass ? ` class="${dirClass}"` : ''} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ` +
     `stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic.svg}</svg>`
   );
 }
