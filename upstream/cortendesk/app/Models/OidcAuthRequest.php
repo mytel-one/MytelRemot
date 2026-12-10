@@ -10,13 +10,18 @@ use Illuminate\Support\Str;
 
 /**
  * One in-flight RustDesk-client SSO authorization (PLAN D3, client half).
+ *
+ * The browser half issues a client token and leaves it on the row until the
+ * client polls for it (within TTL_SECONDS). It is stored encrypted, as the
+ * application's other secrets at rest: until DEF-012 this row was the one
+ * place a client credential sat on disk in clear.
  */
 #[Fillable([
     'code', 'state', 'nonce', 'verifier', 'op',
     'device_id', 'device_uuid', 'device_os', 'device_name', 'client_type',
     'expires_at',
 ])]
-#[Hidden(['code', 'state', 'nonce', 'verifier'])]
+#[Hidden(['code', 'state', 'nonce', 'verifier', 'access_token'])]
 class OidcAuthRequest extends Model
 {
     /** How long the app has to complete the browser flow. Client polls 180s. */
@@ -27,6 +32,7 @@ class OidcAuthRequest extends Model
         return [
             'authorized_at' => 'datetime',
             'expires_at' => 'datetime',
+            'access_token' => 'encrypted',
         ];
     }
 
@@ -58,9 +64,14 @@ class OidcAuthRequest extends Model
         return $this->expires_at !== null && $this->expires_at->isPast();
     }
 
+    /**
+     * Whether the browser half has finished. It reads the stored column, not
+     * the decrypted attribute: the answer must not depend on the token being
+     * readable. A token that is not is refused by ClientOidcController.
+     */
     public function isAuthorized(): bool
     {
-        return $this->authorized_at !== null && $this->access_token !== null;
+        return $this->authorized_at !== null && $this->getAttributes()['access_token'] !== null;
     }
 
     /**
