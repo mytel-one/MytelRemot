@@ -165,6 +165,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: `IsolationTest`, administrator API part
 - Status: **Resolved** (2026-12-10)
 
+## DEF-018 — HSTS was sent before it was switched on
+
+- Severity: P2
+- Priority: 2
+- Component: Console / security headers
+- Environment: server
+- Expected: no `Strict-Transport-Security` header until the operator sets `MYTEL_REMOTE_HSTS=on`
+- Actual: an installation with built-in TLS and the switch off answered the login page with `max-age=2592000`. The end-to-end test of the installer failed its check "no HSTS until it is switched on" on main (236 checks, 1 failed, run of 2026-12-10)
+- Root cause: the proxy honoured the switch; the application read the unset variable as on
+- Proposed solution: applied — the application sends the header only for exactly `on`, the one value the proxy honours too, so both layers follow one switch
+- Regression test: `SecurityHeadersTest` (none until it is switched on; only `on` switches it on; behind a trusted proxy only then)
+- Status: **Resolved** (2026-12-10; the unit tests are measured, the end-to-end check on the runner is measured with the next run)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

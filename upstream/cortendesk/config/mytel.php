@@ -90,13 +90,16 @@ return [
     'csp_report_uri' => env('MYTEL_REMOTE_CSP_REPORT_URI', ''),
 
     /*
-     * Strict-Transport-Security, sent only on HTTPS responses (also behind a
-     * trusted TLS-terminating proxy) so browsers refuse to fall back to
-     * plain HTTP for this host. Remember that a browser keeps the promise
-     * for hsts_max_age seconds: switch it off before serving this host over
-     * plain HTTP again.
+     * Strict-Transport-Security, switched off until the operator sets
+     * MYTEL_REMOTE_HSTS=on. That is the one value the proxy of the built-in
+     * TLS honours (docker/Caddyfile compares with "on" in the same way), so
+     * both layers follow one switch. A browser keeps the promise for
+     * hsts_max_age seconds, so it is never made for an installation whose
+     * address is not final. When it is on, the header goes out only on HTTPS
+     * responses (also behind a trusted TLS-terminating proxy). Remember the
+     * promise before serving this host over plain HTTP again.
      */
-    'hsts' => filter_var(env('MYTEL_REMOTE_HSTS', true), FILTER_VALIDATE_BOOL),
+    'hsts' => env('MYTEL_REMOTE_HSTS') === 'on',
 
     'hsts_max_age' => 30 * 24 * 60 * 60,
 
