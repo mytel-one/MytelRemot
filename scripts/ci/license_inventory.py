@@ -608,6 +608,11 @@ def apply_evidence(record: dict, evidence: list, ecosystem: str, identity: str |
             record["copyright_source"] = entry.get("copyright_source")
             record["evidence"] = entry["evidence"]
             return True
+    for entry in evidence:  # evidence read for another version of the same package
+        match = entry["package"]
+        if match["ecosystem"] == ecosystem and match["name"] == record["name"]:
+            problems.append(f"{record['name']} {record['version']}: licenses/packages.json holds evidence read for "
+                            f"version {match['version']}, not for this one; read the package again and add an entry")
     return False
 
 
@@ -797,13 +802,13 @@ def read_images(curated: dict, problems: list, notices: list) -> list:
             if entry is None:
                 records.append(component(
                     component="container-images", kind="image", name=image, version=image, role="unknown",
-                    note=f"referenced in {file} and has no entry in licenses/images.json"))
+                    note=f"referenced in {file} and has no entry in licenses/images.json", image=image))
                 continue
             declaration = next((item for item in entry["declarations"] if item["file"] == file), None)
             if declaration is None:
                 records.append(component(
                     component="container-images", kind="image", name=image, version=image, role="unknown",
-                    note=f"referenced in {file}, which is not among its declarations in licenses/images.json"))
+                    note=f"referenced in {file}, which is not among its declarations in licenses/images.json", image=image))
                 continue
             records.append(image_record(image, entry, declaration, True, problems, pending))
     for entry in curated["images"]:  # an entry whose file is not on this revision
@@ -904,17 +909,16 @@ def judge(records: list, acknowledged: dict, problems: list, notices: list) -> N
             continue
         if record["verdict"] == "unverified":
             if record.get("fault"):
-                problems.append(f"{record['component']}: {record['name']} {record['version']}: {record['reasons'][0]}")
+                continue  # main() already named the lock entry that could not be read
+            decision = acknowledged_for(record, acknowledged)
+            if decision:
+                record["verdict"] = "acknowledged-unverified"
+                record["acknowledged"] = decision
+                notices.append(f"{record['name']} {record['version']}: unverified, acknowledged by {decision['approved_by']} "
+                               f"until {decision['expires']}")
             else:
-                decision = acknowledged_for(record, acknowledged)
-                if decision:
-                    record["verdict"] = "acknowledged-unverified"
-                    record["acknowledged"] = decision
-                    notices.append(f"{record['name']} {record['version']}: unverified, acknowledged by {decision['approved_by']} "
-                                   f"until {decision['expires']}")
-                else:
-                    problems.append(f"{record['component']}: {record['name']} {record['version']} is unverified: "
-                                    f"{record['reasons'][0]}. {record.get('note') or ''}")
+                problems.append(f"{record['component']}: {record['name']} {record['version']} is unverified: "
+                                f"{record['reasons'][0]}. {record.get('note') or ''}")
         elif record["verdict"] == "not-allowed":
             problems.append(f"{record['component']}: {record['name']} {record['version']}: "
                             f"{record['license']}: {record['reasons'][0]}")
