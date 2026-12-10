@@ -1,0 +1,33 @@
+# MyTel Remote behind an existing Caddy that terminates TLS.
+#
+# Requirements the proxy must meet (docs/NETWORKING.md has the full list):
+#   - forward WebSocket upgrades: the browser client uses /ws/id and /ws/relay,
+#     Livewire and the console may hold other long-lived connections;
+#   - pass Host, X-Forwarded-For and X-Forwarded-Proto unaltered;
+#   - accept large request bodies (installer uploads);
+#   - no short timeout on proxied requests.
+#
+# Caddy does all of this by default; the values below only make the limits
+# explicit. Replace remote.example.com and the address of the console, put
+# the block in your Caddyfile and reload Caddy (`caddy reload`).
+
+remote.example.com {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:8080 {
+		# Stream responses at once instead of buffering them: needed for
+		# WebSocket frames and long-running requests.
+		flush_interval -1
+
+		transport http {
+			dial_timeout 5s
+			# A large installer upload or a long console action answers late;
+			# the clock starts once the whole request has been sent.
+			response_header_timeout 15m
+			# No limit on an open connection: remote sessions stay open for
+			# as long as the user keeps them.
+			read_timeout 0
+			write_timeout 0
+		}
+	}
+}

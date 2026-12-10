@@ -1,0 +1,153 @@
+# What the unit tests cannot see, on the engine of the runner: the image built
+# from docker/Dockerfile, the installer and the mytel-remote command against a
+# real engine, and every way to deploy started with the Compose files.
+#
+#   unit    the unit tests of the installer on Debian 12 and on Ubuntu 24.04
+#           (scripts/dev/test-installer.sh); Docker is a stand-in there
+#   image   the image for the processor of the runner (amd64), built from
+#           docker/Dockerfile as docs/DEPLOYMENT.md describes it, and saved
+#           as one file for the two jobs below
+#   smoke   the four variants started for real and checked from the container,
+#           from the host and through the published ports
+#           (scripts/dev/compose-smoke.sh)
+#   e2e     a real installation: sign-in, restart, backup, verify, restore,
+#           encrypted backups, update, rollback, a new password, reinstall,
+#           purge, MariaDB, reverse proxy, built-in TLS, servers of one's own,
+#           a port that is taken (scripts/dev/test-installer.sh --e2e)
+#
+# When: by hand, every week, and on every push that changes docker/ or
+# installer/ — and the two scripts and this file, for the same reason: a
+# change there changes what this workflow runs. The push is worth its runner
+# time. Only the image job is long: about half an hour on the machine the
+# image was measured on, nearly all of it the two servers in Rust, built with
+# one job as the Dockerfile does by default (as the image workflow builds
+# them). The other three jobs take minutes.
+#
+# Nothing here needs a secret. Every job only reads the repository, and the
+# checkout does not leave the token in the working tree (persist-credentials:
+# false).
+#
+# Not run here, for a reason that cannot be removed on these runners. The
+# steps are left out; docs/DEPLOYMENT.md lists the same points under "Not
+# verified here".
+#   - arm64: the runners are amd64, and the servers are compiled on the target
+#     (they are not cross-built).
+#   - A public certificate: built-in TLS runs with one of Caddy's own local
+#     authority, since the runner has no public name.
+#   - The installer installing Docker: the runner has Docker already.
+#   - The scheduled backup: its timer needs systemd, and the "host" of the
+#     end-to-end test is a container.
+#
+# The three steps against the engine were written for a local Docker socket,
+# as a runner has, and tried on one inside Docker-in-Docker.
+#
+# Third-party actions are pinned to full commit SHAs (the tag is in the
+# trailing comment). Bump them by hand and verify the new SHA with:
+#   gh api repos/<owner>/<repo>/commits/<sha>
+name: ops-e2e
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * 1' # weekly
+  push:
+    branches:
+      - main
+      - 'wp/**'
+    paths:
+      - 'docker/**'
+      - 'installer/**'
+      - 'scripts/dev/test-installer.sh'
+      - 'scripts/dev/compose-smoke.sh'
+      - '.github/workflows/ops-e2e.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests of the installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The unit tests, on Debian 12 and on Ubuntu 24.04
+        run: scripts/dev/test-installer.sh
+
+  image:
+    name: The image, built from docker/Dockerfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version is the Dockerfile's default; the revision and the date go
+      # into the labels of the image.
+      - name: Build the image
+        env:
+          VCS_REF: ${{ github.sha }}
+        run: |
+          docker build --target runtime -f docker/Dockerfile \
+            --build-arg VCS_REF="$VCS_REF" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            -t mytel-remote:ops-e2e .
+      - name: Save the image as one file
+        run: docker save mytel-remote:ops-e2e | gzip -1 > mytel-remote-image.tar.gz
+      - name: Keep the file for the jobs that need the image
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mytel-remote-image
+          path: mytel-remote-image.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    name: The Compose deployments on a real engine
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mytel-remote-image
+      - name: Load the image
+        run: docker load --input mytel-remote-image.tar.gz
+      # Needs the ports 80, 443, 8080 and 21115-21119 of the runner, and pulls
+      # mariadb:11.4 and caddy:2.11-alpine for two of the variants.
+      - name: The four variants, started and checked
+        run: scripts/dev/compose-smoke.sh --image mytel-remote:ops-e2e
+
+  e2e:
+    name: A real installation, and the mytel-remote command
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mytel-remote-image
+      - name: Load the image
+        run: docker load --input mytel-remote-image.tar.gz
+      # A container is the "host"; the engine is the one of the runner, reached
+      # through its socket. Needs the ports 80, 443, 8080 and 21115-21119.
+      - name: The end-to-end test
+        run: scripts/dev/test-installer.sh --e2e mytel-remote:ops-e2e

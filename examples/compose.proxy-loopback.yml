@@ -1,0 +1,37 @@
+# MyTel Remote — the console reachable from this host only.
+#
+# For a reverse proxy that runs on the same machine as MyTel Remote
+# (MYTEL_REMOTE_TLS=proxy in /opt/mytel-remote/.env): the proxy reaches the
+# console at http://127.0.0.1:8080, and nothing else can. Without this, the
+# plain-HTTP port of the console is published on every interface of the host,
+# and the sign-in form travels unencrypted to whoever finds the port.
+#
+# The tool adds /opt/mytel-remote/compose.custom.yml to every Compose call
+# while the file exists. To use this example:
+#
+#   sudo cp examples/compose.proxy-loopback.yml /opt/mytel-remote/compose.custom.yml
+#   sudo mytel-remote start            # makes the console container again
+#
+# The proxy on the same host then forwards to 127.0.0.1:8080 (nginx and Caddy
+# examples: docker/reverse-proxy/). A proxy on another machine needs the port
+# open to that one address instead: do that in the firewall of the host
+# (docs/NETWORKING.md), not here.
+#
+# The native ports stay published on every interface: the clients need them
+# from the Internet. Only the console port moves to the loopback interface.
+#
+# Need both this and the limits of compose.small-host.yml? Put both in the one
+# file compose.custom.yml: the limits under `app:` are kept when the ports are
+# replaced here.
+services:
+  app:
+    ports: !override
+      # The console's plain HTTP port: this host only.
+      - "127.0.0.1:${MYTEL_REMOTE_HTTP_PORT:-8080}:8080"
+      # The native protocol: fixed by the protocol, published everywhere.
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+      - "21117:21117"
+      - "21118:21118"
+      - "21119:21119"
