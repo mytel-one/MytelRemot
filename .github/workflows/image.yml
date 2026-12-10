@@ -1,5 +1,6 @@
 # Build the all-in-one image (docker/Dockerfile, context: repository root)
-# for linux/amd64 and linux/arm64 and publish it.
+# for linux/amd64 and linux/arm64 and publish it to GitHub Container Registry
+# with the automatic token.
 #
 # Published from main and from version tags only. Tags of the image:
 #   main                                 each push to main
@@ -7,21 +8,22 @@
 #   <major>.<minor>                      v1.2.3 -> 1.2 (stable releases only)
 #   latest                               stable version tags only
 #
-# Registries:
-#   GitHub Container Registry, always, with the built-in token.
-#   Docker Hub, only when the repository variable DOCKERHUB_USERNAME and the
-#   repository secret DOCKERHUB_TOKEN are both set (see
-#   docs/CONTINUOUS_INTEGRATION.md). Without them this run publishes to
-#   GitHub Container Registry only and says so in a notice.
-#
 # The image is published with an SBOM and a build provenance attestation.
-# docker/Dockerfile is written separately from this workflow: when it does
+# docker/Dockerfile is maintained separately from this workflow: when it does
 # not exist, the run ends with a notice and publishes nothing.
+#
+# Commercial registry (Docker Hub): no publisher credential is available, so
+# nothing goes there automatically. The commercial-registry job is started by
+# hand (Run workflow on the tag, commercial registry = true). It copies the
+# image that is already on GitHub Container Registry, by digest, so both
+# registries serve the same bytes, and it fails with a clear message when the
+# repository secret DOCKERHUB_TOKEN or the account name DOCKERHUB_USERNAME
+# (secret or variable) is not set. See docs/CONTINUOUS_INTEGRATION.md.
 #
 # Third-party actions are pinned to full commit SHAs (the tag is in the
 # trailing comment). Bump them by hand and verify the new SHA with:
 #   gh api repos/<owner>/<repo>/commits/<sha>
-name: Image
+name: image
 
 on:
   push:
@@ -30,6 +32,11 @@ on:
     tags:
       - 'v[0-9]*'
   workflow_dispatch:
+    inputs:
+      commercial_registry:
+        description: Copy the published image to the commercial registry (Docker Hub) instead of building. Needs DOCKERHUB_TOKEN and DOCKERHUB_USERNAME.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,13 +49,11 @@ concurrency:
 
 jobs:
   plan:
-    name: Decide what to publish and where
+    name: Decide whether to publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       publishable: ${{ steps.plan.outputs.publishable }}
-      images: ${{ steps.plan.outputs.images }}
-      dockerhub: ${{ steps.plan.outputs.dockerhub }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,13 +62,9 @@ jobs:
       - name: Plan
         id: plan
         env:
-          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          REPOSITORY: ${{ github.repository }}
         run: |
           skip() {
               echo "::notice title=Image not published::$*"
@@ -81,31 +82,21 @@ jobs:
               skip "Images are published from $DEFAULT_BRANCH and from version tags; $REF_NAME is neither."
           fi
 
-          images="ghcr.io/${REPOSITORY,,}"
-          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-              images+=$'\n'"docker.io/${DOCKERHUB_USERNAME,,}/mytel-remote"
-              echo "dockerhub=true" >> "$GITHUB_OUTPUT"
-          else
-              echo "dockerhub=false" >> "$GITHUB_OUTPUT"
-              echo "::notice title=Docker Hub skipped::The repository variable DOCKERHUB_USERNAME and the repository secret DOCKERHUB_TOKEN are not both set; publishing to GitHub Container Registry only."
-          fi
-
           echo "publishable=true" >> "$GITHUB_OUTPUT"
-          {
-              echo "images<<MYTEL_IMAGES"
-              echo "$images"
-              echo "MYTEL_IMAGES"
-          } >> "$GITHUB_OUTPUT"
 
   publish:
-    name: Build and publish
+    name: Build and publish to GitHub Container Registry
     needs: plan
-    if: needs.plan.outputs.publishable == 'true'
+    # A run that only copies to the commercial registry must not build again:
+    # a second build would replace the published image of the tag.
+    if: needs.plan.outputs.publishable == 'true' && inputs.commercial_registry != true
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,18 +112,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Log in to Docker Hub
-        if: needs.plan.outputs.dockerhub == 'true'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: docker.io
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Image tags and labels
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ${{ needs.plan.outputs.images }}
+          images: ghcr.io/${{ github.repository }}
           # latest is added by rule below, not automatically.
           flavor: |
             latest=false
@@ -177,3 +161,63 @@ jobs:
               fi
           done
           docker buildx imagetools inspect "$reference"
+
+  commercial-registry:
+    name: Copy the published image to the commercial registry (manual only)
+    needs: plan
+    if: needs.plan.outputs.publishable == 'true' && github.event_name == 'workflow_dispatch' && inputs.commercial_registry == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The commercial registry credentials are set
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME || vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          missing=()
+          [ -n "$DOCKERHUB_USERNAME" ] || missing+=("DOCKERHUB_USERNAME")
+          [ -n "$DOCKERHUB_TOKEN" ] || missing+=("DOCKERHUB_TOKEN")
+          if [ "${#missing[@]}" -gt 0 ]; then
+              echo "::error title=Commercial registry not published::Set the repository secret DOCKERHUB_TOKEN and the account name DOCKERHUB_USERNAME (a secret or a variable). Not set: ${missing[*]}. Nothing was published to the commercial registry."
+              exit 1
+          fi
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Log in to the commercial registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME || vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=branch
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' && !contains(github.ref_name, '-') }}
+      - name: Copy the published image by digest
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME || vars.DOCKERHUB_USERNAME }}
+        run: |
+          source_name="ghcr.io/${GITHUB_REPOSITORY,,}"
+          scripts/ci/image-promote.sh "$source_name" "docker.io/${DOCKERHUB_USERNAME,,}/mytel-remote"

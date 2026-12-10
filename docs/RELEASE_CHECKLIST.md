@@ -11,17 +11,19 @@ Three facts to keep in mind:
   release notes (SCL-004, DLC-003).
 - No workflow deploys anything. Publishing a release does not change any
   server.
-- Docker Hub publication happens only when the repository variable
-  `DOCKERHUB_USERNAME` and the repository secret `DOCKERHUB_TOKEN` are set
-  (DEF-001). Without them the image is on GitHub Container Registry only.
+- Nothing goes to the commercial registry (Docker Hub) automatically: no
+  publisher credential is available (DEF-001). The copy there is a manual job
+  of the `image` workflow that needs the repository entries `DOCKERHUB_USERNAME`
+  and `DOCKERHUB_TOKEN`, and it fails with a clear message when they are
+  missing. Without it the image is on GitHub Container Registry only.
 
 ## 1. Before tagging
 
-- [ ] The commit to be released is on `main`, and its `CI` run is green:
+- [ ] The commit to be released is on `main`, and its `ci` run is green:
       console tests on MariaDB 10.6 and MySQL 8.4, translation check, Pint on
       changed files, PHPStan, web client type check and tests, ShellCheck,
       actionlint.
-- [ ] Its `Security` run is green: gitleaks, `composer audit --locked`,
+- [ ] Its `security` run is green: gitleaks, `composer audit --locked`,
       `npm audit`, Trivy image scan. The image scan must have run, not ended
       with "docker/Dockerfile does not exist". (`composer audit` is red on
       2026-12-10: `spomky-labs/otphp` needs an update.)
@@ -37,8 +39,8 @@ Three facts to keep in mind:
       upgrade, backup and restore. CI does not run these.
 - [ ] Release notes are written: version, source commit, what changed, known
       limits, that nothing is signed, and the checksum file to verify against.
-- [ ] On the repository: branch protection on `main` requires `CI` and
-      `Security`.
+- [ ] On the repository: branch protection on `main` requires `ci` and
+      `security`.
 
 ## 2. Publishing
 
@@ -49,21 +51,26 @@ Three facts to keep in mind:
       git push origin v1.0.0
       ```
 
-      The tag starts with `v` and a digit, so `Image` (build and publish) and
-      `Security` start for it. A pre-release tag contains a dash, for example
+      The tag starts with `v` and a digit, so `image` (build and publish) and
+      `security` start for it. A pre-release tag contains a dash, for example
       `v1.1.0-rc.1`.
-- [ ] Wait until the `Image` run of the tag is green. Its summary shows the
+- [ ] Wait until the `image` run of the tag is green. Its summary shows the
       published reference and digest: `ghcr.io/mytel-one/mytelremot@sha256:…`.
       Record that digest.
+- [ ] If the image must also be on the commercial registry (Docker Hub): run
+      the `image` workflow by hand on the tag with the commercial registry
+      option. It copies the published image by digest, so the digest is the
+      same there, and it fails with a message when `DOCKERHUB_USERNAME` or
+      `DOCKERHUB_TOKEN` is not set on the repository.
 - [ ] Publish the GitHub release (not as a draft). Select "Set as a pre-release"
-      for a tag with a dash. Publishing starts the `Release` workflow, and the
+      for a tag with a dash. Publishing starts the `release` workflow, and the
       `clients-*` workflows if they are set to run on a release.
-- [ ] Watch every run of the tagged commit. `Release` waits for the other runs
+- [ ] Watch every run of the tagged commit. `release` waits for the other runs
       and fails when one of them failed, when a test fails, or when an asset
       cannot be verified.
 
-If the client packages were uploaded after `Release` finished, or a run
-failed and was fixed: run `Release` again by hand (Run workflow → tag
+If the client packages were uploaded after `release` finished, or a run
+failed and was fixed: run `release` again by hand (Run workflow → tag
 `v1.0.0`). It rewrites `build-info.json`, the SBOMs and `SHA256SUMS` for the
 release as it is now, then verifies again.
 
@@ -86,9 +93,10 @@ release as it is now, then verifies again.
       health endpoint (DOCK-005, DOCK-012).
 - [ ] Update `docs/PROJECT_STATUS.md` (`CURRENT_RELEASE`, publication status)
       and the acceptance matrix with real evidence.
-- [ ] Docker Hub: if the two entries are set, `docker.io/<account>/mytel-remote:1.0.0`,
-      `:1.0` and `:latest` exist; if not, the `Image` run says that Docker Hub
-      was skipped and the documentation must point to GitHub Container Registry.
+- [ ] Commercial registry: only if the manual job was run, `docker.io/<DOCKERHUB_USERNAME>/mytel-remote:1.0.0`,
+      `:1.0` and `:latest` exist and have the digest recorded in step 2.
+      Otherwise the image is on GitHub Container Registry only, and the
+      documentation must say so.
 
 ## 4. A release that turns out to be wrong
 
@@ -105,5 +113,5 @@ release as it is now, then verifies again.
   (`SECURITY.md`).
 - Whether pre-releases are published for customers or only for testers.
 - The policy for withdrawing a release (section 4).
-- Whether Docker Hub publication is required for `v1.0.0` (DOCK-011 is
-  blocked on the credential, DEF-001).
+- Whether publication to the commercial registry is required for `v1.0.0`
+  (DOCK-011 is blocked on the credential, DEF-001).

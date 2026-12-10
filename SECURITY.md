@@ -26,13 +26,13 @@ vulnerability, and do not test it against a deployment you do not own.
 
 ## What every change goes through
 
-- `CI`: the PHP suite on MariaDB 10.6 and MySQL 8.4, the translation check,
+- `ci`: the PHP suite on MariaDB 10.6 and MySQL 8.4, the translation check,
   formatting of changed files, PHPStan (Larastan), the web client's type check
   and tests, ShellCheck and actionlint.
-- `Security`: gitleaks over the whole history, `composer audit --locked`,
+- `security`: gitleaks over the whole history, `composer audit --locked`,
   `npm audit`, a Trivy scan of the image built from the commit (HIGH and
   CRITICAL with a fix fail the run), and a dependency review on pull requests.
-- `Release`: the tests again on the tagged commit, then `SHA256SUMS`, SBOMs
+- `release`: the tests again on the tagged commit, then `SHA256SUMS`, SBOMs
   and `build-info.json` attached to the release and verified by a second
   download.
 
@@ -41,8 +41,9 @@ Limits, so that no claim goes further than the evidence:
 - Pull requests from forks run without secrets.
 - Release artifacts are **not signed**. The image carries an SBOM and a build
   provenance attestation, and neither is signed.
-- Container images are published to GitHub Container Registry; Docker Hub
-  publication needs credentials the repository does not have today.
+- Container images are published to GitHub Container Registry. The copy to
+  the commercial registry (Docker Hub) is a manual job that needs credentials
+  the repository does not have today.
 - The console, the protocol servers and the native client come from the
   upstream projects and keep their security properties; `upstream/cortendesk`
   and `upstream/cortendesk-server` carry their `LICENSE` and `NOTICE` files.
