@@ -1,0 +1,98 @@
+# MyTel Remote — Dependency graph
+
+What depends on what: the upstream sources the product is built from, the
+processes of a running installation, the modules of the code and the locked
+packages. Read it with `docs/ARCHITECTURE_DECISIONS.md` (why the pins are what
+they are), `docs/UPSTREAM_SYNC.md` (how an upstream change is taken) and
+`THIRD_PARTY_NOTICES.md` (licences).
+
+Last updated: 2026-12-10. Nothing here describes the owner's own installation.
+
+## 1. Upstream sources
+
+| Tree of this repository | Taken from | Pinned revision | Used for |
+| --- | --- | --- | --- |
+| `upstream/cortendesk` | `marcpope/cortendesk` | `v1.24.0`, tag `upstream/cortendesk-v1.24.0` | the console (Laravel, Livewire, Blade) and the browser client (`webclient/`) |
+| `upstream/cortendesk-server` | `marcpope/cortendesk-server` | `v1.5.1` | the ID server (`hbbs`) and the relay server (`hbbr`) |
+| `upstream/cortendesk-server/libs/hbb_common` | `rustdesk/hbb_common` | submodule, commit `229b9045` | the protocol types both servers are built with |
+| `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` | the native clients (Windows, Linux, macOS, Android, iOS) |
+
+Rule: MyTel code lives in clearly named modules next to the upstream trees and
+in `app/MyTel`, `config/mytel.php`, `lang/*/mytel*.php` and the `mytel-*.css`
+files inside the console. Files of the upstream trees are changed only where a
+documented reason exists, so that an upstream update can be taken as a diff.
+
+## 2. A running installation
+
+One container holds everything; the ports are those of the RustDesk protocol,
+so unmodified RustDesk clients interoperate.
+
+```text
+  technician's browser
+    │  HTTPS 443  (TLS ended by Caddy inside the container, or by a proxy in front of it)
+    ▼
+  nginx ─► php-fpm: console pages (Laravel, Livewire) ─► SQLite (default) or MariaDB
+    │      browser client (built TypeScript)            (one database, shared with hbbs)
+    │      scheduler
+    ├─► hbbs  (ID server)      TCP 21116, UDP 21116   registration, hole punching
+    │        TCP 21115                              probe and HTTP endpoints
+    │        TCP 21118                              WebSocket: browser clients
+    └─► hbbr  (relay server)   TCP 21117             relayed sessions of native clients
+             TCP 21119                              WebSocket: relayed browser clients
+
+  native clients ── TCP 21115–21119, UDP 21116 ──► the same container
+```
+
+- `hbbs` asks the console for the device policy (`CORTENDESK_CONSOLE_URL`):
+  a device the console has disabled or not approved is refused.
+- The console and the servers share the database: devices, strategies, tokens
+  and audit records written by one are read by the other.
+- The console serves the RustDesk client protocol routes (`/api/login`,
+  `/api/heartbeat`, `/api/sysinfo`, `/api/audit/*`, `/api/server/*`) next to
+  its own pages and the administrator API (`/api/v1`).
+
+## 3. Modules of the code
+
+An arrow reads "depends on".
+
+| Module | Depends on | Depended on by |
+| --- | --- | --- |
+| `app/MyTel/Tenancy` (`Tenant` scope, `BelongsToOrganization`, `OrganizationAssignment`, `OrganizationAuditScope`, `OrganizationRegistry`, `SystemRoles`, `DefaultOrganization`, `ClientTokenUser`) | every model that carries `organization_id`, `ClientToken`, `User` | the console pages, the Livewire components, the client protocol routes, the administrator API, the seeders (`OrganizationSeeder` runs at every start) |
+| Security settings (`config/mytel.php`): `App\Support\PasswordRules`, `SecurityHeaders`, `MyTelSecuritySeeder` | configuration and environment only | every form that sets a password, the first-boot seeders, every HTTP response |
+| Brand (`config/brand.php`): `ProductNameLoader`, the design system (`design-system/`, `mytel-*.css`) | configuration | every translation line with `:product`, the layouts, the e-mail layout, the browser client |
+| Locales (`lang/en`, `lang/fa`, thirteen optional catalogs, `App\Support\Locale`, `lang:check`) | the brand name for `:product` | every page, e-mail and the browser client |
+| `routes/api.php` (administrator API, version 1) | the services and models of the console, the tenant scopes | API tokens (`ClientToken`, hashed), automation and integrations |
+| `webclient/` (TypeScript) | the console (`/webclient`, the message catalog of the active language), `hbbs` and `hbbr` over WebSocket | the browser |
+| `upstream/cortendesk-server` (`hbbs`, `hbbr`) | the console over HTTP (device policy), the shared database | native and browser clients |
+| `docker/`, `installer/` (image, Compose, `install.sh`, the `mytel-remote` command line) | the console, the built browser client, the two servers | every installation |
+
+No MyTel module is used by an upstream file, except through the extension
+points the upstream offers (`config/brand.php`, the translation loader, the
+Livewire components of the organizations pages).
+
+## 4. Locked packages
+
+| Component | Lock file | Direct dependencies |
+| --- | --- | --- |
+| Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision |
+| Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws |
+| ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree |
+| Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | listed at release time; see `THIRD_PARTY_NOTICES.md` |
+
+Dependency advisories are a job of the `security` workflow (`composer audit
+--locked`, `npm audit`, Trivy on the image); pull requests get a dependency
+review, and Dependabot keeps the manifests and the actions current
+(`.github/dependabot.yml`). Update one component at a time, run the whole
+console suite on MariaDB **and** MySQL after a change to the console's lock
+file (the two databases differ in details such as the spelling of JSON
+columns), and keep the lock files committed.
+
+## 5. Tools the build depends on
+
+- GitHub Actions: every third-party action pinned to a full commit SHA with a
+  version comment; checked by `scripts/ci/actionlint.sh`.
+- Container images used by the checks (ShellCheck, actionlint, gitleaks,
+  Trivy, bash 3.2 for the build kit) are pinned by digest inside
+  `scripts/ci/`; the list is in `docs/CONTINUOUS_INTEGRATION.md`.
+- The native client builds need the toolchains of upstream RustDesk 1.5.5
+  (Rust, Flutter, vcpkg, LLVM) at the versions its workflows pin.

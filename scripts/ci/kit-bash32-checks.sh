@@ -62,8 +62,7 @@ check 'another configuration file is read' 0 \
 printf 'MYTEL_PRODUCT_VERSION="2.0.0"; touch %s/executed\n' "$tmp" >"$tmp/code.conf"
 check 'a second command on a line is refused' 1 \
     bash /kit/validate-edition.sh --edition universal --conf "$tmp/code.conf"
-# The single quotes are the point of the check: the file must carry a literal $(...) for the
-# validator to refuse, so nothing here may expand it.
+# The command substitution is written into the file on purpose: it must stay text.
 # shellcheck disable=SC2016
 printf 'MYTEL_PRODUCT_VERSION=$(touch %s/executed)\n' "$tmp" >"$tmp/substitution.conf"
 check 'a command substitution is refused' 1 \

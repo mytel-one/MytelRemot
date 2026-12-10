@@ -17,12 +17,18 @@ It is built on the open-source [CortenDesk](https://github.com/marcpope/cortende
 - [Task register](docs/TASK_REGISTER.md)
 - [Defect register](docs/DEFECT_REGISTER.md)
 - [Acceptance matrix](docs/ACCEPTANCE_MATRIX.md) — progress is computed from verified requirements, never estimated
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Dependency graph](docs/DEPENDENCY_GRAPH.md)
+- [Change management](docs/CHANGE_MANAGEMENT.md) and [lessons learned](docs/LESSONS_LEARNED.md)
 
 ## License
 
 The upstream components are licensed under the GNU Affero General Public License v3.0.
-MyTel Remote is distributed under the same license once the corresponding source is published here.
-Upstream copyright notices and attribution are preserved.
+MyTel Remote is licensed under the same license; the text is in [LICENSE](LICENSE).
+Nothing has been distributed yet. When a build is published, its corresponding source is this
+repository at the tagged commit together with the pinned upstream revisions.
+Upstream copyright notices and attribution are preserved in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## فهرست فارسی
 

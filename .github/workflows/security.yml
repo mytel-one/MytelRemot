@@ -63,7 +63,8 @@ jobs:
           php-version: '8.5'
           tools: composer
       - name: Composer audit
-        run: composer audit --locked --no-interaction
+        working-directory: ${{ github.workspace }}
+        run: scripts/ci/composer-audit.sh
 
   npm-audit:
     name: npm audit (web client)
