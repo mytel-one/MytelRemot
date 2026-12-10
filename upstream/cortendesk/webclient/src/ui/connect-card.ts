@@ -2,6 +2,7 @@
 // and error lines. Shared by the desktop client and the terminal page, so both
 // sign in the same way.
 import { htl, tl } from '../i18n';
+import { productNameOf, type RdGlobalConfig } from './common';
 
 export type ConnectCardEls = {
   overlayPeer: HTMLElement;
@@ -45,11 +46,13 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
   const device = svg('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>');
   const shield = svg('<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>');
   const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24);
+  const product = productNameOf((globalThis as { __RD__?: RdGlobalConfig }).__RD__);
+  const safeProduct = product.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   overlay.innerHTML = `
     <div class="rd-card">
       <div class="rd-brand">
-        <img class="rd-logo" src="/rdclient/logo.png" alt="CortenDesk" width="60" height="60">
-        <span class="rd-wordmark">Corten<span>Desk</span></span>
+        <img class="rd-logo" src="/rdclient/logo.png" alt="${safeProduct}" width="60" height="60">
+        <span class="rd-wordmark">${safeProduct}</span>
       </div>
       <div class="rd-tagline">${opts.tagline}</div>
       <div class="rd-divider" aria-hidden="true"></div>

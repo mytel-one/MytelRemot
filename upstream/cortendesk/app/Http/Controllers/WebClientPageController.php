@@ -47,7 +47,9 @@ class WebClientPageController extends Controller
             'wsIdUrl' => $wsIdUrl,
             'wsRelayUrl' => $wsRelayUrl,
             'myId' => 'web-'.$user->id,
-            'myName' => $user->name ?: ($user->username ?? 'CortenDesk'),
+            'myName' => $user->name ?: ($user->username ?? 'Web'),
+            // Titles and the wordmark of the browser client (brand configuration).
+            'productName' => config('brand.name'),
             // Lets the ID server tell this page from an unknown device when
             // only approved devices may connect (docs/server-link.md).
             'signalToken' => ServerLink::webTicket($user),
@@ -55,6 +57,25 @@ class WebClientPageController extends Controller
             'webrtc' => IceServers::forWebClient(),
             'addressBook' => $addressBook,
         ]);
+    }
+
+    /**
+     * Add-to-home-screen manifest of the browser client. It is served by the
+     * console so that the product name follows the brand configuration.
+     */
+    public function manifest()
+    {
+        return response()->json([
+            'name' => config('brand.name').' Web Client',
+            'short_name' => config('brand.name'),
+            'display' => 'standalone',
+            'scope' => '/',
+            'background_color' => '#000000',
+            'theme_color' => '#000000',
+            'icons' => [
+                ['src' => asset('rdclient/logo.png'), 'sizes' => '256x256', 'type' => 'image/png', 'purpose' => 'any'],
+            ],
+        ], 200, ['Content-Type' => 'application/manifest+json']);
     }
 
     /**

@@ -14,6 +14,7 @@ import {
   normalizePeerId,
   overlayVersion,
   peerIdFromSearch,
+  productNameOf,
   resolveWorkerUrl,
   saveSavedHash,
   setLoggedOutParam,
@@ -233,7 +234,7 @@ export class TerminalApp {
       : buildSessionConfig(this.cfg, peerId, typed, undefined, 'terminal', !this.addressBookRefused);
 
     this.panel.setTitle(peerId);
-    document.title = `${peerId} · ${tl('remote_terminal')} · CortenDesk`;
+    document.title = `${peerId} · ${tl('remote_terminal')} · ${productNameOf(this.cfg)}`;
     this.setState('connecting');
     this.setBusy(true);
     this.setStatus(`${STATE_LABEL.connecting}…`);

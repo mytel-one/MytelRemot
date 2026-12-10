@@ -80,6 +80,7 @@ import {
   loggedOutFromSearch,
   normalizePeerId,
   peerIdFromSearch,
+  productNameOf,
   placePopover,
   resolveWorkerUrl,
   saveSavedHash,
@@ -3177,7 +3178,7 @@ export class RdApp {
           !!parseVirtualDisplayCapability(this.peerPlatform, this.platformAdditions);
         this.el.btnMonitors.hidden = this.displays.length < 2 && !hasDisplayControls;
         this.syncBar();
-        document.title = `${this.peerId} — CortenDesk`;
+        document.title = `${this.peerId} — ${productNameOf(this.cfg)}`;
         break;
       }
       case 'switchDisplay': {

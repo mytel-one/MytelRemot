@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 // Web-client bootstrap script (loaded by the static V1 web client pre-login)
 Route::get('/webclient-config/index.js', [WebClientController::class, 'configJs']);
 
+// Add-to-home-screen manifest of the browser client; public, like every manifest fetch.
+Route::get('/webclient-manifest.webmanifest', [WebClientPageController::class, 'manifest'])->name('webclient.manifest');
+
 // The language menu works signed out too (sign-in page) and signed in (top bar).
 Route::post('/locale', [LocaleController::class, 'update'])
     ->middleware('throttle:30,1,locale')->name('locale');

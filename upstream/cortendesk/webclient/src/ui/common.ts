@@ -28,7 +28,14 @@ export type RdGlobalConfig = {
    * so the page may connect without asking.
    */
   addressBook?: { url: string; csrfToken: string; available: boolean } | null;
+  /** Product name as configured on the console (brand); titles and wordmarks use it. */
+  productName?: string;
 };
+
+/** The product name injected by the console, or a neutral name when it is absent. */
+export function productNameOf(g: RdGlobalConfig | undefined): string {
+  return g?.productName?.trim() || 'Remote Desktop';
+}
 
 export type ShareInfo = {
   token: string;

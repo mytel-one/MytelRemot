@@ -5,7 +5,33 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
+
+## DEF-006 — Browser client chrome has no right-to-left rules
+
+- Severity: P2
+- Priority: 2
+- Component: Web client / localization
+- Environment: browser
+- Expected: Persian technicians use the in-session toolbar, menus and file-transfer panel in right-to-left layout
+- Actual: the page now carries the document direction and the Persian strings, but 44 stylesheet rules still position elements with physical left and right values
+- Root cause: upstream stylesheet written for left-to-right only
+- Proposed solution: replace the physical values with logical properties and verify in a real Persian session on desktop and mobile widths
+- Regression test: browser check of a Persian session in the acceptance scenarios
+- Status: **Open**
+
+## DEF-007 — Rolling usage limit of the engineering account stops parallel work
+
+- Severity: P3
+- Priority: 3
+- Component: Delivery process
+- Environment: engineering
+- Expected: parallel work packages finish without loss
+- Actual: six parallel packages stopped on 2026-12-10 when the account reached its five-hour limit; their uncommitted work stayed on disk and was resumed later
+- Root cause: external — account quota shared by all parallel sessions
+- Proposed solution: commit after every green sub-step, run fewer packages in parallel, keep the integration sequence resumable
+- Regression test: not applicable (process)
+- Status: **Mitigated**
 
 ## DEF-001 — Docker Hub publication credential unavailable
 
@@ -55,7 +81,7 @@ Last updated: 2026-12-09
 - Actual: no container runtime, no Rust, no Flutter locally
 - Root cause: environment
 - Proposed solution: build and test in continuous integration and on the private staging host
-- Status: **In progress**
+- Status: **In progress** (2026-12-10: a container engine now runs inside the development machine's Linux environment and the browser client toolchain is available there; Rust and Flutter client builds remain in continuous integration)
 
 ## DEF-005 — SSH hardening pending on the deployment host
 
@@ -67,4 +93,4 @@ Last updated: 2026-12-09
 - Actual: root password login enabled, no brute-force protection installed
 - Root cause: default installation
 - Proposed solution: after key-based access is verified, restrict root login and add brute-force protection; record as a controlled change
-- Status: **Pending**
+- Status: **Resolved** (2026-12-09: dedicated deployment key authorized, login-by-key verified with strict host-key checking, brute-force protection active for SSH; the host itself is reachable from the private network only)
