@@ -36,7 +36,7 @@ MYTEL_REMOTE_IMAGE="dashsaman/mytel-remote:1.0.0"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
-die() { printf 'ERROR: %s\n' "$*" >&2; exit "$1"; }
+die() { local code="$1"; shift; printf 'ERROR: %s\n' "$*" >&2; exit "$code"; }
 usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit 2; }
 cleanup() {
     # The copy of the libraries taken out of the image, and what the
@@ -334,7 +334,7 @@ installer_main() {
     fi
     if ! docker image inspect "$PLAN_IMAGE" >/dev/null 2>&1; then
         say "Downloading the image $PLAN_IMAGE."
-        docker pull --quiet "$PLAN_IMAGE" || die 10 "could not download $PLAN_IMAGE. Check that the address is right and that the registry can be reached, then run this again."
+        docker pull --quiet "$PLAN_IMAGE" || die 10 "could not download $PLAN_IMAGE. Check that the address is right and that the registry can be reached, then run this again. Without Internet access, load the image from its file first (docs/DEPLOYMENT.md)."
     fi
     docker run --rm --network none --user 82:82 --entrypoint tar "$PLAN_IMAGE" -C /opt/mytel-remote -cf - cli | tar -xf - -C "$LIBS_DIR" \
         || die 8 "could not read the files inside $PLAN_IMAGE: it is not a MyTel Remote image of version $MYTEL_REMOTE_VERSION or later."

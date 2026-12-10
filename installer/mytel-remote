@@ -271,8 +271,11 @@ cmd_config() {
     config_show
 }
 
+# doctor_run is in lib/doctor.sh; it returns 1 when a check failed.
+cmd_doctor() { doctor_run; }
+
 cmd_reset_password() {
-    local username="${1:-}" password problem
+    local username="${1:-}" password problem result
     require_installed
     [ -n "$username" ] || username="$(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
     [ -n "$username" ] || usage_error "name the account: reset-password USERNAME"
@@ -281,11 +284,34 @@ cmd_reset_password() {
     { [ -t 1 ] || { { : </dev/tty; } 2>/dev/null && [ -w /dev/tty ]; }; } \
         || die "$EXIT_USAGE" "run this on a terminal: the new password is shown once and is not stored anywhere else."
     password="$(new_password)"
-    printf '%s\n' "$password" | dk container exec -T -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" reset-password "$username" >/dev/null \
-        || die "$EXIT_ERROR" "the password could not be changed (is the account an administrator, and is the console running?)."
-    say "The password of '$username' was changed, and every session and client token of the account ended."
+    # -i keeps standard input open for the password; there is no terminal, so
+    # nothing is echoed. (docker container exec has no -T.)
+    result="$(printf '%s\n' "$password" | dk container exec -i -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" reset-password "$username" 2>&1)" \
+        || die "$EXIT_ERROR" "the password could not be set: ${result#ERROR: }"
+    if [ "$result" = 'ok created' ]; then
+        say "There was no administrator left: '$username' was created as administrator."
+    else
+        say "The password of '$username' was changed, and every session and client token of the account ended."
+    fi
+    # The setting is only read when the administrator account is first made,
+    # but it must not hold a password that no longer works.
+    env_set MYTEL_REMOTE_ADMIN_PASSWORD "$password"
     reveal "$password"
     say "(the line above is the new password; it is not shown again)"
+}
+
+# Empties a directory and removes it when nothing holds it: a mount point (a
+# disk mounted at the data directory) stays, empty.
+purge_directory() {
+    local dir="$1"
+    [ -d "$dir" ] || return 0
+    { find "$dir" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + || true; } 2>/dev/null
+    if [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
+        warn "some content of $dir could not be removed; look at it by hand."
+        return 0
+    fi
+    rmdir "$dir" 2>/dev/null || warn "the directory $dir itself was kept (it is a mount point or in use); it is empty now."
+    return 0
 }
 
 cmd_uninstall() {
@@ -337,13 +363,13 @@ cmd_uninstall() {
             dk volume rm "${MYTEL_PROJECT}_$volume" >/dev/null 2>&1 || true
         done
         data="$(env_get MYTEL_REMOTE_DATA_DIR)"
-        # A host directory is deleted only when its name says it belongs to
+        # A host directory is emptied only when its name says it belongs to
         # this product: a wrong path in .env must not cost anything else.
         case "$data" in
-            */mytel*) rm -rf -- "$data" ;;
-            /*) warn "the data directory $data was kept: this tool deletes only a directory whose name starts with 'mytel'." ;;
+            */mytel*) purge_directory "$data" ;;
+            /*) warn "the data directory $data was kept: this tool deletes only a directory whose name contains 'mytel'. Remove it by hand if it must go." ;;
         esac
-        rm -rf -- "$INSTALL_DIR"
+        purge_directory "$INSTALL_DIR"
         say "The backups in $BACKUP_DIR were kept. Delete them by hand if they must go too."
     else
         data="$(env_get MYTEL_REMOTE_DATA_DIR)"

@@ -266,13 +266,24 @@ t_installer "an image given by name is taken as it names itself" 0 --yes --data-
 t_eq "with its own version" "$(env_get MYTEL_REMOTE_VERSION)" 2.0.0
 fresh_install_dir
 docker_ready_with_image
+# The image is not on this machine, and it cannot be downloaded.
+rm -f "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.0"
 touch "$SHIM_DIR/pull-fails"
 docker_log_reset
 t_installer "the image cannot be downloaded: exit code 10" 10 --yes --data-dir "$T_WORK/data"
 t_has "says what to check" "$T_OUT" "registry can be reached"
+t_has "and names the way without Internet" "$T_OUT" "load the image from its file"
 t_eq "nothing was installed" "$(ls -d "$T_WORK/install" 2>/dev/null | wc -l)" 0
 t_eq "and nothing was started" "$(grep -c -- '--remove-orphans' "$SHIM_LOG")" 0
 rm -f "$SHIM_DIR/pull-fails"
+docker_ready_with_image
+docker_log_reset
+run_installer --yes --data-dir "$T_WORK/data"
+out="$T_OUT"
+t_eq "an image that is on the machine already is not downloaded again" "$T_RC" 0
+t_lacks "no pull" "$(docker_log)" "<pull>"
+t_has "and it says so" "$out" "is on this machine already"
+fresh_install_dir
 
 t_group "MariaDB: two passwords are made, and neither is shown"
 docker_ready_with_image

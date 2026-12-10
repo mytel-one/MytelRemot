@@ -88,10 +88,18 @@ stage_image() {
 # Prints the version label of an image, or nothing.
 image_version() { dk image inspect --format "{{ index .Config.Labels \"org.opencontainers.image.version\" }}" "$1" 2>/dev/null || true; }
 
+# Makes sure the image is on this machine. One that is there is used as it is
+# and not downloaded again: an image that was loaded from a file (the offline
+# way of docs/DEPLOYMENT.md) has no registry to come from, and what was loaded
+# is what was verified. `mytel-remote update` is how a newer one comes.
 pull_image() {
     local image="$1"
+    if dk image inspect "$image" >/dev/null 2>&1; then
+        note "The image $image is on this machine already."
+        return 0
+    fi
     say "Downloading the image $image."
-    dk pull --quiet "$image" || die "$EXIT_NETWORK" "could not download $image. Check that the address is right and that the registry can be reached, then run this again."
+    dk pull --quiet "$image" || die "$EXIT_NETWORK" "could not download $image. Check that the address is right and that the registry can be reached, then run this again. Without Internet access, load the image from its file first (docs/DEPLOYMENT.md)."
 }
 
 # Copies a file into place by a rename, so nothing is ever seen half written.

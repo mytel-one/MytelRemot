@@ -65,6 +65,19 @@ case "$1" in
                 esac
                 ;;
             exec)
+                # Like the real command line: "container exec" has no -T (only
+                # "docker exec" has). Without -t no terminal is allocated.
+                shift 2
+                while [ $# -gt 0 ] && [[ "$1" == -* ]]; do
+                    case "$1" in
+                        -e | --env | --env-file | -u | --user | -w | --workdir) shift 2 ;;
+                        -T)
+                            echo "unknown shorthand flag: 'T' in -T" >&2
+                            echo "Usage:  docker container exec [OPTIONS] CONTAINER COMMAND [ARG...]" >&2
+                            exit 125 ;;
+                        *) shift ;;
+                    esac
+                done
                 [ ! -e "$SHIM_DIR/exec-fails" ] || exit 1
                 [ ! -f "$SHIM_DIR/exec-stdout" ] || cat "$SHIM_DIR/exec-stdout"
                 ;;

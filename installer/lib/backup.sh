@@ -26,7 +26,8 @@ backup_work_dir() {
 
 # Runs the PHP helper in a throwaway container of the installed image: no
 # network, as the unprivileged user, with paths mounted where the helper
-# expects them (/data, /backup, /restore, /verify).
+# expects them (/data, /backup, /restore, /verify). The image's entry point is
+# not run: nothing is set up or repaired by a backup or a restore test.
 #   app_tool_run [docker run options...] -- arguments...
 app_tool_run() {
     local -a extra=()
@@ -35,8 +36,16 @@ app_tool_run() {
         shift
     done
     shift
-    dk run --rm -i --network none --user "$RUN_UID:$RUN_GID" "${extra[@]}" "$(env_get MYTEL_REMOTE_IMAGE)" php "$APP_TOOL_IN_IMAGE" "$@"
+    dk run --rm --network none --user "$RUN_UID:$RUN_GID" --entrypoint php "${extra[@]}" "$(env_get MYTEL_REMOTE_IMAGE)" "$APP_TOOL_IN_IMAGE" "$@"
 }
+
+# A directory of the work area that the helper, which runs as the image's
+# unprivileged user, may write into. Closed to everyone else; the files put
+# there are given back to root afterwards (file_for_root).
+work_dir_for_runtime_user() {
+    mkdir -p "$1" && chmod 700 "$1" && chown "$RUN_UID:$RUN_GID" "$1"
+}
+file_for_root() { chown root:root "$1" && chmod 600 "$1"; }
 
 # Prints the paths (relative to /data) that exist in the data volume. Fails
 # when the volume cannot be read, so that a backup never silently lacks a part.
@@ -64,9 +73,8 @@ database_dump() {
         dc exec -T -e MYSQL_PWD="$4" db sh -c \
             'exec mariadb-dump --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 -h 127.0.0.1 -u "$1" "$2"' sh "$3" "$5"
     else
-        dk image inspect "$MARIADB_CLIENT_IMAGE" >/dev/null 2>&1 || dk pull --quiet "$MARIADB_CLIENT_IMAGE" ||
-            die "$EXIT_NETWORK" "could not download $MARIADB_CLIENT_IMAGE, which is needed to dump an external database."
-        dk run --rm -i -e MYSQL_PWD="$4" "$MARIADB_CLIENT_IMAGE" \
+        dk image inspect "$MARIADB_CLIENT_IMAGE" >/dev/null 2>&1 || pull_image "$MARIADB_CLIENT_IMAGE"
+        dk run --rm -e MYSQL_PWD="$4" "$MARIADB_CLIENT_IMAGE" \
             mariadb-dump --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 -h "$1" -P "$2" -u "$3" "$5"
     fi
 }
@@ -89,10 +97,15 @@ backup_run() {
     say "Backing up MyTel Remote $(env_get MYTEL_REMOTE_VERSION) (database: $db)."
 
     # --- database ---
+    # The snapshots are made by the helper, which runs as the unprivileged
+    # user: it writes into a directory of its own, and the file is given back
+    # to root right after.
     case "$db" in
         sqlite)
-            app_tool_run -v "$(data_mount):/data" -v "$work:/backup" -- db-snapshot '' /backup/backup/database/console.sqlite >/dev/null ||
-                die "$EXIT_ERROR" "the console database could not be copied; no backup was written."
+            work_dir_for_runtime_user "$work/backup/database" || die "$EXIT_ERROR" "the work directory could not be made; no backup was written."
+            app_tool_run -v "$(data_mount):/data" -v "$work/backup/database:/out" -- db-snapshot /data/console.sqlite /out/console.sqlite >/dev/null \
+                || die "$EXIT_ERROR" "the console database could not be copied; no backup was written."
+            file_for_root "$work/backup/database/console.sqlite"
             ;;
         mariadb | external)
             database_dump "$(env_get DB_HOST)" "$(env_get DB_PORT)" "$(env_get DB_USERNAME)" "$(env_get DB_PASSWORD)" "$(env_get DB_DATABASE)" \
@@ -105,8 +118,10 @@ backup_run() {
     # --- ID server, secrets, uploads ---
     if ! external_servers; then
         if [ -n "$(data_list_or_die rustdesk/db_v2.sqlite3)" ]; then
-            app_tool_run -v "$(data_mount):/data" -v "$work:/backup" -- db-snapshot /data/rustdesk/db_v2.sqlite3 /backup/backup/server/db_v2.sqlite3 >/dev/null ||
-                die "$EXIT_ERROR" "the peer database could not be copied; no backup was written."
+            work_dir_for_runtime_user "$work/backup/server" || die "$EXIT_ERROR" "the work directory could not be made; no backup was written."
+            app_tool_run -v "$(data_mount):/data" -v "$work/backup/server:/out" -- db-snapshot /data/rustdesk/db_v2.sqlite3 /out/db_v2.sqlite3 >/dev/null \
+                || die "$EXIT_ERROR" "the peer database could not be copied; no backup was written."
+            file_for_root "$work/backup/server/db_v2.sqlite3"
         fi
         listed="$(data_list_or_die rustdesk/id_ed25519 rustdesk/id_ed25519.pub)"
         if [ -n "$listed" ]; then
@@ -259,13 +274,23 @@ backup_verify() {
     db="$(backup_manifest_value database)"
     case "$db" in
         sqlite)
-            app_tool_run -v "$BACKUP_WORK:/verify" -- integrity-check /verify/backup/database/console.sqlite >/dev/null ||
-                die "$EXIT_CHECKSUM" "the console database in the backup did not pass SQLite's integrity check."
+            # The helper reads as the unprivileged user, so it gets a copy of
+            # its own of the database files (the work area is root's alone).
+            work_dir_for_runtime_user "$BACKUP_WORK/check" || die "$EXIT_ERROR" "the work directory could not be made."
+            mkdir -p "$BACKUP_WORK/check/console" "$BACKUP_WORK/check/server"
+            cp "$RESTORE_DIR/database/console.sqlite" "$BACKUP_WORK/check/console/" \
+                && chown -R "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check" \
+                || die "$EXIT_ERROR" "the database of the backup could not be read for the test."
+            set -- /check/console/console.sqlite
             if [ -f "$RESTORE_DIR/server/db_v2.sqlite3" ]; then
-                app_tool_run -v "$BACKUP_WORK:/verify" -- integrity-check /verify/backup/server/db_v2.sqlite3 >/dev/null ||
-                    die "$EXIT_CHECKSUM" "the peer database in the backup did not pass SQLite's integrity check."
+                cp "$RESTORE_DIR/server/db_v2.sqlite3" "$BACKUP_WORK/check/server/" && chown "$RUN_UID:$RUN_GID" "$BACKUP_WORK/check/server/db_v2.sqlite3" \
+                    || die "$EXIT_ERROR" "the peer database of the backup could not be read for the test."
+                set -- "$@" /check/server/db_v2.sqlite3
             fi
-            say "Console database in the backup: SQLite integrity check passed"
+            app_tool_run -v "$BACKUP_WORK/check:/check" -- integrity-check "$@" >/dev/null \
+                || die "$EXIT_CHECKSUM" "a database in the backup did not pass SQLite's integrity check."
+            rm -rf "$BACKUP_WORK/check"
+            say "Databases in the backup: SQLite integrity check passed"
             ;;
         mariadb | external)
             grep -q 'Dump completed on' "$RESTORE_DIR/database/console.sql" || die "$EXIT_CHECKSUM" "the SQL dump in the backup is not complete."
@@ -325,7 +350,7 @@ backup_restore() {
     if [ "${RESTORE_CONFIG:-0}" = 1 ]; then
         dir="$INSTALL_DIR/previous/restore-$(date -u +%Y%m%dT%H%M%SZ)"
         mkdir -p "$dir"
-        for p in .env state.env compose.files compose.yml compose.mariadb.yml compose.tls.yml compose.external-server.yml Caddyfile; do
+        for p in .env state.env compose.files compose.yml compose.mariadb.yml compose.tls.yml compose.external-server.yml compose.custom.yml Caddyfile; do
             if [ -f "$INSTALL_DIR/$p" ]; then cp -a "$INSTALL_DIR/$p" "$dir/"; fi
             if [ -f "$RESTORE_DIR/config/$p" ]; then
                 cp "$RESTORE_DIR/config/$p" "$INSTALL_DIR/$p.new" && mv -f "$INSTALL_DIR/$p.new" "$INSTALL_DIR/$p"

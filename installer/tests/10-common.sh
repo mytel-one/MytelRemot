@@ -73,16 +73,16 @@ printf 'mytel-remote-app running healthy mytel-remote:1.0.0\nmytel-remote-db run
 for ref in mytel-remote_1.0.0 dashsaman_mytel-remote_1.0.0; do printf '1.0.0\n' > "$SHIM_DIR/label-$ref"; done
 t_allowed "inspect with a format" container inspect --format '{{.State.Status}}' mytel-remote-app
 t_allowed "inspect with the short form of the format" container inspect -f '{{.State.Status}}' mytel-remote-app
-t_allowed "exec with user and working directory" container exec -T -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
-t_allowed "exec with an environment option" container exec -T -e A=1 mytel-remote-app true
-t_allowed "exec with the value written apart" container exec -T -u 82:82 mytel-remote-app id
+t_allowed "exec with user and working directory" container exec -i -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
+t_allowed "exec with an environment option" container exec -i -e A=1 mytel-remote-app true
+t_allowed "exec with the value written apart" container exec -i -u 82:82 mytel-remote-app id
 t_allowed "logs with a tail" container logs --tail 30 mytel-remote-app
 t_allowed "logs, following" container logs -f mytel-remote-app
 t_allowed "logs with tail and timestamps" container logs -n 50 -t mytel-remote-app
 t_allowed "stop with a timeout" container stop -t 20 mytel-remote-app
 t_allowed "stop with the long form" container stop --timeout=20 mytel-remote-app
 t_allowed "several of this installation" container stop mytel-remote-app mytel-remote-db mytel-remote-caddy
-t_allowed "the database service" container exec -T mytel-remote-db true
+t_allowed "the database service" container exec -i mytel-remote-db true
 t_allowed "port" container port mytel-remote-app 8080/tcp
 t_allowed "stats with a format" container stats --no-stream --format '{{.MemUsage}}' mytel-remote-app
 t_allowed "image inspect" image inspect --format '{{.Id}}' mytel-remote:1.0.0
@@ -114,9 +114,13 @@ rm -rf "$T_WORK/install"
 t_group "dk: a call reaches Docker exactly as it was made"
 t_eq "the command is not changed by the checks" "$(tail -n 1 "$SHIM_LOG")" "call: <image> <rm> <dashsaman/mytel-remote:1.0.0>"
 printf '1.0.1\n' > "$SHIM_DIR/label-mytel-remote_1.0.1"
-try dk container exec -T -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
+try dk container exec -i -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
 t_eq "a long call: exit code" "$T_RC" 0
-t_eq "and word for word" "$(tail -n 1 "$SHIM_LOG")" "call: <container> <exec> <-T> <-u> <82:82> <-w> </app> <mytel-remote-app> <php> </opt/mytel-remote/cli/lib/app-tool.php> <state>"
+t_eq "and word for word" "$(tail -n 1 "$SHIM_LOG")" "call: <container> <exec> <-i> <-u> <82:82> <-w> </app> <mytel-remote-app> <php> </opt/mytel-remote/cli/lib/app-tool.php> <state>"
+# What the tool sends must be what Docker accepts: "container exec" refuses -T
+# (the stand-in refuses it the same way, with Docker's exit code 125).
+t_rc "the stand-in refuses -T, as Docker does" 125 try dk container exec -T -u 82:82 mytel-remote-app php x state
+t_has "with Docker's message" "$T_OUT" "unknown shorthand flag: 'T' in -T"
 
 t_group "ctr: only services of this project"
 try ctr app
@@ -247,6 +251,15 @@ if command -v script >/dev/null 2>&1; then
     t_has "with a terminal: shown there" "$out" "OneTimeSecret9xQ"
 fi
 unset SECRET_FOR_TEST
+
+t_group "confirm: --yes answers yes; without a terminal the default is used"
+ASSUME_YES=1
+t_rc "--yes answers yes to a question whose default is no" 0 try confirm "Remove it?" no
+t_rc "--yes answers yes to a question whose default is yes" 0 try confirm "Update now?" yes
+ASSUME_YES=0
+t_rc "without a terminal: the default (no)" 1 try confirm "Remove it?" no
+t_rc "without a terminal: the default (yes)" 0 try confirm "Update now?" yes
+t_eq "and nothing is asked" "$T_OUT" ''
 
 t_group "state file"
 mkdir -p "$T_WORK/install"

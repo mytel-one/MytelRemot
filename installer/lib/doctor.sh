@@ -123,7 +123,8 @@ dr_console() {
 # 5. Database and administrator, read from inside the application.
 dr_application() {
     local out
-    out="$(dk container exec -T -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" state 2>/dev/null || true)"
+    # (docker container exec has no -T: without -t no terminal is allocated.)
+    out="$(dk container exec -u "$RUN_UID:$RUN_GID" -w /app "$(ctr app)" php "$APP_TOOL_IN_IMAGE" state 2>/dev/null || true)"
     if [ -z "$out" ]; then
         dr_warn "the application's own state could not be read (the helper of this tool is missing in the running image?)."
         return 0
@@ -147,7 +148,7 @@ dr_keys() {
         dr_ok "the ID server and relay run elsewhere: no key pair is kept here"
         return 0
     fi
-    out="$(dk container exec -T -u "$RUN_UID:$RUN_GID" "$(ctr app)" sh -c '
+    out="$(dk container exec -u "$RUN_UID:$RUN_GID" "$(ctr app)" sh -c '
         for f in /data/.app_key /data/.server_secret /data/rustdesk/id_ed25519; do
             if [ -e "$f" ]; then printf "file|%s|%s|%s\n" "$f" "$(stat -c %a "$f")" "$(stat -c %u "$f")"
             else printf "missing|%s\n" "$f"; fi

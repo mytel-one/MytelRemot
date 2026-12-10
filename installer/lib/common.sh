@@ -78,16 +78,14 @@ reveal() {
     return 1
 }
 
-# Asks a yes/no question on the terminal; without one (or when the command was
-# given --yes), the default is used.
+# Asks a yes/no question on the terminal; without one the default is used.
+# With --yes (ASSUME_YES) the answer is yes. The one question that is never
+# answered by it is the name that has to be typed for a purge.
 ASSUME_YES=0
 confirm() {
     local question="$1" default="${2:-no}" reply hint
+    if [ "$ASSUME_YES" = 1 ]; then return 0; fi
     if is_yes "$default"; then hint='Y/n'; else hint='y/N'; fi
-    if [ "$ASSUME_YES" = 1 ]; then
-        is_yes "$default"
-        return
-    fi
     if ! { : </dev/tty; } 2>/dev/null; then
         is_yes "$default"
         return

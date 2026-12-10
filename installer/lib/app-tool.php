@@ -9,10 +9,12 @@
  *
  *   state                              JSON: database reachable, administrators
  *   reset-password USERNAME            new password on standard input
- *   db-snapshot [SOURCE] DESTINATION   consistent copy of an SQLite database
+ *   db-snapshot SOURCE DESTINATION     consistent copy of an SQLite database
  *   integrity-check FILE...            PRAGMA integrity_check on each file
  *
  * The file travels inside the image (installer/lib/ in the repository).
+ * SQLite is used through the SQLite3 class: the PDO driver has no online
+ * backup, and its SQLite constants are deprecated since PHP 8.5.
  */
 
 declare(strict_types=1);
@@ -84,12 +86,22 @@ switch ($command) {
             fail('the password cannot be used: '.$reason, EXIT_ARGUMENT);
         }
         bootstrap_application();
+        $administrators = Illuminate\Support\Facades\DB::table('users')->where('is_admin', true);
         $user = Illuminate\Support\Facades\DB::table('users')->where('username', $username)->first();
-        if ($user === null) {
-            fail("there is no account '$username'.", EXIT_ARGUMENT);
+        if ($user !== null && ! $user->is_admin) {
+            fail("'$username' is not an administrator.");
         }
-        if (! $user->is_admin) {
-            fail("'$username' is not an administrator.", EXIT_ARGUMENT);
+        if ($user === null) {
+            // An account is made only where none is left that could: when the
+            // installation has no administrator at all.
+            if ($administrators->exists()) {
+                fail("there is no account '$username'.", EXIT_ARGUMENT);
+            }
+            $account = new App\Models\User(['username' => $username, 'name' => 'Administrator', 'is_admin' => true]);
+            $account->password = $password;
+            $account->save();
+            echo "ok created\n";
+            exit(EXIT_OK);
         }
         $account = App\Models\User::query()->where('username', $username)->firstOrFail();
         // The model hashes the password when it is set. revokeAllAccess ends
@@ -97,35 +109,36 @@ switch ($command) {
         $account->password = $password;
         $account->save();
         $account->revokeAllAccess();
-        echo "ok\n";
+        echo "ok changed\n";
         exit(EXIT_OK);
 
     case 'db-snapshot':
         $source = $arguments[0] ?? '';
         $destination = $arguments[1] ?? '';
-        if ($destination === '') {
-            fail('usage: db-snapshot [SOURCE] DESTINATION', EXIT_ARGUMENT);
-        }
-        if ($source === '') {
-            bootstrap_application();
-            $connection = config('database.default');
-            if (config("database.connections.$connection.driver") !== 'sqlite') {
-                fail('the console does not use SQLite here; give the path of the database to copy.', EXIT_ARGUMENT);
-            }
-            $source = config("database.connections.$connection.database");
+        if ($source === '' || $destination === '') {
+            fail('usage: db-snapshot SOURCE DESTINATION', EXIT_ARGUMENT);
         }
         if (! is_file($source) || ! is_writable(dirname($destination)) || file_exists($destination)) {
             fail("cannot copy '$source' to '$destination': the source must exist and the destination must not.", EXIT_ARGUMENT);
         }
         try {
-            $from = new PDO('sqlite:'.$source, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE]);
-            $to = new PDO('sqlite:'.$destination);
-            // SQLite's online backup API: a consistent copy while the
+            // The source is opened for writing as well, because SQLite needs
+            // write access to the side files of a database in WAL mode to
+            // read it. Nothing is written to the source: the copy is made
+            // with SQLite's online backup API, consistent while the
             // application keeps writing.
-            $from->backup($to);
+            $from = new SQLite3($source, SQLITE3_OPEN_READWRITE);
+            $to = new SQLite3($destination, SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CREATE);
+            $copied = $from->backup($to);
+            $from->close();
+            $to->close();
         } catch (Throwable $e) {
             @unlink($destination);
             fail('the database could not be copied: '.$e->getMessage());
+        }
+        if (! $copied) {
+            @unlink($destination);
+            fail("the database '$source' could not be copied.");
         }
         echo 'ok '.filesize($destination)."\n";
         exit(EXIT_OK);
@@ -144,11 +157,9 @@ switch ($command) {
             try {
                 // Opened read-only: the check never changes the database. (SQLite
                 // may still create its -wal and -shm side files beside it.)
-                $pdo = new PDO('sqlite:file:'.rawurlencode($file).'?mode=ro', null, null, [
-                    PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY,
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                ]);
-                $result = $pdo->query('PRAGMA integrity_check')->fetchColumn();
+                $db = new SQLite3($file, SQLITE3_OPEN_READONLY);
+                $result = $db->querySingle('PRAGMA integrity_check');
+                $db->close();
             } catch (Throwable $e) {
                 $result = 'error: '.$e->getMessage();
             }
@@ -158,5 +169,5 @@ switch ($command) {
         exit($failed ? EXIT_FAILED : EXIT_OK);
 
     default:
-        fail('usage: app-tool state | reset-password USERNAME | db-snapshot [SOURCE] DESTINATION | integrity-check FILE...', EXIT_ARGUMENT);
+        fail('usage: app-tool state | reset-password USERNAME | db-snapshot SOURCE DESTINATION | integrity-check FILE...', EXIT_ARGUMENT);
 }
