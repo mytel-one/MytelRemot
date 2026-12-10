@@ -19,8 +19,10 @@ built with it yet, so none of the steps below is verified beyond the checks list
 | `compatibility-checklist.md` | Tests to run against the official RustDesk client before a release |
 | `../../.github/workflows/clients-*.yml` | The build workflows |
 
-The masters of the artwork are `branding/product-icon.svg` and `branding/tray-icon-mono.svg`
-in the root of the repository. They are a clearly marked placeholder.
+The artwork is built from the official MyTel emblem. `branding/tools/build.py` writes the masters
+(`branding/product-icon.svg`, `branding/product-icon-small.svg`, `branding/tray-icon-mono.svg`) and the
+lock-ups (`branding/png/lockup-*.png`) in the root of the repository; `icons/generate-icons.sh` turns
+them into `icons/out/`: every platform icon, both tray images and the client's home-page logo.
 
 ## Build on GitHub Actions
 
