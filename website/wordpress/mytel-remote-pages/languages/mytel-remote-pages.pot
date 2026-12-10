@@ -1,0 +1,760 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR MyTel.one
+# This file is distributed under the same license as the MyTel Remote Pages package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MyTel Remote Pages 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/mytel-one/MytelRemot\n"
+"POT-Creation-Date: 2026-12-10 20:21+0330\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Downloads | MyTel Remote"
+msgstr ""
+
+msgid "Help and documentation | MyTel Remote"
+msgstr ""
+
+msgid "Security | MyTel Remote"
+msgstr ""
+
+msgid "MyTel Remote: self-hosted remote desktop and remote support"
+msgstr ""
+
+msgid "The download center of MyTel Remote: the latest published release and its files, read from the releases of the public repository on GitHub."
+msgstr ""
+
+msgid "What self-hosting MyTel Remote needs, the installation in five steps, compatibility, frequently asked questions and where to get support."
+msgstr ""
+
+msgid "What MyTel Remote does for security, what the client connects to, what is open, and how to report a vulnerability."
+msgstr ""
+
+msgid "MyTel Remote is a self-hosted remote desktop and remote support platform under the MyTel.one brand: your own servers, Persian and English, open source."
+msgstr ""
+
+msgid "Is MyTel Remote free?"
+msgstr ""
+
+msgid "The source is published under the GNU Affero General Public License v3. MyTel Remote is a commercial product; pricing has not been announced yet."
+msgstr ""
+
+msgid "What is the difference between the Universal and the Official edition?"
+msgstr ""
+
+msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition has the MyTel servers and key built in, and is made for the official MyTel service."
+msgstr ""
+
+msgid "Does the client update itself?"
+msgstr ""
+
+msgid "No. The client never checks for updates by itself. “Check for updates” in the About box opens the releases page in the browser and installs nothing."
+msgstr ""
+
+msgid "Does the client send telemetry?"
+msgstr ""
+
+msgid "No. The client has no telemetry. It reaches the ID and relay servers, the API server and, when IPv6 hole punching is enabled, public STUN servers."
+msgstr ""
+
+msgid "Can I use it with the public RustDesk servers?"
+msgstr ""
+
+msgid "No. The MyTel Remote client never contacts a RustDesk server, so it cannot fall back to them. Official RustDesk clients, on the other hand, can connect to a MyTel Remote server."
+msgstr ""
+
+msgid "Where do I report a security problem?"
+msgstr ""
+
+msgid "Not in a public issue, and not on a deployment you do not own. The security page of this site says what to include and where the private reporting channel is named."
+msgstr ""
+
+msgid "Three parts"
+msgstr ""
+
+msgid "The client"
+msgstr ""
+
+msgid "Installed on every computer or phone that has to be reached. It connects to the ID and relay servers you name."
+msgstr ""
+
+msgid "The ID and relay servers"
+msgstr ""
+
+msgid "They bring two clients together, and they carry the session when a direct connection is not possible."
+msgstr ""
+
+msgid "The web console"
+msgstr ""
+
+msgid "The management console in the browser: devices, users, address books, logs and settings."
+msgstr ""
+
+msgid "The servers and the console run from one container image on your server."
+msgstr ""
+
+msgid "Remote desktop and remote support, on servers you control"
+msgstr ""
+
+msgid "MyTel Remote connects your support team to the computers they look after. The servers that arrange those connections run on your own infrastructure, or on the official MyTel service."
+msgstr ""
+
+msgid "Why run the servers yourself"
+msgstr ""
+
+msgid "When a computer is in another office, city or country, someone still has to fix it. Remote desktop software lets a technician see that computer’s screen and work on it over the network."
+msgstr ""
+
+msgid "With a hosted support tool, the servers that arrange those connections belong to the provider. MyTel Remote is self-hosted: the servers belong to the organization that uses them."
+msgstr ""
+
+msgid "Two editions of the client"
+msgstr ""
+
+msgid "Neither edition contacts the public servers of RustDesk."
+msgstr ""
+
+msgid "What is built in"
+msgstr ""
+
+msgid "Self-hosted by design"
+msgstr ""
+
+msgid "An installation works with every optional setting left empty, and never needs vendor infrastructure."
+msgstr ""
+
+msgid "Persian and English"
+msgstr ""
+
+msgid "The web console is complete in Persian and in English. The two catalogs are checked against each other, and Persian is written right-to-left."
+msgstr ""
+
+msgid "Approval before use"
+msgstr ""
+
+msgid "A newly registered device waits for approval before it can be used. There is no default administrator password."
+msgstr ""
+
+msgid "No telemetry, no silent updates"
+msgstr ""
+
+msgid "The client sends no telemetry and does not update itself. “Check for updates” only opens the releases page in the browser."
+msgstr ""
+
+msgid "Open source"
+msgstr ""
+
+msgid "The source is published under the GNU Affero General Public License v3. The source of every build is the public repository."
+msgstr ""
+
+msgid "Works with official RustDesk clients"
+msgstr ""
+
+msgid "The server side stays compatible with the official RustDesk clients."
+msgstr ""
+
+msgid "Who it is for"
+msgstr ""
+
+msgid "IT teams and support providers who have to reach computers inside a company or a customer’s network, and who want the connection servers under their own control. Installing it takes basic Linux knowledge."
+msgstr ""
+
+msgid "What it is not yet"
+msgstr ""
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
+msgstr ""
+
+#. translators: %s: Link to the list of known limitations.
+#, php-format
+msgid "The known limitations are listed, with their date, in the repository: %s."
+msgstr ""
+
+msgid "Known limitations"
+msgstr ""
+
+msgid "The Persian interface of the client is translated, but it has not been checked on devices yet."
+msgstr ""
+
+msgid "Where to continue"
+msgstr ""
+
+msgid "The client does not update itself"
+msgstr ""
+
+#. translators: %s: Link to the releases on GitHub.
+#, php-format
+msgid "To get a new version, come back to this page or open the %s. “Check for updates” in the About box opens that page in the browser and installs nothing."
+msgstr ""
+
+msgid "releases page on GitHub"
+msgstr ""
+
+msgid "The installers are not code-signed"
+msgstr ""
+
+msgid "Windows SmartScreen and macOS Gatekeeper show a warning when you run them. Compare the file name with the release page before you continue."
+msgstr ""
+
+msgid "Download MyTel Remote"
+msgstr ""
+
+msgid "This page reads the releases of the public repository. When a version is published, its files appear here automatically."
+msgstr ""
+
+msgid "Which edition do you need?"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+#. translators: %s: Link to the repository.
+#, php-format
+msgid "The license requires the source of every build to be published. It is %s, at the tagged commit."
+msgstr ""
+
+msgid "this repository"
+msgstr ""
+
+#. translators: %s: Link to the installation guide.
+#, php-format
+msgid "The step-by-step guide is part of the documentation: %s."
+msgstr ""
+
+msgid "Installation guide"
+msgstr ""
+
+msgid "Nothing to install yet"
+msgstr ""
+
+msgid "The installer and the server image have not been published. These steps only show what the installation involves."
+msgstr ""
+
+msgid "Help and documentation"
+msgstr ""
+
+msgid "What you need to run MyTel Remote yourself, what the installation involves, which platforms are targeted, and the frequently asked questions."
+msgstr ""
+
+msgid "Where to start"
+msgstr ""
+
+#. translators: %s: Link to the documentation.
+#, php-format
+msgid "%s: where the documentation of the product starts."
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+#. translators: %s: Link to the installation guide.
+#, php-format
+msgid "%s: what the server needs and what the installer does, step by step."
+msgstr ""
+
+#. translators: %s: Link to the security policy.
+#, php-format
+msgid "%s: how to report a vulnerability, and which versions are supported."
+msgstr ""
+
+msgid "Security policy"
+msgstr ""
+
+#. translators: %s: Link to the known limitations.
+#, php-format
+msgid "%s: what the product does not do yet."
+msgstr ""
+
+msgid "Self-hosting: what you need"
+msgstr ""
+
+msgid "A server with Ubuntu 22.04 or 24.04, or Debian 12 or 13, on x86-64 or arm64."
+msgstr ""
+
+msgid "Two processors, 1 GiB of memory (2 GiB with MariaDB or many simultaneous sessions) and 10 GB of free disk."
+msgstr ""
+
+msgid "Root access. Docker is installed by the installer when it is missing."
+msgstr ""
+
+#. translators: 1: 80 2: 443 3: 8080 4: 21115 5: 21119 6: 21116
+#, php-format
+msgid "Free network ports: TCP %1$s, %2$s, %3$s and from %4$s to %5$s, and UDP %6$s."
+msgstr ""
+
+msgid "A domain name if you want a certificate. Without one, the console is reached by its address only."
+msgstr ""
+
+msgid "No database server, web server or PHP of your own: the product brings everything in one container. SQLite is the default database; MariaDB or MySQL can be used instead."
+msgstr ""
+
+msgid "No MyTel infrastructure: a self-hosted installation never needs vendor infrastructure."
+msgstr ""
+
+msgid "Installation: the five steps"
+msgstr ""
+
+msgid "Prepare the server: a Linux host with Docker, and a domain name if you want a certificate."
+msgstr ""
+
+#. translators: %s: /opt/mytel-remote/.env
+#, php-format
+msgid "Run the installer. It writes the settings to %s and creates the first administrator. The generated password is shown once."
+msgstr ""
+
+msgid "Open the web console and sign in as that administrator."
+msgstr ""
+
+msgid "Install the client on the computers and phones you want to reach, and enter the ID server, the relay server and the public key of your installation."
+msgstr ""
+
+msgid "Approve each new device in the console before it is used."
+msgstr ""
+
+msgid "Connect the client to your server"
+msgstr ""
+
+msgid "In the Universal edition, open the network settings of the client and enter the ID server, the relay server and the public key of your ID server. Nothing connects until these are set."
+msgstr ""
+
+msgid "Compatibility"
+msgstr ""
+
+msgid "The client is built for Windows, macOS, Linux, Android and iOS."
+msgstr ""
+
+msgid "No client package has been published yet, so support for each platform is not confirmed."
+msgstr ""
+
+msgid "Official RustDesk clients can connect to a MyTel Remote server."
+msgstr ""
+
+msgid "The MyTel Remote client does not connect to the public servers of RustDesk."
+msgstr ""
+
+msgid "On Windows, remote printing and the virtual display are not available."
+msgstr ""
+
+msgid "Frequently asked questions"
+msgstr ""
+
+msgid "Support"
+msgstr ""
+
+#. translators: %s: Link to the support page.
+#, php-format
+msgid "For questions about installation, licensing or the official service, use %s."
+msgstr ""
+
+msgid "the support page"
+msgstr ""
+
+#. translators: %s: Link to the security page.
+#, php-format
+msgid "For a security problem, do not use a public channel. %s explains how to report it."
+msgstr ""
+
+msgid "The security page"
+msgstr ""
+
+msgid "The supported versions are listed in the security policy."
+msgstr ""
+
+msgid "No version is published yet, so no version is supported. The support policy starts with the first stable release."
+msgstr ""
+
+msgid "The release artifacts are not signed: no Authenticode signature, no Apple notarization, no Play Store signing. Windows, macOS and Android show a warning."
+msgstr ""
+
+msgid "This page states what MyTel Remote does, what it does not do yet, and where its limits are. It describes the product; it is not a certification."
+msgstr ""
+
+msgid "Self-hosted means your servers"
+msgstr ""
+
+msgid "In a self-hosted installation the ID and relay servers, the API and the console run on infrastructure you operate. The installation never needs vendor infrastructure."
+msgstr ""
+
+msgid "The Official edition connects to the official MyTel service instead."
+msgstr ""
+
+msgid "What the client connects to"
+msgstr ""
+
+msgid "The ID and relay servers: the built-in ones (Official edition) or those entered in the settings."
+msgstr ""
+
+msgid "The API server, to sign in and to read the address book and the device list."
+msgstr ""
+
+msgid "Public STUN servers, but only when IPv6 hole punching is enabled and a connection is attempted, to find the device’s own IPv6 address."
+msgstr ""
+
+msgid "The computers it connects to."
+msgstr ""
+
+msgid "It never contacts a RustDesk server, and it sends no telemetry."
+msgstr ""
+
+msgid "Security defaults of the console"
+msgstr ""
+
+msgid "There is no default administrator password. The first administrator is created only from credentials given to the installer."
+msgstr ""
+
+msgid "Passwords have at least 12 characters, with upper-case and lower-case letters and a number."
+msgstr ""
+
+msgid "Sessions are stored in the database, so they can be revoked. Tokens issued to clients are stored hashed."
+msgstr ""
+
+msgid "Device approval is on by default: a newly registered device waits for approval before it can be used."
+msgstr ""
+
+msgid "Security headers are sent on every console response, and the console makes no outbound update check unless it is enabled."
+msgstr ""
+
+msgid "Updates and signatures"
+msgstr ""
+
+msgid "The client has no automatic update. “Check for updates” in the About box opens the releases page in the browser; it downloads and runs nothing."
+msgstr ""
+
+msgid "What every change goes through"
+msgstr ""
+
+msgid "Automated tests, formatting and static analysis run on every change."
+msgstr ""
+
+msgid "Secrets are scanned over the whole history, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
+msgstr ""
+
+#. translators: %s: SHA256SUMS
+#, php-format
+msgid "A release gets %s, a software bill of materials and a description of the build attached to it."
+msgstr ""
+
+msgid "What is open"
+msgstr ""
+
+msgid "The Content-Security-Policy is sent as report-only by default; it is not enforced."
+msgstr ""
+
+msgid "The structured security review has not been carried out yet."
+msgstr ""
+
+msgid "No real-world acceptance scenario has been run against the product, and there are no performance test results."
+msgstr ""
+
+msgid "The console, the protocol servers and the client come from the upstream projects and keep their security properties."
+msgstr ""
+
+#. translators: %s: Link to the known limitations.
+#, php-format
+msgid "The complete list of known limitations, with its date, is in the repository: %s."
+msgstr ""
+
+msgid "Reporting a vulnerability"
+msgstr ""
+
+msgid "Do not open a public issue for an unpatched vulnerability, and do not test it against a deployment you do not own."
+msgstr ""
+
+msgid "Include the affected version or image digest, the steps to reproduce, and what an attacker gains."
+msgstr ""
+
+#. translators: %s: Link to the security policy.
+#, php-format
+msgid "Read %s for the private reporting channel."
+msgstr ""
+
+msgid "the security policy of the repository"
+msgstr ""
+
+#. translators: %s: Link to the download page with the version tag.
+#, php-format
+msgid "Latest release: %s"
+msgstr ""
+
+msgid "No version has been published yet."
+msgstr ""
+
+msgid "Downloads and release notes are on the download page."
+msgstr ""
+
+msgid "The official service is open"
+msgstr ""
+
+#. translators: %s: Link to the official service.
+#, php-format
+msgid "It runs at %s."
+msgstr ""
+
+msgid "The official service is not open yet"
+msgstr ""
+
+#. translators: %s: Address of the official service.
+#, php-format
+msgid "Its address is %s. A self-hosted installation does not depend on it."
+msgstr ""
+
+msgid "Releases on GitHub"
+msgstr ""
+
+msgid "GitHub is limiting the requests of this website right now"
+msgstr ""
+
+msgid "The list of releases could not be loaded for that reason. It is refreshed automatically; the releases page on GitHub is always current."
+msgstr ""
+
+msgid "No public releases were found"
+msgstr ""
+
+msgid "For the repository that is set for this page, GitHub reports no public releases."
+msgstr ""
+
+msgid "Administrators: check the repository name under Settings > MyTel Remote."
+msgstr ""
+
+msgid "No release has been published yet"
+msgstr ""
+
+msgid "MyTel Remote is being prepared for its first stable release, so there is nothing to download yet. When a release appears on GitHub, its files are listed here by platform."
+msgstr ""
+
+msgid "The list of releases could not be loaded"
+msgstr ""
+
+msgid "This is usually temporary. Try again in a few minutes, or open the releases page on GitHub."
+msgstr ""
+
+msgid "Latest release"
+msgstr ""
+
+msgid "Pre-release"
+msgstr ""
+
+#. translators: %s: Date.
+#, php-format
+msgid "Published on %s"
+msgstr ""
+
+msgid "Release notes on GitHub"
+msgstr ""
+
+#. translators: %s: SHA256SUMS
+#, php-format
+msgid "Checksums: the file %s on the release page lists the SHA-256 digest of each file."
+msgstr ""
+
+msgid "Not code-signed"
+msgstr ""
+
+msgid "Other files"
+msgstr ""
+
+msgid "This release has no downloadable files yet."
+msgstr ""
+
+msgid "All releases on GitHub"
+msgstr ""
+
+msgid "Universal edition"
+msgstr ""
+
+msgid "Your own servers"
+msgstr ""
+
+msgid "No built-in server. You enter the address of your own ID server, relay and key. No MyTel infrastructure is involved."
+msgstr ""
+
+msgid "Official edition"
+msgstr ""
+
+msgid "The MyTel service"
+msgstr ""
+
+msgid "The MyTel servers and key are built into the client. It is made for the official MyTel service."
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Product pages"
+msgstr ""
+
+msgid "Releases"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "Project links"
+msgstr ""
+
+#, php-format
+msgid "© %s MyTel.one"
+msgstr ""
+
+msgid "bytes"
+msgstr ""
+
+msgid "KB"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "MyTel Remote pages"
+msgstr ""
+
+msgid "MyTel Remote"
+msgstr ""
+
+msgid "The repository must have the form owner/name, for example mytel-one/MytelRemot. The previous value was kept."
+msgstr ""
+
+#. translators: %s: Name of the field.
+#, php-format
+msgid "%s must be a complete http or https address. The previous value was kept."
+msgstr ""
+
+#. translators: %s: Address such as /remote/.
+#, php-format
+msgid "The pages live under %s. They are created by rewrite rules; no page is added under Pages."
+msgstr ""
+
+msgid "Pretty permalinks are off, so the addresses above do not work. Choose any structure but “Plain” under Settings > Permalinks."
+msgstr ""
+
+msgid "Releases found."
+msgstr ""
+
+msgid "No release has been published yet."
+msgstr ""
+
+msgid "GitHub is limiting the requests of this server."
+msgstr ""
+
+msgid "No public repository with this name was found."
+msgstr ""
+
+msgid "The release list could not be loaded."
+msgstr ""
+
+#. translators: 1: Time since the last check. 2: HTTP status code.
+#, php-format
+msgid "Checked %1$s ago, HTTP status %2$s."
+msgstr ""
+
+msgid "Download page"
+msgstr ""
+
+msgid "Ask GitHub again now"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+msgid "Links shown on the pages"
+msgstr ""
+
+msgid "Languages"
+msgstr ""
+
+msgid "What is true today"
+msgstr ""
+
+msgid "Appearance and sharing"
+msgstr ""
+
+msgid "GitHub repository"
+msgstr ""
+
+#. translators: %s: Example such as mytel-one/MytelRemot.
+#, php-format
+msgid "Owner and name of a public repository, for example %s. The download page reads its releases through the public GitHub API and keeps the answer for fifteen minutes. No token is used."
+msgstr ""
+
+msgid "Official service"
+msgstr ""
+
+msgid "The address of the official MyTel Remote service."
+msgstr ""
+
+msgid "Where the documentation of the product starts."
+msgstr ""
+
+msgid "The page that describes the installation step by step."
+msgstr ""
+
+msgid "Where the product says how vulnerabilities are reported."
+msgstr ""
+
+msgid "The list of what the product does not do yet."
+msgstr ""
+
+msgid "The text of the license."
+msgstr ""
+
+msgid "Where customers ask for help. Before the site goes live, point this at the real contact page; the default is the home page."
+msgstr ""
+
+msgid "Default language"
+msgstr ""
+
+msgid "This language sits directly under the base address; the other one is added to the address."
+msgstr ""
+
+msgid "The official service is open to customers."
+msgstr ""
+
+msgid "While this is off, the pages say that the official service is not open yet."
+msgstr ""
+
+msgid "The release packages are code-signed."
+msgstr ""
+
+msgid "While this is off, the download page warns that the packages are not signed. The list of releases itself always follows GitHub."
+msgstr ""
+
+msgid "Vazirmatn stylesheet"
+msgstr ""
+
+msgid "The stylesheet that declares the Vazirmatn font, as the site already serves it. It is linked only on the pages of this plugin. Leave it empty to use the fonts of the system."
+msgstr ""
+
+msgid "Image for link previews"
+msgstr ""
+
+msgid "A landscape image of at least 1200 by 630 pixels, with a complete address. It is used for Open Graph and Twitter cards; without it the card has no picture."
+msgstr ""

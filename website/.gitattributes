@@ -1,0 +1,9 @@
+# Line endings of the website package (extends the rules of the repository root).
+*.sh      text eol=lf
+*.po      text eol=lf
+*.pot     text eol=lf
+*.mjs     text eol=lf
+
+*.mo      binary
+*.webp    binary
+*.png     binary
