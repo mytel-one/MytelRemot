@@ -1,0 +1,226 @@
+name: Clients / Linux
+
+# Builds MyTel Remote for Linux amd64 (DEB, RPM and AppImage) from RustDesk 1.5.5 plus the
+# patch series in clients/mytel-remote. Adapted from the build-rustdesk-linux and build-appimage
+# jobs of rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5, with the
+# toolchains pinned exactly as there. Like upstream, the Rust library is compiled inside an
+# ubuntu:18.04 container so that the package runs on old distributions.
+#
+# EVERY ARTEFACT IS UNSIGNED: no GPG signature and no checksum signature from a release key.
+# The names say "unsigned". The packages are named mytel-remote and install to
+# /usr/share/mytel-remote and /usr/lib/mytel-remote, so they do not collide with an installed
+# RustDesk.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: >-
+          universal: no built-in server. official: uses the official server values, taken from
+          the inputs below, then the repository variables MYTEL_OFFICIAL_*, then editions.conf
+        required: true
+        default: universal
+        type: choice
+        options: [universal, official]
+      version:
+        description: Product version X.Y.Z; empty uses editions.conf
+        type: string
+      build_number:
+        description: Build number; empty uses editions.conf
+        type: string
+      patch_set_ref:
+        description: Branch, tag or commit of this repository that holds clients/; empty uses the branch of the run
+        type: string
+      id_server:
+        description: "Official edition: ID server host[:port]; replaces editions.conf when set"
+        type: string
+      relay_server:
+        description: "Official edition: relay server host[:port]; replaces editions.conf when set"
+        type: string
+      api_server:
+        description: "Official edition: https URL of the API server; replaces editions.conf when set"
+        type: string
+      public_key:
+        description: "Official edition: public key of the ID server (the key hbbs prints); replaces editions.conf when set"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: "1.75"
+  FLUTTER_VERSION: "3.24.5"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  SIGNING: "none: every artefact of this workflow is unsigned"
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/clients-bridge.yml
+    with:
+      version: ${{ inputs.version }}
+      build_number: ${{ inputs.build_number }}
+      patch_set_ref: ${{ inputs.patch_set_ref }}
+
+  linux:
+    name: Linux x86_64 (unsigned)
+    needs: bridge
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out the MyTel Remote build kit
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.patch_set_ref || github.ref }}
+          path: mytel
+          sparse-checkout: clients/mytel-remote
+          persist-credentials: false
+      - name: Check out RustDesk 1.5.5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: 1.5.5
+          path: rustdesk
+          persist-credentials: false
+      - name: Initialise libs/hbb_common at the commit that RustDesk 1.5.5 pins
+        working-directory: rustdesk
+        run: git submodule update --init libs/hbb_common
+      - name: Apply the MyTel Remote patch series
+        uses: ./mytel/clients/mytel-remote/actions/prepare
+        with:
+          edition: ${{ inputs.edition }}
+          version: ${{ inputs.version }}
+          build_number: ${{ inputs.build_number }}
+          id_server: ${{ inputs.id_server || vars.MYTEL_OFFICIAL_ID_SERVER || '' }}
+          relay_server: ${{ inputs.relay_server || vars.MYTEL_OFFICIAL_RELAY_SERVER || '' }}
+          api_server: ${{ inputs.api_server || vars.MYTEL_OFFICIAL_API_SERVER || '' }}
+          public_key: ${{ inputs.public_key || vars.MYTEL_OFFICIAL_PUBLIC_KEY || '' }}
+      - name: Name the artefacts
+        shell: bash
+        run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-linux-x86_64-unsigned" >> "$GITHUB_ENV"
+      - name: Free disk space and install nasm
+        run: |
+          sudo rm -rf /opt/ghc /usr/local/lib/android /usr/share/dotnet
+          sudo apt-get update -y
+          sudo apt-get install -y nasm libarchive-tools libfuse2
+      - name: Add swap space
+        uses: pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c # v1
+        with:
+          swap-size-gb: 12
+      - name: Restore the bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mytel-bridge-3.22
+          path: rustdesk
+      - name: Disable the static and Rust libraries of the crate
+        working-directory: rustdesk
+        run: sed -i 's/\["cdylib", "staticlib", "rlib"\]/["cdylib"]/g' Cargo.toml
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: x86_64-unknown-linux-gnu
+          components: "rustfmt"
+      - name: Remember the exact Rust version for the container
+        shell: bash
+        run: echo "RUST_TOOLCHAIN_VERSION=$(cargo --version | awk '{print $2}')" >> "$GITHUB_ENV"
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: /opt/artifacts/vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: clear
+        run: |
+          sudo apt-get install -y libva-dev
+          if ! "$VCPKG_ROOT/vcpkg" install --triplet x64-linux --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+            exit 1
+          fi
+      - name: Build libdrmtap on the runner
+        working-directory: rustdesk
+        run: |
+          sudo apt-get install -y meson ninja-build pkg-config libdrm-dev libegl1-mesa-dev libgles2-mesa-dev
+          python3 - <<'PY'
+          import importlib.util
+          import sys
+
+          spec = importlib.util.spec_from_file_location("build", "build.py")
+          build = importlib.util.module_from_spec(spec)
+          sys.argv = ["build.py"]
+          spec.loader.exec_module(build)
+          print("built %s" % build.build_libdrmtap_so())
+          PY
+      - name: Build the program and the DEB and RPM packages in an ubuntu:18.04 container
+        env:
+          RUST_SHA256: 473978b6f8ff216389f9e89315211c6b683cf95a966196e7914b46e8cf0d74f6
+          FLUTTER_SHA256: a7c82f551a9eae018e078f6bb186171e5a77920d35a3d75a61d9a593d0a9e4ae
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --volume /opt/artifacts:/opt/artifacts \
+            --env MYTEL_EDITION --env MYTEL_PRODUCT_VERSION --env MYTEL_BUILD_NUMBER \
+            --env MYTEL_DEFAULT_ID_SERVER --env MYTEL_DEFAULT_RELAY_SERVER \
+            --env MYTEL_DEFAULT_API_SERVER --env MYTEL_DEFAULT_PUBLIC_KEY \
+            --env RUST_TOOLCHAIN_VERSION --env RUST_SHA256 \
+            --env FLUTTER_VERSION --env FLUTTER_SHA256 \
+            ubuntu:18.04 bash /workspace/mytel/clients/mytel-remote/ci/build-linux.sh
+      - name: Check that the DEB carries libdrmtap
+        working-directory: rustdesk
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          debs=("mytel-remote-$MYTEL_PRODUCT_VERSION-x86_64.deb")
+          contents="$(dpkg -c "${debs[0]}")"
+          grep -q 'usr/lib/mytel-remote/libdrmtap\.so\.0\.[0-9]' <<<"$contents" || { echo "::error::no versioned libdrmtap.so.0.x.y in the deb"; exit 1; }
+          grep -q 'usr/lib/mytel-remote/libdrmtap.so.0 ->' <<<"$contents" || { echo "::error::no libdrmtap.so.0 symlink in the deb"; exit 1; }
+          rm -rf /tmp/deb && dpkg-deb -R "${debs[0]}" /tmp/deb
+          grep -qF /usr/lib/mytel-remote/libdrmtap.so.0 /tmp/deb/usr/share/mytel-remote/lib/librustdesk.so || { echo "::error::the deb was not built with the drm feature"; exit 1; }
+      - name: Inspect the unpacked program files
+        shell: bash
+        run: |
+          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" \
+            /tmp/deb/usr/share/mytel-remote/mytel-remote /tmp/deb/usr/share/mytel-remote/lib/librustdesk.so
+      - name: Build the AppImage
+        working-directory: rustdesk
+        shell: bash
+        run: |
+          sudo pip3 install "setuptools_scm<10"
+          sudo pip3 install git+https://github.com/rustdesk-org/appimage-builder.git@4ea36c95c6f3e29ff3c35807c1651ba353302f21
+          sed -i "s/^    version: .*/    version: $MYTEL_PRODUCT_VERSION/" appimage/AppImageBuilder-x86_64.yml
+          cp "../mytel-remote-$MYTEL_PRODUCT_VERSION-x86_64.deb" appimage/mytel-remote.deb
+          cd appimage
+          ./build-apprun.sh x86_64
+          sudo appimage-builder --skip-tests --recipe ./AppImageBuilder-x86_64.yml
+          cmp AppDir/AppRun appimage-build/AppRun/v2.0.0/AppRun-Release-x86_64
+      - name: Collect, inspect and checksum the artefacts
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          rpms=(*.rpm)
+          images=(appimage/*.AppImage)
+          [ "${#rpms[@]}" -eq 2 ] || { echo "::error::expected two RPM packages, found ${#rpms[@]}"; exit 1; }
+          [ "${#images[@]}" -ge 1 ] || { echo "::error::no AppImage was built"; exit 1; }
+          out="$RUNNER_TEMP/$ARTEFACT"
+          mkdir -p "$out"
+          cp "mytel-remote-$MYTEL_PRODUCT_VERSION-x86_64.deb" "$out/$ARTEFACT.deb"
+          fedora=$(printf '%s\n' "${rpms[@]}" | grep -v -- '-suse\.rpm$')
+          suse=$(printf '%s\n' "${rpms[@]}" | grep -- '-suse\.rpm$')
+          cp "$fedora" "$out/$ARTEFACT.rpm"
+          cp "$suse" "$out/$ARTEFACT-suse.rpm"
+          cp "${images[0]}" "$out/$ARTEFACT.AppImage"
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (packages)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$RUNNER_TEMP/INSPECTION.txt" "$out"/*.rpm "$out"/*.AppImage
+          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
+          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+      - name: Upload (unsigned)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: ${{ runner.temp }}/${{ env.ARTEFACT }}
+          if-no-files-found: error
+          retention-days: 14

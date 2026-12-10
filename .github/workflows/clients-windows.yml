@@ -1,0 +1,273 @@
+name: Clients / Windows
+
+# Builds MyTel Remote for Windows x64 and ARM64 from RustDesk 1.5.5 plus the patch series in
+# clients/mytel-remote. Adapted from the build-for-windows-flutter job of
+# rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5, with the toolchains
+# pinned exactly as there.
+#
+# EVERY ARTEFACT IS UNSIGNED: no code-signing certificate is used, so Windows shows an
+# unknown-publisher warning and SmartScreen may block the files. The names say "unsigned".
+# The portable executable is NOT bundled with the remote printer driver and the virtual
+# display driver that the upstream package downloads (third-party binaries whose licences are
+# not verified for redistribution); both features stay unavailable until that is settled.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: >-
+          universal: no built-in server. official: uses the official server values, taken from
+          the inputs below, then the repository variables MYTEL_OFFICIAL_*, then editions.conf
+        required: true
+        default: universal
+        type: choice
+        options: [universal, official]
+      version:
+        description: Product version X.Y.Z; empty uses editions.conf
+        type: string
+      build_number:
+        description: Build number; empty uses editions.conf
+        type: string
+      patch_set_ref:
+        description: Branch, tag or commit of this repository that holds clients/; empty uses the branch of the run
+        type: string
+      id_server:
+        description: "Official edition: ID server host[:port]; replaces editions.conf when set"
+        type: string
+      relay_server:
+        description: "Official edition: relay server host[:port]; replaces editions.conf when set"
+        type: string
+      api_server:
+        description: "Official edition: https URL of the API server; replaces editions.conf when set"
+        type: string
+      public_key:
+        description: "Official edition: public key of the ID server (the key hbbs prints); replaces editions.conf when set"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  LLVM_VERSION: "15.0.6"
+  RUST_VERSION: "1.75"
+  FLUTTER_VERSION: "3.24.5"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  SIGNING: "none: every artefact of this workflow is unsigned"
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/clients-bridge.yml
+    with:
+      version: ${{ inputs.version }}
+      build_number: ${{ inputs.build_number }}
+      patch_set_ref: ${{ inputs.patch_set_ref }}
+
+  windows:
+    name: Windows ${{ matrix.job.arch }} (unsigned)
+    needs: bridge
+    runs-on: ${{ matrix.job.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - target: x86_64-pc-windows-msvc
+            os: windows-2022
+            arch: x86_64
+            flutter-arch: x64
+            vcpkg-triplet: x64-windows-static
+            build-args: "--vram"
+            bridge: mytel-bridge-3.22
+            msi-platform: x64
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            arch: aarch64
+            flutter-arch: arm64
+            vcpkg-triplet: arm64-windows-static
+            build-args: ""
+            bridge: mytel-bridge-3.44
+            msi-platform: ARM64
+    steps:
+      - name: Check out the MyTel Remote build kit
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.patch_set_ref || github.ref }}
+          path: mytel
+          sparse-checkout: clients/mytel-remote
+          persist-credentials: false
+      - name: Check out RustDesk 1.5.5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: 1.5.5
+          path: rustdesk
+          persist-credentials: false
+      - name: Initialise libs/hbb_common at the commit that RustDesk 1.5.5 pins
+        working-directory: rustdesk
+        run: git submodule update --init libs/hbb_common
+      - name: Apply the MyTel Remote patch series
+        uses: ./mytel/clients/mytel-remote/actions/prepare
+        with:
+          edition: ${{ inputs.edition }}
+          version: ${{ inputs.version }}
+          build_number: ${{ inputs.build_number }}
+          id_server: ${{ inputs.id_server || vars.MYTEL_OFFICIAL_ID_SERVER || '' }}
+          relay_server: ${{ inputs.relay_server || vars.MYTEL_OFFICIAL_RELAY_SERVER || '' }}
+          api_server: ${{ inputs.api_server || vars.MYTEL_OFFICIAL_API_SERVER || '' }}
+          public_key: ${{ inputs.public_key || vars.MYTEL_OFFICIAL_PUBLIC_KEY || '' }}
+      - name: Restore the bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ matrix.job.bridge }}
+          path: rustdesk
+      - name: Install LLVM and Clang
+        uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
+        with:
+          version: ${{ env.LLVM_VERSION }}
+      - name: Install Flutter
+        id: flutter
+        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.job.arch == 'aarch64' && '3.44.9' || '3.24.5' }}
+          architecture: x64
+      - name: Force the arm64 Dart SDK and engine (ARM64)
+        if: matrix.job.arch == 'aarch64'
+        shell: powershell
+        env:
+          FLUTTER_ROOT: ${{ steps.flutter.outputs['CACHE-PATH'] }}
+        run: |
+          Remove-Item -Force "$env:FLUTTER_ROOT\bin\cache\engine-dart-sdk.stamp" -ErrorAction SilentlyContinue
+          & "$env:FLUTTER_ROOT\bin\internal\update_dart_sdk.ps1"
+          $dartVer = & "$env:FLUTTER_ROOT\bin\dart.bat" --version 2>&1 | Out-String
+          if ($dartVer -notmatch "windows_arm64") { throw "Expected an arm64 Dart SDK but got: $dartVer" }
+          & "$env:FLUTTER_ROOT\bin\flutter.bat" precache --windows
+          if (-not (Test-Path "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-arm64-release")) { throw "windows-arm64-release engine artifacts are missing" }
+      - name: Replace the engine with the RustDesk custom Flutter engine (x64)
+        if: matrix.job.arch == 'x86_64'
+        shell: powershell
+        run: |
+          flutter precache --windows
+          Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+          if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
+          Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
+          mv -Force windows-x64-release/* C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64/bin/cache/artifacts/engine/windows-x64-release/
+      - name: Patch Flutter (x64)
+        if: matrix.job.arch == 'x86_64'
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          root="$(dirname "$(dirname "$(which flutter)")")"
+          cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff "$root"
+          cd "$root" && git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+      - name: Patch the source for Flutter 3.44 (ARM64)
+        if: matrix.job.arch == 'aarch64'
+        shell: bash
+        working-directory: rustdesk
+        run: bash .github/patches/apply_flutter_3.44_source_patches.sh
+      - name: Get Flutter packages
+        working-directory: rustdesk/flutter
+        run: flutter pub get --enforce-lockfile
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: ${{ matrix.job.target }}
+          components: "rustfmt"
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: C:\vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: clear
+          VCPKG_DEFAULT_HOST_TRIPLET: ${{ matrix.job.vcpkg-triplet }}
+          TRIPLET: ${{ matrix.job.vcpkg-triplet }}
+        run: |
+          if ! "$VCPKG_ROOT/vcpkg" install --triplet "$TRIPLET" --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+            exit 1
+          fi
+      - name: Export SODIUM_LIB_DIR (ARM64)
+        if: matrix.job.arch == 'aarch64'
+        shell: bash
+        env:
+          TRIPLET: ${{ matrix.job.vcpkg-triplet }}
+        run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/$TRIPLET/lib" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: rustdesk
+        shell: powershell
+        env:
+          BUILD_ARGS: ${{ matrix.job.build-args }}
+          FLUTTER_ARCH: ${{ matrix.job.flutter-arch }}
+        run: |
+          python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec $env:BUILD_ARGS
+          if (Test-Path mytel-remote) { Remove-Item -Recurse -Force mytel-remote }
+          mv "./flutter/build/windows/$env:FLUTTER_ARCH/runner/Release" ./mytel-remote
+      - name: Keep the window resource for the portable packer
+        continue-on-error: true
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          runner_res=$(find . -name "Runner.res")
+          if [ -n "$runner_res" ]; then cp "$runner_res" ./libs/portable/Runner.res; fi
+      - name: Name the artefacts
+        shell: bash
+        env:
+          ARCH: ${{ matrix.job.arch }}
+        run: echo "ARTEFACT=mytel-remote-${MYTEL_EDITION}-${MYTEL_PRODUCT_VERSION}-${MYTEL_BUILD_NUMBER}-windows-${ARCH}-unsigned" >> "$GITHUB_ENV"
+      - name: Inspect the program files (embedded identity strings)
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          files=(mytel-remote/mytel-remote.exe)
+          if [ -f mytel-remote/librustdesk.dll ]; then files+=(mytel-remote/librustdesk.dll); fi
+          bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$RUNNER_TEMP/INSPECTION.txt" "${files[@]}"
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+        with:
+          msbuild-architecture: ${{ matrix.job.arch == 'aarch64' && 'arm64' || 'x86' }}
+      - name: Build the MSI installer
+        working-directory: rustdesk/res/msi
+        shell: powershell
+        env:
+          MSI_PLATFORM: ${{ matrix.job.msi-platform }}
+        run: |
+          python preprocess.py --arp -d ../../mytel-remote --version "$env:MYTEL_PRODUCT_VERSION" --revision-version "$env:MYTEL_BUILD_NUMBER"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          nuget restore msi.sln
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          msbuild msi.sln -t:clean -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          msbuild msi.sln -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
+      - name: Build the portable executable
+        shell: bash
+        working-directory: rustdesk
+        run: |
+          sed -i '/dpiAware/d' res/manifest.xml
+          cd libs/portable
+          pip3 install -r requirements.txt
+          python3 ./generate.py -f ../../mytel-remote/ -o . -e ../../mytel-remote/mytel-remote.exe
+      - name: Collect, inspect and checksum the artefacts
+        shell: bash
+        env:
+          MSI_PLATFORM: ${{ matrix.job.msi-platform }}
+        run: |
+          out="$RUNNER_TEMP/$ARTEFACT"
+          mkdir -p "$out"
+          msi=$(ls rustdesk/res/msi/Package/bin/*/Release/en-us/Package.msi)
+          cp "$msi" "$out/$ARTEFACT.msi"
+          cp rustdesk/target/release/rustdesk-portable-packer.exe "$out/$ARTEFACT-portable.exe"
+          (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
+          bash mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (containers)" --version "$MYTEL_PRODUCT_VERSION" --name-optional --out "$RUNNER_TEMP/INSPECTION.txt" "$out"/*.msi "$out"/*.exe
+          cp "$RUNNER_TEMP/INSPECTION.txt" "$out/INSPECTION.txt"
+      - name: Upload (unsigned)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: ${{ runner.temp }}/${{ env.ARTEFACT }}
+          if-no-files-found: error
+          retention-days: 14
