@@ -59,7 +59,7 @@
                 @endif
 
                 {{-- Open-source notice. The AGPL requires it, so it stays while
-                     every sponsor and donation link is gone. --}}
+                     every donation link is gone. --}}
                 <div class="rd-about-foot">
                     <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => config('brand.name')]) }}</p>
                     <nav class="rd-about-links" aria-label="{{ __('nav.about_license') }}">
