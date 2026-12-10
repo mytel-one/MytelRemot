@@ -5,13 +5,6 @@
 @section('content')
     <div class="card">
 
-        <div class="card-header rd-auth-head py-3 text-center d-flex align-items-center justify-content-center">
-            <a href="{{ url('/') }}" class="rd-auth-brand mb-0">
-                <img src="{{ asset('assets/images/cortendesk-sm.svg') }}" alt="CortenDesk" width="60" height="60" class="rd-auth-brand-logo">
-                <span class="rd-auth-brand-wordmark">Corten<span>Desk</span></span>
-            </a>
-        </div>
-
         <div class="card-body p-4">
 
             @php
@@ -102,7 +95,7 @@
 
                 <div class="mb-0 d-grid">
                     <button class="btn btn-primary" type="submit">
-                        <i class="ri-login-circle-fill me-1"></i> {{ __('auth.log_in') }}
+                        <i class="ri-arrow-right-line me-1" aria-hidden="true"></i> {{ __('auth.log_in') }}
                     </button>
                 </div>
             </form>

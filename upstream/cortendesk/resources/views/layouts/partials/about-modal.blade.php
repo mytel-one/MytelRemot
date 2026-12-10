@@ -6,14 +6,26 @@
         $aboutReleased = config('cortendesk.released_at');
         $aboutUpgrade = \App\Support\UpdateChecker::upgradeAvailable();
         $aboutChecked = \App\Support\UpdateChecker::latestVersion() !== null;
+        $aboutReleases = (string) config('brand.releases_url');
+        $aboutNotes = static fn (string $version): ?string => $aboutReleases === ''
+            ? null
+            : rtrim($aboutReleases, '/') . '/tag/v' . $version;
+        // The credit text, its two links included, lives in the language file:
+        // this is the one place the upstream project is named.
+        $aboutCredit = [
+            'upstream' => '<a href="'.__('mytel_ui.about_upstream_url').'" target="_blank" rel="noopener">'.__('mytel_ui.about_upstream').'</a>',
+            'author' => '<a href="'.__('mytel_ui.about_author_url').'" target="_blank" rel="noopener">'.__('mytel_ui.about_author').'</a>',
+            'year' => now()->year,
+        ];
     @endphp
     <div class="modal fade" id="rd-about" tabindex="-1" aria-labelledby="rd-about-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered rd-about-dialog">
             <div class="modal-content rd-about">
                 <button type="button" class="btn-close rd-about-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
 
-                <img src="{{ \App\Support\Asset::url('assets/images/cortendesk-sm.svg') }}" alt="" width="64" height="64" class="rd-about-logo">
-                <h5 class="rd-about-title" id="rd-about-title">CortenDesk</h5>
+                <img src="{{ asset('assets/images/brand/icon-192.png') }}" alt="" width="64" height="64" class="rd-about-logo">
+                <h5 class="rd-about-title" id="rd-about-title">{{ config('brand.name') }}</h5>
+                <p class="rd-about-tagline">{{ __('mytel_ui.about_tagline') }}</p>
                 <div class="rd-about-version">{{ __('nav.about_version', ['version' => $aboutVersion]) }}</div>
                 @if ($aboutReleased)
                     <div class="rd-about-released">{{ __('nav.about_released', ['date' => \Illuminate\Support\Carbon::parse($aboutReleased)->locale(app()->getLocale())->isoFormat('LL')]) }}</div>
@@ -24,9 +36,11 @@
                         <i class="ri-download-cloud-2-line"></i>
                         <span>{{ __('nav.about_new_version', ['version' => $aboutUpgrade]) }}</span>
                     </div>
-                    <a href="{{ \App\Support\UpdateChecker::releaseNotesUrl($aboutUpgrade) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm rd-about-notes">
-                        {{ __('nav.about_release_notes_for', ['version' => $aboutUpgrade]) }} <i class="ri-arrow-right-up-line"></i>
-                    </a>
+                    @if ($aboutNotes($aboutUpgrade))
+                        <a href="{{ $aboutNotes($aboutUpgrade) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm rd-about-notes">
+                            {{ __('nav.about_release_notes_for', ['version' => $aboutUpgrade]) }} <i class="ri-arrow-right-up-line"></i>
+                        </a>
+                    @endif
                 @else
                     @if (\App\Support\UpdateChecker::enabled())
                         <div class="rd-about-status {{ $aboutChecked ? 'rd-about-status-ok' : 'rd-about-status-unknown' }}">
@@ -37,14 +51,27 @@
                             @endif
                         </div>
                     @endif
-                    <a href="{{ \App\Support\UpdateChecker::releaseNotesUrl($aboutVersion) }}" target="_blank" rel="noopener" class="btn btn-light btn-sm rd-about-notes">
-                        {{ __('nav.about_release_notes_for', ['version' => $aboutVersion]) }} <i class="ri-arrow-right-up-line"></i>
-                    </a>
+                    @if ($aboutNotes($aboutVersion))
+                        <a href="{{ $aboutNotes($aboutVersion) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm rd-about-notes">
+                            {{ __('nav.about_release_notes_for', ['version' => $aboutVersion]) }} <i class="ri-arrow-right-up-line"></i>
+                        </a>
+                    @endif
                 @endif
 
+                {{-- Open-source notice. The AGPL requires it, so it stays while
+                     every donation link is gone. --}}
                 <div class="rd-about-foot">
-                    <a href="https://github.com/marcpope/cortendesk/blob/main/LICENSE" target="_blank" rel="noopener">{{ __('nav.about_license') }}</a>
-                    <p>{!! __('nav.about_copyright', ['year' => now()->year, 'author' => '<a href="https://github.com/marcpope" target="_blank" rel="noopener">Marc Pope</a>']) !!}</p>
+                    <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => config('brand.name')]) }}</p>
+                    <nav class="rd-about-links" aria-label="{{ __('nav.about_license') }}">
+                        @if (config('brand.source_url'))
+                            <a href="{{ config('brand.source_url') }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_source') }}</a>
+                        @endif
+                        @if ($aboutReleases)
+                            <a href="{{ $aboutReleases }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_releases') }}</a>
+                        @endif
+                        <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">{{ __('nav.about_license') }}</a>
+                    </nav>
+                    <p class="rd-about-credit">{!! __('mytel_ui.about_credit', $aboutCredit) !!}</p>
                 </div>
             </div>
         </div>

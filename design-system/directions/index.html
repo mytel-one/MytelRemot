@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>MyTel Remote — design directions</title>
+<style>
+@font-face{font-family:"Estedad";src:url("../../upstream/cortendesk/public/assets/fonts/estedad/Estedad-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Roboto";src:url("../../upstream/cortendesk/public/assets/fonts/roboto/Roboto-VF-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../../upstream/cortendesk/public/assets/fonts/vazirmatn/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{--font-head:"Estedad","Vazirmatn",Tahoma,"Segoe UI",sans-serif;--font-body:"Roboto","Vazirmatn","Segoe UI",Tahoma,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--on-orange:#020914;--motion:180ms cubic-bezier(.2,.7,.3,1)}
+[data-theme="dark"]{color-scheme:dark;--bg:#020914;--surface:#0b1d31;--surface-2:#10253c;--surface-3:#16304d;--line:#29445e;--line-soft:#1a3250;--ink:#edf5ff;--copy:#c0d1e4;--muted:#8fa6bf;--accent:#ff9f22;--accent-soft:rgba(255,159,34,.14);--link:#83c7ff;--ok:#00c2b8;--ok-soft:rgba(0,194,184,.15);--warn:#ffb020;--warn-soft:rgba(255,176,32,.15);--bad:#ff5252;--bad-soft:rgba(255,82,82,.15);--info:#83c7ff;--info-soft:rgba(131,199,255,.15);--track:#16304d;--shadow:0 12px 32px rgba(0,0,0,.35);--c1:#168bff;--c2:#ff9f22;--c3:#00c2b8;--c4:#8b5cf6;--c5:#83c7ff}
+[data-theme="light"]{color-scheme:light;--bg:#f2f6fb;--surface:#ffffff;--surface-2:#f4f7fb;--surface-3:#e8eef6;--line:#d3deea;--line-soft:#e4ebf3;--ink:#0b1d31;--copy:#33475f;--muted:#5b6f86;--accent:#b4530a;--accent-soft:rgba(255,138,0,.12);--link:#0857d6;--ok:#0b7d75;--ok-soft:rgba(11,125,117,.13);--warn:#9a5b00;--warn-soft:rgba(154,91,0,.13);--bad:#d92d20;--bad-soft:rgba(217,45,32,.10);--info:#0857d6;--info-soft:rgba(10,103,255,.10);--track:#dfe8f2;--shadow:0 8px 24px rgba(11,29,49,.08);--c1:#0a67ff;--c2:#ff8a00;--c3:#00a396;--c4:#7c3aed;--c5:#0a67ff}
+[data-theme="dark"] body{--side-a:#071321;--side-b:#020914;--side-line:#13273c;--side-ink:#edf5ff;--side-copy:#8fa6bf;--side-hover:rgba(131,199,255,.09)}
+[data-theme="light"] body{--side-a:#0b1d31;--side-b:#020914;--side-line:#1b3350;--side-ink:#edf5ff;--side-copy:#8fa6bf;--side-hover:rgba(131,199,255,.09)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font-body);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[lang="fa"] body{line-height:1.8}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;font-weight:600;line-height:1.3;color:var(--ink)}
+html[lang="fa"] h1,html[lang="fa"] h2,html[lang="fa"] h3,html[lang="fa"] h4{line-height:1.5}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+input{background:none;border:0;outline:0;min-width:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--focus,#ff9f22);outline-offset:3px}
+[data-theme="light"] :focus-visible{--focus:#c2560a}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-size:.92em}
+.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.ic .f{fill:currentColor;stroke:none}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.dot.ok{color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.dot.warn{color:var(--warn)}
+.dot.bad{color:var(--bad)}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-family:var(--font-head);font-weight:700;font-size:14px;color:#0b1d31;background:linear-gradient(135deg,#83c7ff,#168bff)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform var(--motion),box-shadow var(--motion),background-color var(--motion)}
+.btn-primary{background:linear-gradient(135deg,#ff8a00,#ff9f22);color:var(--on-orange);box-shadow:0 8px 20px rgba(255,138,0,.22)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--link)}
+.more .ic{transition:transform var(--motion)}
+.more:hover .ic{transform:translateX(2px)}
+[dir="rtl"] .more:hover .ic{transform:scaleX(-1) translateX(2px)}
+body{padding:40px;max-width:1500px;margin:0 auto}h1{font-size:28px;margin-bottom:6px}p.lead{color:var(--muted);margin:0 0 32px}figure{margin:0 0 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}figure img{width:100%;display:block;border:1px solid var(--line);border-radius:14px}figcaption b{font-family:var(--font-head);font-size:17px;display:block;margin-bottom:8px}figcaption p{margin:0 0 10px;color:var(--copy)}figcaption .opts a{color:var(--link);margin-inline-end:10px}@media (max-width:900px){figure{grid-template-columns:1fr}}</style></head>
+<body>
+<h1>MyTel Remote — five design directions</h1>
+<p class="lead">Mock-ups of the same dashboard with the same data. Not product screens. Scores and the decision: DESIGN_DIRECTIONS.md.</p>
+<figure><a href="01-enterprise-admin.html"><img src="screenshots/01-enterprise-admin-en-light-1440x900.png" alt="Direction 1 — premium enterprise administration"></a><figcaption><b>Direction 1 — premium enterprise administration</b><p>A calm institutional console: navy rail, light content, crisp bordered cards, one accent reserved for the active item and the primary action.</p><p class="opts"><a href="01-enterprise-admin.html?lang=en&amp;theme=dark">en / dark</a> · <a href="01-enterprise-admin.html?lang=en&amp;theme=light">en / light</a> · <a href="01-enterprise-admin.html?lang=fa&amp;theme=dark">fa / dark</a> · <a href="01-enterprise-admin.html?lang=fa&amp;theme=light">fa / light</a></p></figcaption></figure><figure><a href="02-support-desk.html"><img src="screenshots/02-support-desk-en-light-1440x900.png" alt="Direction 2 — minimal professional remote support"></a><figcaption><b>Direction 2 — minimal professional remote support</b><p>The technician's desk: an icon rail, a connect bar first, live sessions as large cards, hairlines instead of cards, almost no colour.</p><p class="opts"><a href="02-support-desk.html?lang=en&amp;theme=dark">en / dark</a> · <a href="02-support-desk.html?lang=en&amp;theme=light">en / light</a> · <a href="02-support-desk.html?lang=fa&amp;theme=dark">fa / dark</a> · <a href="02-support-desk.html?lang=fa&amp;theme=light">fa / light</a></p></figcaption></figure><figure><a href="03-network-operations.html"><img src="screenshots/03-network-operations-en-dark-1440x900.png" alt="Direction 3 — high-density network operations"></a><figcaption><b>Direction 3 — high-density network operations</b><p>An operations board: 13 px type, a counter strip, a dense device table, tight grid, status colour as the only decoration.</p><p class="opts"><a href="03-network-operations.html?lang=en&amp;theme=dark">en / dark</a> · <a href="03-network-operations.html?lang=en&amp;theme=light">en / light</a> · <a href="03-network-operations.html?lang=fa&amp;theme=dark">fa / dark</a> · <a href="03-network-operations.html?lang=fa&amp;theme=light">fa / light</a></p></figcaption></figure><figure><a href="04-corporate-saas.html"><img src="screenshots/04-corporate-saas-en-light-1440x900.png" alt="Direction 4 — modern corporate SaaS"></a><figcaption><b>Direction 4 — modern corporate SaaS</b><p>Top tabs instead of a sidebar, a greeting, round 20 px cards with icon bubbles, pill controls and a soft accent.</p><p class="opts"><a href="04-corporate-saas.html?lang=en&amp;theme=dark">en / dark</a> · <a href="04-corporate-saas.html?lang=en&amp;theme=light">en / light</a> · <a href="04-corporate-saas.html?lang=fa&amp;theme=dark">fa / dark</a> · <a href="04-corporate-saas.html?lang=fa&amp;theme=light">fa / light</a></p></figcaption></figure><figure><a href="05-mytel-hybrid.html"><img src="screenshots/05-mytel-hybrid-en-dark-1440x900.png" alt="Direction 5 — the MyTel hybrid"></a><figcaption><b>Direction 5 — the MyTel hybrid</b><p>The strongest parts together on the brand navy: emblem sidebar, quick connect, brand card geometry, orange primary action, dense where it helps.</p><p class="opts"><a href="05-mytel-hybrid.html?lang=en&amp;theme=dark">en / dark</a> · <a href="05-mytel-hybrid.html?lang=en&amp;theme=light">en / light</a> · <a href="05-mytel-hybrid.html?lang=fa&amp;theme=dark">fa / dark</a> · <a href="05-mytel-hybrid.html?lang=fa&amp;theme=light">fa / light</a></p></figcaption></figure>
+</body>
+</html>
