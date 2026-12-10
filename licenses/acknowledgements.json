@@ -1,0 +1,4 @@
+{
+  "note": "The owner's acknowledgements of unverified licences. A runtime component whose licence cannot be verified fails scripts/ci/license-inventory.sh until it is replaced, or until the owner records here that the risk is accepted. An entry names the component (name and version as in licenses/inventory.json), the reason, who approved it, the date and the day it expires; on that day the check fails again unless it is renewed. Nobody else fills this file in, and no entry is valid without all six fields.",
+  "unverified": []
+}

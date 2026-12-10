@@ -26,6 +26,7 @@ return [
 
     'about_tagline' => 'دسکتاپ از راه دور و پشتیبانی، خودمیزبان، روی زیرساخت خودتان.',
     'about_source' => 'کد منبع',
+    'about_source_of' => 'کد منبع همین نسخه',
     'about_releases' => 'انتشارها',
     'about_license_note' => ':product نرم‌افزار آزاد با مجوز GNU AGPL-3.0 است.',
     'about_credit' => 'بر پایهٔ :upstream، © :year :author و مشارکت‌کنندگان.',
