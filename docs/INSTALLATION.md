@@ -12,7 +12,7 @@ are described in [DEPLOYMENT.md](DEPLOYMENT.md).
 | System | Ubuntu 22.04 or 24.04, Debian 12 or 13 | x86-64 (amd64) or arm64 |
 | Processors | 2 | |
 | Memory | 1 GiB | 2 GiB gives room for MariaDB and more simultaneous sessions |
-| Free disk | 10 GB | the image (about 400 MB), the data, and room for an update |
+| Free disk | 10 GB | the image (about 385 MB), the data, and room for an update |
 | Ports, free on the host | TCP 80, 443, 8080, 21115–21119; UDP 21116 | see [NETWORKING.md](NETWORKING.md) |
 | Docker | Engine with the Compose plugin | installed by the installer when missing |
 | Access | root (`sudo`) | |

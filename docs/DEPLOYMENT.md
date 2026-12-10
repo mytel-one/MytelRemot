@@ -34,7 +34,7 @@ from any directory.
 
 ## 2. The image
 
-One image (`dashsaman/mytel-remote:1.0.0`, about 396 MB uncompressed) holds
+One image (`dashsaman/mytel-remote:1.0.0`, 385 MB uncompressed) holds
 the whole product: the web console (nginx and PHP-FPM), the ID server (`hbbs`)
 and the relay (`hbbr`), the browser client, and under `/opt/mytel-remote/` the
 Compose files and the management command that belong to exactly this image.
@@ -99,7 +99,7 @@ docker save dashsaman/mytel-remote:1.0.0 | gzip -1 > mytel-remote-1.0.0.tar.gz
 sha256sum mytel-remote-1.0.0.tar.gz > mytel-remote-1.0.0.tar.gz.sha256
 ```
 
-Copy both files to the server (the compressed archive is 85 MB for 1.0.0), and
+Copy both files to the server (the compressed archive is 87 MB for 1.0.0), and
 there:
 
 ```
@@ -107,7 +107,7 @@ sha256sum --check mytel-remote-1.0.0.tar.gz.sha256
 gunzip -c mytel-remote-1.0.0.tar.gz | docker load
 ```
 
-`docker load` took 5 to 14 seconds on the test engine. The installer and the
+`docker load` took 4 to 14 seconds on the test engine. The installer and the
 `update` command use an image that is on the machine and do not try to download
 it again ([INSTALLATION.md](INSTALLATION.md#6-without-internet-access-load-the-image-from-a-file)).
 
@@ -198,4 +198,99 @@ binds the console port to the loopback interface.
 
 ## 9. What was measured
 
-<!-- measured -->
+Everything below is from test engines with Docker 29.10.1 and Compose 5.8.1,
+on amd64, with nothing else going on in the installation: no client was
+connected and no load was produced. The values at rest say what the stack
+needs to sit there, not what a remote session costs.
+
+### Memory at rest, start and stop
+
+`scripts/dev/compose-smoke.sh`, each variant started on its own; memory as
+`docker stats` reports it 20 seconds after the console was healthy, as the
+range of three complete runs:
+
+| Variant | Memory at rest | From `up` to healthy | Stop |
+|---|---|---|---|
+| Standard (SQLite) | console 136–140 MiB | 9–11 s | 2 s |
+| MariaDB | console 137–139 MiB, database 105–143 MiB (limit 512 MiB) | 25–28 s | 2–3 s |
+| Own ID and relay servers | console 132–134 MiB | 10–11 s | 1–2 s |
+| Built-in TLS | console 138–143 MiB, Caddy 14–16 MiB | 10–16 s | 2–3 s |
+
+The whole stack thus needs 132 MiB (own servers) to 282 MiB (MariaDB) at
+rest, besides Docker Engine and the system. The peak of the console
+container's cgroup since its start, as the kernel counts it (file cache
+included), was 142 to 214 MiB. "From up to healthy" is as coarse as the
+health check's interval allows. Stopping is a clean SIGTERM: the exit code of
+the console container was 0 every time.
+
+So a host with 2 processors and 1.3 GB of memory runs every variant, with
+`examples/compose.small-host.yml` keeping the containers short of the
+memory the system needs. What a remote session adds on top was not measured
+(section 10).
+
+### The image
+
+| | |
+|---|---|
+| Size of the image | 384,597,457 bytes (385 MB) |
+| `docker save ... \| gzip -1` | 87,086,225 bytes (87 MB), 3 seconds |
+| `docker load` | 4 seconds |
+| Build | about half an hour, 26 of them for the servers (section 3) |
+
+### Tests, and what they found
+
+| Test | What it does | Result |
+|---|---|---|
+| `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 677 checks on Debian 12 and 677 on Ubuntu 24.04, 0 failed |
+| `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0` | installs for real in a container that is the host, against the engine named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS, a port that is taken; nothing of another project touched; no password in the output | 221 checks, 0 failed |
+| `scripts/dev/compose-smoke.sh` | every variant started with the Compose files, checked from the container, from the engine host and through the published ports: readiness, pages, the WebSocket bridge, the user of the processes, file modes, log rotation, restart policy, memory, stop | 99 checks, 0 failed |
+
+The real runs were what found these; none of them shows in a test with a
+stand-in:
+
+- `docker container exec` has no `-T` (only `docker exec` has): the state and
+  key checks of `doctor` and `reset-password` never reached the container.
+- PDO has no online backup; the SQLite copies go through `SQLite3::backup`.
+- `--yes` took the default of each question, so `restore --yes` and
+  `uninstall --yes` were cancelled.
+- `compose.tls.yml` was not valid YAML (a message with ": " in it), and the
+  Caddyfile did not load in Caddy 2.11 (a global option written in the site
+  block, an expression that did not compile): built-in TLS could not start.
+- The WebSocket bridge for the browser client took the public name of the
+  installation for the address of the ID server inside the container: 502
+  with a name configured.
+- A port another project's container publishes was not seen as taken from
+  where the installer could not see the listener.
+
+A host firewall was tried as well, on a test engine
+(`examples/firewall/nftables.conf`): a rule in the input chain does not close
+a port Docker publishes; the same rule in the forward hook, or in
+`DOCKER-USER`, does, and the host itself keeps access
+([NETWORKING.md](NETWORKING.md#2-firewall)).
+
+## 10. Not verified here
+
+- **A public certificate.** Built-in TLS ran with a certificate of Caddy's own
+  local authority. Obtaining and renewing one over ACME from Let's Encrypt or
+  ZeroSSL was not tried.
+- **The installer installing Docker.** On a host without Docker the installer
+  installs it from `download.docker.com` after checking the signing key's
+  fingerprint. The unit tests cover that path with a stand-in for the package
+  manager, and the check of the key was run against Docker's published key;
+  the installer itself was not run on a machine that had no Docker.
+- **The scheduled backup.** `backup --schedule` writes a systemd timer; the
+  host of the tests has no systemd, so the timer never fired.
+- **arm64.** Every run was on amd64.
+- **Load and real clients.** No desktop or mobile client was connected and no
+  remote session was opened: sessions, relay throughput, memory per session,
+  and hundreds of clients are untested. The WebSocket bridge was checked with
+  a handshake, not with a browser client.
+- **Updates between versions.** `update` and `rollback` were run with the same
+  image under two names. A migration of the database by a newer version, and
+  going back from it, were not run.
+- **The published files.** `bootstrap.sh` was not run against a real release:
+  it needs `install.sh` and `install.sha256` as assets of the release, and
+  they do not exist yet.
+- **Restore onto another machine** was run in the same host container of the
+  test, not across machines.
+- **The RouterOS rules** ([MIKROTIK.md](MIKROTIK.md)) were not run on a router.

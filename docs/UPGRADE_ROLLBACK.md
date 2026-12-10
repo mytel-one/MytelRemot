@@ -91,7 +91,7 @@ docker save dashsaman/mytel-remote:1.0.1 | gzip > mytel-remote-1.0.1.tar.gz
 sha256sum mytel-remote-1.0.1.tar.gz > mytel-remote-1.0.1.tar.gz.sha256
 ```
 
-Copy both files to the server (the archive is about 85 MB for 1.0.0), and
+Copy both files to the server (the archive is about 87 MB for 1.0.0), and
 there:
 
 ```
