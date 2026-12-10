@@ -240,21 +240,22 @@ needs to sit there, not what a remote session costs.
 
 `scripts/dev/compose-smoke.sh`, each variant started on its own; memory as
 `docker stats` reports it 20 seconds after the console was healthy, as the
-range of three complete runs:
+range of four complete runs of the final image:
 
 | Variant | Memory at rest | From `up` to healthy | Stop |
 |---|---|---|---|
-| Standard (SQLite) | console 136–140 MiB | 9–11 s | 2 s |
-| MariaDB | console 137–139 MiB, database 105–143 MiB (limit 512 MiB) | 25–28 s | 2–3 s |
-| Own ID and relay servers | console 132–134 MiB | 10–11 s | 1–2 s |
-| Built-in TLS | console 138–143 MiB, Caddy 14–16 MiB | 10–16 s | 2–3 s |
+| Standard (SQLite) | console 138–155 MiB | 8–20 s | 1–6 s |
+| MariaDB | console 135–143 MiB, database 104–134 MiB (limit 512 MiB) | 23–26 s | 1–3 s |
+| Own ID and relay servers | console 132–140 MiB | 8–55 s | 0–1 s |
+| Built-in TLS | console 138–140 MiB, Caddy 14–15 MiB | 9–13 s | 1–3 s |
 
-The whole stack thus needs 132 MiB (own servers) to 282 MiB (MariaDB) at
+The whole stack thus needs 132 MiB (own servers) to 277 MiB (MariaDB) at
 rest, besides Docker Engine and the system. The peak of the console
 container's cgroup since its start, as the kernel counts it (file cache
-included), was 142 to 214 MiB. "From up to healthy" is as coarse as the
-health check's interval allows. Stopping is a clean SIGTERM: the exit code of
-the console container was 0 every time.
+included), was 143 to 231 MiB. "From up to healthy" is as coarse as the
+health check's interval allows; the 55 seconds are of one run, the first
+after the engine had been made again. Stopping is a clean SIGTERM: the exit
+code of the console container was 0 every time.
 
 So a host with 2 processors and 1.3 GB of memory runs every variant, with
 `examples/compose.small-host.yml` keeping the containers short of the
@@ -265,9 +266,9 @@ memory the system needs. What a remote session adds on top was not measured
 
 | | |
 |---|---|
-| Size of the image | 384,597,457 bytes (385 MB) |
-| `docker save ... \| gzip -1` | 87,086,225 bytes (87 MB), 3 seconds |
-| `docker load` | 4 seconds |
+| Size of the image | 384,598,589 bytes (385 MB) |
+| `docker save ... \| gzip -1` | 87,087,565 bytes (87 MB), 7 seconds |
+| `docker load` | 16 seconds, into an engine that had none of it |
 | Build | about half an hour, 26 of them for the servers (section 3) |
 
 ### Tests, and what they found
@@ -325,7 +326,8 @@ Its jobs have not run on GitHub Actions itself (section 10). They were run
 as a runner runs them — an Ubuntu 24.04 with the Docker command line, the
 engine reached through its socket, the image loaded from the saved file —
 on a private engine inside Docker-in-Docker: the results in the table
-above, the smoke test in 4.5 minutes and the end-to-end test in 6.3.
+above; the smoke test took 4.3 to 4.4 minutes and the end-to-end test 5.6
+to 6.3, in the two runs of this kind.
 
 ## 10. Not verified here
 
