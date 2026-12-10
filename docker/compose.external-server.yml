@@ -1,0 +1,15 @@
+# MyTel Remote — own ID and relay servers instead of the embedded ones.
+#
+#   docker compose -f compose.yml -f compose.external-server.yml up -d
+#
+# Needs in .env: MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER (both).
+# The console then uses those servers and the embedded hbbs and hbbr are not
+# started. This file stops publishing the native protocol ports, so they stay
+# free for servers running on this same host. It can be combined with the
+# other variants (add it last).
+#
+# The !override tag needs Docker Compose 2.24.4 or later.
+services:
+  app:
+    ports: !override
+      - "${MYTEL_REMOTE_HTTP_PORT:-8080}:8080"

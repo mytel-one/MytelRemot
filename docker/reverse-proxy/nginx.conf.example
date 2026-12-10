@@ -1,0 +1,74 @@
+# MyTel Remote behind an existing nginx that terminates TLS.
+#
+# Requirements the proxy must meet (docs/NETWORKING.md has the full list):
+#   - forward WebSocket upgrades: the browser client uses /ws/id and /ws/relay,
+#     Livewire and the console may hold other long-lived connections;
+#   - pass Host, X-Forwarded-For and X-Forwarded-Proto unaltered;
+#   - accept request bodies of at least 528 MB (installer uploads);
+#   - no short timeout on proxied requests: remote sessions and large
+#     uploads stay open for a long time.
+#
+# Replace remote.example.com and the certificate paths, put the map in the
+# http {} block and the server blocks in your configuration, then reload nginx.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name remote.example.com;
+
+    # Keep this reachable: it is also where the ACME challenge arrives.
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name remote.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/remote.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/remote.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # Turn on once the installation is known to work over HTTPS.
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Installer uploads: the console accepts 512 MB by default, plus framing.
+    client_max_body_size 528m;
+
+    location / {
+        # The port MYTEL_REMOTE_HTTP_PORT of the deployment, on this host.
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+
+        # WebSocket upgrades.
+        proxy_set_header Upgrade    $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+
+        # Forwarded headers: the console trusts them from a private address;
+        # a proxy on another host must be listed in MYTEL_REMOTE_TRUSTED_PROXIES.
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Remote sessions and large uploads stay open for a long time.
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+
+        # Stream request bodies to the console instead of writing them to
+        # disk first; the console stores uploads on its own data volume.
+        proxy_request_buffering off;
+    }
+}

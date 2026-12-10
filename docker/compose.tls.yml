@@ -1,0 +1,70 @@
+# MyTel Remote — built-in TLS: Caddy in front of the console.
+#
+#   docker compose -f compose.yml -f compose.tls.yml up -d
+#
+# Needs in .env: MYTEL_REMOTE_TLS=builtin and MYTEL_REMOTE_DOMAIN (the name
+# the certificate is issued for). Caddy obtains and renews the certificate
+# itself (ACME, HTTP-01 on port 80 and TLS-ALPN-01 on port 443), so both ports
+# must reach this host from the Internet and MYTEL_REMOTE_DOMAIN must point
+# at it.
+#
+# Replaces the published ports of compose.yml: the console's plain-HTTP port
+# stays on the host's loopback interface only, so nothing reaches the console
+# except through Caddy. The !override tag needs Docker Compose 2.24.4 or
+# later (the installer installs a current version).
+services:
+  app:
+    # The native protocol ports are unchanged; only the web port moves to the
+    # host's loopback interface.
+    ports: !override
+      - "127.0.0.1:${MYTEL_REMOTE_HTTP_PORT:-8080}:8080"
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+      - "21117:21117"
+      - "21118:21118"
+      - "21119:21119"
+    networks:
+      mytel-remote:
+      frontend:
+
+  caddy:
+    image: caddy:2.11-alpine
+    container_name: mytel-remote-caddy
+    restart: unless-stopped
+    ports:
+      # 80: ACME HTTP-01 challenge, and the redirect to HTTPS.
+      # 443: HTTPS for the console and the browser client; also the ACME
+      # TLS-ALPN-01 challenge.
+      - "80:80"
+      - "443:443"
+    environment:
+      MYTEL_REMOTE_DOMAIN: ${MYTEL_REMOTE_DOMAIN:?Set MYTEL_REMOTE_DOMAIN in .env: the certificate is issued for it}
+      # on: send HSTS (browsers keep HTTPS for a year). Off until the
+      # installation is known to work over HTTPS, because turning it on is
+      # remembered by every browser that has visited.
+      MYTEL_REMOTE_HSTS: ${MYTEL_REMOTE_HSTS:-off}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and the ACME account: keep them, or a recreated
+      # container asks for new certificates and runs into the rate limit.
+      - mytel-remote-caddy-data:/data
+      - mytel-remote-caddy-config:/config
+    networks:
+      - frontend
+    depends_on:
+      app:
+        condition: service_started
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  mytel-remote-caddy-data:
+  mytel-remote-caddy-config:
+
+networks:
+  frontend:
+    driver: bridge

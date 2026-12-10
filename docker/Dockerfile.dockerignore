@@ -1,0 +1,26 @@
+# Build context for docker/Dockerfile. BuildKit uses this per-Dockerfile file
+# in preference to <context>/.dockerignore, so the repository root needs no
+# ignore file of its own. An allow-list: everything is left out except what the
+# image builds from.
+*
+!docker
+docker/dev
+!upstream
+upstream/*
+!upstream/cortendesk
+!upstream/cortendesk-server
+!installer
+installer/*
+!installer/mytel-remote
+!installer/lib
+
+# Never part of an image.
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/vendor
+**/target
+upstream/cortendesk/tests
+upstream/cortendesk/.github
+upstream/cortendesk/public/rdclient

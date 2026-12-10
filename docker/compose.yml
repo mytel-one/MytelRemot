@@ -1,0 +1,107 @@
+# MyTel Remote — standard deployment: one image, SQLite in a data volume.
+#
+#   cp .env.example .env        then edit it (the administrator password is required)
+#   docker compose up -d
+#
+# The console answers on http://<host>:<MYTEL_REMOTE_HTTP_PORT>. Add variants
+# with further -f options:
+#
+#   compose.mariadb.yml          MariaDB as a private service
+#   compose.tls.yml              built-in TLS (Caddy, certificates by ACME)
+#   compose.external-server.yml  own hbbs/hbbr servers (no native ports published)
+#
+# Containers are named mytel-remote-*; the project name is fixed so that the
+# `mytel-remote` command line tool and this file address the same stack from
+# any directory.
+name: mytel-remote
+
+services:
+  app:
+    image: ${MYTEL_REMOTE_IMAGE:-dashsaman/mytel-remote:1.0.0}
+    container_name: mytel-remote-app
+    restart: unless-stopped
+    # supervisord stops nginx, php-fpm, the scheduler and the servers in turn
+    # and lets requests in flight finish; nginx gives up on open WebSockets
+    # after 20 s. Docker sends SIGKILL when this period ends.
+    stop_grace_period: 60s
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    # Everything in .env reaches the container, so product settings that are
+    # not deployment settings (the brand: MYTEL_REMOTE_PRODUCT_NAME and the
+    # like) pass through unchanged. `environment` below restates the settings
+    # this file itself depends on, and wins over .env for those.
+    env_file:
+      - .env
+    environment:
+      # Product
+      MYTEL_REMOTE_VERSION: ${MYTEL_REMOTE_VERSION:-}
+      MYTEL_REMOTE_IMAGE: ${MYTEL_REMOTE_IMAGE:-}
+      MYTEL_REMOTE_DOMAIN: ${MYTEL_REMOTE_DOMAIN:-}
+      # Administrator (first start only). Both are required: no account with a
+      # built-in password is ever created.
+      MYTEL_REMOTE_ADMIN_USERNAME: ${MYTEL_REMOTE_ADMIN_USERNAME:?Set MYTEL_REMOTE_ADMIN_USERNAME in .env (see .env.example)}
+      MYTEL_REMOTE_ADMIN_PASSWORD: ${MYTEL_REMOTE_ADMIN_PASSWORD:?Set MYTEL_REMOTE_ADMIN_PASSWORD in .env (see .env.example)}
+      # Network
+      MYTEL_REMOTE_HTTP_PORT: ${MYTEL_REMOTE_HTTP_PORT:-8080}
+      MYTEL_REMOTE_TLS: ${MYTEL_REMOTE_TLS:-none}
+      MYTEL_REMOTE_PUBLIC_IPV4: ${MYTEL_REMOTE_PUBLIC_IPV4:-}
+      MYTEL_REMOTE_ID_SERVER: ${MYTEL_REMOTE_ID_SERVER:-}
+      MYTEL_REMOTE_RELAY_SERVER: ${MYTEL_REMOTE_RELAY_SERVER:-}
+      # Database (DB_* are used with MYTEL_REMOTE_DB=mariadb or external)
+      MYTEL_REMOTE_DB: ${MYTEL_REMOTE_DB:-sqlite}
+      DB_HOST: ${DB_HOST:-}
+      DB_PORT: ${DB_PORT:-}
+      DB_DATABASE: ${DB_DATABASE:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      # Deployment options
+      MYTEL_REMOTE_TRUSTED_PROXIES: ${MYTEL_REMOTE_TRUSTED_PROXIES:-}
+      # Sessions live in the database so they can be revoked (the entry point
+      # enforces this as well).
+      SESSION_DRIVER: database
+    ports:
+      # Web console and client API. MYTEL_REMOTE_HTTP_PORT is the host port
+      # (80 and 443 when TLS is built in or terminated by a proxy).
+      - "${MYTEL_REMOTE_HTTP_PORT:-8080}:8080"
+      # Native protocol, forwarded straight to the container. These are fixed
+      # by the protocol and probed from outside:
+      # 21115 NAT type test, 21116 registration and rendezvous (TCP and UDP),
+      # 21117 relay, 21118 and 21119 the WebSocket pair of the browser client.
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+      - "21117:21117"
+      - "21118:21118"
+      - "21119:21119"
+    volumes:
+      # A named volume, or a host directory when MYTEL_REMOTE_DATA_DIR is a path.
+      - ${MYTEL_REMOTE_DATA_DIR:-mytel-remote-data}:/data
+    networks:
+      - mytel-remote
+    # The entry point starts as root only to make the data volume writable by
+    # the unprivileged user it then switches to; these are the capabilities
+    # that step needs. Nothing keeps a capability afterwards.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  mytel-remote-data:
+
+networks:
+  mytel-remote:
+    driver: bridge

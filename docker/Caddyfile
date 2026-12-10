@@ -1,0 +1,61 @@
+# MyTel Remote — Caddy in front of the console, with a certificate from
+# Let's Encrypt (or ZeroSSL) obtained and renewed automatically over ACME.
+#
+# Used by docker/compose.tls.yml. Settings come from the environment, which
+# that file passes from .env:
+#
+#   MYTEL_REMOTE_DOMAIN   the name the certificate is issued for
+#   MYTEL_REMOTE_HSTS     on: send HSTS; any other value: do not
+#
+# Ports 80 and 443 must reach this host from the Internet: port 80 for the
+# ACME HTTP-01 challenge and the redirect to HTTPS, port 443 for HTTPS and
+# the ACME TLS-ALPN-01 challenge.
+
+{
+	# No administration API: the configuration is this file, nothing can be
+	# changed over HTTP.
+	admin off
+}
+
+{$MYTEL_REMOTE_DOMAIN} {
+	# HTTP/1.1 and HTTP/2 on TCP 443: the public entry points are TCP 80 and
+	# 443, so HTTP/3 (UDP 443) is not offered.
+	servers {
+		protocols h1 h2
+	}
+
+	# HSTS is opt-in. It is sent only over HTTPS (this block is the HTTPS
+	# site; the port-80 redirect is a separate server Caddy derives from it).
+	@hsts expression `{$MYTEL_REMOTE_HSTS:off}` == "on"
+	header @hsts Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	encode zstd gzip
+
+	# Everything goes to the console: pages and API, the WebSocket bridge of
+	# the browser client (/ws/id, /ws/relay) and Livewire. Caddy forwards
+	# WebSocket upgrades itself and sets X-Forwarded-For, X-Forwarded-Proto
+	# and X-Forwarded-Host, which the console honours from this private
+	# network address.
+	reverse_proxy app:8080 {
+		# Stream responses at once instead of buffering them: needed for
+		# WebSocket frames and long-running requests.
+		flush_interval -1
+
+		transport http {
+			# Connection to the console.
+			dial_timeout 5s
+			# A large installer upload or a long console action answers
+			# late; the clock starts once the whole request has been sent.
+			response_header_timeout 15m
+			# No limit on an open connection: remote sessions stay open
+			# for as long as the user keeps them.
+			read_timeout 0
+			write_timeout 0
+		}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

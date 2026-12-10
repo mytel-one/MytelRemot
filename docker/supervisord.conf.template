@@ -1,0 +1,76 @@
+; MyTel Remote container supervisord — rendered by docker/entrypoint.sh with
+; envsubst (${RUNTIME_DIR} only).
+; supervisord itself and every program below run as the unprivileged runtime
+; user: the entry point has already switched to it. No program sets `user=`,
+; and nothing needs root — nginx listens on 8080, hbbs and hbbr on 21115-21119.
+;
+; Derived from the CortenDesk container supervisord configuration
+; (github.com/marcpope/cortendesk, AGPL-3.0, Marc Pope and contributors).
+
+[supervisord]
+nodaemon=true
+; supervisord's own messages (program starts, exits, spawn errors) go to the
+; container log with everything else: in the foreground it logs to its
+; stderr, which this process owns, so no second log file is kept.
+logfile=/dev/null
+logfile_maxbytes=0
+loglevel=info
+pidfile=${RUNTIME_DIR}/supervisord.pid
+; supervisord exits at start if it cannot get minfds descriptors, and an
+; unprivileged process cannot raise the hard limit. Keep this at its default;
+; the entry point has already raised the soft limit for every process here.
+minfds=1024
+
+; The embedded ID server and relay land here, put there by the entry point.
+; The directory is empty when external servers are configured.
+[include]
+files = ${RUNTIME_DIR}/supervisor.d/*.conf
+
+[program:php-fpm]
+command=php-fpm -F -y ${RUNTIME_DIR}/php-fpm.conf
+; QUIT lets every worker finish the request it is serving.
+stopsignal=QUIT
+stopwaitsecs=35
+priority=10
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+autorestart=true
+
+[program:nginx]
+; run-nginx.sh starts nginx in the foreground and filters the error log (see
+; the script for why).
+command=sh /etc/mytel-remote/run-nginx.sh
+; QUIT is nginx's graceful stop; worker_shutdown_timeout in nginx.conf bounds
+; it, and the command is a small pipeline, so the signal goes to the group.
+stopsignal=QUIT
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=35
+priority=20
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+autorestart=true
+
+[program:scheduler]
+; fd 3 is this program's stderr. Scheduled jobs run with their output sent to
+; /dev/null, and the audit log stream writes their lines to fd 3 instead
+; (AuditLogStream::useSchedulerDescriptor).
+command=sh -c 'exec php /app/artisan schedule:work 3>&2'
+environment=CORTENDESK_AUDIT_LOG_FD="3"
+directory=/app
+; The scheduler runs one child process per minute: stop the whole group so
+; none is left behind.
+stopasgroup=true
+killasgroup=true
+stopsignal=TERM
+stopwaitsecs=20
+priority=30
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+autorestart=true

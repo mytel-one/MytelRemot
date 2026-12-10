@@ -1,0 +1,18 @@
+# MyTel Remote — build the image locally instead of pulling it.
+#
+#   docker compose -f compose.yml -f compose.build.yml build
+#   docker compose -f compose.yml -f compose.build.yml up -d
+#
+# The build context is the repository root, so run this from docker/ in a
+# checkout of the repository. It compiles the ID and relay servers (Rust) and
+# needs network access for crates.io, Packagist and npm.
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        VERSION: ${MYTEL_REMOTE_VERSION:-1.0.0}
+        VCS_REF: ${VCS_REF:-unknown}
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+    image: ${MYTEL_REMOTE_IMAGE:-mytel-remote:1.0.0}
