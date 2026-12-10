@@ -3,10 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['address_book_id', 'rustdesk_id', 'alias', 'note', 'hostname', 'platform', 'username', 'password_enc', 'hash', 'login_name', 'force_always_relay', 'rdp_port', 'rdp_username', 'tag_ids'])]
+// The peer's password (APP_KEY-encrypted) and its unsalted-equivalent hash
+// are credentials: the client APIs hand them out deliberately, field by
+// field, never through a serialized model.
+#[Hidden(['password_enc', 'hash'])]
 class AddressBookEntry extends Model
 {
     /** The client's note field has no limit; ours keeps a sync from failing on a huge one. */
