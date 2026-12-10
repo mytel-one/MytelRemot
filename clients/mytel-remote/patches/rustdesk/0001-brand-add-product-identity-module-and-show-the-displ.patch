@@ -1,0 +1,208 @@
+From 6a1a6c7271a4fc2f9a7f2391fd2ed80db31bc342 Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:07:49 +0330
+Subject: [PATCH 01/10] brand: add product identity module and show the display
+ name
+
+APP_NAME stays the internal, file-system-safe name (MyTel-Remote). User-visible
+titles, tooltips and translated strings use brand::DISPLAY_NAME instead.
+---
+ src/brand.rs             | 28 ++++++++++++++++++++++++++++
+ src/common.rs            |  7 +++++++
+ src/core_main.rs         |  4 ++--
+ src/flutter.rs           |  4 +++-
+ src/lang.rs              |  2 +-
+ src/lib.rs               |  2 ++
+ src/platform/delegate.rs |  2 +-
+ src/platform/gtk_sudo.rs |  4 ++--
+ src/tray.rs              |  4 ++--
+ src/ui_interface.rs      |  2 +-
+ 10 files changed, 49 insertions(+), 10 deletions(-)
+ create mode 100644 src/brand.rs
+
+diff --git a/src/brand.rs b/src/brand.rs
+new file mode 100644
+index 0000000..8c642ae
+--- /dev/null
++++ b/src/brand.rs
+@@ -0,0 +1,28 @@
++//! Product identity of MyTel Remote for the Rust core.
++//!
++//! `APP_NAME` (hbb_common) is the internal name and must stay alphanumeric with hyphens: it
++//! names executables, services, windows that are looked up and the `mytel-remote://` scheme.
++//! [`DISPLAY_NAME`] is what users read and may contain spaces. The Dart twin of this file is
++//! `flutter/lib/mytel/brand.dart`; keep both in sync.
++
++/// Product name shown to users.
++pub const DISPLAY_NAME: &str = "MyTel Remote";
++
++/// Public website.
++pub const WEBSITE_URL: &str = "https://mytel.one";
++
++/// Privacy policy.
++pub const PRIVACY_URL: &str = "https://remot.mytel.one/privacy";
++
++/// Release notes and downloads. The manual "Check for updates" link opens this page.
++pub const RELEASES_URL: &str = "https://github.com/mytel-one/MytelRemot/releases";
++
++/// Corresponding source of this build.
++pub const SOURCE_URL: &str = "https://github.com/mytel-one/MytelRemot";
++
++/// Shown in the About box under the copyright line.
++pub const LICENSE_TEXT: &str = "Licensed under the GNU Affero General Public License, version 3.\nBased on RustDesk 1.5.5 (https://rustdesk.com), also AGPL-3.0.\nSource code: https://github.com/mytel-one/MytelRemot";
++
++/// Upstream manual for Linux display-server troubleshooting. It describes the same software
++/// and is linked until MyTel documentation has equivalent pages.
++pub const UPSTREAM_DOCS_LINUX_URL: &str = "https://rustdesk.com/docs/en/client/linux/";
+diff --git a/src/common.rs b/src/common.rs
+index b017dd1..e3de12f 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -1236,6 +1236,13 @@ pub fn get_app_name() -> String {
+     hbb_common::config::APP_NAME.read().unwrap().clone()
+ }
+ 
++/// Name shown to users. Unlike `get_app_name()`, which names files, services and windows that
++/// are looked up, this one may contain spaces.
++#[inline]
++pub fn get_display_name() -> String {
++    crate::brand::DISPLAY_NAME.to_owned()
++}
++
+ #[inline]
+ pub fn is_rustdesk() -> bool {
+     hbb_common::config::APP_NAME.read().unwrap().eq("RustDesk")
+diff --git a/src/core_main.rs b/src/core_main.rs
+index b919b52..103692d 100644
+--- a/src/core_main.rs
++++ b/src/core_main.rs
+@@ -275,7 +275,7 @@ pub fn core_main() -> Option<CoreMainAction> {
+                     },
+                 };
+                 Toast::new(Toast::POWERSHELL_APP_ID)
+-                    .title(&config::APP_NAME.read().unwrap())
++                    .title(&crate::get_display_name())
+                     .text1(&translate(text))
+                     .sound(Some(Sound::Default))
+                     .duration(Duration::Short)
+@@ -307,7 +307,7 @@ pub fn core_main() -> Option<CoreMainAction> {
+                     }
+                 };
+                 Toast::new(Toast::POWERSHELL_APP_ID)
+-                    .title(&config::APP_NAME.read().unwrap())
++                    .title(&crate::get_display_name())
+                     .text1(&text)
+                     .sound(Some(Sound::Default))
+                     .duration(Duration::Short)
+diff --git a/src/flutter.rs b/src/flutter.rs
+index 2f4efad..96fff34 100644
+--- a/src/flutter.rs
++++ b/src/flutter.rs
+@@ -226,7 +226,9 @@ pub unsafe extern "C" fn free_c_args(ptr: *mut *mut c_char, len: c_int) {
+ #[cfg(windows)]
+ #[no_mangle]
+ pub unsafe extern "C" fn get_rustdesk_app_name(buffer: *mut u16, length: i32) -> i32 {
+-    let name = crate::platform::wide_string(&crate::get_app_name());
++    // Searched by title in flutter/windows/runner/main.cpp and set from Dart's
++    // getWindowName(); both use the display name, never the internal one.
++    let name = crate::platform::wide_string(&crate::get_display_name());
+     if length > name.len() as i32 {
+         std::ptr::copy_nonoverlapping(name.as_ptr(), buffer, name.len());
+         return 0;
+diff --git a/src/lang.rs b/src/lang.rs
+index 0f03b26..3a9059e 100644
+--- a/src/lang.rs
++++ b/src/lang.rs
+@@ -276,7 +276,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
+                 && !name.starts_with("upgrade_rustdesk_server_pro")
+                 && name != "powered_by_me"
+             {
+-                let app_name = crate::get_app_name();
++                let app_name = crate::get_display_name();
+                 if !app_name.contains("RustDesk") {
+                     s = s.replace("RustDesk", &app_name);
+                 } else {
+diff --git a/src/lib.rs b/src/lib.rs
+index f6e48a1..aba01ef 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -21,6 +21,8 @@ mod rendezvous_mediator;
+ pub use self::rendezvous_mediator::*;
+ /// cbindgen:ignore
+ pub mod common;
++/// MyTel Remote product identity: display name, links, licence text.
++pub mod brand;
+ #[cfg(not(any(target_os = "ios")))]
+ pub mod ipc;
+ #[cfg(not(any(
+diff --git a/src/platform/delegate.rs b/src/platform/delegate.rs
+index 60a9ee5..2c0780d 100644
+--- a/src/platform/delegate.rs
++++ b/src/platform/delegate.rs
+@@ -250,7 +250,7 @@ pub fn make_menubar(host: Rc<Host>, is_index: bool) {
+         let separator = NSMenuItem::separatorItem(nil).autorelease();
+         app_menu.addItem_(separator);
+         let quit_item = make_menu_item(
+-            &format!("Quit {}", crate::get_app_name()),
++            &format!("Quit {}", crate::get_display_name()),
+             "q",
+             TERMINATE_TAG,
+         );
+diff --git a/src/platform/gtk_sudo.rs b/src/platform/gtk_sudo.rs
+index 2ef5f0b..3a27f13 100644
+--- a/src/platform/gtk_sudo.rs
++++ b/src/platform/gtk_sudo.rs
+@@ -595,7 +595,7 @@ fn password_prompt(
+     show_edit: bool,
+ ) -> Option<(String, String)> {
+     let dialog = gtk::Dialog::builder()
+-        .title(crate::get_app_name())
++        .title(crate::get_display_name())
+         .modal(true)
+         .build();
+     // https://docs.gtk.org/gtk4/method.Dialog.set_default_response.html
+@@ -747,7 +747,7 @@ fn error_dialog_and_exit(err_msg: &str, exit_code: i32) {
+     log::error!("Error dialog: {err_msg}, exit code: {exit_code}");
+     let dialog = gtk::MessageDialog::builder()
+         .message_type(gtk::MessageType::Error)
+-        .title(crate::get_app_name())
++        .title(crate::get_display_name())
+         .text("Error")
+         .secondary_text(err_msg)
+         .modal(true)
+diff --git a/src/tray.rs b/src/tray.rs
+index 50e2de0..b31734d 100644
+--- a/src/tray.rs
++++ b/src/tray.rs
+@@ -84,13 +84,13 @@ fn make_tray() -> hbb_common::ResultType<()> {
+         if count == 0 {
+             format!(
+                 "{} {}",
+-                crate::get_app_name(),
++                crate::get_display_name(),
+                 translate("Service is running".to_owned()),
+             )
+         } else {
+             format!(
+                 "{} - {}\n{}",
+-                crate::get_app_name(),
++                crate::get_display_name(),
+                 translate("Ready".to_owned()),
+                 translate("{".to_string() + &format!("{count}") + "} sessions"),
+             )
+diff --git a/src/ui_interface.rs b/src/ui_interface.rs
+index 4f3a5ef..3d05393 100644
+--- a/src/ui_interface.rs
++++ b/src/ui_interface.rs
+@@ -158,7 +158,7 @@ pub fn get_license() -> String {
+             lic.key, lic.host, lic.api
+         );
+     }
+-    Default::default()
++    crate::brand::LICENSE_TEXT.to_owned()
+ }
+ 
+ #[inline]
+-- 
+2.39.5
+

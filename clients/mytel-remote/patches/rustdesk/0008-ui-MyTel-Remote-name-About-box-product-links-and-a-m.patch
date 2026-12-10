@@ -1,0 +1,264 @@
+From faf3bed534cd3c34975dc3e661a34d078177e373 Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:46:06 +0330
+Subject: [PATCH 08/10] ui: MyTel Remote name, About box, product links and a
+ manual update link
+
+Window titles use the display name on both sides of the FFI that looks them
+up. The About boxes show the product version next to the upstream version,
+the AGPL notice, and a link to the releases page that downloads nothing.
+'Powered by RustDesk' and the upstream manual links are kept.
+---
+ flutter/lib/common.dart                       |  7 +++++-
+ .../desktop/pages/desktop_setting_page.dart   | 17 ++++++++++---
+ flutter/lib/desktop/pages/install_page.dart   |  4 +--
+ .../lib/desktop/widgets/tabbar_widget.dart    |  2 +-
+ flutter/lib/main.dart                         |  4 +--
+ flutter/lib/mobile/pages/home_page.dart       |  4 +--
+ flutter/lib/mobile/pages/settings_page.dart   | 20 +++++++++------
+ flutter/lib/mytel/brand.dart                  | 25 +++++++++++++++++++
+ 8 files changed, 64 insertions(+), 19 deletions(-)
+ create mode 100644 flutter/lib/mytel/brand.dart
+
+diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
+index ec7ab98..fb0694e 100644
+--- a/flutter/lib/common.dart
++++ b/flutter/lib/common.dart
+@@ -40,6 +40,9 @@ import 'desktop/pages/view_camera_page.dart' as desktop_view_camera;
+ import 'package:flutter_hbb/desktop/widgets/remote_toolbar.dart';
+ import 'models/model.dart';
+ import 'models/platform_model.dart';
++import 'mytel/brand.dart';
++
++export 'mytel/brand.dart';
+ 
+ import 'package:flutter_hbb/native/win32.dart'
+     if (dart.library.html) 'package:flutter_hbb/web/win32.dart';
+@@ -3061,7 +3064,9 @@ int versionCmp(String v1, String v2) {
+ }
+ 
+ String getWindowName({WindowType? overrideType}) {
+-  final name = bind.mainGetAppNameSync();
++  // The display name. Flutter and flutter/windows/runner/main.cpp both search the main
++  // window by this title, so they must use the same constant.
++  final name = kMytelDisplayName;
+   switch (overrideType ?? kWindowType) {
+     case WindowType.Main:
+       return name;
+diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/desktop/pages/desktop_setting_page.dart
+index 77d445f..e726fc3 100644
+--- a/flutter/lib/desktop/pages/desktop_setting_page.dart
++++ b/flutter/lib/desktop/pages/desktop_setting_page.dart
+@@ -2648,8 +2648,10 @@ class _AboutState extends State<_About> {
+               const SizedBox(
+                 height: 8.0,
+               ),
++              // Product version first; the upstream version is what peers see on the wire.
+               SelectionArea(
+-                  child: Text('${translate('Version')}: $version')
++                  child: Text(
++                          '${translate('Version')}: $kMytelProductVersion (RustDesk $version)')
+                       .marginSymmetric(vertical: 4.0)),
+               SelectionArea(
+                   child: Text('${translate('Build Date')}: $buildDate')
+@@ -2661,9 +2663,16 @@ class _AboutState extends State<_About> {
+               SelectionArea(
+                   child: Text('${translate('ID')}: $myId')
+                       .marginSymmetric(vertical: 4.0)),
++              // Opens the releases page only; this client never downloads an update itself.
++              InkWell(
++                  onTap: () => launchUrlString(kMytelReleasesUrl),
++                  child: Text(
++                    translate('Check for updates'),
++                    style: linkStyle,
++                  ).marginSymmetric(vertical: 4.0)),
+               InkWell(
+                   onTap: () {
+-                    launchUrlString('https://rustdesk.com/privacy.html');
++                    launchUrlString(kMytelPrivacyUrl);
+                   },
+                   child: Text(
+                     translate('Privacy Statement'),
+@@ -2671,7 +2680,7 @@ class _AboutState extends State<_About> {
+                   ).marginSymmetric(vertical: 4.0)),
+               InkWell(
+                   onTap: () {
+-                    launchUrlString('https://rustdesk.com');
++                    launchUrlString(kMytelWebsiteUrl);
+                   },
+                   child: Text(
+                     translate('Website'),
+@@ -2689,7 +2698,7 @@ class _AboutState extends State<_About> {
+                         crossAxisAlignment: CrossAxisAlignment.start,
+                         children: [
+                           Text(
+-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
++                            'Copyright © ${DateTime.now().toString().substring(0, 4)} MyTel Remote contributors.\n$license',
+                             style: const TextStyle(color: Colors.white),
+                           ),
+                           Text(
+diff --git a/flutter/lib/desktop/pages/install_page.dart b/flutter/lib/desktop/pages/install_page.dart
+index 58ff028..dd6799f 100644
+--- a/flutter/lib/desktop/pages/install_page.dart
++++ b/flutter/lib/desktop/pages/install_page.dart
+@@ -233,9 +233,9 @@ class _InstallPageBodyState extends State<_InstallPageBody>
+                           InkWell(
+                             hoverColor: Colors.transparent,
+                             onTap: () => launchUrlString(
+-                                'https://rustdesk.com/privacy.html'),
++                                kMytelPrivacyUrl),
+                             child: Tooltip(
+-                              message: 'https://rustdesk.com/privacy.html',
++                              message: kMytelPrivacyUrl,
+                               child: Row(children: [
+                                 Icon(Icons.launch_outlined, size: 16)
+                                     .marginOnly(right: 5),
+diff --git a/flutter/lib/desktop/widgets/tabbar_widget.dart b/flutter/lib/desktop/widgets/tabbar_widget.dart
+index 76c9316..315aca8 100644
+--- a/flutter/lib/desktop/widgets/tabbar_widget.dart
++++ b/flutter/lib/desktop/widgets/tabbar_widget.dart
+@@ -654,7 +654,7 @@ class _DesktopTabState extends State<DesktopTab>
+                         Offstage(
+                             offstage: !showTitle,
+                             child: const Text(
+-                              "RustDesk",
++                              kMytelDisplayName,
+                               style: TextStyle(fontSize: 13),
+                             ).marginOnly(left: 2))
+                       ]).marginOnly(
+diff --git a/flutter/lib/main.dart b/flutter/lib/main.dart
+index 09250a8..9d4b95c 100644
+--- a/flutter/lib/main.dart
++++ b/flutter/lib/main.dart
+@@ -496,8 +496,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
+           navigatorKey: globalKey,
+           debugShowCheckedModeBanner: false,
+           title: isWeb
+-              ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
+-              : bind.mainGetAppNameSync(),
++              ? '$kMytelDisplayName Web Client V2 (Preview)'
++              : kMytelDisplayName,
+           theme: MyTheme.lightTheme,
+           darkTheme: MyTheme.darkTheme,
+           themeMode: MyTheme.currentThemeMode(),
+diff --git a/flutter/lib/mobile/pages/home_page.dart b/flutter/lib/mobile/pages/home_page.dart
+index fbf8825..6901e4b 100644
+--- a/flutter/lib/mobile/pages/home_page.dart
++++ b/flutter/lib/mobile/pages/home_page.dart
+@@ -150,7 +150,7 @@ class HomePageState extends State<HomePage> {
+         ],
+       );
+     }
+-    return Text(bind.mainGetAppNameSync());
++    return Text(kMytelDisplayName);
+   }
+ }
+ 
+@@ -166,7 +166,7 @@ class WebHomePage extends StatelessWidget {
+       // backgroundColor: MyTheme.grayBg,
+       appBar: AppBar(
+         centerTitle: true,
+-        title: Text("${bind.mainGetAppNameSync()} (Preview)"),
++        title: Text("$kMytelDisplayName (Preview)"),
+         actions: connectionPage.appBarActions,
+       ),
+       body: connectionPage,
+diff --git a/flutter/lib/mobile/pages/settings_page.dart b/flutter/lib/mobile/pages/settings_page.dart
+index 7fb7810..62b2370 100644
+--- a/flutter/lib/mobile/pages/settings_page.dart
++++ b/flutter/lib/mobile/pages/settings_page.dart
+@@ -38,7 +38,7 @@ class SettingsPage extends StatefulWidget implements PageShape {
+   State<SettingsPage> createState() => _SettingsState();
+ }
+ 
+-const url = 'https://rustdesk.com/';
++const url = kMytelWebsiteUrl;
+ 
+ enum KeepScreenOn {
+   never,
+@@ -1063,15 +1063,21 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
+                 onPressed: (context) async {
+                   await launchUrl(Uri.parse(url));
+                 },
+-                title: Text('${translate('Version')}: $version'),
++                title: Text(
++                    '${translate('Version')}: $kMytelProductVersion (RustDesk $version)'),
+                 value: Padding(
+                   padding: EdgeInsets.symmetric(vertical: 8),
+-                  child: Text('rustdesk.com',
++                  child: Text('mytel.one',
+                       style: TextStyle(
+                         decoration: TextDecoration.underline,
+                       )),
+                 ),
+                 leading: Icon(Icons.info)),
++            // Opens the releases page only; this client never downloads an update itself.
++            SettingsTile(
++                onPressed: (context) => launchUrlString(kMytelReleasesUrl),
++                title: Text(translate('Check for updates')),
++                leading: Icon(Icons.system_update)),
+             SettingsTile(
+                 title: Text(translate("Build Date")),
+                 value: Padding(
+@@ -1099,7 +1105,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
+             SettingsTile(
+               title: Text(translate("Privacy Statement")),
+               onPressed: (context) =>
+-                  launchUrlString('https://rustdesk.com/privacy.html'),
++                  launchUrlString(kMytelPrivacyUrl),
+               leading: Icon(Icons.privacy_tip),
+             )
+           ],
+@@ -1209,15 +1215,15 @@ void showAbout(OverlayDialogManager dialogManager) {
+     return CustomAlertDialog(
+       title: Text(translate('About RustDesk')),
+       content: Wrap(direction: Axis.vertical, spacing: 12, children: [
+-        Text('Version: $version'),
++        Text('Version: $kMytelProductVersion (RustDesk $version)'),
+         InkWell(
+             onTap: () async {
+-              const url = 'https://rustdesk.com/';
++              const url = kMytelWebsiteUrl;
+               await launchUrl(Uri.parse(url));
+             },
+             child: Padding(
+               padding: EdgeInsets.symmetric(vertical: 8),
+-              child: Text('rustdesk.com',
++              child: Text('mytel.one',
+                   style: TextStyle(
+                     decoration: TextDecoration.underline,
+                   )),
+diff --git a/flutter/lib/mytel/brand.dart b/flutter/lib/mytel/brand.dart
+new file mode 100644
+index 0000000..f32689a
+--- /dev/null
++++ b/flutter/lib/mytel/brand.dart
+@@ -0,0 +1,25 @@
++/// Product identity of MyTel Remote for the Flutter UI.
++///
++/// `bind.mainGetAppNameSync()` is the internal app name (MyTel-Remote). It names files, the
++/// printer and the window titles that are looked up, and must not change. These constants are
++/// what users read. The Rust twin is `src/brand.rs`; keep both in sync.
++
++/// Product name shown to users.
++const String kMytelDisplayName = 'MyTel Remote';
++
++/// Public website.
++const String kMytelWebsiteUrl = 'https://mytel.one';
++
++/// Privacy policy.
++const String kMytelPrivacyUrl = 'https://remot.mytel.one/privacy';
++
++/// Release notes and downloads. "Check for updates" opens this page; nothing is downloaded.
++const String kMytelReleasesUrl =
++    'https://github.com/mytel-one/MytelRemot/releases';
++
++/// Corresponding source of this build.
++const String kMytelSourceUrl = 'https://github.com/mytel-one/MytelRemot';
++
++/// Product version of this build. clients/mytel-remote/apply.sh rewrites this line before a
++/// build. The version RustDesk reports to peers and servers stays in Cargo.toml.
++const String kMytelProductVersion = '0.0.0';
+-- 
+2.39.5
+

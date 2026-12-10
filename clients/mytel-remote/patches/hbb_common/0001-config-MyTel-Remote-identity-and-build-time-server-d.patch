@@ -1,0 +1,124 @@
+From 290f1e1895bb59c8af2bbaeabe1fc1c7af2b6c8f Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:01:15 +0330
+Subject: [PATCH] config: MyTel Remote identity and build-time server defaults
+
+---
+ build.rs      | 58 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/config.rs | 19 +++++++++++++----
+ 2 files changed, 73 insertions(+), 4 deletions(-)
+
+diff --git a/build.rs b/build.rs
+index 43e3282..ea149ef 100644
+--- a/build.rs
++++ b/build.rs
+@@ -11,4 +11,62 @@ fn main() {
+         .customize(protobuf_codegen::Customize::default().tokio_bytes(true))
+         .run()
+         .expect("Codegen failed.");
++
++    mytel_build_defaults();
++}
++
++// ---- MyTel Remote (MytelRemot/clients/mytel-remote) ------------------------------------------
++// Server defaults are fixed at build time. The values come from the edition configuration in
++// clients/mytel-remote and are exported by its scripts before any cargo or flutter build.
++// An empty value is valid and means "no default": the Universal edition sets all four empty,
++// so it never talks to a server its user did not configure.
++const MYTEL_DEFAULTS: &[(&str, bool)] = &[
++    ("MYTEL_DEFAULT_ID_SERVER", false),
++    ("MYTEL_DEFAULT_RELAY_SERVER", false),
++    ("MYTEL_DEFAULT_API_SERVER", false),
++    ("MYTEL_DEFAULT_PUBLIC_KEY", true),
++];
++
++fn mytel_build_defaults() {
++    for (name, is_key) in MYTEL_DEFAULTS {
++        let value = std::env::var(name).unwrap_or_default();
++        validate_mytel_default(name, &value, *is_key);
++        // The value reaches the crate through env!(); the rerun line makes a changed value
++        // rebuild this crate, which otherwise cargo would not notice.
++        println!("cargo:rustc-env={name}={value}");
++        println!("cargo:rerun-if-env-changed={name}");
++    }
++}
++
++fn validate_mytel_default(name: &str, value: &str, is_key: bool) {
++    if value.is_empty() {
++        return;
++    }
++    if is_key {
++        // base64 of 32 bytes in the standard alphabet: 43 characters and one '=' of padding.
++        // The edition placeholder and any other text fail here, so the Official edition cannot
++        // be built before the real public key of the official server exists.
++        let ok = value.len() == 44
++            && value.ends_with('=')
++            && value.as_bytes()[..43]
++                .iter()
++                .all(|b| b.is_ascii_alphanumeric() || *b == b'+' || *b == b'/');
++        if !ok {
++            panic!(
++                "{name} is not a base64 Ed25519 public key (44 characters). Set the real public \
++                 key of the official server in clients/mytel-remote/editions.conf; the Official \
++                 edition must not be built with the placeholder."
++            );
++        }
++        return;
++    }
++    let plain = value.len() <= 253 && value.bytes().all(|b| (0x21..=0x7e).contains(&b));
++    let shaped = if name == "MYTEL_DEFAULT_API_SERVER" {
++        value.starts_with("https://") || value.starts_with("http://")
++    } else {
++        !value.contains("://")
++    };
++    if !plain || !shaped {
++        panic!("{name} is not a valid server value (plain ASCII; API server with http(s) scheme)");
++    }
+ }
+diff --git a/src/config.rs b/src/config.rs
+index 3a84920..14fd0a8 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -54,7 +54,7 @@ const CONFIG_STORE_LOG_INTERVAL: Duration = Duration::from_secs(30);
+ 
+ #[cfg(target_os = "macos")]
+ lazy_static::lazy_static! {
+-    pub static ref ORG: RwLock<String> = RwLock::new("com.carriez".to_owned());
++    pub static ref ORG: RwLock<String> = RwLock::new("one.mytel".to_owned());
+ }
+ 
+ type Size = (i32, i32, i32, i32);
+@@ -68,7 +68,7 @@ lazy_static::lazy_static! {
+     static ref ONLINE: Mutex<HashMap<String, i64>> = Default::default();
+     pub static ref PROD_RENDEZVOUS_SERVER: RwLock<String> = RwLock::new("".to_owned());
+     pub static ref EXE_RENDEZVOUS_SERVER: RwLock<String> = Default::default();
+-    pub static ref APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned());
++    pub static ref APP_NAME: RwLock<String> = RwLock::new("MyTel-Remote".to_owned());
+     static ref KEY_PAIR: Mutex<Option<KeyPair>> = Default::default();
+     static ref USER_DEFAULT_CONFIG: RwLock<(UserDefaultConfig, Instant)> = RwLock::new((UserDefaultConfig::load(), Instant::now()));
+     pub static ref NEW_STORED_PEER_CONFIG: Mutex<HashSet<String>> = Default::default();
+@@ -113,8 +113,19 @@ const CHARS: &[char] = &[
+     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+ ];
+ 
+-pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
+-pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
++// MyTel Remote: no server is built into the source any more. These come from the build
++// environment (see build.rs) and are empty in the Universal edition.
++const MYTEL_DEFAULT_ID_SERVER: &str = env!("MYTEL_DEFAULT_ID_SERVER");
++const MYTEL_DEFAULT_SERVERS: &[&str] = &[MYTEL_DEFAULT_ID_SERVER];
++const MYTEL_NO_SERVERS: &[&str] = &[];
++pub const RENDEZVOUS_SERVERS: &[&str] = if MYTEL_DEFAULT_ID_SERVER.is_empty() {
++    MYTEL_NO_SERVERS
++} else {
++    MYTEL_DEFAULT_SERVERS
++};
++pub const RS_PUB_KEY: &str = env!("MYTEL_DEFAULT_PUBLIC_KEY");
++pub const MYTEL_DEFAULT_RELAY_SERVER: &str = env!("MYTEL_DEFAULT_RELAY_SERVER");
++pub const MYTEL_DEFAULT_API_SERVER: &str = env!("MYTEL_DEFAULT_API_SERVER");
+ 
+ pub const RENDEZVOUS_PORT: i32 = 21116;
+ pub const RELAY_PORT: i32 = 21117;
+-- 
+2.39.5
+

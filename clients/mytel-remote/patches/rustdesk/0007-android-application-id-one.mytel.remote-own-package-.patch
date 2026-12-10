@@ -1,0 +1,434 @@
+From dd14d987f85b4f8a2dc82179b2901dbf903d0ce4 Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:46:06 +0330
+Subject: [PATCH 07/10] android: application id one.mytel.remote, own package
+ and splash image
+
+The Kotlin sources move to one.mytel.remote with the namespace; JNI natives
+stay in ffi.FFI (Java_ffi_FFI_*), so no Rust change is needed. The URL scheme
+becomes mytel-remote. Launcher, notification and splash images come from the
+icon pipeline.
+---
+ flutter/android/app/build.gradle                       |  4 ++--
+ flutter/android/app/src/debug/AndroidManifest.xml      |  2 +-
+ flutter/android/app/src/main/AndroidManifest.xml       | 10 +++++-----
+ flutter/android/app/src/main/kotlin/ffi.kt             |  2 +-
+ .../mytel/remote}/AudioRecordHandle.kt                 |  2 +-
+ .../flutter_hbb => one/mytel/remote}/BootReceiver.kt   |  4 ++--
+ .../mytel/remote}/DocumentDescriptors.kt               |  2 +-
+ .../flutter_hbb => one/mytel/remote}/DocumentLogs.kt   |  2 +-
+ .../flutter_hbb => one/mytel/remote}/DocumentPicker.kt |  2 +-
+ .../mytel/remote}/DocumentStorage.kt                   |  2 +-
+ .../flutter_hbb => one/mytel/remote}/DocumentTree.kt   |  2 +-
+ .../mytel/remote}/FloatingWindowService.kt             |  2 +-
+ .../flutter_hbb => one/mytel/remote}/InputService.kt   |  2 +-
+ .../mytel/remote}/KeyboardKeyEventMapper.kt            |  0
+ .../flutter_hbb => one/mytel/remote}/MainActivity.kt   |  2 +-
+ .../mytel/remote}/MainApplication.kt                   |  2 +-
+ .../flutter_hbb => one/mytel/remote}/MainService.kt    |  2 +-
+ .../remote}/PermissionRequestTransparentActivity.kt    |  2 +-
+ .../mytel/remote}/RdClipboardManager.kt                |  2 +-
+ .../mytel/remote}/VolumeController.kt                  |  2 +-
+ .../carriez/flutter_hbb => one/mytel/remote}/common.kt |  2 +-
+ .../src/main/res/drawable-v21/launch_background.xml    |  6 +++---
+ .../app/src/main/res/drawable/launch_background.xml    |  6 +++---
+ flutter/android/app/src/main/res/values/strings.xml    |  6 +++---
+ flutter/android/app/src/profile/AndroidManifest.xml    |  2 +-
+ 25 files changed, 36 insertions(+), 36 deletions(-)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/AudioRecordHandle.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/BootReceiver.kt (94%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/DocumentDescriptors.kt (97%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/DocumentLogs.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/DocumentPicker.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/DocumentStorage.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/DocumentTree.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/FloatingWindowService.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/InputService.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/KeyboardKeyEventMapper.kt (100%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/MainActivity.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/MainApplication.kt (94%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/MainService.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/PermissionRequestTransparentActivity.kt (98%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/RdClipboardManager.kt (99%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/VolumeController.kt (98%)
+ rename flutter/android/app/src/main/kotlin/{com/carriez/flutter_hbb => one/mytel/remote}/common.kt (99%)
+
+diff --git a/flutter/android/app/build.gradle b/flutter/android/app/build.gradle
+index 07f029c..85a23dd 100644
+--- a/flutter/android/app/build.gradle
++++ b/flutter/android/app/build.gradle
+@@ -82,7 +82,7 @@ protobuf {
+ }
+ 
+ android {
+-    namespace "com.carriez.flutter_hbb"
++    namespace "one.mytel.remote"
+     compileSdkVersion 36
+     sourceSets {
+         main.java.srcDirs += 'src/main/kotlin'
+@@ -99,7 +99,7 @@ android {
+ 
+     defaultConfig {
+         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+-        applicationId "com.carriez.flutter_hbb"
++        applicationId "one.mytel.remote"
+         minSdkVersion 22
+         targetSdkVersion 36
+         versionCode flutterVersionCode.toInteger()
+diff --git a/flutter/android/app/src/debug/AndroidManifest.xml b/flutter/android/app/src/debug/AndroidManifest.xml
+index 64d68a5..d8aea71 100644
+--- a/flutter/android/app/src/debug/AndroidManifest.xml
++++ b/flutter/android/app/src/debug/AndroidManifest.xml
+@@ -1,5 +1,5 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.carriez.flutter_hbb">
++    package="one.mytel.remote">
+     <!-- Flutter needs it to communicate with the running application
+          to allow setting breakpoints, to provide hot reload, etc.
+     -->
+diff --git a/flutter/android/app/src/main/AndroidManifest.xml b/flutter/android/app/src/main/AndroidManifest.xml
+index e078818..bf3f242 100644
+--- a/flutter/android/app/src/main/AndroidManifest.xml
++++ b/flutter/android/app/src/main/AndroidManifest.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:tools="http://schemas.android.com/tools"
+-    package="com.carriez.flutter_hbb">
++    package="one.mytel.remote">
+ 
+     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+@@ -29,7 +29,7 @@
+     <application
+         android:name=".MainApplication"
+         android:icon="@mipmap/ic_launcher"
+-        android:label="RustDesk"
++        android:label="MyTel Remote"
+         android:roundIcon="@mipmap/ic_launcher"
+         android:supportsRtl="true">
+ 
+@@ -41,7 +41,7 @@
+                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                 <!--ACTION_BOOT_COMPLETED for debug test on no root device-->
+-                <action android:name="com.carriez.flutter_hbb.DEBUG_BOOT_COMPLETED" />
++                <action android:name="one.mytel.remote.DEBUG_BOOT_COMPLETED" />
+             </intent-filter>
+         </receiver>
+ 
+@@ -49,7 +49,7 @@
+             android:name=".InputService"
+             android:enabled="true"
+             android:exported="false"
+-            android:label="RustDesk Input"
++            android:label="MyTel Remote Input"
+             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+             <intent-filter>
+                 <action android:name="android.accessibilityservice.AccessibilityService" />
+@@ -79,7 +79,7 @@
+                 <action android:name="android.intent.action.VIEW" />
+                 <category android:name="android.intent.category.DEFAULT" />
+                 <category android:name="android.intent.category.BROWSABLE" />
+-                <data android:scheme="rustdesk" />
++                <data android:scheme="mytel-remote" />
+             </intent-filter>
+         </activity>
+ 
+diff --git a/flutter/android/app/src/main/kotlin/ffi.kt b/flutter/android/app/src/main/kotlin/ffi.kt
+index 24ec053..5645b31 100644
+--- a/flutter/android/app/src/main/kotlin/ffi.kt
++++ b/flutter/android/app/src/main/kotlin/ffi.kt
+@@ -5,7 +5,7 @@ package ffi
+ import android.content.Context
+ import java.nio.ByteBuffer
+ 
+-import com.carriez.flutter_hbb.RdClipboardManager
++import one.mytel.remote.RdClipboardManager
+ 
+ object FFI {
+     init {
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/AudioRecordHandle.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/AudioRecordHandle.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/AudioRecordHandle.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/AudioRecordHandle.kt
+index b88f803..3e0a8bd 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/AudioRecordHandle.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/AudioRecordHandle.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import ffi.FFI
+ 
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/BootReceiver.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/BootReceiver.kt
+similarity index 94%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/BootReceiver.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/BootReceiver.kt
+index 71bbba7..390fbbb 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/BootReceiver.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/BootReceiver.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+ import android.Manifest.permission.SYSTEM_ALERT_WINDOW
+@@ -11,7 +11,7 @@ import android.widget.Toast
+ import com.hjq.permissions.XXPermissions
+ import io.flutter.embedding.android.FlutterActivity
+ 
+-const val DEBUG_BOOT_COMPLETED = "com.carriez.flutter_hbb.DEBUG_BOOT_COMPLETED"
++const val DEBUG_BOOT_COMPLETED = "one.mytel.remote.DEBUG_BOOT_COMPLETED"
+ 
+ class BootReceiver : BroadcastReceiver() {
+     private val logTag = "tagBootReceiver"
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentDescriptors.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentDescriptors.kt
+similarity index 97%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentDescriptors.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentDescriptors.kt
+index 764bec4..554c2b9 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentDescriptors.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentDescriptors.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.os.ParcelFileDescriptor
+ import org.json.JSONObject
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentLogs.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentLogs.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentLogs.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentLogs.kt
+index 73e9833..ba15352 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentLogs.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentLogs.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.content.Context
+ import android.content.Intent
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentPicker.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentPicker.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentPicker.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentPicker.kt
+index 51357b7..833c6cd 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentPicker.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentPicker.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.app.Activity
+ import android.content.Intent
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentStorage.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentStorage.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentStorage.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentStorage.kt
+index d4e0adb..9642eea 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentStorage.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentStorage.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.content.Context
+ import android.content.Intent
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentTree.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentTree.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentTree.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentTree.kt
+index d7452cc..e636113 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/DocumentTree.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/DocumentTree.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.content.Context
+ import android.net.Uri
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/FloatingWindowService.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/FloatingWindowService.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/FloatingWindowService.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/FloatingWindowService.kt
+index 6dd4a2f..58a296a 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/FloatingWindowService.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/FloatingWindowService.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.annotation.SuppressLint
+ import android.app.PendingIntent
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/InputService.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/InputService.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/InputService.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/InputService.kt
+index d524e1e..66ed857 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/InputService.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/InputService.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ /**
+  * Handle remote input and dispatch android gesture
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/KeyboardKeyEventMapper.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/KeyboardKeyEventMapper.kt
+similarity index 100%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/KeyboardKeyEventMapper.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/KeyboardKeyEventMapper.kt
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainActivity.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainActivity.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainActivity.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/MainActivity.kt
+index 276188f..b6e5f8b 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainActivity.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainActivity.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ /**
+  * Handle events from flutter
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainApplication.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainApplication.kt
+similarity index 94%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainApplication.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/MainApplication.kt
+index 7ee8be2..c632972 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainApplication.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainApplication.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.app.Application
+ import android.util.Log
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainService.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/MainService.kt
+index 0125b01..b82e9d3 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/MainService.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import ffi.FFI
+ 
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/PermissionRequestTransparentActivity.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/PermissionRequestTransparentActivity.kt
+similarity index 98%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/PermissionRequestTransparentActivity.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/PermissionRequestTransparentActivity.kt
+index 0464962..97108c1 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/PermissionRequestTransparentActivity.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/PermissionRequestTransparentActivity.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.app.Activity
+ import android.content.Intent
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/RdClipboardManager.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/RdClipboardManager.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/RdClipboardManager.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/RdClipboardManager.kt
+index fc50c37..9bf327f 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/RdClipboardManager.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/RdClipboardManager.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import java.nio.ByteBuffer
+ import java.util.Timer
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/VolumeController.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/VolumeController.kt
+similarity index 98%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/VolumeController.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/VolumeController.kt
+index be30b65..40685e6 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/VolumeController.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/VolumeController.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ // Inspired by https://github.com/yosemiteyss/flutter_volume_controller/blob/main/android/src/main/kotlin/com/yosemiteyss/flutter_volume_controller/VolumeController.kt
+ 
+diff --git a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/common.kt b/flutter/android/app/src/main/kotlin/one/mytel/remote/common.kt
+similarity index 99%
+rename from flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/common.kt
+rename to flutter/android/app/src/main/kotlin/one/mytel/remote/common.kt
+index b59dca9..e62e362 100644
+--- a/flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/common.kt
++++ b/flutter/android/app/src/main/kotlin/one/mytel/remote/common.kt
+@@ -1,4 +1,4 @@
+-package com.carriez.flutter_hbb
++package one.mytel.remote
+ 
+ import android.Manifest.permission.*
+ import android.annotation.SuppressLint
+diff --git a/flutter/android/app/src/main/res/drawable-v21/launch_background.xml b/flutter/android/app/src/main/res/drawable-v21/launch_background.xml
+index f74085f..a937efc 100644
+--- a/flutter/android/app/src/main/res/drawable-v21/launch_background.xml
++++ b/flutter/android/app/src/main/res/drawable-v21/launch_background.xml
+@@ -3,10 +3,10 @@
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:drawable="?android:colorBackground" />
+ 
+-    <!-- You can insert your own image assets here -->
+-    <!-- <item>
++    <!-- MyTel Remote splash image; generated into mipmap-*/launch_image.png -->
++    <item>
+         <bitmap
+             android:gravity="center"
+             android:src="@mipmap/launch_image" />
+-    </item> -->
++    </item>
+ </layer-list>
+diff --git a/flutter/android/app/src/main/res/drawable/launch_background.xml b/flutter/android/app/src/main/res/drawable/launch_background.xml
+index 304732f..b5d3148 100644
+--- a/flutter/android/app/src/main/res/drawable/launch_background.xml
++++ b/flutter/android/app/src/main/res/drawable/launch_background.xml
+@@ -3,10 +3,10 @@
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:drawable="@android:color/white" />
+ 
+-    <!-- You can insert your own image assets here -->
+-    <!-- <item>
++    <!-- MyTel Remote splash image; generated into mipmap-*/launch_image.png -->
++    <item>
+         <bitmap
+             android:gravity="center"
+             android:src="@mipmap/launch_image" />
+-    </item> -->
++    </item>
+ </layer-list>
+diff --git a/flutter/android/app/src/main/res/values/strings.xml b/flutter/android/app/src/main/res/values/strings.xml
+index eae55d5..35acad9 100644
+--- a/flutter/android/app/src/main/res/values/strings.xml
++++ b/flutter/android/app/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <resources>
+-    <string name="app_name">RustDesk</string>
+-    <string name="accessibility_service_description">Allow other devices to control your phone using virtual touch, when RustDesk screen sharing is established</string>
+-    <string name="foreground_service_special_use_subtype">Keeps the RustDesk remote desktop host available for authorized unattended connections and foreground notifications without starting screen capture before user approval.</string>
++    <string name="app_name">MyTel Remote</string>
++    <string name="accessibility_service_description">Allow other devices to control your phone using virtual touch, when MyTel Remote screen sharing is established</string>
++    <string name="foreground_service_special_use_subtype">Keeps the MyTel Remote host available for authorized unattended connections and foreground notifications without starting screen capture before user approval.</string>
+ </resources>
+diff --git a/flutter/android/app/src/profile/AndroidManifest.xml b/flutter/android/app/src/profile/AndroidManifest.xml
+index 64d68a5..d8aea71 100644
+--- a/flutter/android/app/src/profile/AndroidManifest.xml
++++ b/flutter/android/app/src/profile/AndroidManifest.xml
+@@ -1,5 +1,5 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.carriez.flutter_hbb">
++    package="one.mytel.remote">
+     <!-- Flutter needs it to communicate with the running application
+          to allow setting breakpoints, to provide hot reload, etc.
+     -->
+-- 
+2.39.5
+

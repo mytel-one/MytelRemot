@@ -1,0 +1,140 @@
+From ec0d8724c45023164828f45f1bf71406a714e8f2 Mon Sep 17 00:00:00 2001
+From: MyTel Remote <noreply@mytel.one>
+Date: Thu, 10 Dec 2026 01:46:06 +0330
+Subject: [PATCH 09/10] l10n: complete the Persian table and tie the UI locale
+ to the chosen language
+
+Adds the Persian entries that were missing at run time (Token, WOL, RDP,
+the token-required error), English and Persian text for two shortcut-inhibitor
+keys that every language showed raw, and the new 'Check for updates' label.
+The Flutter locale now follows the language selected in Settings, so Persian
+is laid out right-to-left on any system. Runtime rendering is unverified.
+---
+ flutter/lib/common.dart | 24 ++++++++++++++++++++++++
+ flutter/lib/main.dart   |  4 ++++
+ src/lang/en.rs          |  8 ++++++++
+ src/lang/fa.rs          |  8 ++++++++
+ src/lang/template.rs    |  8 ++++++++
+ 5 files changed, 52 insertions(+)
+
+diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
+index fb0694e..d56eeaf 100644
+--- a/flutter/lib/common.dart
++++ b/flutter/lib/common.dart
+@@ -693,6 +693,30 @@ List<Locale> supportedLocales = const [
+   Locale('hr'),
+ ];
+ 
++/// Locale of the UI: the language chosen in Settings, otherwise the system language.
++///
++/// The translated strings come from Rust `translate()`, which uses the saved `lang` option
++/// first and the system locale otherwise. Flutter's locale decides the text direction, so it
++/// has to follow the same choice. Without this, Persian strings selected in Settings on a
++/// non-Persian system were laid out left-to-right. Rendering on real devices is UNVERIFIED.
++Locale? mytelUiLocale;
++
++void initUiLocale() {
++  var name = '';
++  try {
++    name = bind.mainGetLocalOption(key: kCommConfKeyLang);
++  } catch (_) {
++    name = '';
++  }
++  name = name.trim();
++  if (name.isEmpty) {
++    name = platformFFI.localeName;
++  }
++  final code = name.split(RegExp('[-_]')).first.toLowerCase();
++  // A language outside supportedLocales falls back to its first entry (English, LTR).
++  mytelUiLocale = code.isEmpty ? null : Locale(code);
++}
++
+ String formatDurationToTime(Duration duration) {
+   var totalTime = duration.inSeconds;
+   final secs = totalTime % 60;
+diff --git a/flutter/lib/main.dart b/flutter/lib/main.dart
+index 9d4b95c..64caa27 100644
+--- a/flutter/lib/main.dart
++++ b/flutter/lib/main.dart
+@@ -124,6 +124,8 @@ Future<void> initEnv(String appType) async {
+   // for convenience, use global FFI on mobile platform
+   // focus on multi-ffi on desktop first
+   await initGlobalFFI();
++  // Must run after the FFI is up: it reads the saved language.
++  initUiLocale();
+   // await Firebase.initializeApp();
+   _registerEventHandler();
+   // Update the system theme.
+@@ -370,6 +372,7 @@ void _runApp(
+         GlobalWidgetsLocalizations.delegate,
+         GlobalCupertinoLocalizations.delegate,
+       ],
++      locale: mytelUiLocale,
+       supportedLocales: supportedLocales,
+       navigatorObservers: [
+         // FirebaseAnalyticsObserver(analytics: analytics),
+@@ -511,6 +514,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
+             GlobalWidgetsLocalizations.delegate,
+             GlobalCupertinoLocalizations.delegate,
+           ],
++          locale: mytelUiLocale,
+           supportedLocales: supportedLocales,
+           navigatorObservers: [
+             // FirebaseAnalyticsObserver(analytics: analytics),
+diff --git a/src/lang/en.rs b/src/lang/en.rs
+index 306ee6a..2140c52 100644
+--- a/src/lang/en.rs
++++ b/src/lang/en.rs
+@@ -296,5 +296,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("wayland-drm-tip", "For unattended access on Wayland, try DRM screen capture, or use X11 if it does not work."),
+         ("login-wayland-drm-tip", "To access the Wayland login screen, try DRM screen capture or switch it to X11."),
+         ("unicode-input-tip", "Capture Unicode text sent by tools such as KeePassXC Auto-Type. Requires input source 1."),
++        ("Check for updates", "Check for updates"),
++        ("clear-shortcuts-inhibitor-permission-tip", "Clear the saved permission to inhibit keyboard shortcuts, so GNOME asks again next time."),
++        ("confirm-clear-shortcuts-inhibitor-permission-tip", "Are you sure you want to clear the saved keyboard shortcut inhibitor permission?"),
++        ("Physical Keyboard Input Mode", "Physical Keyboard Input Mode"),
++        ("RDP", "RDP"),
++        ("Token", "Token"),
++        ("WOL", "WOL"),
++        ("token is required!", "Token is required!"),
+     ].iter().cloned().collect();
+ }
+diff --git a/src/lang/fa.rs b/src/lang/fa.rs
+index 02227d9..2752948 100644
+--- a/src/lang/fa.rs
++++ b/src/lang/fa.rs
+@@ -834,5 +834,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Enable Unicode input", "فعال‌سازی ورودی Unicode"),
+         ("unicode-input-tip", "متن Unicode ارسال‌شده توسط ابزارهایی مانند KeePassXC Auto-Type را دریافت می‌کند. به منبع ورودی 1 نیاز دارد."),
+         ("Remote terminal access requires an active desktop session", "دسترسی از راه دور به ترمینال به یک نشست فعال دسکتاپ نیاز دارد"),
++        ("Check for updates", "بررسی به‌روزرسانی"),
++        ("clear-shortcuts-inhibitor-permission-tip", "مجوز ذخیره‌شدهٔ غیرفعال‌سازی میانبرهای صفحه‌کلید را پاک می‌کند تا دفعهٔ بعد گنوم دوباره بپرسد."),
++        ("confirm-clear-shortcuts-inhibitor-permission-tip", "مجوز ذخیره‌شدهٔ غیرفعال‌سازی میانبرهای صفحه‌کلید پاک شود؟"),
++        ("Physical Keyboard Input Mode", "حالت ورودی صفحه‌کلید فیزیکی"),
++        ("RDP", "RDP"),
++        ("Token", "توکن"),
++        ("WOL", "WOL"),
++        ("token is required!", "توکن الزامی است."),
+     ].iter().cloned().collect();
+ }
+diff --git a/src/lang/template.rs b/src/lang/template.rs
+index f922645..d3bfc9a 100644
+--- a/src/lang/template.rs
++++ b/src/lang/template.rs
+@@ -834,5 +834,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Enable Unicode input", ""),
+         ("unicode-input-tip", ""),
+         ("Remote terminal access requires an active desktop session", ""),
++        ("Check for updates", ""),
++        ("clear-shortcuts-inhibitor-permission-tip", ""),
++        ("confirm-clear-shortcuts-inhibitor-permission-tip", ""),
++        ("Physical Keyboard Input Mode", ""),
++        ("RDP", ""),
++        ("Token", ""),
++        ("WOL", ""),
++        ("token is required!", ""),
+     ].iter().cloned().collect();
+ }
+-- 
+2.39.5
+
