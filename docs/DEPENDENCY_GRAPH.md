@@ -15,7 +15,7 @@ Last updated: 2026-12-11. Nothing here describes the owner's own installation.
 | `upstream/cortendesk` | `marcpope/cortendesk` | `v1.24.0`, tag `upstream/cortendesk-v1.24.0` | the console (Laravel, Livewire, Blade) and the browser client (`webclient/`) |
 | `upstream/cortendesk-server` | `marcpope/cortendesk-server` | `v1.5.1` | the ID server (`hbbs`) and the relay server (`hbbr`) |
 | `upstream/cortendesk-server/libs/hbb_common` | `rustdesk/hbb_common` | submodule, commit `229b9045` | the protocol types both servers are built with |
-| `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` (with `libs/hbb_common` at `4aa4ed2`) | the native clients (Windows, Linux, macOS, Android, iOS); 2 patches for `libs/hbb_common` and 11 for the repository |
+| `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` (with `libs/hbb_common` at `4aa4ed2`) | the native clients (Windows, Linux, macOS, Android, iOS; macOS and iOS are left out of the release since 2026-12-11, ADR-010); 2 patches for `libs/hbb_common` and 11 for the repository |
 
 Rule: MyTel code lives in clearly named modules next to the upstream trees and
 in `app/MyTel`, `config/mytel.php`, `lang/*/mytel*.php` and the `mytel-*.css`
@@ -183,14 +183,30 @@ reading, not a test:
 - The advisory of `atty` is an unaligned read on Windows. The server binaries
   are built for Linux.
 
-Not verified: with `cargo tree` on the built tree that `rsa` is not compiled
-into the binaries. A check that reads this lock is being added; when it exists,
-these four need an entry in its accepted list, each with its reason.
+**Measured on 2026-12-11.** `cargo tree --locked -p hbbs -e normal,build` was
+run in the server stage of the image built from `2b6d108`, once for the target
+the server is built for (`x86_64-unknown-linux-musl`) and once for all targets:
+
+- `rsa` is in neither dependency graph. It is in the lock and is not built
+  into the server.
+- The sqlx crates in the graph are `sqlx`, `sqlx-core`, `sqlx-macros` and
+  `sqlx-sqlite` only.
+- `hbbs` builds the three binaries of the server: `hbbs`, `hbbr` and
+  `cortendesk-utils`.
+- `users` 0.11.0 and `atty` 0.2.14 are in the graph for the host target, so
+  they are compiled in. The reading above stands for them: no source of the
+  server calls `users`, and the defect of `atty` is on Windows while the server
+  is built for Linux.
+
+So one of the four alerts is measured away from the binary, and three are
+compiled in with a reason each. None is fixed. A check that reads this lock is
+being added; when it exists, these four need an entry in its accepted list,
+each with its reason, or the crates are replaced.
 
 **The native client (the evidence copy).** The lock file of the native client
 holds crates with known advisories, among them `openssl` 0.10.68,
 `libgit2-sys`, `git2`, `idna`, `glib`, `time`, `rand`, `crossbeam-channel` and
-`rpassword`. On 2026-12-11 at 14:44 UTC the dependency graph started nine
+`rpassword` (22 open alerts when they were read on 2026-12-11). On 2026-12-11 at 14:44 UTC the dependency graph started nine
 security-update jobs for the evidence copy of that lock
 (`licenses/native-client/locks/Cargo.lock`). All nine failed with `Cargo.toml
 not found` — there is no manifest next to that file — so no pull request was
@@ -209,7 +225,8 @@ opened, and the alerts stay until someone acts on them:
 | `idna` | 48805677426 |
 
 A lock update for the client is in preparation; it has no result yet, and the
-five client builds have to run again after it.
+builds of Windows, Linux and Android have to run again after it (the owner left
+macOS and iOS out on 2026-12-11, ADR-010).
 
 **The image.** The image scan of the `security` run at `d214a04` (48805619052)
 reported six findings of high severity, all in
@@ -218,7 +235,8 @@ file had gone into the image with the folder `licenses/`, and the scanner read
 the dependencies of a client that is not in the image (`libgit2-sys` 0.14.2
 and `openssl` 0.10.68). Since `825bda8` the build context leaves that folder
 and the two lists of the client out (ADR-009). The scan of the image built from
-`2b6d108` (run 48812761103) passed: no vulnerability of high or critical
+`2b6d108` (run 48812761103) passed, and so did the scan of the image built from
+`52b8b91` (run 48824724127): no vulnerability of high or critical
 severity with a fix. The job does not look at the medium and low severities,
 nor at those without a fix.
 
