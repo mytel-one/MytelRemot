@@ -4,10 +4,10 @@ MyTel Remote ships a native desktop and mobile client: the RustDesk 1.5.5 client
 series applied. This document is the reference for the client: what it is, what it must
 satisfy to be distributed, and what exists today.
 
-**Status: prepared, not built.** The patch series, the build workflows and the tooling exist and
-were checked as described in section 9. The first Linux and Windows runs on GitHub applied the
-series and stopped before anything was compiled; the fixes for that have not run. No client has
-been compiled, and no behaviour of a running client has been observed.
+**Status: built, unsigned, not run.** The Universal edition has been built on GitHub on the
+default branch for every platform (section 9), once each at aba61ee on 2026-12-11: Windows
+x86_64 and ARM64, Linux x86_64, Android, macOS x86_64 and arm64, iOS arm64. Every artefact is
+unsigned, no client has been started, and no behaviour of a running client has been observed.
 
 ## 1. What it is
 
@@ -250,6 +250,24 @@ Not bundled in the Windows package: the remote printer driver, the virtual displ
 `WindowInjection.dll` (used by the Windows privacy mode). All three are optional; their
 features are unavailable until their licences are verified for redistribution.
 
+**Runners.** The workflows use the runners of the upstream CI. Two things on GitHub's side shape
+the Apple builds; both are documented with their evidence in
+`clients/mytel-remote/compatibility-checklist.md`:
+
+- GitHub gives no Apple Silicon runner to many jobs (seven macOS arm64 and iOS jobs in a row on
+  2026-12-10 were cancelled after fifteen minutes). The macOS and the iOS workflow therefore
+  also build on an Intel runner: `arm64_host=cross` cross-builds the arm64 application there
+  (`ci/build-macos.sh`), and `runner=cross` runs the iOS build there, which is a cross build on
+  every Mac. The collect step checks with `lipo` that every program file of the bundle is for
+  the architecture of the artefact.
+- Homebrew publishes no bottles of most formulae for Intel macOS, so the macOS workflow installs
+  no `llvm` on an Intel runner and points bindgen at the libclang of Xcode.
+
+Every artefact carries `build-info.json` (the product, the edition, the version and build
+number, the platform and architectures, the upstream and kit commits, the toolchains, the
+runner and the workflow run), `INSPECTION.txt` (the output of `inspect-artifact.sh`) and
+`SHA256SUMS`, which covers both with the files. The artefacts are kept 14 days on GitHub.
+
 ## 7. Updates
 
 The client has **no automatic update**. Upstream checks a software-update endpoint of the API
@@ -328,30 +346,36 @@ Verified, with the command or tool named:
 - `apply.sh` end to end on both kinds of clone, and its refusals (wrong commit, dirty tree,
   already applied, Official edition with the placeholder).
 - `validate-edition.sh` with 21 configurations, valid and invalid.
-- actionlint 1.7.12 (with shellcheck) on the six workflows; shellcheck 0.12.0 on the scripts.
+- actionlint 1.7.12 (with shellcheck) on the six workflows and on the two composite actions;
+  shellcheck 0.12.0 on the scripts; the kit under bash 3.2.57 (25 checks).
 - The icon pipeline twice in its pinned container: identical files; the `.icns` and `.ico`
   outputs read back with an independent decoder.
 - The 68 edited source files parsed with tree-sitter before and after (the one `.xcconfig`
   file with a line-pattern rule): no syntax error introduced. This is not a compile.
-- On GitHub, Universal edition, first runs after the first merge: the bridge jobs of
-  `clients-bridge.yml` (Flutter 3.22.3 and 3.44.9), and the prepare step of the Linux and the
-  Windows workflow (both Windows architectures), where `apply.sh` ran under Git Bash.
+- On GitHub, Universal edition: on the default branch every workflow passed at aba61ee on
+  2026-12-11, once each: Windows x86_64 and ARM64, Linux x86_64 (DEB, two RPM packages,
+  AppImage), Android (four APK, one AAB), macOS x86_64 and arm64, iOS arm64. Before that the
+  same builds passed on the branch `wp/client-builds`, which contains the default branch up to
+  0f3baaf (the runs are named in `clients/mytel-remote/README.md`); the bridge jobs of
+  `clients-bridge.yml` (Flutter 3.22.3 and 3.44.9) and `apply.sh` under Git Bash on both
+  Windows runners ran in each of them. The macOS arm64 application and the iOS build were made
+  on an Intel runner (section 6). What each build that failed on the way showed is in the
+  messages of the commits of the branch.
+- The inspection step on real binaries: it passed in each of those builds, and again on a
+  downloaded artefact of every platform. Its lists of forbidden and tolerated identifiers were
+  written from the source; the builds show that no forbidden one is in a built file.
 
 Not verified:
 
-- Every platform build. The first Linux and Windows runs (48546618893, 48546611676) stopped
-  before anything was compiled: vcpkg was called outside the tree that holds its manifest,
-  and on Windows ARM64 the capture of the Dart version failed as well. The causes are fixed
-  in the workflows; the fixes have not run. The macOS, Android and iOS workflows have not run.
-- The runners `macos-26-intel` and `macos-26` and the `windows-11-arm` image, used as the
-  upstream CI uses them (`windows-11-arm` has run the steps up to Flutter only).
+- The Apple Silicon runners: `macos-26` (arm64 application) and `macos-latest` (iOS) gave no
+  runner while the builds ran, so the `native` jobs have not run to the end. The arm64
+  application cross-built on an Intel runner was not compared with a native one.
+- The runners `macos-26-intel` and `windows-11-arm` used as the upstream CI uses them have run
+  whole builds now; `macos-26` has not.
 - The behaviour of any running client: connections, clipboard, file transfer, permissions,
   address book, coexistence with an official RustDesk client, Persian rendering.
-- `apply.sh` for the Official edition on a runner: the GitHub runs used the Universal
-  edition. On Windows it ran on GitHub only; locally it was run on Linux clones with CRLF
-  line endings, which reproduces the file state, not Git for Windows.
-- That the inspection step passes on real binaries: its lists of forbidden and tolerated
-  identifiers were written from the source, not from built files.
+- `apply.sh` for the Official edition on a runner: the GitHub runs used the Universal edition.
+- Signing: no artefact was signed with a release key; the iOS IPA was not installed anywhere.
 
 ## 10. Decisions to take
 
@@ -367,3 +391,6 @@ Not verified:
 7. The artwork is final artwork now (section 8); what remains is to see it on every platform
    once a build of each exists.
 8. Code-signing certificates, without which no build is distributable as a normal installer.
+9. Apple Silicon runners for the arm64 macOS application and for iOS: dispatch again until
+   GitHub gives one, provide a self-hosted one, or accept the builds made on an Intel runner,
+   which have not been compared with native ones (section 6).
