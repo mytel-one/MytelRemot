@@ -56,7 +56,9 @@ env:
   FLUTTER_VERSION: "3.24.5"
   NDK_VERSION: "r28c"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  SIGNING: "none: every artefact of this workflow is unsigned"
+  # Goes into build-info.json of the artefact. Unlike the other workflows, this one signs: with
+  # the throwaway debug key of the build runner (see the head of this file).
+  SIGNING: "no release key: each package carries the debug key of the build runner and is not publishable"
 
 jobs:
   bridge:
@@ -191,6 +193,10 @@ jobs:
           done
           cp dist/mytel-remote-universal.apk "$out/$ARTEFACT-universal.apk"
           cp dist/mytel-remote-universal.aab "$out/$ARTEFACT-universal.aab"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform android --arch arm64-v8a --arch armeabi-v7a \
+            --arch x86_64 --artefact "$ARTEFACT" --tree . --tool "flutter=$FLUTTER_VERSION" --tool "rust=$RUST_VERSION" \
+            --tool "android-ndk=$NDK_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" > "$out/build-info.json"
           bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out"/*.apk "$out"/*.aab
           (cd "$out" && sha256sum ./* > SHA256SUMS && cat SHA256SUMS)
       - name: Upload (unsigned)

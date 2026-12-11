@@ -60,6 +60,8 @@ cd /opt
 wget "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
 echo "${FLUTTER_SHA256}  flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | sha256sum -c -
 tar xf "flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+# From here on flutter is on PATH, as in the upstream job, whose first call is the doctor below.
+export PATH=/opt/flutter/bin:$PATH
 cd /opt/flutter && git apply "$TREE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
 cd /opt && flutter doctor -v
 
@@ -67,7 +69,6 @@ echo "== Packages"
 cd "$TREE"
 export CARGO_INCREMENTAL=0
 export DEB_ARCH=amd64
-export PATH=/opt/flutter/bin:$PATH
 (cd flutter && flutter pub get --enforce-lockfile)
 python3 ./build.py --flutter --skip-cargo
 shopt -s nullglob

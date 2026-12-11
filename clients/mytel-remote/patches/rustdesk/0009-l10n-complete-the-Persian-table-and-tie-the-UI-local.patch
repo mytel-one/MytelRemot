@@ -10,18 +10,18 @@ keys that every language showed raw, and the new 'Check for updates' label.
 The Flutter locale now follows the language selected in Settings, so Persian
 is laid out right-to-left on any system. Runtime rendering is unverified.
 ---
- flutter/lib/common.dart | 24 ++++++++++++++++++++++++
- flutter/lib/main.dart   |  4 ++++
+ flutter/lib/common.dart | 26 ++++++++++++++++++++++++++
+ flutter/lib/main.dart   |  4 +++
  src/lang/en.rs          |  8 ++++++++
  src/lang/fa.rs          |  8 ++++++++
  src/lang/template.rs    |  8 ++++++++
- 5 files changed, 52 insertions(+)
+ 5 files changed, 54 insertions(+)
 
 diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
 index fb0694e..d56eeaf 100644
 --- a/flutter/lib/common.dart
 +++ b/flutter/lib/common.dart
-@@ -693,6 +693,30 @@ List<Locale> supportedLocales = const [
+@@ -693,6 +693,32 @@ List<Locale> supportedLocales = const [
    Locale('hr'),
  ];
  
@@ -42,7 +42,9 @@ index fb0694e..d56eeaf 100644
 +  }
 +  name = name.trim();
 +  if (name.isEmpty) {
-+    name = platformFFI.localeName;
++    // The top-level getter of models/platform_model.dart: the locale of the system. The
++    // PlatformFFI class has no such member; the bridge class of that name is not this one.
++    name = localeName;
 +  }
 +  final code = name.split(RegExp('[-_]')).first.toLowerCase();
 +  // A language outside supportedLocales falls back to its first entry (English, LTR).

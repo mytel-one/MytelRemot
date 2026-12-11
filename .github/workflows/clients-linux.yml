@@ -192,7 +192,9 @@ jobs:
           sudo pip3 install "setuptools_scm<10"
           sudo pip3 install git+https://github.com/rustdesk-org/appimage-builder.git@4ea36c95c6f3e29ff3c35807c1651ba353302f21
           sed -i "s/^    version: .*/    version: $MYTEL_PRODUCT_VERSION/" appimage/AppImageBuilder-x86_64.yml
-          cp "../mytel-remote-$MYTEL_PRODUCT_VERSION-x86_64.deb" appimage/mytel-remote.deb
+          # The packages are in the root of the tree, which is the working directory here; the
+          # upstream AppImage job starts from a download in the root of its workspace instead.
+          cp "mytel-remote-$MYTEL_PRODUCT_VERSION-x86_64.deb" appimage/mytel-remote.deb
           cd appimage
           ./build-apprun.sh x86_64
           sudo appimage-builder --skip-tests --recipe ./AppImageBuilder-x86_64.yml
@@ -215,6 +217,10 @@ jobs:
           cp "$fedora" "$out/$ARTEFACT.rpm"
           cp "$suse" "$out/$ARTEFACT-suse.rpm"
           cp "${images[0]}" "$out/$ARTEFACT.AppImage"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform linux --arch x86_64 --artefact "$ARTEFACT" \
+            --tree . --tool "flutter=$FLUTTER_VERSION" --tool "rust=$RUST_TOOLCHAIN_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           # The unpacked program files, then the packages (compressed containers: the name is
           # not expected to be visible in them). A forbidden identifier fails the job here,
           # after everything was built.

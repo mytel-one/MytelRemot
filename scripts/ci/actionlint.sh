@@ -5,7 +5,7 @@
 #
 #   scripts/ci/actionlint.sh [actionlint option...]
 #
-# Two extra checks of this repository's rules:
+# Three extra checks of this repository's rules:
 #   1. Every third-party action is pinned to a full commit SHA and carries a
 #      version comment: uses: owner/action@<40 hex digits> # v1.2.3
 #   2. The workflows are linted a second time with the SHA replaced by the
@@ -15,6 +15,10 @@
 #      default silently applied. On 2026-12-10 the table did not cover any of
 #      the versions pinned here, so inputs were checked by hand against each
 #      action's action.yml at the pinned commit.
+#   3. Every step of a composite action under clients/mytel-remote/actions
+#      that runs a command names its shell, its file parses as YAML, and the
+#      actions it uses are pinned like those of the workflows. actionlint
+#      does not read those files when it lints a workflow.
 #
 # Workflow files that belong to another package and do not pass these checks
 # yet are listed in other_package below. They are skipped, and every run
@@ -85,6 +89,51 @@ for file in "${files[@]}"; do
 done
 if [ "$unpinned" -ne 0 ]; then
     echo "Pin third-party actions as: uses: owner/action@<40 hex digits> # v1.2.3 (the tag the SHA belongs to)" >&2
+    exit 1
+fi
+
+# Check 3: every step of a composite action that runs a command names its shell. actionlint
+# reads workflow files only, and the runner refuses a whole composite action over one run step
+# without a shell ("Required property is missing: shell", the iOS build of 2026-12-10). The
+# third-party actions a composite action uses are pinned like those of the workflows.
+unpinned=0
+for action in "$CI_ROOT"/clients/mytel-remote/actions/*/action.yml; do
+    [ -f "$action" ] || continue
+    name=${action#"$CI_ROOT"/}
+    while IFS= read -r line; do
+        if [[ "$line" =~ $local_reference ]]; then
+            continue
+        fi
+        if [[ ! "$line" =~ $pinned ]]; then
+            echo "not pinned to a commit SHA with a version comment: $name: $line" >&2
+            unpinned=1
+        fi
+    done < <(grep -E '^[[:space:]]*(- )?uses:' "$action")
+    # A step starts with four spaces and a dash; its keys follow with six.
+    awk -v file="$name" '
+        /^    - / {
+            if (has_run && !has_shell) { print file ":" step_line ": a step that runs a command names no shell"; bad = 1 }
+            step_line = NR; has_run = 0; has_shell = 0; next
+        }
+        /^      shell:/ { has_shell = 1 }
+        /^      run:/ { has_run = 1 }
+        END {
+            if (has_run && !has_shell) { print file ":" step_line ": a step that runs a command names no shell"; bad = 1 }
+            exit bad
+        }' "$action" || unpinned=1
+    # The action file must parse as YAML. actionlint reads an action file as a workflow and
+    # reports the missing "on" and "jobs" sections; what it cannot parse as YAML it reports as
+    # such. The runner then refuses the whole action: the macOS builds of 2026-12-10 (runs
+    # 48629731146 and 48629737025) stopped on a here-document that stood at the left margin of
+    # a run block, which ended the block in YAML. The exit status of actionlint is not used:
+    # it stops on the missing "on" and "jobs" sections, as it must for an action file.
+    lint=$(docker run --rm -v "$CI_ROOT:/repo:ro" -w /repo "$image" -no-color "$name" 2>&1) || true
+    if grep -A3 'could not parse as YAML' <<<"$lint" >&2; then
+        unpinned=1
+    fi
+done
+if [ "$unpinned" -ne 0 ]; then
+    echo "Give every run step of a composite action a shell, keep its YAML parseable, and pin the actions it uses as the workflows do." >&2
     exit 1
 fi
 

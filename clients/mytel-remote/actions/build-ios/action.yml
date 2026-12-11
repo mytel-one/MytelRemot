@@ -1,0 +1,141 @@
+name: Build the MyTel Remote iOS application
+description: >-
+  Builds the unsigned IPA of MyTel Remote for iOS arm64 from a prepared source tree and
+  collects it with its inspection, build info and checksums: dependencies, Flutter, the vcpkg
+  libraries, the Rust toolchain, the bridge files, the Rust library, the archive and the
+  checks. Flutter 3.24.5 archives the application without code signing and makes no IPA; the
+  IPA here is the application of that archive in a zip archive of Payload. The RustDesk tree
+  must already be prepared in the directory rustdesk of the job workspace (actions/prepare)
+  and ARTEFACT set in the environment of the job. The iOS arm64 library is a cross build on
+  every Mac, so the steps are the same on an Apple Silicon and on an Intel runner. Adapted
+  from the build-rustdesk-ios job of rustdesk/rustdesk .github/workflows/flutter-build.yml at
+  tag 1.5.5, with the toolchains pinned exactly as there. Used by clients-ios.yml.
+inputs:
+  flutter:
+    description: Flutter version
+    required: true
+  bridge:
+    description: Name of the artefact with the bridge files of that Flutter version
+    required: true
+  artefact:
+    description: Name of the artefact (ARTEFACT in the environment of the job)
+    required: true
+  rust:
+    description: Rust toolchain version
+    required: true
+  vcpkg_commit:
+    description: Commit of vcpkg
+    required: true
+  host:
+    description: Recorded in the build info, for example X64 or ARM64
+    required: true
+runs:
+  using: composite
+  steps:
+    # A step of a composite action names its shell: the runner refuses the action without.
+    - name: Install dependencies
+      shell: bash
+      run: brew install nasm yasm
+    - name: Install Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      with:
+        channel: stable
+        flutter-version: ${{ inputs.flutter }}
+    - name: Patch Flutter
+      shell: bash
+      run: |
+        root="$(dirname "$(dirname "$(which flutter)")")" || exit 1
+        cd "$root"
+        git apply "$GITHUB_WORKSPACE"/rustdesk/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff
+    - name: Set up vcpkg
+      uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+      with:
+        vcpkgGitCommitId: ${{ inputs.vcpkg_commit }}
+        doNotCache: true
+    # vcpkg works in manifest mode here: the command must run in the directory of the tree
+    # that holds vcpkg.json, as it does in the upstream workflow where the tree is the root.
+    - name: Install vcpkg dependencies
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      env:
+        VCPKG_BINARY_SOURCES: clear
+      run: |
+        if ! "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"; then
+          find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+          exit 1
+        fi
+    - name: Install the Rust toolchain
+      uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+      with:
+        toolchain: ${{ inputs.rust }}
+        targets: aarch64-apple-ios
+        components: "rustfmt"
+    - name: Restore the bridge files
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: ${{ inputs.bridge }}
+        path: rustdesk
+    - name: Build the Rust library
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      run: cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+    - name: Get Flutter packages
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk/flutter
+      run: flutter pub get --enforce-lockfile
+    - name: Archive the application (no code signing)
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk/flutter
+      run: flutter build ipa --release --no-codesign
+    - name: Make the IPA, inspect and checksum the artefacts
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      env:
+        ARTEFACT: ${{ inputs.artefact }}
+        FLUTTER_TOOL: ${{ inputs.flutter }}
+        RUST_TOOL: ${{ inputs.rust }}
+        VCPKG_TOOL: ${{ inputs.vcpkg_commit }}
+        HOST: ${{ inputs.host }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        out="$RUNNER_TEMP/$ARTEFACT"
+        mkdir -p "$out"
+        # Flutter 3.24.5 makes no IPA without code signing: "Codesigning disabled with
+        # --no-codesign, skipping IPA." It archives only (run 48602084661, job 149356632573).
+        # An IPA is a zip archive of Payload/<application>.app, so the IPA is the application
+        # of that archive. The IPA of a Flutter that makes one itself is used as it is.
+        ipas=(flutter/build/ios/ipa/*.ipa)
+        if [ "${#ipas[@]}" -eq 1 ]; then
+          cp "${ipas[0]}" "$out/$ARTEFACT.ipa"
+        else
+          archive=flutter/build/ios/archive/Runner.xcarchive
+          apps=("$archive"/Products/Applications/*.app)
+          [ "${#apps[@]}" -eq 1 ] || { echo "::error::expected one application in $archive, found ${#apps[@]}"; exit 1; }
+          staging="$RUNNER_TEMP/ipa-staging"
+          rm -rf "$staging" && mkdir -p "$staging/Payload"
+          cp -R "${apps[0]}" "$staging/Payload/"
+          (cd "$staging" && zip -q -r -y "$out/$ARTEFACT.ipa" Payload)
+        fi
+        # The application in the archive is for arm64, and only for it.
+        unpacked="$RUNNER_TEMP/ipa-unpacked"
+        rm -rf "$unpacked" && mkdir -p "$unpacked"
+        unzip -q "$out/$ARTEFACT.ipa" -d "$unpacked"
+        apps=("$unpacked"/Payload/*.app)
+        [ "${#apps[@]}" -eq 1 ] || { echo "::error::expected one application in the IPA, found ${#apps[@]}"; exit 1; }
+        exe="${apps[0]}/$(plutil -extract CFBundleExecutable raw "${apps[0]}/Info.plist")"
+        got="$(lipo -archs "$exe")"
+        [ "$got" = arm64 ] || { echo "::error::the application in the IPA is built for [$got], expected arm64"; exit 1; }
+        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "$out/$ARTEFACT.ipa"
+        # What the artefact is and what produced it; it is checksummed with the files.
+        bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform ios --arch arm64 --artefact "$ARTEFACT" --tree . \
+          --tool "flutter=$FLUTTER_TOOL" --tool "rust=$RUST_TOOL" --tool "vcpkg=$VCPKG_TOOL" --tool "host=$HOST" \
+          > "$out/build-info.json"
+        (cd "$out" && shasum -a 256 ./* > SHA256SUMS && cat SHA256SUMS)
+    - name: Upload (unsigned)
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: ${{ inputs.artefact }}
+        path: ${{ runner.temp }}/${{ inputs.artefact }}
+        if-no-files-found: error
+        retention-days: 14

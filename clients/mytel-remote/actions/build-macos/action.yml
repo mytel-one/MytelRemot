@@ -1,0 +1,238 @@
+name: Build the MyTel Remote macOS application and disk image
+description: >-
+  Builds MyTel Remote for one macOS architecture from a prepared source tree and collects the
+  unsigned disk image with its inspection, build info and checksums: build runtime, Flutter,
+  the Rust toolchain, the bridge files, the vcpkg libraries, the build, the disk image and the
+  checks. The RustDesk tree must already be prepared in the directory rustdesk of the job
+  workspace (actions/prepare) and ARTEFACT set in the environment of the job. Built on a runner
+  of another architecture than the target, the build is a cross build. Adapted from the
+  build-for-macOS job of rustdesk/rustdesk .github/workflows/flutter-build.yml at tag 1.5.5,
+  with the toolchains pinned exactly as there. Used by clients-macos.yml.
+inputs:
+  arch:
+    description: Architecture of the application, x86_64 or aarch64
+    required: true
+  flutter:
+    description: Flutter version
+    required: true
+  bridge:
+    description: Name of the artefact with the bridge files of that Flutter version
+    required: true
+  build_args:
+    description: Extra arguments of build.py
+    required: false
+    default: ""
+  artefact:
+    description: Name of the artefact (ARTEFACT in the environment of the job)
+    required: true
+  rust:
+    description: Rust toolchain version
+    required: true
+  vcpkg_commit:
+    description: Commit of vcpkg
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install the build runtime
+      shell: bash
+      run: |
+        if [ "$(uname -m)" = "arm64" ]; then
+          # The upstream step. Homebrew's llvm is what bindgen reads the vcpkg headers with.
+          brew install llvm create-dmg
+        else
+          # Homebrew bottles nothing for Intel macOS any more (2026-12-10: llvm 23.1.7 has
+          # arm64_* and x86_64_linux bottles only), so on an Intel runner `brew install llvm`
+          # compiles LLVM from source: runs of this step were still in it after 25 minutes
+          # (this workflow) and after more than two hours (the upstream CI, runs 48557263945
+          # and 48556507535). create-dmg is one bottle for every Mac, and bindgen reads the
+          # headers with the libclang of Xcode, which the runner image has.
+          brew install create-dmg
+          clang_dir="$(dirname "$(xcrun --find clang)")"
+          [ -f "$clang_dir/../lib/libclang.dylib" ] || { echo "::error::no libclang.dylib next to the clang of Xcode" >&2; exit 1; }
+          echo "LIBCLANG_PATH=$(cd "$clang_dir/../lib" && pwd)" >> "$GITHUB_ENV"
+        fi
+        if ! command -v pkg-config &>/dev/null; then brew install pkg-config; fi
+    - name: Install NASM
+      shell: bash
+      run: |
+        wget https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+        echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
+        unzip nasm-2.16.03-macosx.zip
+        sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
+        nasm --version
+    - name: Install Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      with:
+        channel: stable
+        flutter-version: ${{ inputs.flutter }}
+    - name: Keep CocoaPods for Flutter 3.44
+      if: inputs.arch == 'aarch64'
+      shell: bash
+      run: flutter config --no-enable-swift-package-manager
+    - name: Patch Flutter (3.24.5)
+      if: inputs.arch == 'x86_64'
+      shell: bash
+      run: |
+        root="$(dirname "$(dirname "$(which flutter)")")" || exit 1
+        cd "$root"
+        git apply "$GITHUB_WORKSPACE"/rustdesk/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff
+    - name: Work around a Flutter frame-scheduling issue
+      shell: bash
+      run: |
+        flutter_bin="$(dirname "$(which flutter)")" || exit 1
+        cd "$flutter_bin"
+        sed -i -e 's/_setFramesEnabledState(false);/\/\/_setFramesEnabledState(false);/g' ../packages/flutter/lib/src/scheduler/binding.dart
+    - name: Patch the source for Flutter 3.44
+      if: inputs.arch == 'aarch64'
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      run: |
+        brew install gnu-sed
+        gnu_sed="$(brew --prefix gnu-sed)" || exit 1
+        export PATH="$gnu_sed/libexec/gnubin:$PATH"
+        bash .github/patches/apply_flutter_3.44_source_patches.sh
+    - name: Get Flutter packages
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk/flutter
+      run: flutter pub get --enforce-lockfile
+    - name: Install the Rust toolchain
+      uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+      with:
+        toolchain: ${{ inputs.rust }}
+        targets: ${{ inputs.arch == 'aarch64' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
+        components: "rustfmt"
+    - name: Restore the bridge files
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: ${{ inputs.bridge }}
+        path: rustdesk
+    - name: Set up vcpkg
+      uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+      with:
+        vcpkgGitCommitId: ${{ inputs.vcpkg_commit }}
+        doNotCache: true
+    # vcpkg works in manifest mode here: the command must run in the directory of the tree
+    # that holds vcpkg.json, as it does in the upstream workflow where the tree is the root.
+    - name: Install vcpkg dependencies
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      env:
+        VCPKG_BINARY_SOURCES: clear
+        ARCH: ${{ inputs.arch }}
+      run: |
+        # A cross build needs the libraries of the target: without a triplet vcpkg builds for
+        # the host. The Rust build looks them up by the architecture it compiles for.
+        triplet=()
+        if [ "$ARCH" = aarch64 ] && [ "$(uname -m)" != arm64 ]; then
+          triplet=(--triplet arm64-osx)
+          # The manifest of the upstream tree has ffmpeg for the host triplet only, which is
+          # the target triplet in a native build. On an Intel runner the host triplet is
+          # x64-osx, so the arm64 build of hwcodec found no ffmpeg header (run 48616422092,
+          # job 149406901929: "fatal error: 'libavutil/attributes.h' file not found"). ffmpeg
+          # goes into the manifest for the target too, as the entry for the host has it. The
+          # here-document starts at the indentation of the block: after YAML strips it, its
+          # lines and its last line PY stand at the left margin, where bash finds them.
+          python3 - <<'PY'
+        import json
+
+        path = "vcpkg.json"
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+        host = [d for d in manifest["dependencies"] if d["name"] == "ffmpeg" and d.get("host")]
+        assert len(host) == 1, "expected one ffmpeg entry for the host in vcpkg.json"
+        target = dict(host[0])
+        target["host"] = False
+        target["platform"] = "osx & arm64"
+        manifest["dependencies"].append(target)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(manifest, handle, indent=2)
+            handle.write("\n")
+        PY
+        fi
+        if ! "$VCPKG_ROOT/vcpkg" install ${triplet[@]+"${triplet[@]}"} --x-install-root="$VCPKG_ROOT/installed"; then
+          find "$VCPKG_ROOT/" -name '*.log' -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
+          exit 1
+        fi
+    - name: Build
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      env:
+        BUILD_ARGS: ${{ inputs.build_args }}
+        IS_ARM64: ${{ inputs.arch == 'aarch64' }}
+        XCODE_ARCH: ${{ inputs.arch == 'aarch64' && 'arm64' || 'x86_64' }}
+      run: |
+        if [ "$IS_ARM64" = "true" ]; then
+          # Same deployment target as the upstream CI for the Apple Silicon build.
+          sed -i -e "s/MACOSX_DEPLOYMENT_TARGET\=[0-9]*.[0-9]*/MACOSX_DEPLOYMENT_TARGET=12.3/" build.py
+          sed -i -e "s/platform :osx, '.*'/platform :osx, '12.3'/" flutter/macos/Podfile
+          sed -i -e "s/osx_minimum_system_version = \"[0-9]*.[0-9]*\"/osx_minimum_system_version = \"12.3\"/" Cargo.toml
+          sed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = 12.3;/" flutter/macos/Runner.xcodeproj/project.pbxproj
+          export MACOSX_DEPLOYMENT_TARGET=12.3
+          echo "MACOSX_DEPLOYMENT_TARGET=12.3" >> "$GITHUB_ENV"
+        fi
+        bash ../mytel/clients/mytel-remote/ci/build-macos.sh --arch "${{ inputs.arch }}" --build-args "$BUILD_ARGS"
+    - name: Create the unsigned DMG
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      run: |
+        CREATE_DMG="$(command -v create-dmg)"
+        CREATE_DMG="$(readlink -f "$CREATE_DMG")" || exit 1
+        sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
+        create-dmg --icon "MyTel-Remote.app" 200 190 --hide-extension "MyTel-Remote.app" --window-size 800 400 \
+          --app-drop-link 600 185 "$RUNNER_TEMP/$ARTEFACT.dmg" flutter/build/macos/Build/Products/Release/MyTel-Remote.app
+    - name: Collect, inspect and checksum the artefacts
+      shell: bash
+      working-directory: ${{ github.workspace }}/rustdesk
+      env:
+        ARTEFACT: ${{ inputs.artefact }}
+        XCODE_ARCH: ${{ inputs.arch == 'aarch64' && 'arm64' || 'x86_64' }}
+        FLUTTER_TOOL: ${{ inputs.flutter }}
+        RUST_TOOL: ${{ inputs.rust }}
+        VCPKG_TOOL: ${{ inputs.vcpkg_commit }}
+        HOST: ${{ runner.arch }}
+      run: |
+        set -euo pipefail
+        out="$RUNNER_TEMP/$ARTEFACT"
+        mkdir -p "$out"
+        mv "$RUNNER_TEMP/$ARTEFACT.dmg" "$out/"
+        app="flutter/build/macos/Build/Products/Release/MyTel-Remote.app"
+        # Every Mach-O of the bundle that was built here is for the architecture of the
+        # artefact, and only for it: a cross build that fell back to the architecture of its
+        # host would be caught here.
+        launcher="$app/Contents/MacOS/MyTel-Remote"
+        [ -f "$launcher" ] || { echo "::error::no launcher in the application bundle"; exit 1; }
+        want=$XCODE_ARCH
+        while IFS= read -r binary; do
+          got="$(lipo -archs "$binary")"
+          [ "$got" = "$want" ] || { echo "::error::$binary is built for [$got], expected $want"; exit 1; }
+        done < <(find "$app" -type f \( -name 'MyTel-Remote' -o -name 'librustdesk.dylib' -o -name 'liblibrustdesk.dylib' -o -name 'service' \))
+        # The property list carries the identity strings: the product name, the bundle
+        # identifier, the version. The Rust library of the Flutter build does not embed the
+        # display name on macOS (run 48598285161, job 149341823554: "FAIL (product name not
+        # embedded)" for the library, while the property list passed), so the library, the
+        # launcher, the Dart snapshot and the compressed disk image are only checked for
+        # forbidden identifiers: a check that is not certain must not cost the build. It runs
+        # here, after the build.
+        plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist"
+        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT" --version "$MYTEL_PRODUCT_VERSION" \
+          --out "$out/INSPECTION.txt" "$app/Contents/Info.plist"
+        libs=()
+        while IFS= read -r lib; do libs+=("$lib"); done < <(find "$app" -name 'liblibrustdesk.dylib' -o -name 'librustdesk.dylib')
+        [ "${#libs[@]}" -gt 0 ] || { echo "::error::no Rust library found in the application bundle"; exit 1; }
+        others=("$app/Contents/MacOS/MyTel-Remote" "${libs[@]}")
+        if [ -f "$app/Contents/Frameworks/App.framework/App" ]; then others+=("$app/Contents/Frameworks/App.framework/App"); fi
+        bash ../mytel/clients/mytel-remote/inspect-artifact.sh --label "$ARTEFACT (launcher, Rust library, Dart code and disk image)" \
+          --name-optional --version "$MYTEL_PRODUCT_VERSION" --out "$out/INSPECTION.txt" "${others[@]}" "$out"/*.dmg
+        # What the artefact is and what produced it; it is checksummed with the files.
+        bash ../mytel/clients/mytel-remote/ci/build-info.sh --platform macos --arch "${{ inputs.arch }}" --artefact "$ARTEFACT" \
+          --tree . --tool "flutter=$FLUTTER_TOOL" --tool "rust=$RUST_TOOL" --tool "vcpkg=$VCPKG_TOOL" \
+          --tool "host=$HOST" > "$out/build-info.json"
+        (cd "$out" && shasum -a 256 ./* > SHA256SUMS && cat SHA256SUMS)
+    - name: Upload (unsigned)
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: ${{ inputs.artefact }}
+        path: ${{ runner.temp }}/${{ inputs.artefact }}
+        if-no-files-found: error
+        retention-days: 14

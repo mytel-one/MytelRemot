@@ -75,6 +75,7 @@ jobs:
             os: windows-2022
             arch: x86_64
             flutter-arch: x64
+            flutter: "3.24.5"
             vcpkg-triplet: x64-windows-static
             build-args: "--vram"
             bridge: mytel-bridge-3.22
@@ -83,6 +84,7 @@ jobs:
             os: windows-11-arm
             arch: aarch64
             flutter-arch: arm64
+            flutter: "3.44.9"
             vcpkg-triplet: arm64-windows-static
             build-args: ""
             bridge: mytel-bridge-3.44
@@ -124,13 +126,46 @@ jobs:
         uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
         with:
           version: ${{ env.LLVM_VERSION }}
+      # Git for Windows 2.56.1 ships no unzip any more (the windows-2022 image of 2026-12-07 has
+      # it), and the Flutter action extracts the SDK archive with it: its setup.sh runs
+      # "unzip -q -o FILE -d DIR", reports success without unzip and leaves no SDK behind (run
+      # 48603173763, job 149360477063). The tar of Windows reads a zip archive.
+      - name: Give the Flutter action an unzip
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          install -m 755 mytel/clients/mytel-remote/ci/unzip-shim.sh "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          # The shim works on this runner: a zip made here is read back through it.
+          printf 'unzip shim on %s\n' "$(uname -m)" > "$RUNNER_TEMP/unzip-test.txt"
+          tar_exe="${SYSTEMROOT:-C:/Windows}/System32/tar.exe"
+          "$tar_exe" -a -cf "$RUNNER_TEMP/unzip-test.zip" -C "$RUNNER_TEMP" unzip-test.txt
+          "$RUNNER_TEMP/bin/unzip" -q -o "$RUNNER_TEMP/unzip-test.zip" -d "$RUNNER_TEMP/unzip-test"
+          cmp "$RUNNER_TEMP/unzip-test.txt" "$RUNNER_TEMP/unzip-test/unzip-test.txt"
       - name: Install Flutter
         id: flutter
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
           channel: stable
-          flutter-version: ${{ matrix.job.arch == 'aarch64' && '3.44.9' || '3.24.5' }}
+          flutter-version: ${{ matrix.job.flutter }}
           architecture: x64
+      # The action reports success even when it could not extract the SDK (run 48603173763), so
+      # the job checks what it got before anything is built on top of it. On ARM64 the check
+      # stops at the files: the next step replaces the Dart SDK with the arm64 one, and a tool
+      # snapshot built here would be the one of the x64 SDK, which the arm64 VM refuses (run
+      # 48611583535, job 149390550746: "Snapshot not compatible with the current VM
+      # configuration").
+      - name: Check that Flutter was installed
+        shell: bash
+        run: |
+          command -v flutter >/dev/null || {
+            echo "::error::flutter is not on PATH: the Flutter action installed nothing" >&2
+            exit 1
+          }
+          sdk="$(dirname "$(dirname "$(command -v flutter)")")"
+          [ -f "$sdk/bin/cache/dart-sdk/bin/dart.exe" ] || { echo "::error::no Dart SDK in $sdk" >&2; exit 1; }
+          if [ "${{ matrix.job.arch }}" = x86_64 ]; then flutter --version; fi
       - name: Force the arm64 Dart SDK and engine (ARM64)
         if: matrix.job.arch == 'aarch64'
         shell: powershell
@@ -254,6 +289,9 @@ jobs:
           python3 ./generate.py -f ../../mytel-remote/ -o . -e ../../mytel-remote/mytel-remote.exe
       - name: Collect, inspect and checksum the artefacts
         shell: bash
+        env:
+          ARCH: ${{ matrix.job.arch }}
+          FLUTTER_TOOL: ${{ matrix.job.flutter }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/$ARTEFACT"
@@ -261,6 +299,10 @@ jobs:
           msi=$(ls rustdesk/res/msi/Package/bin/*/Release/en-us/Package.msi)
           cp "$msi" "$out/$ARTEFACT.msi"
           cp rustdesk/target/release/rustdesk-portable-packer.exe "$out/$ARTEFACT-portable.exe"
+          # What the artefact is and what produced it; it is checksummed with the files.
+          bash mytel/clients/mytel-remote/ci/build-info.sh --platform windows --arch "$ARCH" --artefact "$ARTEFACT" \
+            --tree rustdesk --tool "flutter=$FLUTTER_TOOL" --tool "rust=$RUST_VERSION" --tool "vcpkg=$VCPKG_COMMIT_ID" \
+            > "$out/build-info.json"
           # The unpacked program files first: the installer and the self-extracting executable
           # keep their content compressed. A forbidden identifier fails the job here, after the
           # build, not before it.
