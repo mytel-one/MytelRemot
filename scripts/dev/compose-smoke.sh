@@ -388,6 +388,11 @@ variant_tls() {
     dc up -d caddy >/dev/null 2>&1
     sleep 4
     has "with MYTEL_REMOTE_HSTS=on, HSTS is sent" "$(hc -sI "${https[@]}" https://remote.example.com/login | grep -i -E '^strict-transport' | tr -d '\r')" "max-age=31536000"
+    # The console holds the switch as well, as in an installation whose stack was
+    # started with it: it sends a promise of its own then. Only one may go out.
+    dc up -d app >/dev/null 2>&1
+    wait_healthy mytel-remote-app 45
+    check "with the switch on in both layers, one promise goes out: the one of the proxy" "$(hc -sI "${https[@]}" https://remote.example.com/login | grep -i -E '^strict-transport' | tr -d '\r' | tr '[:upper:]' '[:lower:]')" "strict-transport-security: max-age=31536000; includesubdomains"
     say "   memory at rest (after 20 seconds):"
     sleep 20
     for c in $(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}}' | sort); do

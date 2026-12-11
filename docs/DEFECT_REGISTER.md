@@ -174,7 +174,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Expected: no `Strict-Transport-Security` header until the operator sets `MYTEL_REMOTE_HSTS=on`
 - Actual: an installation with built-in TLS and the switch off answered the login page with `max-age=2592000`. The end-to-end test of the installer failed its check "no HSTS until it is switched on" on main (236 checks, 1 failed, run of 2026-12-10)
 - Root cause: the proxy honoured the switch; the application read the unset variable as on
-- Proposed solution: applied — the application sends the header only for exactly `on`, the one value the proxy honours too, so both layers follow one switch
+- Proposed solution: applied — the application sends the header only for exactly `on`, the one value the proxy honours too, so both layers follow one switch. What went out when both held it is DEF-026
 - Regression test: `SecurityHeadersTest` (none until it is switched on; only `on` switches it on; behind a trusted proxy only then)
 - Status: **Resolved** (2026-12-10; the unit tests are measured, and the end-to-end check ran on the runner: `ops-e2e` green at 076c162)
 
@@ -268,6 +268,32 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Proposed solution: applied in part. Patch 12 of the series moves 12 crates to patched versions, with the 10 packages they require, and closes 13 advisories and 14 unsound ones. The job `cargo-audit` of the `security` workflow fails on any vulnerability outside `licenses/native-client/advisories-accepted.txt`, which holds the 22 that stay, each with its reason. Their severities and whether a client build links them or only reaches them at build time are in `docs/SECURITY_AUDIT.md`, section 7.2. Open: 14 for the toolchain (above), 8 that need a change of the sources (an upstream sync). `url` and `idna` are among the 14: their fixed versions bring ICU4X and compile with Rust 1.75 only when three crates are held on older releases than cargo resolves. That move is measured and not made; it is written down as a follow-up patch
 - Regression test: job `cargo-audit` of `security.yml` (`scripts/ci/advisories_check.sh`). Measured on 2026-12-11: against the lock before the fix it fails with 13 vulnerabilities; against the lock after it passes; a line missing from the list, a stale line and a line without a reason each fail it
 - Status: **In progress** (2026-12-11: fixed in the branch `wp/client-advisories` by a patch of the lock file only; not merged. Not built yet on this lock file: Windows, Linux and Android are built again after the merge, and macOS and iOS are not rebuilt on it, by decision of the owner. The 22 advisories that stay are accepted with reasons in `docs/SECURITY_AUDIT.md`, section 7)
+
+## DEF-026 — Two promises of Strict-Transport-Security went out when the built-in TLS and the switch are on
+
+- Severity: P2
+- Priority: 2
+- Component: Built-in TLS / response headers
+- Environment: every installation with the built-in TLS whose console holds `MYTEL_REMOTE_HSTS=on`. Found on 2026-12-11 on the private installation, by a read of its public surface after an upgrade
+- Expected: one `Strict-Transport-Security` header, the promise the proxy sends: `max-age=31536000; includeSubDomains`
+- Actual: two headers went out, the proxy's and then the console's (`max-age=2592000`). A browser keeps the last one it reads, so the promise it kept was thirty days without the subdomains, not the year of the proxy. It had not been seen on that installation before: while DEF-022 was open its console did not receive the setting, so the proxy alone sent a header; the upgrade that brought the fix of DEF-022 brought this out
+- Root cause: both layers follow one switch on purpose, and each was measured alone: the proxy with the switch of the console off, the console with no proxy in front. No test had both on
+- Proposed solution: applied — the proxy drops the header of the console (`header_down -Strict-Transport-Security` in `docker/Caddyfile`). With the switch off nothing goes out either way. Measured in a throwaway network with the image of Caddy the product uses: one header with the switch on, none with it off
+- Regression test: `scripts/dev/compose-smoke.sh`, the variant of the built-in TLS: the console is made again with the switch on, and the header lines must be exactly the one of the proxy. Measured red on the Caddyfile before the fix (two lines), green after
+- Status: **Fix made, the measurement on the installation is pending** (2026-12-11, branch `wp/hsts`)
+
+## DEF-027 — An update that changes the Caddyfile leaves the running proxy on the old one
+
+- Severity: P2
+- Priority: 2
+- Component: Command line tool / update
+- Environment: installations with the built-in TLS. Found on 2026-12-11 while DEF-026 was being fixed, by reading the update
+- Expected: after `mytel-remote update`, the proxy runs the Caddyfile of the new image
+- Actual: the update installed the new Caddyfile and started the stack with `compose up -d`, which makes a container again when its definition changed, not when a file mounted into it did. Caddy reads its configuration when it starts, so the old one stayed in use until something started the proxy again. No update before had changed the file, so it had not shown
+- Root cause: the update was measured with images whose deployment files were the same
+- Proposed solution: applied — the update compares the installed Caddyfile with the one of the image, and when they differ and the proxy is running, makes the proxy again
+- Regression test: none in the unit tests of the installer, which do not call the update. Measured on the installation by the upgrade to the image that carries the fix: its result is in the record of the deployment
+- Status: **Fix made, the measurement on the installation is pending** (2026-12-11, branch `wp/hsts`)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

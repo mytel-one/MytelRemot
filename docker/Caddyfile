@@ -43,6 +43,14 @@
 		# WebSocket frames and long-running requests.
 		flush_interval -1
 
+		# The console sends a Strict-Transport-Security header of its own when
+		# the switch is on, as this site does: both read MYTEL_REMOTE_HSTS.
+		# Its promise is thirty days, without the subdomains. Two headers with
+		# two promises would go out, and a browser keeps the one it reads last.
+		# This site speaks for the installation, so the header of the console
+		# is dropped here and one promise goes out.
+		header_down -Strict-Transport-Security
+
 		transport http {
 			# Connection to the console.
 			dial_timeout 5s

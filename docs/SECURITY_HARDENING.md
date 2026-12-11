@@ -98,7 +98,9 @@ history, whatever addresses it sends from.
   share pages allow camera and microphone
 - `Content-Security-Policy`, enforced: `frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`
 - `Strict-Transport-Security: max-age=2592000` when `MYTEL_REMOTE_HSTS` is exactly `on` and the request
-  is HTTPS (default off; no header before the operator switches it on)
+  is HTTPS (default off; no header before the operator switches it on). Behind the proxy of the built-in
+  TLS, which sends its own promise of a year with the subdomains, the proxy drops this one: one promise
+  goes out (`docker/Caddyfile`; DEF-026)
 
 The full policy is sent as `Content-Security-Policy-Report-Only` until `MYTEL_REMOTE_CSP_ENFORCE=1`:
 

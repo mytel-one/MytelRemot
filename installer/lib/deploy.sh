@@ -472,7 +472,7 @@ mr_deploy() {
 # show what changes, switch, wait. PREVIOUS_IMAGE always names the image to
 # fall back to.
 switch_image() {
-    local version="$1" image="$2" current label
+    local version="$1" image="$2" current label caddy_changed=""
     require_installed
     validate_settings
     current="$(env_get MYTEL_REMOTE_IMAGE)"
@@ -497,10 +497,19 @@ switch_image() {
     state_set MYTEL_REMOTE_PREVIOUS_IMAGE "$current"
     env_set MYTEL_REMOTE_IMAGE "$image"
     env_set MYTEL_REMOTE_VERSION "$version"
+    # Compose makes a container again when its definition changed, not when a file
+    # mounted into it did; Caddy reads its Caddyfile when it starts, nothing else.
+    if [ -f "$INSTALL_DIR/Caddyfile" ] && ! cmp -s "$STAGE_DIR/deploy/Caddyfile" "$INSTALL_DIR/Caddyfile"; then
+        caddy_changed=1
+    fi
     install_deployment_files "$STAGE_DIR"
     install_cli "$STAGE_DIR"
     note_unkept_environment
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack did not start with $image. Run '$BIN_PATH rollback' to go back to $current."
+    if [ -n "$caddy_changed" ] && [ -n "$(dc ps --status running -q caddy 2>/dev/null)" ]; then
+        say "   The Caddyfile changed: the proxy of the built-in TLS is made again."
+        dc up -d --no-deps --force-recreate caddy >/dev/null 2>&1 || die "$EXIT_ERROR" "the proxy did not start with the new Caddyfile. Run '$BIN_PATH rollback' to go back to $current."
+    fi
     if ! wait_healthy; then
         show_recent_logs
         die "$EXIT_ERROR" "the console did not become healthy with $version. Run '$BIN_PATH rollback' to go back to $current."
