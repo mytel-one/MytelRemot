@@ -9,6 +9,13 @@ default branch for every platform (section 9), once each at aba61ee on 2026-12-1
 x86_64 and ARM64, Linux x86_64, Android, macOS x86_64 and arm64, iOS arm64. Every artefact is
 unsigned, no client has been started, and no behaviour of a running client has been observed.
 
+**The platforms of the release were fixed by the owner on 2026-12-11:** Windows, Linux and
+Android stay; macOS and iOS are left out (`docs/ARCHITECTURE_DECISIONS.md`, ADR-010). The two
+builds of the Apple platforms are evidence only: they are not published and they are not built
+again. The lock update of the client series (patch 12) is on the default branch since
+`758c7e4`, and the three platforms that stay were built again on its lock file, started by
+hand on `758c7e4`, and all three passed (section 9).
+
 ## 1. What it is
 
 | Item | Value |
@@ -244,8 +251,8 @@ Inputs, artefacts and the local procedure: `clients/mytel-remote/README.md`.
 | Platform | Consequence |
 | --- | --- |
 | Windows | Unknown-publisher warning; SmartScreen may block the installer and the portable executable |
-| macOS | Gatekeeper blocks the application until the user approves it; no notarisation |
-| iOS | The IPA cannot be installed until it is signed with some profile |
+| macOS (left out of the release since 2026-12-11, ADR-010) | Gatekeeper blocks the application until the user approves it; no notarisation |
+| iOS (left out of the release since 2026-12-11, ADR-010) | The IPA cannot be installed until it is signed with some profile |
 | Android | Signed with the throwaway debug key of the build runner; for testing only, not publishable, no upgrade path |
 | Linux | No package signature |
 
@@ -366,7 +373,15 @@ Verified, with the command or tool named:
   `clients-bridge.yml` (Flutter 3.22.3 and 3.44.9) and `apply.sh` under Git Bash on both
   Windows runners ran in each of them. The macOS arm64 application and the iOS build were made
   on an Intel runner (section 6). What each build that failed on the way showed is in the
-  messages of the commits of the branch.
+  messages of the commits of the branch. Since the owner's decision of
+  2026-12-11 (ADR-010) macOS and iOS are left out of the release; on the lock
+  file of patch 12 the builds of Windows, Linux and Android were started again
+  by hand on `758c7e4`, and all three passed on GitHub: Linux (run
+  48843277823), Android (48843319498) and Windows (48843255126), unsigned.
+  So every client that stays in the release was built on that lock file once
+  (the list of what is not verified, below). The artefacts stay on GitHub as
+  workflow artefacts and expire (the Windows ones on 2026-12-25, the bridge
+  files on 2026-12-14).
 - The inspection step on real binaries: it passed in each of those builds, and again on a
   downloaded artefact of every platform. Its lists of forbidden and tolerated identifiers were
   written from the source; the builds show that no forbidden one is in a built file.
@@ -385,11 +400,11 @@ Not verified:
   application cross-built on an Intel runner was not compared with a native one.
 - The runners `macos-26-intel` and `windows-11-arm` used as the upstream CI uses them have run
   whole builds now; `macos-26` has not.
-- That the clients build with the lock file of patch 12. Not built yet on this
-  lock file: Windows, Linux and Android are built again after the merge; macOS
-  and iOS are not rebuilt on it, by decision of the owner, and their builds at
-  `aba61ee` are the last evidence for them. 22 advisories stay open in the lock
-  file, with their reasons (`docs/KNOWN_LIMITATIONS.md`).
+- That the clients run with the lock file of patch 12. The three builds on this
+  lock file passed on GitHub (section 9), and none was started on a device;
+  macOS and iOS are not rebuilt on it, by decision of the owner, and their
+  builds at `aba61ee` are the last evidence for them. 22 advisories stay open
+  in the lock file, with their reasons (`docs/KNOWN_LIMITATIONS.md`).
 - The behaviour of any running client: connections, clipboard, file transfer, permissions,
   address book, coexistence with an official RustDesk client, Persian rendering.
 - `apply.sh` for the Official edition on a runner: the GitHub runs used the Universal edition.

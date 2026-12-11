@@ -9,7 +9,9 @@ the redirect from plain HTTP to HTTPS.
 server and keeps it online. With `E2E_API_TOKEN` set, it confirms through the console
 API that the device is registered before it starts waiting. While it is online, a
 console user on another network opens a real session to it: that is the end-to-end
-proof that signalling and relay work between two different networks.
+proof that signalling and relay work between two different networks. (On
+2026-12-11 the sessions were opened from the network of the installation; that
+proof is still to be made.)
 
 ```bash
 E2E_SERVER=<public host> E2E_CONSOLE_URL=<console base url> tests/e2e/wan/probe.sh
@@ -23,9 +25,13 @@ terminated by a proxy in front of the product.
 ## Session from a browser
 
 `session.mjs` signs in to the console, opens the browser client to a registered
-device, waits until the remote screen is drawn and frames arrive, types on the remote
-computer, moves the pointer, disconnects and takes a screenshot at each step. The
-result is one JSON line; the exit code is non-zero when the session does not open.
+device, waits until the canvas has the size of the remote picture (a canvas that
+received no frame keeps the default 300 x 150), writes down the figure of frames
+per second as information, types on the remote computer, moves the pointer,
+clicks Disconnect and takes a screenshot at each step. The result is one JSON
+line; the exit code is non-zero when the session does not open or the picture
+is not drawn. The disconnect is not checked: the step is recorded after the
+click, whatever it did.
 
 ```bash
 E2E_CONSOLE_URL=<console base url> E2E_CONSOLE_USERNAME=<user> E2E_CONSOLE_PASSWORD=<password> \
@@ -40,7 +46,18 @@ proves that the keystrokes arrived.
 
 Verified on 2026-12-10 against an unmodified reference instance on the development
 machine: sign-in, session opened in 1.3 seconds over the relay, screen 1280x800,
-the typed command created the file on the device. Not yet run from another network.
+the typed command created the file on the device. Run on 2026-12-11 from another
+network against the product's own installation: see below.
+
+**What ran on 2026-12-11.** The workflow ran three times by hand from a computer
+of GitHub. The first run (48818138381) passed the probe and could not start the
+device (a script of the rig was not executable in the repository; fixed in
+`e9e5799`). The second (48819987005) and the third (48826854011) passed: the
+probe and the registration of the device over the public Internet. The sessions
+to that device were opened from a browser in the network of the installation,
+not from the computer of GitHub: so the path that is proven is the one of a
+device that is away, not the one of a user that is away. udp 21116 was not
+probed on its own.
 
 ## What it does not prove
 

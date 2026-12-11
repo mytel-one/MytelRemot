@@ -135,6 +135,8 @@ whether the owner accepted the mark.
 | Sign-in, dashboard, devices, About box, account; both languages; desktop width | main session (captures only) | the same | the installation over the public name | described in section 5; no script result is recorded for these pages |
 | Browser client, share page, downloads page; both languages; desktop and phone width | main session (captures and a facts file) | the same | the public name | 0 console errors in each of the four views; the mark one file with one hash |
 | The pages of the website package | the agent that wrote it | headless Chromium | a static preview made by the plugin | 32 of 32 pass (`website/README.md`) |
+| The Persian dashboard on the image of `ac2e144`: the hint of the quick-connect field beside its icon, rounded corners on the fields | the coordinator | headless Chromium | the private installation | seen once on 2026-12-11, in the evening; no measurement; the captures are private |
+| The page of the browser client and the share page in Persian, at 1440 and at 390 px; the roles page in Persian (1366 and 1160 px) and in English (1366 px); the devices page in Persian (1280 px) | the coordinator | Chromium on Windows | the private installation, on the image of `4b4f963`, after its second upgrade; a temporary account, removed afterwards | `lang="fa"`, `dir="rtl"`; the root of the browser client computes to Vazirmatn first and the Persian sentences are drawn in it; the version shown is v1.0.0. The roles list equals its wrapper: 1032 in 1032 px at 1366 (the tallest row 153 px), 826 in 826 px at 1160 (186 px), in English 1032 in 1032 px (139 px); the devices list 946 in 946 px, in its empty state. 0 console errors. Seen on 2026-12-11, in the night; a self-check |
 
 The captures and the facts files are private and are not in the repository.
 
@@ -226,9 +228,13 @@ The files on the default branch at `aba61ee` still show that state.
 
 ## 6. What was not verified in a browser
 
-- **A session.** No live session with a remote device, neither in Persian nor in
-  English: not the in-session toolbar, menus and file transfer of DEF-006, not
-  fullscreen, not the light theme in a session.
+- **A session.** Live sessions with a remote device were made on 2026-12-11
+  by the test tools of the project, one in English and two in Persian
+  (`docs/TEST_REPORT.md`, section 9): the remote screen was drawn, and in the
+  Persian ones the resolution (۱۲۸۰×۸۰۰) and the transport («مستقیم با WebRTC»)
+  were Persian on the screen. Not seen from the design side: the in-session
+  toolbar, menus and file transfer of DEF-006 in use, fullscreen, the light
+  theme in a session, and a session by hand on a phone.
 - **The console in the light theme** after the typography pass. It exists only
   on the private captures of the author of the pass.
 - **Pages not captured on 2026-12-11:** users, groups, address books,
@@ -255,7 +261,13 @@ The list of `design-system/DESIGN_SYSTEM.md`, with its state on 2026-12-11:
 
 1. *The browser client places and aligns with logical properties (DEF-006) and
    wears the product name, mark and accent (DEF-020); a live session in Persian,
-   with a remote device, is not verified from the design side.* — Unchanged.
+   with a remote device, is not verified from the design side.* — A live
+   session in Persian was seen on 2026-12-11, in two session tests of the
+   browser client to a device on an external network: the remote screen was
+   drawn, and the resolution (۱۲۸۰×۸۰۰) and the transport («مستقیم با WebRTC»)
+   were Persian on the screen. Not seen from the design side: the menus and the
+   file-transfer panel in a session, fullscreen, and a session by hand on a
+   phone.
 2. *The dashboard chart date axis is produced by upstream PHP and stays
    left-to-right.* — The direction is unchanged: the axis runs from left to
    right in the Persian page too. Its labels are Persian in the capture of
@@ -273,8 +285,10 @@ Gaps recorded elsewhere:
 - The remaining console pages use the upstream layout inside the new shell;
   only the shell, the sign-in pages and the dashboard were redesigned.
 - The in-session toolbar, menus and file-transfer panel of the browser client
-  follow the document direction in the stylesheet; a real Persian session is
-  not verified (DEF-006).
+  follow the document direction in the stylesheet; a live session in Persian
+  was seen on 2026-12-11, in two session tests to a device on an external
+  network, as in gap 1; the menus and the file-transfer panel in a session
+  were not (DEF-006).
 - The full content security policy is report-only (DEF-014).
 - The target-size minimum (24 px) is not audited against every upstream
   control.
@@ -427,6 +441,20 @@ confirmed only where it was seen in the browser.
    scrolls — in English at windows from about 1152 to 1253 px with the
    sidebar open, and up to about 1060 px with it folded.
 
+**Seen on the private installation, 2026-12-11, in the night.** On the image
+of `4b4f963`, which carries `15ef64a`, in Chromium on Windows, with a
+temporary account that was removed afterwards: the roles list in Persian
+equals its wrapper at 1366 px (1032 in 1032 px, the tallest row 153 px) and at
+1160 px (826 in 826 px, 186 px), with every column and the actions visible; in
+English at 1366 px: 1032 in 1032 px, the tallest row 139 px. The devices page
+in Persian at 1280 px: 946 in 946 px, in its empty state. The rule of item 8
+holds on the installed product for the lists that had rows there; the devices
+list had none. No console error on these pages. The images of `215b06a`,
+`f1eb810` and `74e0ab1`, to which the installation was upgraded afterwards,
+change no file
+of the console (their changes are the proxy's file, the update command, the
+servers' lock file and the licence lists), so the same captures stand for them.
+
 ### Measured in the same pass, not changed
 
 For the defect register. Each was seen in the browser on the development
@@ -455,7 +483,17 @@ sample, unless marked otherwise.
   page of the browser client and the share page in Persian take the Persian
   face of the console. Seen on a development sample of that tree in Persian
   at 1440 and at 390 px: the root of the client computes to Vazirmatn first
-  and its face files are loaded; the same pages in English load none.
+  and its face files are loaded; the same pages in English load none. Seen
+  again on the private installation on 2026-12-11, after its second upgrade,
+  in Chromium on Windows: `lang="fa"`, `dir="rtl"`, the root of the client
+  computes to Vazirmatn first and the Persian sentences are drawn in it
+  (section 4). The face is loaded on these two pages only, in Persian only:
+  its files weigh 50 to 51 KB each (`docs/PERFORMANCE_REPORT.md`, section 5).
+- **On the roles page in Persian the names and the descriptions of the
+  built-in roles are English.** Seen on the private installation on
+  2026-12-11, in the night, on the image of `4b4f963`: the page prints them as
+  they are stored in the database, and the rest of the page is Persian.
+  Entered in the register as DEF-037 (P4, cosmetic); not fixed.
 - **The button of the release notes in the About box** shows, in Persian, the
   arrow between the label and the version at 1440, and at the far end at
   390.
@@ -480,3 +518,6 @@ sample, unless marked otherwise.
   each (the digits in the text, the faces of a node, the corners of a
   control, the box of a field and of its icon, the width of a list in its
   wrapper).
+- The fact sheet of the coordinator for the night of 2026-12-11: what was
+  seen on the private installation after its second upgrade (section 4; the
+  paragraph on the lists in section 8).
