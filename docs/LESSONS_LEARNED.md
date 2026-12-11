@@ -4,7 +4,171 @@ What went wrong or better than expected, and what the next product should do
 differently. Each lesson names the evidence it comes from. New lessons go on
 top with their date.
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-11 (evening).
+
+## 2026-12-11 — An evidence file inside an image is scanned as part of that image
+
+The licence lists of the native clients need the two lock files of the applied
+RustDesk tree. They were kept under `licenses/` as evidence, and the image
+copies that folder beside the licence text. No native client is in the image,
+but the scanner found the client's lock file in it and stopped the `security`
+run of `d214a04` on six findings of high severity: advisories of a product the
+image does not hold. `825bda8` keeps the lock evidence and the two lists out of
+the build context, and the scan of the image built from `2b6d108` passed. No
+advisory of the client was closed by that.
+
+Keep the evidence of one product out of another product's image. A scanner
+reads whatever is in the image and cannot tell a file kept for its information
+from a file the product depends on.
+
+Evidence: `ARCHITECTURE_DECISIONS.md`, ADR-009; `security` runs 48805619052 and
+48812761103.
+
+## 2026-12-11 — A lock file without a manifest gets alerts whose fix cannot start
+
+The dependency graph of GitHub read the evidence copy of the native client's
+lock file, found crates with known advisories, and opened alerts for it. For
+nine of them it started a security-update job at 14:44 UTC. Every job failed
+with `Cargo.toml not found`: the lock file lies under `licenses/` with no
+manifest next to it, because it is a copy kept for the licence job, not a
+package that is built there. No pull request was opened, and the alerts stay
+until someone acts on them.
+
+A file that a scanner can read is a dependency to the scanner, whether or not
+anything is built from it. Before such a file is committed, decide where its
+alerts are handled; and an alert whose automatic update cannot run needs a
+person, the same day.
+
+Evidence: `DEPENDENCY_GRAPH.md`, section 4.2 (the nine runs); T-030 in
+`TASK_REGISTER.md`.
+
+## 2026-12-11 — The secret scan has to run with the rules of the repository
+
+Run without `.github/gitleaks.toml`, the scanner stopped on names of the
+symbol table of libsodium in the built bundle: 15 names, as the coordinator of
+the project recorded it for this lesson. All of them are covered by the
+exception the configuration already holds for that export table. Nothing had
+leaked.
+
+A scan without the rules of the repository measures the rules, not the tree.
+Run it with them; and when a finding appears, read the rule it trips before
+reading it as a leak.
+
+Evidence: `.github/gitleaks.toml` (the exception for the export table of
+libsodium); `TEST_REPORT.md`, section 8.
+
+## 2026-12-11 — A major bump of the test toolchain moved the platform it needs
+
+The update of Pest from 4.7.5 to 5.4.0 brought PHPUnit 13, and both need PHP
+8.4.1 or newer. The suite was green on PHP 8.5, in the local merges and in the
+workflow; nothing failed. The development packages simply do not install on PHP
+8.3 any more, which `composer.json` still names as the minimum. A production
+installation is not affected: it installs without those packages. Nothing in
+the merge showed the new requirement: on the PHP version of the tests the
+update resolves and everything passes.
+
+Before a major update of a development tool is merged, read the platform it
+requires and compare it with what the project promises. A green suite on one
+version of the language says nothing about the others; record what was not
+run.
+
+Evidence: `DEPENDENCY_GRAPH.md`, section 4.1; `COMPATIBILITY_MATRIX.md`, the
+row on the development tooling (`825bda8`).
+
+## 2026-12-11 — Quick pushes in a row leave a series of revisions unscanned
+
+Twelve pushes reached the default branch in under two hours. The `security`
+workflow cancels the older run of the same ref, so eleven of the twelve runs
+were cancelled by the next push; only `4d9b016` ran to its end. For the other
+eleven revisions there is no finished `security` run. The one failure that
+mattered, the image scan on the lock evidence at `d214a04`, was seen because
+the next push came 38 minutes later.
+
+A cancelled run is not a pass. When merges come in a series, the workflows have
+fully read the last revision only: say so, and let the `security` run of a
+revision finish before calling the series checked.
+
+Evidence: `CONTINUOUS_INTEGRATION.md`, the state per revision.
+
+## 2026-12-11 — The workflow and the local runner print different counts for one suite
+
+The console suite printed 2073 passed with 17837 assertions in the workflow on
+GitHub, at five revisions from `aba61ee` to `2b6d108`, and 1964 passed with 6
+skipped and 12573 assertions in the local runner. Both run `php artisan test`
+on the same tree. The records of the day carried the local count alone. Which
+tests the local run does not reach was not determined.
+
+Read the count of the environment you cite, and compare the two when both
+exist. A count without its runner is not a count of the suite.
+
+Evidence: `TEST_REPORT.md`, section 2.
+
+## 2026-12-11 — Red checks on a fresh pull request: read the step, not the change
+
+The first runs of the pull requests of the dependency updater failed in every
+job, at the step that checks the source out; on PRs 4, 6, 8 and 10 that was
+before anyone had touched them. The later run on one of the pull requests
+(PR #2) was green in `ci`. The cause of the earlier failure was not
+determined, so this is not a lesson about a cause: when every job fails at its
+first step, the change under test has not run yet. Read that step's log before
+reading the pull request.
+
+Evidence: `CONTINUOUS_INTEGRATION.md`, the state per revision (run
+48540061433).
+
+## 2026-12-11 — Nothing verified the published image
+
+The `image` workflow has published an image of every push to the default
+branch since 2026-12-10. The package is private, and the token of the
+engineering machine cannot pull it. The first installation was therefore made
+from an image built locally from `076c162`, and everything measured on the
+installation measures that image. The published image was installed nowhere.
+
+Install what you publish, once, before the records call a revision deployed.
+An image that no one can pull has not been tested as published.
+
+Evidence: `KNOWN_LIMITATIONS.md`; `CHANGE_MANAGEMENT.md`, the section on the
+private installation; `TEST_REPORT.md`, section 11.
+
+## 2026-12-11 — One token, and three checks that could not be made
+
+The token of the engineering machine can push to the repository. It cannot
+read the alerts of the dependency graph (403), write the repository variables
+and the secret that the workflow for a real device from an external network
+needs, or pull the package of the image. Three checks waited on that: the
+advisories, the external-network test, the published image. The token should
+be rotated after the project in any case.
+
+Write down, at the start, what the automation's credential can and cannot do.
+A check that waits for a permission is not pending work: it is blocked, and it
+should be recorded as blocked from the first day.
+
+Evidence: `KNOWN_LIMITATIONS.md`, the section on infrastructure;
+`SECURITY_AUDIT.md`, section 5.
+
+## 2026-12-11 — A lab that may be loaded did not exist when the questions came
+
+The installation is live on a host and behind network equipment that serve
+other services, where stress tests are forbidden. So no load, no concurrency
+and no soak test was run, and the performance record holds one reading at rest
+with nobody using it. The measurements that need a loaded installation have no
+place to run.
+
+Build the throwaway installation that may be loaded before the performance
+questions are asked, not after: otherwise the day of the records arrives with
+no number about a session under load.
+
+Evidence: `PERFORMANCE_REPORT.md`, section 7; T-025 in `TASK_REGISTER.md`.
+
+## 2026-12-11 — Read what a variant starts before citing it
+
+The smoke test has a variant named `external`. In the compatibility matrix it
+stood in the row on databases, where it reads as an external database. It is
+the variant with ID and relay servers of one's own; no recorded run installed
+the product against an external MySQL or MariaDB.
+
+Evidence: `scripts/dev/compose-smoke.sh`; `COMPATIBILITY_MATRIX.md`, the row on
+databases.
 
 ## 2026-12-11 — A licence gate has to fail, and a crate nobody chose is still distributed
 
@@ -56,8 +220,9 @@ the containers of that run, and the header was sent: the container engine
 hands the environment of the caller to every container. After the next start
 of the stack from the tool's own command the header was gone. The installer
 writes a fixed set of keys into the settings file, this one is not among them,
-and nothing in the output said so (DEF-022, open). It was found because the
-header was read back after a restart.
+and nothing in the output said so (DEF-022; resolved on the default branch
+since `16850f6`, measured on the GitHub runner at `2b6d108`). It was found
+because the header was read back after a restart.
 
 A setting that is not in the settings file is not a setting. Read a setting
 back after a restart, not after the change. An installer must keep every
