@@ -20,6 +20,7 @@
 *.cmd       text eol=crlf
 
 *.png       binary
+*.webp      binary
 *.jpg       binary
 *.jpeg      binary
 *.gif       binary
