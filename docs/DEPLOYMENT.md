@@ -354,7 +354,9 @@ to 6.3, in the two runs of this kind.
   (`tests/e2e/rig/README.md`); the relay transport was not used.
 - **Updates between versions.** `update` and `rollback` were run with the same
   image under two names. A migration of the database by a newer version, and
-  going back from it, were not run.
+  going back from it, were not run. On the private installation (2026-12-11)
+  both ran between pre-release builds, and showed that an update uses the
+  command installed before it (`UPGRADE_ROLLBACK.md`, section 1; DEF-027).
 - **The published files.** `bootstrap.sh` was not run against a real release:
   it needs `install.sh` and `install.sha256` as assets of the release, and
   they do not exist yet.

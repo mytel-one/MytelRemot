@@ -8,6 +8,12 @@ section; keep changes to one component inside its section.
 *Owner: the native client workstream. Reference for the client: `docs/CLIENTS.md`. Tooling:
 `clients/mytel-remote/`.*
 
+*Platforms of the release: Windows, Linux and Android, since the owner's decision of 2026-12-11
+(`docs/ARCHITECTURE_DECISIONS.md`, ADR-010); macOS and iOS are left out. The series is unchanged:
+it applies to the whole tree, and its patches for macOS stay in it. The leftovers that concern
+macOS (the upstream bundle identifier in the manual update, the privilege scripts) stay listed;
+they matter only if that platform comes back.*
+
 ### Pins
 
 | Item | Value |
@@ -65,7 +71,7 @@ A tree that was only patched, without `apply.sh`, cannot be built.
 | 9 | l10n: Persian and UI locale | Missing Persian strings; the interface locale follows the chosen language |
 | 10 | brand: remove the upstream artwork | Deletes 52 upstream images and SVG icons; adds a notice of modification to the README |
 | 11 | licence: the lock file without `default_net` | Takes the package out of `Cargo.lock`. Every build is `--locked`, so the lock file has to agree with `hbb_common/0002`; no other package leaves it (each of the three it needed is used by others too) |
-| 12 | security: the lock file on patched versions of crates with advisories | `Cargo.lock` only. Moves the crates that RustSec advisories name to the smallest version that clears the advisory and states no minimum compiler above the pinned one (12 crates), and the 10 packages they require; three are new. Made with `cargo update -p <crate> --precise <version>` on the applied tree, one crate at a time. Closes 13 advisories and 14 unsound ones; 22 stay open, with their reasons in `licenses/native-client/advisories-accepted.txt` (`docs/SECURITY_AUDIT.md`, section 7). The clients were not built on this lock file yet |
+| 12 | security: the lock file on patched versions of crates with advisories | `Cargo.lock` only. Moves the crates that RustSec advisories name to the smallest version that clears the advisory and states no minimum compiler above the pinned one (12 crates), and the 10 packages they require; three are new. Made with `cargo update -p <crate> --precise <version>` on the applied tree, one crate at a time. Closes 13 advisories and 14 unsound ones; 22 stay open, with their reasons in `licenses/native-client/advisories-accepted.txt` (`docs/SECURITY_AUDIT.md`, section 7). The clients were built on this lock file on GitHub on 2026-12-11: Linux, Android and Windows (`docs/CLIENTS.md`, section 9) |
 
 ### Deviations from upstream and leftovers
 
@@ -134,8 +140,12 @@ Patch 12 was checked on 2026-12-11 on a fresh clone: `apply.sh` ran end to
 end with the 12 patches (it applies `git apply --check` first), and the
 `Cargo.lock` of the tree was byte for byte the one the `cargo update` steps
 made. With cargo 1.75.0, `cargo metadata --locked` and `cargo tree --locked`
-for the 13 builds of the five workflows read the new lock file. Nothing was
-built from it (`docs/SECURITY_AUDIT.md`, section 7.6).
+for the 13 builds of the five workflows read the new lock file. At that check
+nothing was built from it (`docs/SECURITY_AUDIT.md`, section 7.6). After the
+merge, on 2026-12-11, the three platforms that stay were built on it on
+GitHub, by hand at `758c7e4`: Linux (run 48843277823), Android (48843319498)
+and Windows (48843255126) passed, unsigned, and none was started on a
+device.
 
 To change the client, make the change as a new commit in a scratch clone of the pinned commit,
 run the checks above, export with `git format-patch`, and replace the files in `patches/`.

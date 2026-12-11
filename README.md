@@ -13,9 +13,10 @@ MyTel Remote is a self-hosted remote desktop and remote support platform under t
 It is built on the open-source [CortenDesk](https://github.com/marcpope/cortendesk) and
 [RustDesk](https://github.com/rustdesk/rustdesk) ecosystems and stays compatible with official RustDesk clients.
 
-> **Status: work in progress toward v1.0.0 Stable.** Nothing has been released yet. There is no published
-> installer, container image or client package, and the official service runs a pre-release build.
-> Do not use in production.
+> **Status: work in progress toward v1.0.0 Stable.** No version has been released yet: there is no published
+> installer and no client package. A container image of the default branch is on Docker Hub under the tag `main`
+> only, as a pre-release build: it has no version tag and no `latest` tag. The official service runs a pre-release
+> build. Do not use in production.
 
 - Website: <https://mytel.one>
 - Official service: <https://remot.mytel.one> (a pre-release build)
@@ -61,6 +62,8 @@ MyTel Remote is licensed under the same license; the text is in [LICENSE](LICENS
 Nothing has been distributed yet. When a build is published, its corresponding source is this
 repository at the tagged commit together with the pinned upstream revisions, and the About box
 of the console and the [releases page](https://github.com/mytel-one/MytelRemot/releases) link to it.
+The container image under the tag `main` is a pre-release build of the default branch, not a
+distribution of a version.
 Upstream copyright notices and attribution are preserved in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the inventory of every component and its licence is in
 [licenses/INVENTORY.md](licenses/INVENTORY.md) and what it obliges is in [docs/LICENSING.md](docs/LICENSING.md).
