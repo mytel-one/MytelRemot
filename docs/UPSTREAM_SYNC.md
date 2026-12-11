@@ -43,6 +43,13 @@ A tree that was only patched, without `apply.sh`, cannot be built.
 - `build.rs`: reads the four variables, validates them (a key that is set must be a base64
   Ed25519 key; the Official placeholder fails here), and stops the build when one is not set.
 
+`hbb_common/0002`: licence (2026-12-11).
+
+- `Cargo.toml`, `src/fingerprint.rs`: `default_net` is removed, because its repository
+  (`rustdesk-org/default_net` at `78f8f70c`) states no licence. `mac_address`, which was
+  already the fallback, is the only reader of the hardware address. The servers made the same
+  change in `docker/patches/hbb_common/0001`.
+
 `rustdesk/`:
 
 | # | Subject | What it changes |
@@ -57,6 +64,7 @@ A tree that was only patched, without `apply.sh`, cannot be built.
 | 8 | ui: name, About box, links | Flutter constants, About boxes with product version and releases link, privacy and website links |
 | 9 | l10n: Persian and UI locale | Missing Persian strings; the interface locale follows the chosen language |
 | 10 | brand: remove the upstream artwork | Deletes 52 upstream images and SVG icons; adds a notice of modification to the README |
+| 11 | licence: the lock file without `default_net` | Takes the package out of `Cargo.lock`. Every build is `--locked`, so the lock file has to agree with `hbb_common/0002`; no other package leaves it (each of the three it needed is used by others too) |
 
 ### Deviations from upstream and leftovers
 
