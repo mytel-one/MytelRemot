@@ -23,6 +23,17 @@ conclusion GitHub gives a run that the concurrency group stopped (below).
 | 12 pushes from `5b86659` to `bf0620d`: the nine merges of the dependency updates and three work packages (`wp/e2e-rig`, `wp/defect-024`, `wp/records`) | success at 8 of them; cancelled at 4 (`8c95571`, `83151c5`, `16850f6`, `bf0620d`) | **failure** at `4d9b016` (48793061205): the `Licence inventory` job; the other four jobs passed. **Cancelled** at the other 11, none of them at its end | success at 11; **cancelled** at `83151c5` (48797779398) before any job started | success at `5b86659` (48785262758) and `16850f6` (48798433869); no run at the others |
 | `d214a04` (with `wp/client-licences` on the default branch) | success (48805619258), 10 jobs | **failure** (48805619052): two jobs. `Licence inventory`, and the image scan with six findings of high severity, all in the copy of the native client's lock file that the image then held | success (48805618974) | no run: the push changed none of the paths the workflow listens to |
 | `2b6d108` (with `wp/client-docs` and `wp/readme`) | success (48812761362), 10 jobs | **failure** (48812761103): one job, `Licence inventory`. The image scan passed on the image that no longer holds that copy | success (48812761153) | success (48812761097), the four jobs |
+| `f7681b7` (the first merge of `wp/fa-polish`) | **cancelled** (48818961616) by the next push | **cancelled** (48818961851) | success (48818961663) | no run |
+| `e9e5799` | success (48819981405) | **cancelled** (48819981723) | success (48819981728) | no run |
+| `ac2e144` (the second merge of `wp/fa-polish`) | **cancelled** (48823044424) | **cancelled** (48823044455) | success (48823044201) | no run |
+| `55b9b2b` (the merge of `wp/records2`) | no run of its own | no run of its own | no run of its own | no run |
+| `52b8b91` | success (48824723970), 10 jobs | **failure** (48824724127): one job, `Licence inventory`. The image scan passed | success (48824724202); and, started by hand with the commercial registry set, success (48825489280) | no run: the pushes from `f7681b7` to `52b8b91` changed none of the paths the workflow listens to |
+
+Two revisions reached the default branch after `52b8b91`, while this record was
+being written; they are not described here. Their runs were read once:
+`49e844e`, `ci` success (48831099642), `security` cancelled (48831099412),
+`image` success (48831099456); `15ef64a`, `ci` (48832744025), `security`
+(48832743908) and `image` (48832744108) still running when they were read.
 
 - The `Licence inventory` job fails **by design**: `hbb_common`, a crate of
   the servers, states no licence, and the acknowledgement of the owner is
@@ -35,12 +46,14 @@ conclusion GitHub gives a run that the concurrency group stopped (below).
   Alpine 3.25.0, the web client's packages and the console's vendor directory:
   none). Since `825bda8` the build context leaves the lock evidence and the
   two lists of the native client out: no native client is in the image
-  (`ARCHITECTURE_DECISIONS.md`, ADR-009). At `2b6d108` the job passed: no
+  (`ARCHITECTURE_DECISIONS.md`, ADR-009). At `2b6d108` and at `52b8b91` the
+  job passed: no
   vulnerability of high or critical severity with a fix. The job does not look
   at the medium and low severities, nor at those without a fix.
 - **Advisories of the console and of the browser client.** `composer audit`
   and `npm audit` passed in every `security` run of the default branch whose
-  jobs were read on 2026-12-11 (`aba61ee`, `4d9b016`, `d214a04`, `2b6d108`).
+  jobs were read on 2026-12-11 (`aba61ee`, `4d9b016`, `d214a04`, `2b6d108`,
+  `52b8b91`).
   The result of the other jobs in the runs of `4199e70` and `f6588ae` was not
   read.
 - **Native client builds.** The five builds started by hand on `aba61ee`
@@ -49,12 +62,16 @@ conclusion GitHub gives a run that the concurrency group stopped (below).
   `TEST_REPORT.md`, section 7. Every artefact is unsigned and no client was
   started on a device. Since `aba61ee` the only change to those workflows is
   the commit hash of the artifact action (v7.0.1 to v7.0.2); no file a build
-  compiles changed.
+  compiles changed. On 2026-12-11 the owner left macOS and iOS out of the
+  release and kept Windows, Linux and Android (`ARCHITECTURE_DECISIONS.md`,
+  ADR-010); the builds of those three run again after the lock update of the
+  client.
 - The `release` workflow has never run: there is no release.
 - gitleaks ran before every push of the day and found no leak (the ranges
   held 20 commits for `f6588ae` and 2 for `aba61ee`; the last scan before the
   push of `2b6d108`, with the rules of the repository and over the whole
-  history, read 166 commits).
+  history, read 166 commits). The scans before the pushes of the evening found
+  no leak either; their number of commits was not recorded.
 
 **How the concurrency groups behaved on 2026-12-11.** The afternoon brought
 twelve pushes to the default branch in under two hours (12:44 to 14:38 UTC).
@@ -68,6 +85,11 @@ cancels a run in progress; its run at `83151c5` was cancelled with no job
 started, one second after the next push, which is what a waiting run does when
 a newer one is queued in the same group. That reading of the cause was not
 confirmed from a log. `release` has the same setting as `image`.
+
+The evening brought four revisions with runs, in half an hour (15:54 to 16:25
+UTC). `ci` was cancelled at two of them (`f7681b7`, `ac2e144`) and `security`
+at three (`f7681b7`, `e9e5799`, `ac2e144`); both ran to their end at `52b8b91`,
+and `ci` also at `e9e5799`. `image` finished at each of the four.
 
 - **Red checks on four pull requests before anyone touched them.** The
   `ci` and `security` runs of PRs 4, 6, 8 and 10 (created 2026-12-10 11:54
@@ -172,10 +194,9 @@ build macOS and iOS followed in `825bda8`.
 
 ## Commercial registry (Docker Hub): by hand only
 
-No publisher credential for the commercial registry is available, so nothing
-is published there automatically. The `commercial-registry` job of `image`
-exists, is documented here, and is started by hand: run the `image` workflow
-on the published tag (or on `main`) with **commercial registry** set to true.
+Nothing is published there automatically. The `commercial-registry` job of
+`image` is started by hand: run the `image` workflow on the published tag (or
+on `main`) with **commercial registry** set to true.
 
 It reads two entries on the repository (Settings → Secrets and variables →
 Actions) and **fails with a message naming what is missing** when either is
@@ -189,6 +210,28 @@ not set; nothing is published in that case:
 Image name there: `docker.io/<DOCKERHUB_USERNAME>/mytel-remote`, the same tags
 as on GitHub Container Registry. No credential is stored in the repository,
 and no account is assumed anywhere in the workflows.
+
+**What is there on 2026-12-11.** The owner gave the credential of the
+registry that day (DEF-001 closed); the two entries are set on the repository.
+The job ran against Docker Hub for the first time on 2026-12-11, at 16:29 UTC
+(run 48825489280, on `52b8b91`, started by hand), and succeeded. It copied,
+by digest, the manifest list that the push run of `52b8b91` (48824724202) had
+published to GitHub Container Registry under `main` a few minutes before:
+
+| | |
+| --- | --- |
+| Image | `docker.io/dashsaman/mytel-remote:main` |
+| Digest of the manifest list | `sha256:5ceb2a4a03ac906a76887c2b060ba3832e4b3c93e48669a586161a2f9b3c22de`, the same on both registries |
+| What it holds | linux/amd64 and linux/arm64, with the SBOM and provenance attestations |
+| Read without a credential | yes: the manifest answered HTTP 200 to a reader who was not signed in |
+| Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build |
+
+Two things follow. The copy is the image the workflow built from `52b8b91`; it
+is not the image of the installation of the owner, which was built on a
+workstation from `ac2e144`. And the copy does not repeat itself: each push to
+the default branch moves `main` on GitHub Container Registry, and the copy on
+Docker Hub shows the revision of the last manual run. The image there has not
+been pulled and installed anywhere (`docs/RELEASE_CHECKLIST.md`).
 
 The job does not build. `scripts/ci/image-promote.sh` copies the manifest
 list that is already on GitHub Container Registry, by digest, so both
@@ -351,25 +394,31 @@ These are settings for the owner; a workflow cannot set them.
   (`v1.2.3` to `1.2.3`, `1.2`, `latest`); the copy to the commercial registry
   is by hand only. (Until 2026-12-11 this bullet said the image was published
   on a version tag or by hand only.)
-- **The package on GitHub Container Registry is private.** An image customers
-  can pull exists only once the owner makes it visible; the installer cannot
-  pull the published image with the token of the engineering machine.
+- **The package on GitHub Container Registry is private.** The token in use
+  has no permission for packages, so its visibility was not changed; the
+  installer cannot pull that image with the token of the engineering machine.
+  The copy on Docker Hub reads without a credential (see the section on the
+  commercial registry).
 - `CodeQL`-style code scanning is not configured; `security` covers secrets,
   dependencies and the image.
 - The two `e2e` workflows run by hand only and need repository variables and
-  secrets for a deployment; neither has run on GitHub yet. The one for a real
-  device from an external network (`e2e-wan`) needs a secret that the token of
-  the engineering machine cannot write; the device ports are not verified from
-  outside.
-- The copy to the commercial registry was tested only against a throwaway
-  registry inside WSL, never against Docker Hub: no credential exists.
+  secrets for a deployment. `e2e-wan` ran three times on 2026-12-11: it failed
+  once on a script that was not executable (run 48818138381; fixed in
+  `e9e5799`) and passed twice (48819987005, 48826854011). Its probe measured
+  the six TCP ports from a network outside; udp 21116 is not probed on its
+  own. `e2e-session` has not run on GitHub.
+- The copy to the commercial registry ran against Docker Hub on 2026-12-11
+  for the first time (run 48825489280). Before that it had been tested only
+  against a throwaway registry inside WSL.
 - The `Licence inventory` job fails on every revision until the owner settles
   the one crate of the servers that states no licence, `hbb_common`
   (`docs/LICENSING.md`). The second, `default_net`, was removed on 2026-12-10
   from the servers and on 2026-12-11 from the native clients. (Until
   2026-12-11 this bullet named two crates.)
-- The alerts of the dependency updater cannot be read with the token of the
-  engineering machine (403). Nine of its pull requests were evaluated and
+- The alerts of the dependency updater could not be read with the token of the
+  engineering machine (403). On 2026-12-11 the owner gave a token with full
+  access to the repository, and the alerts on the lock file of the native
+  client were read that day: 22 open. Nine of its pull requests were evaluated and
   merged on 2026-12-11; none is open (`DEPENDENCY_GRAPH.md`, section 4.1).
   (Until that afternoon this bullet said the proposals were being evaluated
   and named four merges.) Advisories that stay open: four on the lock file of
@@ -379,7 +428,9 @@ These are settings for the owner; a workflow cannot set them.
 - The native client builds passed once each on `aba61ee` on 2026-12-11 (see
   the state per revision). Every artefact is unsigned, and no client was
   started on a device. (Until 2026-12-11 this bullet said there was no known
-  result.)
+  result.) Since the owner's decision of that day macOS and iOS are left out;
+  Windows, Linux and Android stay and are built again after the lock update of
+  the client (ADR-010).
 - No revision has a green `security` run: the `Licence inventory` job fails
   until the owner settles `hbb_common`, and at `d214a04` the image scan failed
   as well. A cancelled run of a series of quick pushes is not a check of that

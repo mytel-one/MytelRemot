@@ -201,5 +201,8 @@ Measured on the branch `wp/security-hardening`, in containers:
 - The token migration on a fresh SQLite database: migrates, hashes a row stored in clear, and survives
   `down()` and `up()` again.
 
-Not verified: the headers in a real browser (the tests assert on the response only), the breach lookup
-against the live service (faked in the tests), and the server against real clients.
+Not verified: the headers in a real browser (the tests assert on the response only), and the breach
+lookup against the live service (faked in the tests). The server against real clients was seen on
+2026-12-11: the unmodified official client registered at the servers and opened sessions, from the
+network of the installation and from a network outside (`TEST_REPORT.md`, section 9); whether the
+clients of the product's own build do the same is not verified.

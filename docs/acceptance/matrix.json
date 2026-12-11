@@ -1961,9 +1961,9 @@
    "method": "e2e",
    "platform": "server",
    "title": "Published image pullable and tested in a clean environment using public instructions; digests recorded",
-   "status": "BLOCKED",
+   "status": "NOT_RUN",
    "evidence": [
-    "Depends on DOCK-011"
+    "The image on Docker Hub (dashsaman/mytel-remote:main, run 48825489280) answered a reader without a credential on 2026-12-11 (HTTP 200 on the manifest) and its digest is recorded in docs/CONTINUOUS_INTEGRATION.md. Not done: it has not been pulled and tested in a clean environment with the public instructions. The installation of the owner runs an image built on a workstation, and the end-to-end test on GitHub uses an image it builds itself"
    ]
   },
   {
@@ -1972,10 +1972,11 @@
    "method": "manual",
    "platform": "server",
    "title": "Docker Hub image published with product documentation",
-   "status": "BLOCKED",
+   "status": "NOT_RUN",
    "evidence": [
-    "No Docker Hub credential is available in any approved secure store",
-    "publication resumes when the owner supplies it"
+    "The image is on Docker Hub since 2026-12-11: the manual job of the image workflow copied it there (run 48825489280), as dashsaman/mytel-remote:main, an image index for linux/amd64 and linux/arm64 that reads without a credential",
+    "DEF-001 is closed",
+    "the digest is in docs/CONTINUOUS_INTEGRATION.md. Not passed: the product documentation does not name the image yet (the README says that no container image is published, and the guides do not say where it is pulled from), the only tag is main (a pre-release build: no version tag, no latest), and nothing says that the page of the repository on Docker Hub describes the product"
    ]
   },
   {
@@ -2151,7 +2152,7 @@
     "the archive holds the database, the application key, the server secret, the server key pair, the settings file and a manifest",
     "backup --list",
     "an encrypted backup for a key",
-    "a retention of two. Not covered: the scheduled backup on a real systemd (pending on the installation)"
+    "a retention of two. On the installation (CHG-012, 2026-12-11): the documented schedule command ran as written, the timer is enabled and active, and a manual backup made before was tested by the tool (the checksum of the archive and of its 23 files, the integrity of the database, \"The backup can be restored.\"). Not seen yet: the first automatic run of the schedule (announced for 2026-12-12 02:33:17 UTC)"
    ]
   },
   {
@@ -2501,7 +2502,9 @@
     "ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)",
     "the ci workflow is green on f6588ae (run 48779498688)",
     "on GitHub at d214a04 and 2b6d108 (runs 48805619258, 48812761362) the same workflow printed 2073 passed with 17837 assertions for the console on each database, 777 passed and 1 skipped for the browser client, and 105 passed for the servers",
-    "the local count of the console suite is lower than the one on GitHub and the difference is not explained (docs/TEST_REPORT.md, section 2)"
+    "the local count of the console suite is lower than the one on GitHub and the difference is not explained (docs/TEST_REPORT.md, section 2)",
+    "at 52b8b91 (run 48824723970) the same workflow printed 2078 passed with 17853 assertions for the console on each database, 777 passed and 1 skipped for the browser client, and 105 passed for the servers",
+    "locally 1968 passed, 6 skipped, 12587 assertions on bd8386e"
    ]
   },
   {
@@ -2558,11 +2561,10 @@
    "method": "auto",
    "platform": "repo",
    "title": "Protocol interoperability, device registration, session establishment and termination tests",
-   "status": "PASS",
+   "status": "NOT_RUN",
    "evidence": [
-    "Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key",
-    "a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly",
-    "tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors"
+    "Devices registered and sessions opened on 2026-12-11, from the network of the installation and from a network outside (PUB-014, PUB-018), but no test checks that a session ends: the session tool of the external-network test (tests/e2e/wan/session.mjs at 52b8b91) clicks Disconnect and records the step without looking at the result, and nothing on the device or in the session table was read after a session. The requirement names the termination. The PASS of the first pass said the session \"was ended cleanly\"",
+    "no run, fact sheet or document of the tree was found for those words, and the row was withdrawn in the third pass"
    ]
   },
   {
@@ -2698,7 +2700,8 @@
    "status": "PASS",
    "evidence": [
     "Public DNS check of 2026-12-09: the service hostname resolves to the approved public address (same evidence as INF-005)",
-    "since 2026-12-11 the product answers on that name from a network outside this one (the version and readiness endpoints)"
+    "since 2026-12-11 the product answers on that name from a network outside this one (the version and readiness endpoints)",
+    "the probe of the e2e-wan workflow, run on a computer of GitHub on 2026-12-11, resolved the name to one address in both of its runs that passed (48819987005, 48826854011). Reworded in the third pass"
    ]
   },
   {
@@ -2709,7 +2712,9 @@
    "title": "Public IP matches the approved deployment",
    "status": "PASS",
    "evidence": [
-    "Public DNS check of 2026-12-09: the hostname resolves to the approved public address with no CDN or proxy in front of it (same evidence as INF-005)"
+    "Public DNS check of 2026-12-09: the hostname resolves to the approved public address with no CDN or proxy in front of it (same evidence as INF-005). From a network outside, on 2026-12-11, the name resolved to one address (runs 48819987005 and 48826854011)",
+    "the record of those runs does not say that the address was compared with the approved one. Reworded in the third pass",
+    "the PASS rests on the check of 2026-12-09"
    ]
   },
   {
@@ -2722,7 +2727,8 @@
    "evidence": [
     "On the public name of the product (2026-12-11): plain HTTP answers 308 to HTTPS",
     "the sign-in page and console pages were served over HTTPS in both languages",
-    "from a network outside this one the version and readiness endpoints answered with their content, which plain HTTP does not give"
+    "from a network outside this one the version and readiness endpoints answered with their content, which plain HTTP does not give",
+    "the probe of the e2e-wan workflow found the same twice from a network outside on 2026-12-11 (runs 48819987005 and 48826854011): /api/version over HTTPS answered HTTP 200, and plain HTTP answered 308 to HTTPS. Reworded in the third pass"
    ]
   },
   {
@@ -2733,7 +2739,9 @@
    "title": "TLS hostname matches",
    "status": "PASS",
    "evidence": [
-    "The certificate of the installation is for the official hostname (Let's Encrypt, obtained by the built-in proxy of the product on 2026-12-11) and was accepted by a client of a network outside this one (same evidence as INF-010)"
+    "The certificate of the installation is for the official hostname (Let's Encrypt, obtained by the built-in proxy of the product on 2026-12-11",
+    "valid 2026-12-11 to 2027-03-11) and was accepted by a client of a network outside this one (same evidence as INF-010)",
+    "the probe of the e2e-wan workflow confirmed it twice from a network outside on 2026-12-11 (runs 48819987005 and 48826854011). Reworded in the third pass"
    ]
   },
   {
@@ -2745,7 +2753,8 @@
    "status": "PASS",
    "evidence": [
     "The certificate chain (four certificates) was accepted by a client of a network outside this one (2026-12-11)",
-    "the renewal of the certificate has not been due yet (same evidence as INF-010)"
+    "the probe of the e2e-wan workflow, which connects with the official name and reads the result of the verification, found the certificate trusted twice from a network outside (runs 48819987005 and 48826854011)",
+    "the renewal of the certificate has not been due yet (same evidence as INF-010). Reworded in the third pass"
    ]
   },
   {
@@ -2766,8 +2775,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Authentication succeeds",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The session tool of the external-network test (tests/e2e/wan/session.mjs) signs in to the console at /login over the public name before it opens a session, and stops with an error when the sign-in does not leave the sign-in page. Each of the session tests of 2026-12-11 to a device on an external network (PUB-018) was opened after that sign-in, with a temporary administrator account of the installation, on the image of 076c162 and on the image of ac2e144. A self-check of the project",
+    "the browser was in the network of the installation"
+   ]
   },
   {
    "id": "PUB-008",
@@ -2795,8 +2807,9 @@
    "title": "ID service works",
    "status": "PASS",
    "evidence": [
-    "The ID service of the product: a device registered at it and a session was established through it (2026-12-11, from the network of the installation)",
-    "the readiness endpoint reported it ready at 18:50 UTC, and the WebSocket upgrade to it answered 101 through the proxy. Not verified from an external network"
+    "The ID service of the product: devices registered at it with the key of the server and sessions were established through it on 2026-12-11, once from the network of the installation and twice from a network outside (runs 48819987005 and 48826854011, devices 100007454 and 451396101)",
+    "the readiness endpoint reported it ready at 18:50 UTC, and the WebSocket upgrade to it answered 101 through the proxy. Self-checks of the project",
+    "reworded in the third pass"
    ]
   },
   {
@@ -2814,8 +2827,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Required TCP traffic works",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The probe of the e2e-wan workflow (tests/e2e/wan/probe.sh), run on a computer of GitHub in a network outside the server's own, opened a TCP connection on each of the six ports the product publishes (443, 21115, 21116, 21117, 21118, 21119), twice on 2026-12-11: run 48819987005 at e9e5799 and run 48826854011 at 52b8b91. HTTPS on 443 answered, and the device ports carried the registration of the device from outside and the sessions of the day",
+    "three ports answered a connection only, as far as the records show: no NAT type test, no relay session and no browser relay session was made. A run of the workflow of the project (a self-check). udp 21116 is not probed on its own (PUB-013, INF-016)"
+   ]
   },
   {
    "id": "PUB-013",
@@ -2834,8 +2850,9 @@
    "title": "Official RustDesk registers",
    "status": "PASS",
    "evidence": [
-    "Same session: the unmodified official RustDesk client (1.5.5, Linux) registered at the ID server of the product with its public key",
-    "the device was shown online and its row was in the console. Registered from the network of the installation"
+    "The unmodified official RustDesk client (1.5.5, Linux) registered at the ID server of the product with its public key: on 2026-12-11 once from the network of the installation, shown online with its row in the console, and twice from a network outside, over the public Internet, as the test device of the e2e-wan workflow on a computer of GitHub (runs 48819987005 and 48826854011",
+    "\"online for 20 minutes\" in the first). Self-checks of the project",
+    "reworded in the third pass"
    ]
   },
   {
@@ -2873,8 +2890,9 @@
    "title": "Browser session succeeds",
    "status": "PASS",
    "evidence": [
-    "Same session, over the public name of the product: a session from the browser client opened in 1.7 s and was controlled. Made from the network of the installation",
-    "a session from an external network is not recorded (PUB-026)"
+    "Sessions of the browser client over the public name of the product, on 2026-12-11: one from the network of the installation to a device on that network (opened in 1.7 s), and three session tests from the workstation's browser, in that network, to a device on an external network (the test device of the e2e-wan workflow on a computer of GitHub): in English (opened in 1.7 s, 1280x800, WebRTC direct), and in Persian (opened in 1.8 s and 2.1 s on the image of 076c162",
+    "in 1.9 s on the image of ac2e144). On the two on the image of 076c162 the tool wrote ok: false, because it waited for a frame rate that a still picture does not deliver, while the screenshot showed the remote desktop and the typed command ran on the device",
+    "corrected in 52b8b91. Self-checks of the project. Not recorded: a session opened from a browser that is itself on an external network (INF-017)"
    ]
   },
   {
@@ -2885,7 +2903,8 @@
    "title": "Remote keyboard control works",
    "status": "PASS",
    "evidence": [
-    "Same session: the keyboard typed in the browser reached the device (a file created by the typed command)"
+    "The keyboard typed in the browser reached the device: in the session from the network of the installation (a file created by the typed command), and in each of the three session tests of 2026-12-11 to a device on an external network, where the command ran on the device (seen in the screenshot of the session in English",
+    "at 16:18 and 16:40 UTC for the two in Persian). Self-checks of the project"
    ]
   },
   {
@@ -2952,8 +2971,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "WAN access works from an external endpoint",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The probe of the e2e-wan workflow passed twice from an endpoint on an external network, a computer of GitHub, on 2026-12-11: run 48819987005 at e9e5799 and run 48826854011 at 52b8b91, the second on the upgraded installation. It checked that the official name resolves, that the six TCP ports answer, that /api/version answers HTTP 200 over a trusted certificate, and that plain HTTP answers 308 to HTTPS",
+    "from the same network a test device registered over the public Internet. The endpoint was the probe and the device of the workflow: no page of the console was opened from a browser on that network, and no session from there"
+   ]
   },
   {
    "id": "PUB-027",
@@ -3196,7 +3218,7 @@
    "status": "PASS",
    "evidence": [
     "The security workflow runs dependency scanning (composer audit --locked, npm audit, and a dependency review on pull requests), secret scanning (gitleaks over the history of the ref) and container scanning (Trivy on the image built from the commit)",
-    "at 2b6d108 (run 48812761103) those jobs passed. No job scans the lock file of the servers yet (in progress)"
+    "at 2b6d108 (run 48812761103) those jobs passed, and again at 52b8b91 (run 48824724127), where the licence inventory alone failed. No job scans the lock file of the servers yet (in progress)"
    ]
   },
   {
@@ -3207,8 +3229,9 @@
    "title": "CI: Docker multi-architecture builds, native application builds and artifact packaging",
    "status": "PASS",
    "evidence": [
-    "The image workflow builds for linux/amd64 and for linux/arm64 and tags one image of both (green at d214a04 and 2b6d108",
+    "The image workflow builds for linux/amd64 and for linux/arm64 and tags one image of both (green at d214a04, 2b6d108 and 52b8b91",
     "the package is private)",
+    "since 2026-12-11 its manual job copies the image to Docker Hub (run 48825489280: dashsaman/mytel-remote:main, both architectures)",
     "the five client workflows built the packages of Windows, Linux, Android, macOS and iOS and uploaded them as artefacts, once each at aba61ee (runs 48783146729, 48783154042, 48783160850, 48783167589, 48783174414), started by hand, unsigned"
    ]
   },

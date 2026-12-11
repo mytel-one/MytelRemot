@@ -103,4 +103,30 @@ corresponding source published; see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
   findings of the client and are followed there (`docs/DEPENDENCY_GRAPH.md`, section 4.2).
 - **Result read.** The image scan of the image built from `2b6d108` (`security` run 48812761103)
   passed: no HIGH or CRITICAL vulnerability with a fix. The job does not look at the medium and low
-  severities, nor at those without a fix.
+  severities, nor at those without a fix. It passed again on `52b8b91` (run 48824724127).
+
+## ADR-010 — The native client ships for Windows, Linux and Android; macOS and iOS are left out (decided by the owner on 2026-12-11)
+
+- **What happened.** On 2026-12-11 the five client workflows built the Universal edition of `aba61ee`
+  once each: Windows, Linux, Android, macOS and iOS. Every artefact is unsigned, and no client was
+  started on a device. In the evening of that day the owner fixed the platforms of the release:
+  macOS and iOS are left out, Windows, Linux and Android stay.
+- **Why.** The record of the day gives the decision without its reason. None is supplied here.
+- **Decision.** The release of the native client covers Windows, Linux and Android. The two builds of
+  the Apple platforms that passed at `aba61ee` stay as evidence only: they are not published, and
+  they are not built again after the next change of the client's lock file.
+- **What follows.** The lock file of the client changes with the lock update that is in preparation
+  for its advisories (`docs/DEPENDENCY_GRAPH.md`, section 4.2). The builds of the three platforms
+  that stay run again after it; until then the only builds that exist are those of `aba61ee`, with
+  the older set of dependencies.
+- **What the decision does not do.** It removes no workflow: `clients-macos` and `clients-ios` stay
+  in the repository as they were, started by hand only; whether they are kept, archived or deleted
+  is not decided. It changes no row of the acceptance register: NTV-013 (macOS) and NTV-015 (iOS)
+  keep their status until the owner reads them against this decision. It settles nothing about
+  signing, about a client on a device, or about the compatibility checklist.
+- **No commit carries it.** The decision changed no file. It is written in this record,
+  `COMPATIBILITY_MATRIX.md` (Clients), `TEST_REPORT.md` (section 7), `TASK_REGISTER.md` (T-014)
+  and `CONTINUOUS_INTEGRATION.md`. The documents of the native client and the READMEs do not say
+  it yet.
+- **How to change it.** A platform comes back through a new ADR that supersedes this one, followed
+  by a build of that platform on the current lock file.

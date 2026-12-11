@@ -4,7 +4,138 @@ What went wrong or better than expected, and what the next product should do
 differently. Each lesson names the evidence it comes from. New lessons go on
 top with their date.
 
-Last updated: 2026-12-11 (evening).
+Last updated: 2026-12-11 (late evening).
+
+## 2026-12-11 — A tool that judges a session by a frame rate fails on a still picture
+
+The session tool of the external-network test took a session for drawn only
+when the browser client reported a figure of frames per second. A remote
+picture that does not change delivers no new frame, so the figure stays empty
+on a session that works: on 2026-12-11 the tool wrote `screenDrawn: false` and
+`ok: false` on two sessions of the Persian interface while the screenshot
+showed the remote desktop and the command typed in the browser had run on the
+device. `52b8b91` judges by the size of the canvas, which keeps its default
+300 × 150 when no frame arrived, and writes the figure down as information
+only. The same tool records `disconnected` after a click whose failure it
+swallows: that step cannot fail, so it is not a check, and the requirement
+that names the end of a session is not run (TST-007).
+
+A missing measurement is not a failed check. Before a tool makes a verdict out
+of a number, know what the number looks like when all is well — here, empty.
+And read a `false` next to what the picture and the device say before
+recording a failure. A step that cannot fail proves nothing; make it look at
+the result, or do not count it.
+
+Evidence: commit `52b8b91`; `TEST_REPORT.md`, section 9;
+`docs/acceptance/status.txt`, TST-007.
+
+## 2026-12-11 — A script without the executable bit in the index stops a workflow on its first run
+
+The workflow for a real device from an external network had never run on
+GitHub. Its first run (48818138381) passed the probe and stopped at once at
+`tests/e2e/rig/up.sh: Permission denied`: the workflow calls that script by its
+path, and the executable bit was not in the index — a checkout on Windows
+cannot set it, so the bit was set in the index directly. `e9e5799`
+set the bit on the three scripts that are run by their path and made the device
+script call the one of the rig through `bash`, so that a checkout without the
+bit still runs. The second run (48819987005) passed.
+
+The mode of a file is part of the repository. Where a workflow calls a script
+by its path, read the index (`git ls-files -s`) before the first run, not the
+working copy. And a workflow that has never run has not been tested, whatever
+its steps did on the machine that wrote it.
+
+Evidence: runs 48818138381 and 48819987005; commit `e9e5799`.
+
+## 2026-12-11 — An alert on a lock file is not an alert on the binary until the build says so
+
+Four alerts stood on the lock file of the ID and relay servers. A reading of
+the sources said that the operation each one needs is not reached, and the
+record said so as a reading. The measurement came later: `cargo tree --locked
+-p hbbs -e normal,build`, run in the server stage of the image built from
+`2b6d108`, finds `rsa` in neither dependency graph — it is in the lock and is
+not built into the server — and finds `users` and `atty` compiled in for the
+host target. So one alert is measured away from the binary and three are
+compiled in, each with its reason to be written down or its crate to be
+replaced. None is fixed.
+
+A lock file lists what may be built, not what is. Measure the dependency graph
+in the build that ships, for the target and for the host, before calling a
+crate absent — and before calling one present. "Not reached" is a reading of
+the code: record it as one, next to the measurement.
+
+Evidence: `DEPENDENCY_GRAPH.md`, section 4.2; `TASK_REGISTER.md`, T-031.
+
+## 2026-12-11 — A fix reaches an installation only with the image that carries it
+
+The documented command that switches on the daily backup stopped on an unknown
+option, and was fixed on the default branch at `16850f6` (DEF-024), measured
+on the GitHub runner at `2b6d108`. The installation kept the old command line
+of the tool until the upgrade of the evening, which took the tool's files out
+of the new image (CHG-011); only then did the command run there as the guide
+prints it (CHG-012). The records of the afternoon said "resolved" and "pending
+on the installation" in the same sentence, and both were true.
+
+"Resolved on the default branch" is not "fixed on the installation". Write
+both states until the installation has the image. And run a command of a guide
+once exactly as the guide prints it.
+
+Evidence: `DEFECT_REGISTER.md`, DEF-024; `CHANGE_MANAGEMENT.md`, CHG-011 and
+CHG-012; `TEST_REPORT.md`, section 4.
+
+## 2026-12-11 — A test from outside that had the browser inside
+
+On 2026-12-11 a device registered over the public Internet from a computer of
+GitHub and three sessions were opened to it. Every session was opened from the
+workstation's browser, which is in the network of the installation. The tests
+prove the path of a device that is away; they do not prove the path a customer
+takes, with a browser that is away too, which is what the README of the test
+names as the proof. The installation also saw the devices under the router's
+own address, so its records do not show where a device connects from.
+
+Write down, for each end of a test, which network it was in. "From an external
+network" was true of one end only; a record that says it of the whole session
+overstates it. And when port forwards stand in front of a server, read what the
+server sees of the source of a connection before relying on it.
+
+Evidence: `TEST_REPORT.md`, section 9 and section 11;
+`docs/acceptance/status.txt`, PUB-018, PUB-026 and INF-017.
+
+## 2026-12-11 — A credential arrived, and the records that named the blocker were old within the hour
+
+Every record that said no credential for Docker Hub existed — a blocked defect,
+two blocked requirements, a sentence in six of the records of the repository —
+became untrue when the
+owner gave it on 2026-12-11. The copy to Docker Hub was made the same evening
+(run 48825489280), and the image reads there without a credential. The token
+that came with it was called one with full access to the repository; it has no
+permission for packages, so the package on GitHub Container Registry stayed
+private. And the image being on Docker Hub did not make its two requirements
+pass: the documentation does not name the image yet, and nobody has pulled it.
+
+A blocked item is a clock that starts when the blocker goes: write who lifts
+it and what has to run first. Read what a token can do from what it did, not
+from its label. And when a blocker falls, check the requirement as it is
+written again — the blocker was only its first missing part.
+
+Evidence: `CONTINUOUS_INTEGRATION.md`, the section on the commercial registry;
+`docs/acceptance/status.txt`, DOCK-010 and DOCK-011; run 48825489280.
+
+## 2026-12-11 — A pass is worth its evidence sentence
+
+Re-reading the rows of the acceptance register that were marked as weak found
+one that said a session "was ended cleanly". No run, no fact sheet and no
+document of the tree held those words; the session tool clicks Disconnect
+without looking. The requirement names the end of a session, so the row was
+withdrawn. The requirement itself had been passed for a day on a clause that
+led nowhere.
+
+When a row is read again, follow every clause of its evidence to a run, a
+record or a document. A clause that leads nowhere is removed, even where the
+outcome was probably fine: the register records what was seen, not what is
+likely.
+
+Evidence: `docs/acceptance/status.txt`, TST-007; `TEST_REPORT.md`, section 9.
 
 ## 2026-12-11 — An evidence file inside an image is scanned as part of that image
 
@@ -127,6 +258,13 @@ installation measures that image. The published image was installed nowhere.
 Install what you publish, once, before the records call a revision deployed.
 An image that no one can pull has not been tested as published.
 
+Late on 2026-12-11 two things changed and the lesson stayed. The installation
+was upgraded to an image built on the workstation from `ac2e144` (CHG-011):
+a different image again, not the one the workflow builds. And the image of
+`52b8b91` that the workflow published was copied to Docker Hub, where it reads
+without a credential (run 48825489280). Neither published image has been
+installed anywhere.
+
 Evidence: `KNOWN_LIMITATIONS.md`; `CHANGE_MANAGEMENT.md`, the section on the
 private installation; `TEST_REPORT.md`, section 11.
 
@@ -143,8 +281,16 @@ Write down, at the start, what the automation's credential can and cannot do.
 A check that waits for a permission is not pending work: it is blocked, and it
 should be recorded as blocked from the first day.
 
+In the evening of the day the owner gave a token with full access to the
+repository and the credential of Docker Hub. Two of the three checks moved: the
+external-network test ran and passed, and the image reached Docker Hub. The
+third did not move to its end: that token has no permission for packages, the
+package on GitHub Container Registry stayed private, and the image of that
+registry is still pulled nowhere.
+
 Evidence: `KNOWN_LIMITATIONS.md`, the section on infrastructure;
-`SECURITY_AUDIT.md`, section 5.
+`SECURITY_AUDIT.md`, section 5; `CONTINUOUS_INTEGRATION.md`, the section on the
+commercial registry.
 
 ## 2026-12-11 — A lab that may be loaded did not exist when the questions came
 
@@ -272,6 +418,22 @@ The check that showed this is in the record of the main session, not here.
   the rollback armed first, the health checks of the other services read
   before and after and identical. The counting of the rules and the read-only
   rehearsal of the days before were part of this change.
+- **A temporary account for each test, removed after it.** Each run of the
+  external-network test worked with an administrator account made for it. The
+  account, the device and its rows of the session table were removed
+  afterwards; the rows of the audit table stayed as the record.
+- **The device outside, on a computer of GitHub.** The workflow started the
+  project's own headless test device on a runner of GitHub, with the variables
+  and the secret it reads in the settings of the repository. The registration
+  over the public Internet was proven without a second site.
+- **A backup tested before the schedule was trusted.** The daily schedule was
+  switched on only after a manual backup had been made and tested by the tool
+  (CHG-012). The first automatic run is still to be seen.
+- **An image checked before it was trusted.** The image for the upgrade was
+  built from a revision that had passed the Compose smoke test, uploaded, and
+  checked by its digest and its identifier on the host before the update ran;
+  the image before it stayed on the host as the target of the rollback
+  (CHG-011).
 
 ## 2026-12-10 — Test the scripts with the shell of the platform, not with the developer's
 
