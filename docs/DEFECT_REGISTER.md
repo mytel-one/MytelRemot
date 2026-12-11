@@ -217,6 +217,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
 - Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
 
+## DEF-022 — A setting exported to the installer reaches the containers once and is then lost
+
+- Severity: P2
+- Priority: 2
+- Component: Installer / settings file
+- Environment: every installation. Found on 2026-12-11 on the private installation, while the HSTS header was switched on
+- Expected: a setting the installer is given is kept, or the installer says that it will not keep it
+- Actual: `MYTEL_REMOTE_HSTS=on`, exported in the shell that ran the installer, reached the containers of that run and the header was sent. After the next start of the stack from the tool's own command the header was gone: the installer writes a fixed set of keys into the settings file, and this one is not among them. Nothing in the output said so
+- Root cause: the container engine hands the environment of the caller to every container, and the installer neither keeps nor mentions a variable of its own prefix that is outside its set
+- Proposed solution: the installer names every exported variable of its prefix that it does not keep, and says where the setting belongs (the settings file); a test with an exported variable
+- Regression test: none yet
+- Status: **Open**. The documented place of such a setting is the settings file, and that is where it was put on the private installation (read back after a restart). No customer installation exists yet
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

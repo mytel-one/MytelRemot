@@ -94,9 +94,9 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
   `licenses/INVENTORY.md`, `docs/LICENSING.md`), and the `Licence inventory` job of the
   `security` workflow checks them (LIC-001). **That job fails on every revision** until the
   owner settles one crate of the servers that states no licence (`hbb_common`); the second,
-  `default_net`, was removed on 2026-12-10. Still open: the copyright lines of the crates of the
-  servers, the notices
-  inside the product image, the source offer for console users without settings access, the
+  `default_net`, was removed on 2026-12-10 from the servers and on 2026-12-11 from the native
+  clients (`clients/mytel-remote/patches/hbb_common/0002`). Still open: the copyright lines of
+  the crates of the servers, the source offer for console users without settings access, the
   dependency lists of the native clients (`docs/LICENSING.md`, section 6).
-- The website integration package is in preparation; the live website is not
-  changed.
+- The website integration package is on the default branch (`website/`); nothing was installed
+  on the live website.

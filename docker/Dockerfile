@@ -154,8 +154,10 @@ COPY upstream/cortendesk/public/rdclient/logo.png /app/public/rdclient/logo.png
 COPY --from=server /build/out/hbbs /build/out/hbbr /build/out/cortendesk-utils /usr/local/bin/
 
 # The notices of everything this image is built from, beside the licence text
-# of the console (/app/LICENSE): AGPL-3.0, section 4.
+# of the console (/app/LICENSE): AGPL-3.0, section 4. The statement of
+# modifications of the console goes beside them: section 5(a).
 COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
+COPY upstream/cortendesk/CHANGES.md /app/CONSOLE-CHANGES.md
 COPY licenses/ /app/licenses/
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-mytel-remote.ini
