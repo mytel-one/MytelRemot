@@ -306,6 +306,160 @@ the next review to accept, change or enter.
    a tile while the card beside it says its share is of zero devices; and the
    English and the Persian dashboard captures do not show the same numbers.
 
+### Outcome of the six observations
+
+Checked on 2026-12-11 in Chromium on Windows, in Persian and in English, at
+1440 and at 390 px, on the development sample, on the branch `wp/fa-polish`.
+The captures are private and are not in the repository. A finding is called
+confirmed only where it was seen in the browser.
+
+1. **The version in Persian mixes the digits — the look is confirmed, the
+   mixed text is not; one defect of the face, fixed in `86c5e3f`.** The page
+   carries Latin digits only: the About box, the foot of the sidebar and the
+   card of the browser client each hold `1.24.0` (measured in the About box:
+   4 Latin digits, 0 Persian), and nothing converts a digit of a version — a
+   version keeps its Latin digits in every language (`docs/LOCALIZATION.md`;
+   `PersianDigitsTest` pins it). The one looks Persian because the faces that
+   draw it, Vazirmatn in the About box and the system face in the card of the
+   browser client, draw a Latin one that resembles the Persian one. The
+   defect was in the face: the line of the About box is set in the mono
+   stack, which has no Persian letters, so its Persian word came from the
+   browser's typewriter face (Courier New for its four glyphs). In Persian
+   the mono token now carries Vazirmatn in front of its last entry: the
+   word takes Vazirmatn and the digits stay in Consolas; English is
+   unchanged.
+   The foot of the sidebar holds Latin only, and the card of the browser
+   client uses the sans stack of the client, not the mono one.
+2. **The check box stays on the left of its label in Persian — not
+   reproduced.** The box sits at the start of its label, which is on its
+   right: at 1440 the box is at x = 508 and the label begins at x = 414 on
+   the sign-in page, and at x = 927 against x = 744 in the browser client
+   (at 390: 341 against 158). In English the box is on the left of the label
+   as before (915 against 940; at 390: 498 against 526). Nothing changed.
+3. **The show-password button is a square piece in Persian — confirmed, and
+   wider than seen; fixed in `d0a0761`.** In Persian the whole password group
+   was square on all four corners, as were every search field with its add-on
+   and the group of the appearance buttons on the account page. Bootstrap's
+   left-to-right build squares the corners that face the neighbouring
+   control, and the generated part of the overlay squares the other pair: in
+   right-to-left every control of a group was square. The hand-written part
+   of `mytel-rtl.css` now gives the control at each end of a group its outer
+   corners back, with the radius the theme names for each control
+   (`--mytel-corner`). After, at 1440 and at 390: the button 10/0/0/10 and
+   the field 10/0/0/10 (top, right, bottom, left), the add-on of a search
+   field 0/10/10/0, the first and the last button of a group 0/12/12/0 and
+   12/0/0/12 — the values English has, which did not change.
+4. **On the phone the top bar of the browser client shows the mark alone —
+   confirmed in both languages; the rule upstream wrote; not changed.** Up to
+   640 px the bar keeps the mark and hides the name and the subtitle of the
+   brand and the initials avatar (`webclient/src/app.css`: on a phone the
+   controls need the room). In the streaming state at 390 the island of the
+   controls has 336 px and its parts need 308 px in English (28 px free) and
+   291 px in Persian (45 px free): the name would not fit beside them. The
+   card under the bar still shows the lock-up with the name.
+5. **The share page shows the mark and a sentence — confirmed in both
+   languages; a defect against DEF-020; fixed in `16ffbf2`.** The box of a
+   link that is not valid, has expired or was ended showed the mark and one
+   sentence; the name of the product was nowhere on the page but in the
+   title of the tab. The box now carries the name under the mark, split as
+   the lock-up of the browser client splits it (the first word in the ink,
+   the rest in the accent), read from the brand configuration.
+6. **Two numbers in one view — not reproduced on the development sample.**
+   With the same data the tiles read the same in both languages (devices 11,
+   online 6, users 1, sessions 0, connections 9, alarms 1) and the cards
+   agree with them (share of 11 devices; Windows 7, Linux 2, Android 2; relay
+   20, direct 31, LAN 11, unknown 0; client versions 1.4.2 seven times, 1.4.1
+   twice, 1.4.0 and 1.3.9 once). The tile and the card both count the devices
+   the user may see. Read from the database: the sample holds 12 devices, of
+   which 11 are active and visible and 6 of those online; the twelfth waits
+   for approval and is not counted, which is the "pending approval 1" of the
+   devices page. The captures of the first review, taken on an installed
+   product with other data, show 0/0/3/0/0/0 in English and the Persian zero
+   in the Persian page — a small dot at the size of a tile, which reads as no
+   number. Two things stay true: the tiles are polled every 15 s while the
+   card is drawn once with the page, so after a device changes they can
+   disagree until the page is loaded again; and the database behind the
+   captures of the first review was not at hand, so its counts were not
+   checked.
+
+### Two more faults found while checking, on the same branch
+
+7. **The hint of the quick-connect field sat at the far end of its icon in
+   Persian; fixed in `633199d`.** The field of the top bar takes an
+   identifier and stays left-to-right for its digits, so the start of its
+   line is the far end of the page. Its hint, a sentence in the language of
+   the page, sat there, and the room the theme keeps for the icon was at the
+   other end: at 1440 the hint began 42 px from the left edge of a 452 px
+   field while the icon is at 421 px (288 px apart); at 390, 110 px apart.
+   In English the hint begins 11 px after the icon. The hand-written part of
+   `mytel-rtl.css` now puts the hint and the digits at the end next to the
+   icon; the digits keep their order. The hint takes the mono stack of the
+   field: with the stack of before, its letters came from Courier New (the
+   hamza on its own); with the stack of `86c5e3f` they take Vazirmatn, and
+   the digits stay in Consolas.
+8. **The devices list was wider than its wrapper at the usual window widths;
+   fixed in `7d8678f`.** Seen on a 1280, a 1366 and a 1440 px window in
+   English and on a 1280 px one in Persian. The numbers (the list in the
+   wrapper): English 1056 in 946, 1072 to 1080 in 1032 and 1140 to 1148 in
+   1106; Persian 964 in 946; from 1536 (1202) the list fit. The wrapper
+   scrolls, but nothing says so, and the last actions of every row were cut:
+   at 1280 the delete button was gone and the edit button cut (33 of the 61
+   action buttons outside the visible part). The cause was the width from
+   which the theme keeps every value cell on one line — 1000 px, with a
+   comment that still reasoned with 988 px — where the list needs 1072 to
+   1148 px; below 1000 px the cells wrapped but kept the padding of 1rem,
+   which held the list at 1056 px. One line now starts at 1160 px of wrapper;
+   below it the cells sit closer (0.5rem) and wrap, which the list needs
+   920 px for in English and 836 px in Persian. Measured after, at 1280,
+   1366, 1440 and 1536 in both languages: the list fills its wrapper without
+   a scroll range, every action is whole, and no row is taller than before
+   (English 109, 88, 88 and 88 px; Persian 95 at each). The rule touches
+   every list with row actions; six have rows on the development sample.
+   Users, groups and organizations are unchanged; the address book entries
+   no longer lose their last action at 1280; the roles list, which was
+   2144 px wide in 1032 and showed neither its last three columns nor its
+   actions, now fits with rows of up to 139 px instead of 88. What stays
+   true: the roles list needs 2176 px on one line and scrolls from 1160 px of
+   wrapper up; a devices list with more actions than the sample shows still
+   scrolls between 1160 px and its own need (1216 px with eight actions in
+   the widest rows, measured; about 1180 with seven, derived); and below
+   920 px of wrapper in English (836 in Persian) the devices list still
+   scrolls — in English at windows from about 1152 to 1253 px with the
+   sidebar open, and up to about 1060 px with it folded.
+
+### Measured in the same pass, not changed
+
+For the defect register. Each was seen in the browser on the development
+sample, unless marked otherwise.
+
+- **The sign-in page in English names the act twice.** The heading of the
+  form reads "Sign In" and the button "Log In"; in Persian both are one word.
+- **The footer of the sign-in page runs from left to right in Persian.**
+  Read from the left it shows the sign, the year, the vendor, the separator
+  and then the sentence (`layouts/guest.blade.php`, the string `auth_footer`
+  of `mytel_ui`); a Persian line would begin with the sign and the year at
+  the right.
+- **The date axis of the charts runs from left to right in Persian** (known
+  gap 2 of section 7), seen again at 1440 and at 390: the first day is at the
+  left.
+- **The second line of a device cell can begin with a separator or with the
+  mark of a cut line** in Persian, where the line is cut after two lines.
+- **The development stack shows the version of the upstream tree.** The foot
+  of the sidebar and the About box read `v1.24.0`: the console takes its
+  version from `CORTENDESK_API_VERSION` or from the `VERSION` file of the
+  upstream tree, the entrypoint of the product image sets it
+  (`docker/entrypoint.sh`), and the development script does not.
+- **The browser client sets Persian text in the system face**, not in
+  Vazirmatn: `webclient/src` declares no Persian face (the tagline of its
+  card is drawn in Segoe UI on Windows).
+- **The button of the release notes in the About box** shows, in Persian, the
+  arrow between the label and the version at 1440, and at the far end at
+  390.
+- **In the streaming state at 390 the browser client cuts the remote ID in
+  English** (`514206…`); in Persian it is whole.
+- **The right-to-left detector** on the two theme files: 0 errors and six
+  warnings, the same six as on the default branch.
+
 ## 9. Sources
 
 - The fact sheet of the main session of 2026-12-11 (the two judgements of the
@@ -316,3 +470,9 @@ the next review to accept, change or enter.
 - The private captures, opened as images: ten of the console set, ten of the
   public brand set, four of the first set; and three of the captures in the
   repository.
+- The private captures of the pass on `wp/fa-polish`, opened as images:
+  before and after, in Persian and in English, at 1440 and at 390, and at
+  1280, 1366, 1440 and 1536 for the lists; with what the page reported for
+  each (the digits in the text, the faces of a node, the corners of a
+  control, the box of a field and of its icon, the width of a list in its
+  wrapper).
