@@ -9,8 +9,8 @@ Last updated: 2026-12-11.
 ## 2026-12-11 — A licence gate has to fail, and a crate nobody chose is still distributed
 
 `default_net`, a crate of the upstream tree that the servers and the native
-clients were built with, stated no licence anywhere. Nobody on this project
-chose it. The licence inventory, made a gate that fails closed, found it on
+clients were built with, stated no licence anywhere. It came with the tree.
+The licence inventory, made a gate that fails closed, found it on
 2026-12-10. It was replaced, not waved through: the patch
 `docker/patches/hbb_common/0001` drops it from the servers, and
 `mac_address` (MIT) reads the hardware address instead;

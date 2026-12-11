@@ -114,9 +114,11 @@ asks for the installer or the command line; until DEF-022 is resolved, a
 setting of this kind has no other way in.
 
 Looking at the installed product found three defects that no test had asked
-for: the front-end libraries missing from the image (DEF-019), the upstream
-name and mark shown to customers (DEF-020) and the mark missing from the image
-(DEF-021). All three are resolved; each has a regression test.
+for: the front-end libraries missing from the image (DEF-019), the mark
+missing from the image (DEF-021) and the setting that reaches the containers
+once (DEF-022). A fourth of the day, the upstream name and mark shown to
+customers (DEF-020), was found by looking at the pages in a browser. The first
+two are resolved, with a regression test each; DEF-022 is open.
 
 ### Public DNS and website
 
