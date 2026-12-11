@@ -88,6 +88,23 @@ it('ends the mono stack in the Persian face, so that a Persian word inside it ke
         ->toContain('html[lang="fa"] :is(.rd-mono, .rd-about-version, .rd-sidebar-version-num)');
 });
 
+it('puts the hint and the digits of the quick-connect field next to its icon in right-to-left', function () {
+    // The field takes an identifier and stays left-to-right, so the start of its line is
+    // the far end of the page: in Persian its hint sat there, away from its icon. The rule
+    // stands after the one that gives the field the start of its line, and wins by order.
+    $rtl = mytelStylesheet('mytel-rtl.css');
+    $start = strpos($rtl, ':where([dir="rtl"]) :is(.mytel-code, .rd-codechip, .mytel-quick-field .form-control) {
+    text-align: start;
+}');
+    $end = strpos($rtl, ':where([dir="rtl"]) .mytel-quick-field .form-control {
+    padding-inline: 0.875rem 2.5rem;
+    text-align: end;
+}');
+
+    expect($start)->toBeInt()
+        ->and($end)->toBeGreaterThan($start);
+});
+
 it('ships the brand images and the favicon the layouts point at', function () {
     foreach (['favicon.ico', 'assets/images/brand/icon-192.png', 'assets/images/brand/apple-touch-icon.png'] as $path) {
         expect(is_file(public_path($path)))->toBeTrue($path);
