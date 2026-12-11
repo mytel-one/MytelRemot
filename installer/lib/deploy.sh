@@ -468,11 +468,23 @@ mr_deploy() {
     say "Manage the installation with: $BIN_PATH status|doctor|backup|update|help"
 }
 
+# True when the proxy of the built-in TLS runs another Caddyfile than the installed one.
+# Compose makes a container again when its definition changed, not when a file mounted
+# into it did, and the mount keeps the file the container started with: the installer
+# puts a new one in place by a rename, which leaves the old one mounted. Caddy reads its
+# configuration when it starts, so such a proxy serves the old one until it is made again.
+proxy_on_old_file() {
+    [ -f "$INSTALL_DIR/Caddyfile" ] || return 1
+    [ "$(dk container inspect -f '{{.State.Running}}' mytel-remote-caddy 2>/dev/null || true)" = true ] || return 1
+    dk exec mytel-remote-caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - "$INSTALL_DIR/Caddyfile" && return 1
+    return 0
+}
+
 # Replaces the running image by another one (update, rollback): back up, pull,
 # show what changes, switch, wait. PREVIOUS_IMAGE always names the image to
 # fall back to.
 switch_image() {
-    local version="$1" image="$2" current label caddy_changed=""
+    local version="$1" image="$2" current label
     require_installed
     validate_settings
     current="$(env_get MYTEL_REMOTE_IMAGE)"
@@ -497,18 +509,13 @@ switch_image() {
     state_set MYTEL_REMOTE_PREVIOUS_IMAGE "$current"
     env_set MYTEL_REMOTE_IMAGE "$image"
     env_set MYTEL_REMOTE_VERSION "$version"
-    # Compose makes a container again when its definition changed, not when a file
-    # mounted into it did; Caddy reads its Caddyfile when it starts, nothing else.
-    if [ -f "$INSTALL_DIR/Caddyfile" ] && ! cmp -s "$STAGE_DIR/deploy/Caddyfile" "$INSTALL_DIR/Caddyfile"; then
-        caddy_changed=1
-    fi
     install_deployment_files "$STAGE_DIR"
     install_cli "$STAGE_DIR"
     note_unkept_environment
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack did not start with $image. Run '$BIN_PATH rollback' to go back to $current."
-    if [ -n "$caddy_changed" ] && [ -n "$(dc ps --status running -q caddy 2>/dev/null)" ]; then
-        say "   The Caddyfile changed: the proxy of the built-in TLS is made again."
-        dc up -d --no-deps --force-recreate caddy >/dev/null 2>&1 || die "$EXIT_ERROR" "the proxy did not start with the new Caddyfile. Run '$BIN_PATH rollback' to go back to $current."
+    if proxy_on_old_file; then
+        say "   The proxy of the built-in TLS runs another Caddyfile than the installed one: it is made again."
+        dc up -d --no-deps --force-recreate caddy >/dev/null 2>&1 || die "$EXIT_ERROR" "the proxy did not start with the installed Caddyfile. Run '$BIN_PATH rollback' to go back to $current."
     fi
     if ! wait_healthy; then
         show_recent_logs
