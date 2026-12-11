@@ -289,11 +289,11 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Component: Command line tool / update
 - Environment: installations with the built-in TLS. Found on 2026-12-11 while DEF-026 was being fixed, by reading the update
 - Expected: after `mytel-remote update`, the proxy runs the Caddyfile of the new image
-- Actual: the update installed the new Caddyfile and started the stack with `compose up -d`, which makes a container again when its definition changed, not when a file mounted into it did. Caddy reads its configuration when it starts, so the old one stayed in use until something started the proxy again. No update before had changed the file, so it had not shown
+- Actual: the update installed the new Caddyfile and started the stack with `compose up -d`, which makes a container again when its definition changed, not when a file mounted into it did. The installer puts a new file in place by a rename, which leaves the old one mounted, so even a restart of the container would have kept it. Caddy reads its configuration when it starts, so the old one stayed in use until the container was made again. No update before had changed the file, so it had not shown
 - Root cause: the update was measured with images whose deployment files were the same
-- Proposed solution: applied — the update compares the installed Caddyfile with the one of the image, and when they differ and the proxy is running, makes the proxy again
-- Regression test: none in the unit tests of the installer, which do not call the update. Measured on the installation by the upgrade to the image that carries the fix: its result is in the record of the deployment
-- Status: **Fix made, the measurement on the installation is pending** (2026-12-11, branch `wp/hsts`)
+- Proposed solution: applied — the update reads the Caddyfile the running proxy has and compares it with the installed one; when they differ, the proxy is made again. That also repairs an installation whose proxy was left on an old file. A first form compared the installed file with the one of the image before installing it and asked Compose whether the proxy was running; on the installation of 2026-12-11 Compose answered nothing to that question, so the proxy was not made again
+- Regression test: none in the unit tests of the installer, which do not call the update. Measured on the installation by the upgrades: the first form did not make the proxy again (its start time did not change, and the file it had mounted was the previous one); the second form is measured by the upgrade that carries it, in the record of the deployment
+- Status: **In progress** (2026-12-11: the first form is on the default branch in `d2ddda3` and did not work on the installation; the second is on the branch `wp/hsts2`)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 
