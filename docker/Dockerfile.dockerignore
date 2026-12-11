@@ -19,6 +19,13 @@ installer/*
 !THIRD_PARTY_NOTICES.md
 !licenses
 licenses/cache
+# The native clients are not part of this image, so their dependency lists
+# and the lock files kept as their evidence stay out. Otherwise a scan of the
+# image reports the advisories of a product the image does not hold (the image
+# scan of 2026-12-11 stopped on six of them, all in that lock file).
+licenses/native-client
+licenses/native-client.json
+licenses/NATIVE_CLIENT.md
 
 # Never part of an image. (.env.example is a template without secrets and is
 # shipped on purpose; the "!" comes after the rule it undoes.)

@@ -150,6 +150,15 @@ The product image is built from this repository (`docker/Dockerfile`) and carrie
 this repository. Its labels state the licence (`org.opencontainers.image.licenses = AGPL-3.0-only`),
 the source repository and the revision it was built from.
 
+Beside the licence text (`/app/LICENSE`), the image carries this file and the statement of
+modifications of the console (`/app/THIRD_PARTY_NOTICES.md`, `/app/CONSOLE-CHANGES.md`) and the
+folder `licenses/` (`/app/licenses/`), without two parts of it: the cache of registry answers,
+and the dependency lists and the lock evidence of the native clients (`licenses/native-client.json`,
+`licenses/NATIVE_CLIENT.md`, `licenses/native-client/`). No native client is in the image. With
+the lock evidence inside it, the image scan of 2026-12-11 reported six advisories of the client's
+dependencies as findings of the image; they are findings of the native client and are followed
+there (`docs/LICENSING.md`, section 8, and `docs/SECURITY_AUDIT.md`).
+
 | Image | Role | Version read on 2026-12-10 | Licence | Copyright notice |
 | --- | --- | --- | --- | --- |
 | `php:8.5-fpm-alpine` | base of the product image | PHP 8.5.13, Alpine 3.25.0 | PHP-3.01 | Copyright (c) 1999 - 2024 The PHP Group. All rights reserved. (`LICENSE` of php/php-src) |
