@@ -199,6 +199,17 @@ it('serves the share page without caching or framing', function () {
         ->assertSee('/rdclient/app.js', false);
 });
 
+it('names the product in the box of a share link that fails', function () {
+    // The mark never stands alone (DEF-020): a visitor whose link has expired still sees whose page it is.
+    $name = trim((string) config('brand.name'));
+    $first = strtok($name, ' ') ?: $name;
+    $rest = trim(substr($name, strlen($first)));
+
+    $this->get('/s')->assertOk()
+        ->assertSee('<div id="cd-share-error" role="alert">', false)
+        ->assertSee('<p class="rd-wordmark" dir="auto">'.$first.($rest ? ' <span>'.$rest.'</span>' : '').'</p>', false);
+});
+
 it('keeps the expiry when the share row is saved again', function () {
     [$share] = makeShare($this->admin, $this->device);
     $expires = $share->expires_at->getTimestamp();
