@@ -1,16 +1,45 @@
 # Continuous integration and supply chain
 
-Status on 2026-12-10: implemented and validated locally (actionlint, ShellCheck,
-YAML parse, and every command the workflows run was run in containers). **None
-of the workflows has run on GitHub yet**: nothing was pushed and no workflow
-was triggered. The first push shows whether the workflow definitions are
-accepted as written.
+Status on 2026-12-11: the workflows run on GitHub on every push to the
+default branch since 2026-12-10; the state per revision is in the next
+section. (On 2026-12-10, before the first push, this read: implemented and
+validated locally — actionlint, ShellCheck, YAML parse, and every command the
+workflows run was run in containers — and none of the workflows had run on
+GitHub.)
 
-Four workflows under `.github/workflows/`, named `ci`, `security`, `image`
-and `release`. The operations kit adds `ops-e2e` (`ops-e2e.yml`). Two more belong
-to the test package and run by hand only: `e2e-wan.yml` and `e2e-session.yml`.
-The native client package adds the `clients-*` build workflows. All are linted
-by the same script.
+## State per revision (read on 2026-12-11)
+
+"Not recorded" means the record of the day does not name that workflow for
+that revision; it does not mean the workflow did not run.
+
+| Revision | `ci` | `security` | `image` | `ops-e2e` |
+| --- | --- | --- | --- | --- |
+| `ecf3a44` | success | not recorded | success | not recorded |
+| `076c162` | not recorded | not recorded | success | success |
+| `4199e70` | success | **failure**: the `Licence inventory` job | success | not recorded |
+| `f6588ae` | success | **failure**: the same job | success | not recorded |
+| `aba61ee` | running when this was written | running | success | running |
+
+- The `Licence inventory` job fails **by design**: `hbb_common`, a crate of
+  the servers, states no licence, and the acknowledgement of the owner is
+  pending (`LICENSING.md`, section 6). The result of the other jobs of
+  `security` in those two runs (advisories, image scan) was not read.
+- The five native client builds were started by hand on `aba61ee` (Universal
+  edition): Windows, Linux, Android, macOS (`arm64_host=cross`) and iOS
+  (`runner=cross`). **Started; result not known.** No result is claimed for
+  them.
+- The `release` workflow has never run: there is no release.
+- gitleaks ran before every push of the day and found no leak (the ranges
+  held 20 commits for `f6588ae` and 2 for `aba61ee`).
+
+The counts of the tests these workflows run are in `TEST_REPORT.md`.
+
+Thirteen workflow files are under `.github/workflows/`. Four are named `ci`,
+`security`, `image` and `release`. The operations kit adds `ops-e2e`
+(`ops-e2e.yml`). Two belong to the test package and run by hand only:
+`e2e-wan.yml` and `e2e-session.yml`. The native client package adds the five
+`clients-*` build workflows and `clients-bridge.yml`, which each of them calls
+first. All are linted by the same script.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
@@ -19,6 +48,7 @@ by the same script.
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `ops-e2e` (`ops-e2e.yml`) | push to `main` or `wp/**` that changes `docker/**`, `installer/**` or the two scripts the jobs run, weekly, by hand | `unit`: the unit tests of the installer and of the command-line tool on Debian 12 and Ubuntu 24.04; `image`: the product image, saved to a file; `smoke`: `scripts/dev/compose-smoke.sh` against it; `e2e`: `scripts/dev/test-installer.sh`, the documented installation path end to end |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
+| `clients-*` (`clients-windows`, `clients-linux`, `clients-macos`, `clients-android`, `clients-ios`), with `clients-bridge` | by hand only | apply the patch series to a fresh clone of RustDesk 1.5.5, generate the bridge files, build the packages of the platform. The artefacts are named `...-unsigned`, hold `SHA256SUMS` and `INSPECTION.txt`, and are kept 14 days (`clients/mytel-remote/README.md`). Nothing is signed |
 
 Requirements covered (see `docs/acceptance/register-c.txt`): CI-001, CI-002
 (unit and integration part; browser tests run against a deployment, see
@@ -68,8 +98,8 @@ Measured on the tree of commit `5f31078` plus this package:
 | ID and relay servers | `cargo test --locked` of the whole tree with the patch that removes `default_net`: 105 passed, 0 failed, measured on 2026-12-10 in the image of the server stage |
 | Trivy image scan | the `security` workflow scanned the image built from `58151bc` on the runner (2026-12-10): the job passed |
 | **Licence inventory** | **fails** on the integrated tree, as it must: one crate of the servers states no licence anywhere (`hbb_common`; `default_net` was removed on 2026-12-10). The inventory holds 813 components; everything else is verified and admitted. It passes as soon as the owner settles that crate (`docs/LICENSING.md`, section 6) |
-| `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations. Measured with the next run of `main` |
-| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served) |
+| `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations (`6f0cb79`). Measured since: the workflow was green on 2026-12-11 at `ecf3a44`, `076c162`, `4199e70`, `f6588ae` and `aba61ee`. The package it publishes to is private |
+| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served). It ran again for `076c162` (2026-12-11) and succeeded; the smoke test counted 112 checks there |
 
 ## Workflows of other packages
 
@@ -81,8 +111,9 @@ is removed from the list as soon as it is fixed. The list is empty since
 SHA values with version comments (`checkout` v7.0.1 and `upload-artifact`
 v4.6.2, both verified through the GitHub API), and `e2e-wan.yml` uses a fixed
 job timeout with a checked input instead of an addition inside an expression.
-The `clients-*` workflows of the native client package are checked the same
-way when they arrive.
+The `clients-*` workflows of the native client package arrived with `4199e70`
+and are checked the same way: actionlint is clean on the 13 workflows and the
+composite actions at `4199e70` and at `aba61ee`.
 
 ## Commercial registry (Docker Hub): by hand only
 
@@ -243,18 +274,39 @@ These are settings for the owner; a workflow cannot set them.
 ## Limits
 
 - The workflows run on GitHub since 2026-12-10: `ci`, `security` and `image` on
-  every push to `main`. `release` has not run yet: there is no release.
+  every push to `main`; `ops-e2e` on a push that changes `docker/` or
+  `installer/`, weekly and by hand. `release` has not run yet: there is no
+  release.
 - No pull request from a fork can publish anything, and none is meant to.
 - `composer audit` reports two advisories for `laravel/framework` that do not
   affect the locked release; `scripts/ci/composer-audit.sh` leaves them out
   while that is so (see the table of the validation above).
-- The `image` workflow builds and scans an image from every push to `main` and
-  publishes it on a version tag or by hand only.
+- The `image` workflow builds an image from every push to `main` and
+  publishes it under the tag `main`; a version tag publishes the version tags
+  (`v1.2.3` to `1.2.3`, `1.2`, `latest`); the copy to the commercial registry
+  is by hand only. (Until 2026-12-11 this bullet said the image was published
+  on a version tag or by hand only.)
+- **The package on GitHub Container Registry is private.** An image customers
+  can pull exists only once the owner makes it visible; the installer cannot
+  pull the published image with the token of the engineering machine.
 - `CodeQL`-style code scanning is not configured; `security` covers secrets,
   dependencies and the image.
 - The two `e2e` workflows run by hand only and need repository variables and
-  secrets for a deployment; neither has run on GitHub yet.
+  secrets for a deployment; neither has run on GitHub yet. The one for a real
+  device from an external network (`e2e-wan`) needs a secret that the token of
+  the engineering machine cannot write; the device ports are not verified from
+  outside.
 - The copy to the commercial registry was tested only against a throwaway
   registry inside WSL, never against Docker Hub: no credential exists.
 - The `Licence inventory` job fails on every revision until the owner settles
-  the two crates of the servers that state no licence (`docs/LICENSING.md`).
+  the one crate of the servers that states no licence, `hbb_common`
+  (`docs/LICENSING.md`). The second, `default_net`, was removed on 2026-12-10
+  from the servers and on 2026-12-11 from the native clients. (Until
+  2026-12-11 this bullet named two crates.)
+- The alerts of the dependency updater cannot be read with the token of the
+  engineering machine (403). Its update proposals were being evaluated on
+  2026-12-11; four were merged on the default branch later that day, after
+  `aba61ee` (`5b86659`, `7966713`, `ab0cf3a`, `8c95571`), so the state per
+  revision above does not cover the default branch after them.
+- The native client builds have no known result: five were started by hand on
+  `aba61ee` on 2026-12-11 (see the state per revision).
