@@ -169,13 +169,17 @@ Rules that are checked by tests and by the detector:
   row is two columns (one below 360 px).
 - **Lists with row actions** measure their own wrapper, with a container
   query — not the window, which says nothing about the room the table has
-  with the sidebar open or folded to a rail. From 1000 px of wrapper every
-  value holds one line, the column heads too, and the second line of a cell
-  keeps the room for two lines, so all the rows are as tall as each other.
-  Below that the cells wrap as upstream lays them out, and a browser without
-  container queries always wraps. (A first version measured the window: at
-  1366 px the list grew wider than its wrapper and lost its action buttons
-  at the left edge.)
+  with the sidebar open or folded to a rail. From 1000 px of wrapper the
+  second line of a cell keeps the room for two lines and a column head
+  keeps its label with its arrow, so all the rows are as tall as each
+  other. From 1160 px every value holds one line too, the column heads
+  included. Below that the cells sit closer and wrap as upstream lays them
+  out — the devices list then fits a 1280 px window with the sidebar open —
+  and a browser without container queries always wraps. (A first version
+  measured the window: at 1366 px the list grew wider than its wrapper and
+  lost its action buttons at the left edge. A second one kept one line from
+  1000 px: at windows from 1280 to 1440 px the list was again wider than
+  its wrapper and lost its last actions.)
 - **Brand.** `layouts/partials/brand` is the only lock-up: an icon (`sm` or
   `md`) and the word split into `MyTel` + an orange second word, read from
   `config('brand.name')`. Include it; never paste a logo path. Sizes come
