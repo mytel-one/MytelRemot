@@ -238,9 +238,11 @@ NOT_SETTINGS='MYTEL_REMOTE_BOOTSTRAP_VERSION MYTEL_REMOTE_RELEASES_URL MYTEL_REM
 #     writes them into .env as they are (the port as 3306 when none is given).
 #     MYTEL_REMOTE_VERSION and MYTEL_REMOTE_IMAGE are assigned by install.sh
 #     before anything reads them, so an exported one carries the installer's
-#     own value from then on, which is what is written. Anything else that is
-#     exported with the value the file holds is not named either: this start
-#     and the next are the same.
+#     own value from then on, which is what is written. The tool replaces
+#     neither: in update and rollback an exported MYTEL_REMOTE_IMAGE that is
+#     not the image being switched to is named, as it must be, since it is the
+#     image Compose would run. Anything else that is exported with the value
+#     the file holds is not named either: this start and the next are the same.
 #   - A variable that is set but not exported: the engine never sees it.
 #   - NOT_SETTINGS and MYTEL_REMOTE_CLI_*: not settings, .env is not their
 #     place, and no Compose file reads them. The tests export the latter and

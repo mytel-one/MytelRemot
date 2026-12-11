@@ -67,4 +67,7 @@ Every value below ships with its safe default; an offline installation works wit
 - Names use `MYTEL_REMOTE_` followed by upper-case words. A variable documented here must exist in the application
   or the deployment files; a variable must not be documented unless it works.
 - Secrets are never written to logs, committed files or the image.
+- A setting belongs in `/opt/mytel-remote/.env`. The installer takes only the connection of an external
+  database (`DB_*` with `MYTEL_REMOTE_DB=external`) from its environment; any other exported `MYTEL_REMOTE_*` or
+  `DB_*` variable is in effect for one start of the stack only, and the installer names it before the start.
 - A self-hosted installation works with all optional variables empty and never needs vendor infrastructure.

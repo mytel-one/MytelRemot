@@ -105,6 +105,12 @@ sudo env DB_HOST=db.internal.example.com DB_PORT=3306 DB_DATABASE=mytel_remote \
     DB_USERNAME=mytel_remote DB_PASSWORD='...' bash install.sh --yes --db external --domain remote.example.com
 ```
 
+That connection is the only setting the installer takes from its environment.
+Any other exported `MYTEL_REMOTE_*` or `DB_*` variable is not kept — Compose
+reads an exported value before `.env`, so it is in effect for one start of the
+stack only — and the installer names it before the start (the name, never the
+value). A setting belongs in `/opt/mytel-remote/.env`.
+
 ## 4. What the installer does, in order
 
 1. Checks its own checksum when it is told what it must be (the bootstrap does).

@@ -94,6 +94,16 @@ ensure_image() { docker image inspect "$E2E_IMAGE" >/dev/null 2>&1 || docker tag
 # no key stands written in this file.
 ws_key() { head -c 16 /dev/urandom | base64 | tr -d '\n'; }
 ws_code() { http_code --http1.1 --max-time 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(ws_key)" "$@"; }
+# True when the login page answers 200 over HTTPS again: Caddy needs a moment
+# after a start has made it again. Gives up after a minute.
+tls_answers() {
+    local attempt
+    for ((attempt = 1; attempt <= 30; attempt++)); do
+        [ "$(http_code "${tls[@]}" https://remote.example.com/login)" = 200 ] && return 0
+        sleep 2
+    done
+    return 1
+}
 
 # 0 when the console lets the account in, 1 when it does not, 2 when it could
 # not be asked. A wrong password is counted by the console's own throttle,
@@ -187,6 +197,7 @@ secret "$password"
 t_eq "exit code" "$rc" 0
 printf '%s\n' "$out" | sed -E 's/^/      /' | head -n 40
 t_has "reports the installation" "$out" "is installed"
+t_lacks "nothing is exported to it, so nothing is named as not kept" "$out" "not in .env:"
 t_has "the password was generated and not printed" "$out" "generated but not printed"
 t_has "how to get it" "$out" "MYTEL_REMOTE_ADMIN_PASSWORD="
 t_count
@@ -365,6 +376,16 @@ out="$(installer --yes --dry-run --image "$E2E_IMAGE" </dev/null 2>&1)"
 t_eq "a dry run over an installation" "$?" 0
 t_has "changes nothing" "$out" "Dry run: nothing was changed"
 t_rc "a different database is refused: exit code 12" 12 installer --yes --image "$E2E_IMAGE" --db mariadb
+# A setting exported to the installer is not kept, and the installer says so
+# (DEF-022): the name, never the value. This installation is served over plain
+# HTTP, so the variable changes nothing that runs; the last group looks for the
+# value in everything this test printed.
+exported_value="exported-$(head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+secret "$exported_value"
+out="$(MYTEL_REMOTE_HSTS="$exported_value" installer --yes --image "$E2E_IMAGE" </dev/null 2>&1)"
+t_eq "the installer with a setting exported to it: exit code" "$?" 0
+t_has "names the variable it does not keep" "$out" "not in .env: MYTEL_REMOTE_HSTS"
+t_has "and says where the setting belongs" "$out" "$INSTALL_DIR/.env"
 t_others "installer over an installation"
 
 t_group "8. uninstall keeps the settings and the data"
@@ -487,6 +508,17 @@ t_eq "HTTPS: readiness" "$(http_code "${tls[@]}" https://remote.example.com/heal
 t_eq "HTTP redirects to HTTPS (308)" "$(http_code --resolve "remote.example.com:80:$E2E_CONSOLE_HOST" http://remote.example.com/login)" 308
 t_lacks "no HSTS until it is switched on" "$(curl -sI "${tls[@]}" https://remote.example.com/login | grep -i -E '^strict-transport')" "max-age"
 t_eq "the WebSocket bridge takes an upgrade request through Caddy (101)" "$(ws_code "${tls[@]}" https://remote.example.com/ws/id)" 101
+# A setting exported to the command that starts the stack reaches the containers
+# of that start only (DEF-022): the tool names the variable, the header is sent
+# for that start, and it is gone after the next start, which takes .env again.
+out="$(MYTEL_REMOTE_HSTS=on "$MR" start </dev/null 2>&1)"
+t_eq "start with MYTEL_REMOTE_HSTS exported: exit code" "$?" 0
+t_has "names the variable it does not keep" "$out" "not in .env: MYTEL_REMOTE_HSTS"
+t_count
+if tls_answers && curl -sI "${tls[@]}" https://remote.example.com/login | grep -i -E '^strict-transport' | grep -q -F 'max-age=31536000'; then t_pass "HSTS is sent for that start"; else t_fail "HSTS is sent for that start" "the page did not answer over HTTPS, or no HSTS header came"; fi
+t_rc "start again, nothing exported" 0 try "$MR" start
+t_count
+if tls_answers && ! curl -sI "${tls[@]}" https://remote.example.com/login | grep -i -q -E '^strict-transport'; then t_pass "no HSTS after the next start: it takes .env again"; else t_fail "no HSTS after the next start: it takes .env again" "the page did not answer over HTTPS, or the header is still sent"; fi
 t_rc "backup" 0 try "$MR" backup
 file="$(printf '%s\n' "$T_OUT" | sed -n 's/^Backup written: //p' | tail -n 1)"
 t_has "the certificates are in the backup" "$(tar -tzf "$file" | sort | tr '\n' ' ')" "backup/tls/"
