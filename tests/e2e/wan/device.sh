@@ -22,7 +22,9 @@ export RIG_PASSWORD="${E2E_DEVICE_PASSWORD:?E2E_DEVICE_PASSWORD is required}"
 RIG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../rig" && pwd)"
 export RIG_DIR
 
-"$RIG_DIR/up.sh" "$NAME" >"/tmp/$NAME.start" 2>&1 || {
+# Called through bash: a checkout that does not keep the executable bit of the
+# file (a tar export, a file system without modes) can still start the device.
+bash "$RIG_DIR/up.sh" "$NAME" >"/tmp/$NAME.start" 2>&1 || {
     cat "/tmp/$NAME.start"
     exit 1
 }
