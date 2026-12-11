@@ -104,8 +104,8 @@ change plan, which was rehearsed read-only on 2026-12-10.
 The installation was made with the product's own installer from a locally built
 image of commit `076c162`, and upgraded the same day to a locally built image
 of `ac2e144` (CHG-011). In the night it was upgraded five more times, to
-images of `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015,
-and CHG-017), rolled
+images of `4b4f963`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f` (CHG-013
+to CHG-015, CHG-017 and CHG-018), rolled
 back once and brought back to the image of `f1eb810` (CHG-016). None of
 them is the image the `image` workflow published or the copy on Docker Hub: the
 package on GitHub Container Registry is private, and each image was built on
@@ -125,8 +125,10 @@ log.
 | CHG-013 | 2026-12-11 | Second upgrade of the installation, with `mytel-remote update --image <image> --yes`, to an image built on the workstation from `4b4f963` (390,584,120 bytes). The image had passed the Compose smoke test (112 checks, none failed). It brings the lists with row actions that keep one line only from 1160 px of their wrapper (`15ef64a`) and the page of the browser client and the share page in Persian in the Persian face (`2945d98`) | verified: the command made a backup first and exited 0; running `4b4f963`, previous `ac2e144`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings; the two view rules and the faces stylesheet are in the image, and the Persian face is served (50,684 bytes for the regular face); the 12 files the sign-in page links, `/login`, `/downloads` and `/health/ready` answer as before; `/api/version` `1.0.0`; the backup timer enabled and active; disk 24 percent used. Over the public name, from the workstation: `/health/ready` 200 in 0.15 s; the security headers of the sign-in page; plain HTTP 308 to HTTPS; four sensitive paths 404; `/webclient` 302 to a guest; the certificate valid to 2027-03-11. In a browser, with a temporary account that was removed afterwards: the browser client page and the share page in Persian in the Persian face, the roles page in Persian and in English, the devices page in Persian; no console error. **Found by the read: two `Strict-Transport-Security` headers** (DEF-026). Found by the look: the built-in roles in English on the Persian roles page (DEF-037). The exact times are in the private log | `mytel-remote rollback` returns to the previous image, as in CHG-011 (`UPGRADE_ROLLBACK.md`) |
 | CHG-014 | 2026-12-11 | Third upgrade, the same command, to an image built on the workstation from `215b06a` (390,584,485 bytes; Compose smoke test 113 checks, none failed, the new check among them). It brings the fix of DEF-026 (the proxy drops the header of the console) and the first form of the fix of DEF-027 | verified: the command exited 0; running `215b06a`, previous `4b4f963`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings. **The proxy was not made again.** The update printed the change of the Caddyfile and installed the new file, but the start time of the proxy did not change and the file it had mounted was the previous one. So the first form of the fix of DEF-027 did not work on an installation, and the proxy went on running the Caddyfile without the fix of DEF-026. How many headers went out after this upgrade was not counted. The exact times are in the private log | `mytel-remote rollback` returns to the previous image, as above |
 | CHG-015 | 2026-12-11 | Fourth upgrade, the same command, to an image built on the workstation from `f1eb810` (390,584,620 bytes; Compose smoke test 113 checks, none failed). It brings the second form of the fix of DEF-027 (the proxy is made again when it runs another Caddyfile than the installed one) | verified: the command made a backup first and exited 0; running `f1eb810`, previous `215b06a`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings; the 12 files the sign-in page links, the mark and the faces served; `/login`, `/downloads` and `/health/ready` 200; `/api/version` `1.0.0`. **The proxy was not made again**, as after CHG-014: its start time was still the one of the morning, the file it had mounted was the previous one, and two `Strict-Transport-Security` headers still went out. The reason is not the second form of the fix: an update always runs with the tool that was installed before it. This update ran with the tool of `215b06a`, which holds the first form, and installed the tool of `f1eb810` for the next operation. The exact times are in the private log | `mytel-remote rollback` returns to the previous image, as above. It was used: CHG-016 |
-| CHG-016 | 2026-12-11 | The documented rollback, `mytel-remote rollback --yes`, run with the tool of `f1eb810`: it put the image of `215b06a` back. Then the update again, with the same command as the upgrades, to the image of `f1eb810`. Nothing was changed by hand | verified: the rollback made a backup and **made the proxy again**: the proxy started on the installed Caddyfile, and one `Strict-Transport-Security` header goes out, `max-age=31536000; includeSubDomains`. The update that followed made a backup, exited 0 and left the proxy on that file: still one header. Running `f1eb810`, previous `215b06a`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings. Through the public name: `/health/ready`, `/login`, `/downloads` and `/s` 200; `/webclient` 302 to a guest; plain HTTP 308 to HTTPS; disk 24 percent used. So DEF-026 is resolved on the installation, and DEF-027 with the limit in its entry: the tool on the host now holds the second form, and an update that changes the Caddyfile has not been made with it yet. The rollback of the product ran on a real installation and did what it says. Each of the three operations of the night made a backup first: 24 backups are on the server (20 before them). The exact times are in the private log | `mytel-remote rollback` returns to the image of `215b06a`, as above |
+| CHG-016 | 2026-12-11 | The documented rollback, `mytel-remote rollback --yes`, run with the tool of `f1eb810`: it put the image of `215b06a` back. Then the update again, with the same command as the upgrades, to the image of `f1eb810`. Nothing was changed by hand | verified: the rollback made a backup and **made the proxy again**: the proxy started on the installed Caddyfile, and one `Strict-Transport-Security` header goes out, `max-age=31536000; includeSubDomains`. The update that followed made a backup, exited 0 and left the proxy on that file: still one header. Running `f1eb810`, previous `215b06a`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings. Through the public name: `/health/ready`, `/login`, `/downloads` and `/s` 200; `/webclient` 302 to a guest; plain HTTP 308 to HTTPS; disk 24 percent used. So DEF-026 is resolved on the installation, and DEF-027 with the limit in its entry: the tool on the host now holds the second form, and an update that changes the Caddyfile has not been made with it yet. The rollback of the product ran on a real installation and did what it says. Each of the three operations of the night made a backup first: 12 backups were on the server (10 before them). The figure of the night said 24 and 20: it had matched the files of the folder, an archive and a checksum file for each backup (DEF-038). The exact times are in the private log | `mytel-remote rollback` returns to the image of `215b06a`, as above |
 | CHG-017 | 2026-12-11 | Fifth upgrade, the same command, to an image built on the workstation from `74e0ab1` (390,589,926 bytes; Compose smoke test 113 checks, none failed). It brings the updated lock file of the ID and relay servers (DEF-036) | verified: the command exited 0; running `74e0ab1`, previous `f1eb810`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings. The server binaries name `serde_json-1.0.157`, read in the running container (1.0.151 before the update); the `zstd` crates were not read in the binaries. Readiness after it: the database, the ID server and the relay server ready; the five ports of the protocol answer on the host (21115 to 21119 over TCP); through the public name `/health/ready`, `/login`, `/downloads` and `/s` 200, `/webclient` 302 to a guest, plain HTTP 308 to HTTPS; one `Strict-Transport-Security` header. **One thing was wrong:** the update made the proxy again although its file had not changed, and said the proxy ran another file. The cause is in the tool of `f1eb810`: the call that reads the file of the proxy in its container was written as `exec`, and the wrapper of the tool answers `container exec` only; the read failed and the comparison saw an empty file. Harmless for the service (the proxy started again within a second) and wrong in what it said; it would have happened on every update. Corrected in `d08d58e`, merged as `e87467f`: the call in the form the wrapper answers, and a file that cannot be read is no longer taken for another one. Measured on the installation before an image carried it, with the wrapper of the installed tool, in three cases: the same file, no; a file with one more line, yes; no file, no. ShellCheck clean; the unit tests of the installer passed on Debian 12 and on Ubuntu 24.04 (408, 76 and 289 checks on each). The exact times are in the private log | `mytel-remote rollback` returns to the image of `f1eb810`, as above |
+| CHG-018 | 2026-12-11 | Sixth upgrade, the same command, to an image built on the workstation from `e87467f` (390,590,000 bytes; Compose smoke test 113 checks, none failed). It brings the corrected comparison of the proxy's Caddyfile (DEF-027) | verified: the command made a backup first and exited 0; running `e87467f`, previous `74e0ab1`; the application healthy; `mytel-remote doctor`: all checks passed, 0 warnings; one `Strict-Transport-Security` header (`max-age=31536000; includeSubDomains`); readiness: the database, the ID server and the relay server ready; the server binaries name `serde_json-1.0.157` in hbbs and hbbr; the 12 files the sign-in page links and the mark served; through the public name `/health/ready`, `/login`, `/downloads` and `/s` 200, `/webclient` 302 to a guest; 14 backups on the server, each with its checksum file. This update ran with the tool of `74e0ab1`, so it made the proxy again once more, as expected. The tool installed now holds the corrected call, measured on the installation with the installed wrapper in three cases: the same file, no; a file with one more line, yes; no file, no. From the next update on, the proxy is made again only when its file differs. The exact times are in the private log | `mytel-remote rollback` returns to the image of `74e0ab1`, as above |
+| CHG-019 | 2026-12-11 | The workflow `e2e-wan` started by hand once more, from a computer of GitHub, on the image of `e87467f` (run 48863579644, started 19:56 UTC): its probe of the public entry points, and its test device, which registered over the public Internet on the servers built from the new lock file (DEF-036) | verified: the run passed. From a network outside the server's: TCP 443 and 21115 to 21119 open; `/api/version` 200; the certificate trusted; plain HTTP 308 to HTTPS. The device (RustDesk ID 479549039) stayed online five minutes. Removed afterwards: the device row; the audit rows stay. Not probed on its own: udp 21116. No session was opened from a browser on an external network | nothing is left to undo |
 
 The identifiers CHG-008 and CHG-009 were given on 2026-12-11 to changes that
 this log does not describe: the session test of midday, made with a test device
@@ -165,7 +167,8 @@ The session test in Persian, which the last version of this record listed as
 pending, was made in CHG-010.
 
 **The night of 2026-12-11.** The installation was upgraded five more times,
-CHG-013 to CHG-015, CHG-017 and the return of CHG-016, and rolled back once. The reads
+CHG-013 to CHG-015, CHG-017 and CHG-018, and rolled back once and updated
+again (CHG-016). The reads
 and the looks that came with them found two defects and one observation: the
 two `Strict-Transport-Security` headers (DEF-026), the proxy that an update
 leaves on its old Caddyfile (DEF-027), and the built-in roles in English on
@@ -181,7 +184,13 @@ the new tool, made the proxy again; since then the installation sends one
 changes anything, as in CHG-011. The fifth upgrade brought the updated lock
 file of the servers and showed a fault in the second form of the fix of
 DEF-027 (CHG-017), corrected in `e87467f`: the update made the proxy again
-although its file had not changed. The account used for the look in a browser
+although its file had not changed. The sixth upgrade (CHG-018) brought the
+correction to the installation: it ran once more with the old tool, and the
+tool installed since then holds the corrected comparison, measured there in
+three cases. The external-network test ran once more on that image (CHG-019)
+and passed, with its test device registered and removed afterwards. The copy
+on Docker Hub was made again from `e87467f`, by the manual job of the `image`
+workflow (run 48863689701). The account used for the look in a browser
 after the second upgrade was temporary and was removed afterwards. No rule of
 the network equipment was touched, and no file of the installation was changed
 by hand.
@@ -189,10 +198,6 @@ by hand.
 **Pending on the installation (not done when this was written; each gets its
 identifier when it is made):**
 
-- the move to an image of `e87467f`: PENDING, 2026-12-11. The image was being
-  built and tested when this was written; the installation runs the image of
-  `74e0ab1` (CHG-017), and its tool still has the fault that `e87467f`
-  corrects (DEF-027);
 - the first automatic run of the scheduled backup: the timer is on and
   announces the next run for 2026-12-12 02:33:17 UTC; the run itself has not
   been seen;
@@ -203,7 +208,7 @@ identifier when it is made):**
   CHG-010 were opened from the network of the installation, to a device
   outside;
 - an installation from the image on Docker Hub: that image has not been pulled
-  and installed anywhere.
+  and installed on the installation of the owner.
 
 ### Public DNS and website
 
@@ -324,9 +329,9 @@ clone is moved to the tip on every call and the count is printed beside the
 count of the branch: 257 commits at `f1eb810`, no leak in the whole history.
 The scan of the tree for private details found 0 lines at every push. No tag
 was created and nothing was released. The image that ran on the installation
-at the end of the night was built from `74e0ab1` (CHG-017), not from
-`e87467f`: the last merge corrects the update command, and its image was
-still being built and tested (PENDING, 2026-12-11: the move to it, DEF-027).
+at the end of the night was built on the workstation from `e87467f` (CHG-018),
+the last merge of the night; the copy on Docker Hub is the image the `image`
+workflow built from the same revision.
 
 ## 6. How to add an entry
 

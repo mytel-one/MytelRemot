@@ -26,9 +26,10 @@ Four facts to keep in mind:
   message when they are missing. The owner gave the credential on 2026-12-11
   (DEF-001 closed) and the job ran once that day: `dashsaman/mytel-remote:main`,
   the image of `52b8b91`, a pre-release build. No version tag and no `latest`
-  are there, because nothing is released. PENDING, 2026-12-11: a second copy,
-  from a newer revision of the night, was to follow; at 19:05 UTC the copy of
-  `52b8b91` was still the only one.
+  are there, because nothing is released. The job ran a second time at 19:58
+  UTC: since then the tag `main` holds the image the `image` workflow built
+  from `e87467f`, a pre-release build too (run 48863689701;
+  `CONTINUOUS_INTEGRATION.md`, the section on the registries).
 - The package on GitHub Container Registry is private. An image that customers
   can pull from there exists only once the owner makes it visible. The copy on
   Docker Hub reads without a credential.
@@ -37,20 +38,21 @@ Four facts to keep in mind:
 
 Read in the evening of 2026-12-11 for the default branch at `2b6d108`, and
 again late in the evening for `52b8b91`, and in the night for `e87467f`, from
-the runs of those revisions, read on GitHub at 18:53 UTC, at 19:40 UTC and
-again at 19:56 UTC for the last, and the records of the day (`TEST_REPORT.md`,
+the runs of those revisions, read on GitHub at 18:53 UTC, at 19:40 UTC, at
+19:56 UTC and at 20:27 UTC for the last, when its runs had ended, and the
+records of the day (`TEST_REPORT.md`,
 `CONTINUOUS_INTEGRATION.md`, `DEPENDENCY_GRAPH.md`, `LICENSING.md`). None of
 the boxes of sections 1 to 3 is ticked: the table says why. No second party
 reviewed any of it.
 
 | Gate | State | What is missing |
 |---|---|---|
-| Continuous integration (`ci`) | green on GitHub at `aba61ee`, `d214a04`, `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810` and `74e0ab1` (runs 48805619258, 48812761362, 48824723970, 48850302220: ten jobs, among them the licence inventory of the native clients; 48857781996 at `74e0ab1`, its jobs not counted; at `e87467f` the run was still going when it was read, nine of its ten jobs passed) | a green run of the revision to be released |
-| `security` workflow | **red at every revision.** The `Licence inventory` job fails by design. At `d214a04` the image scan failed as well; at `2b6d108` and at every later revision whose finished run was read (`52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1`) the licence job is the only one that fails. At `e87467f` the run was still going when it was read, at 19:56 UTC. Its job `cargo-audit` is green since `758c7e4`; since `74e0ab1` it reads the lock file of the servers too | the owner's acknowledgement of `hbb_common`, or its replacement |
-| Dependency advisories | **Console and browser client:** `composer audit` and `npm audit` passed at `4d9b016`, `d214a04`, `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f`. **Servers:** the advisory check of the repository, run by hand on `Cargo.lock` in the night of 2026-12-11, found 12 vulnerabilities; the lock update of `74e0ab1` closed 6 (`serde_json`, `zstd`, `zstd-safe`); 6 stay open, accepted with their reason in `licenses/server-advisories-accepted.txt` (`rsa`, `crypto-bigint` and `curve25519-dalek`, in the lock and not built into the server; `users`, with no fixed version; `libsqlite3-sys` and `url`, two follow-ups), and since `74e0ab1` the job `cargo-audit` reads that lock against the list (DEF-036). The installation runs the image of `74e0ab1`, where its server binaries name `serde_json-1.0.157`. **Native client:** patch 12 (`758c7e4`) closed 13 advisories and 14 unsound findings of its lock file; 22 advisories stay open, accepted with their reason, and the job `cargo-audit` fails on one outside that list (DEF-025) | the two follow-ups of the servers closed (`libsqlite3-sys` needs a major upgrade of the database driver); the 22 advisories of the client closed (14 need a newer toolchain, 8 a change of the sources) |
-| Image scan (Trivy) | **failed at `d214a04`:** six findings of high severity, all in `app/licenses/native-client/locks/Cargo.lock`, the evidence copy of the native client's lock file that went into the image with the folder `licenses/`. Excluded from the build context since `825bda8`. **Passed at `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810` and `74e0ab1`** (runs 48812761103, 48824724127, 48832743908, 48843237071, 48846547769, 48850302278 and 48857781931): no HIGH or CRITICAL with a fix. At `e87467f` the job was still running when it was read. The job does not look at the medium and low severities, nor at those without a fix | a pass at the revision to be released; it has one at `74e0ab1` |
-| Image build and publication | `image` green at every push to the default branch of 2026-12-11 that was read, up to `e87467f`; the package on GitHub Container Registry is private; the copy on Docker Hub exists, under the tag `main` only (run 48825489280), and was still the image of `52b8b91` when this was written (PENDING: a second copy) | a version tag on a registry the public can read; documentation that names the image; an installation made from it (DOCK-010, DOCK-011) |
-| Installer and operations (`ops-e2e`) | success at `076c162`, `5b86659`, `16850f6`, `2b6d108`, `215b06a` and `f1eb810` (at `2b6d108`: unit tests 408, 76 and 289 checks per system, smoke test 112, end to end 249, none failed; at `215b06a`, run 48846547846, and at `f1eb810`, run 48850302593: the four jobs, the counts not read). It did not run at `74e0ab1`: that push changed none of the paths it listens to. Its run at `e87467f` (48861660390) was still going when it was read; the job of the unit tests had passed. The installer ran for real on the private installation: installed, switched to built-in TLS, upgraded five times, rolled back once, doctor, a manual backup and the daily schedule (CHG-005, CHG-011 to CHG-017). The passes at `215b06a` and at `f1eb810` carried the two forms of the fix of DEF-027, and neither made the proxy again in the upgrade that carried it; the fifth upgrade then showed that the second form made the proxy again at every update, which is corrected in `e87467f`: no test of the repository reaches those cases | a run at the revision to be released; a test that changes the Caddyfile between two images and calls `update` (DEF-027) |
+| Continuous integration (`ci`) | green on GitHub at `aba61ee`, `d214a04`, `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f` (runs 48805619258, 48812761362, 48824723970, 48850302220: ten jobs, among them the licence inventory of the native clients; 48857781996 at `74e0ab1` and 48861660310 at `e87467f`, their jobs not counted) | a green run of the revision to be released |
+| `security` workflow | **red at every revision.** The `Licence inventory` job fails by design. At `d214a04` the image scan failed as well; at `2b6d108` and at every later revision whose finished run was read (`52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1`, `e87467f`) the licence job is the only one that fails; at `e87467f` (48861660342) `Rust advisories` passed with both lock files. Its job `cargo-audit` is green since `758c7e4`; since `74e0ab1` it reads the lock file of the servers too | the owner's acknowledgement of `hbb_common`, or its replacement |
+| Dependency advisories | **Console and browser client:** `composer audit` and `npm audit` passed at `4d9b016`, `d214a04`, `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f`. **Servers:** the advisory check of the repository, run by hand on `Cargo.lock` in the night of 2026-12-11, found 12 vulnerabilities; the lock update of `74e0ab1` closed 6 (`serde_json`, `zstd`, `zstd-safe`); 6 stay open, accepted with their reason in `licenses/server-advisories-accepted.txt` (`rsa`, `crypto-bigint` and `curve25519-dalek`, in the lock and not built into the server; `users`, with no fixed version; `libsqlite3-sys` and `url`, two follow-ups), and since `74e0ab1` the job `cargo-audit` reads that lock against the list (DEF-036). The installation runs the image of `e87467f` since CHG-018; its server binaries name `serde_json-1.0.157` (read there after the fifth and the sixth upgrade). **Native client:** patch 12 (`758c7e4`) closed 13 advisories and 14 unsound findings of its lock file; 22 advisories stay open, accepted with their reason, and the job `cargo-audit` fails on one outside that list (DEF-025) | the two follow-ups of the servers closed (`libsqlite3-sys` needs a major upgrade of the database driver); the 22 advisories of the client closed (14 need a newer toolchain, 8 a change of the sources) |
+| Image scan (Trivy) | **failed at `d214a04`:** six findings of high severity, all in `app/licenses/native-client/locks/Cargo.lock`, the evidence copy of the native client's lock file that went into the image with the folder `licenses/`. Excluded from the build context since `825bda8`. **Passed at `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f`** (runs 48812761103, 48824724127, 48832743908, 48843237071, 48846547769, 48850302278, 48857781931 and 48861660342): no HIGH or CRITICAL with a fix. The job does not look at the medium and low severities, nor at those without a fix | a pass at the revision to be released; it has one at `e87467f` |
+| Image build and publication | `image` green at every push to the default branch of 2026-12-11 that was read, up to `e87467f`; the package on GitHub Container Registry is private; the copy on Docker Hub exists, under the tag `main` only, and is since 19:58 UTC the image the workflow built from `e87467f` (copied by the manual job, run 48863689701; before it the copy was the image of `52b8b91`, run 48825489280). The architectures of the copy were not read again: the authentication service of the registry did not answer the network of the workstation at that hour | a version tag on a registry the public can read; documentation that names the image; an installation made from it (DOCK-010, DOCK-011) |
+| Installer and operations (`ops-e2e`) | success at `076c162`, `5b86659`, `16850f6`, `2b6d108`, `215b06a`, `f1eb810` and `e87467f` (at `2b6d108`: unit tests 408, 76 and 289 checks per system, smoke test 112, end to end 249, none failed; at `215b06a`, run 48846547846, at `f1eb810`, run 48850302593, and at `e87467f`, run 48861660390: the four jobs, the counts not read). It did not run at `74e0ab1`: that push changed none of the paths it listens to. The installer ran for real on the private installation: installed, switched to built-in TLS, upgraded six times, rolled back once, doctor, a manual backup and the daily schedule (CHG-005, CHG-011 to CHG-018). The passes at `215b06a` and at `f1eb810` carried the two forms of the fix of DEF-027, and neither made the proxy again in the upgrade that carried it; the fifth upgrade then showed that the second form made the proxy again at every update, which is corrected in `e87467f`: no test of the repository reaches those cases. The sixth upgrade ran with the old tool once more (CHG-018); the corrected comparison was measured by hand on the installation, in three cases | a run at the revision to be released; a test that changes the Caddyfile between two images and calls `update` (DEF-027) |
 | Licence and AGPL obligations | **not met** (LIC-001): the inventory has one finding, `hbb_common`, which is unverified. The copyright lines of the crates of the servers and the source offer for console users without settings access are open. The dependency lists of the native clients exist since `cc4856d` and hold the decisions of the owner: 21 crates and every Dart package (`LICENSING.md`, section 8.5). The statement of modifications of the console is in the tree since `aba61ee`, and the notices are in the image since `a47a8ee`; the statement and the folder of the licence texts were read in the running container of the installation after its upgrade (CHG-011), without the native client's lock evidence | the points of `LICENSING.md`, sections 6 and 8.5 |
 | Signing | **nothing is signed.** Android is signed with the throwaway debug key of the build runner | certificates, and the decision whether `v1.0.0` ships without them |
 | Native clients | five builds passed, once each, on `aba61ee`, unsigned; **no client was started on a device**; the compatibility checklist was not run. By the owner's decision of 2026-12-11 macOS and iOS are left out (ADR-010); Windows, Linux and Android stay, and their builds were started again on the lock file of patch 12 (`758c7e4`): all three passed, unsigned | NTV-009 to NTV-017, CMP-001 to CMP-012, for the three platforms that stay |
@@ -58,8 +60,8 @@ reviewed any of it.
 | Review | **no independent review.** The owner ended it on 2026-11-13; the review cycles 1 to 6 are open. What exists: the self-checks of the engineering team and the first records of 2026-12-11 (test report, security audit, performance report, design review) | GOV-002 |
 | Acceptance scenarios | none is recorded as passed (ACC-A to ACC-I); 54 of 353 requirements have recorded evidence (`docs/acceptance/status.txt`, third pass of 2026-12-11); none is blocked | all of them |
 | Performance | one installation at rest was measured; no load, no soak, no network impairment (T-025) | PRF-001 to PRF-008 |
-| Public exposure | the private installation is live on the public name of the product; the six TCP ports were probed open from a network outside on 2026-12-11 and `e2e-wan` passed twice; udp 21116 is not probed on its own; no session was opened from a browser on an external network (the devices of the day were outside, the browsers inside) | INF-015 to INF-017, PUB-011, PUB-013, PUB-016, PUB-017 |
-| The installation of the owner | upgraded five times in the evening and the night (CHG-011, CHG-013 to CHG-015, CHG-017) and rolled back once (CHG-016); it runs the image of `74e0ab1`, whose tool makes the proxy again at every update (DEF-027), and the image of `e87467f` was not installed yet (PENDING); the daily backup schedule is on (CHG-012); **e-mail is not configured**: no invitation and no verification code is sent | the move to the image of `e87467f`; the first automatic run of the schedule; e-mail; a browser session from an external network |
+| Public exposure | the private installation is live on the public name of the product; the six TCP ports were probed open from a network outside on 2026-12-11 and `e2e-wan` passed three times (the last at 19:56 UTC, on the image of `e87467f`, where a device registered from outside and stayed online five minutes); udp 21116 is not probed on its own; no session was opened from a browser on an external network (the devices of the day were outside, the browsers inside) | INF-015 to INF-017, PUB-011, PUB-013, PUB-016, PUB-017 |
+| The installation of the owner | upgraded six times in the evening and the night (CHG-011, CHG-013 to CHG-015, CHG-017, CHG-018) and rolled back once (CHG-016); it runs the image of `e87467f` since 19:54 UTC (CHG-018), whose tool holds the corrected comparison of the proxy's file (DEF-027), measured there in three cases; the daily backup schedule is on (CHG-012); **e-mail is not configured**: no invitation and no verification code is sent | the first automatic run of the schedule; e-mail; a browser session from an external network |
 | Patch inventory, branch protection | not examined for this record | — |
 
 ## 1. Before tagging
@@ -83,13 +85,13 @@ reviewed any of it.
       since `74e0ab1`.)
 - [ ] The image was built and the Trivy scan of that build found no fixable
       HIGH or CRITICAL vulnerability. (It did at `2b6d108`, `52b8b91`,
-      `15ef64a`, `758c7e4`, `215b06a`, `f1eb810` and `74e0ab1`, runs
+      `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f`, runs
       48812761103, 48824724127, 48832743908, 48843237071, 48846547769,
-      48850302278 and 48857781931.)
+      48850302278, 48857781931 and 48861660342.)
 - [ ] `docs/TEST_MATRIX.md` is current and the counts come from real runs.
       (On 2026-12-11 `TEST_REPORT.md` holds the counts with their revisions.
       The console suite has two counts that differ — 2080 in the workflow on
-      GitHub at `f1eb810` and at `74e0ab1`, 1968 with 6 skipped in the local runner at
+      GitHub at `f1eb810`, at `74e0ab1` and at `e87467f`, 1968 with 6 skipped in the local runner at
       `bd8386e` — and the difference is not explained.)
 - [ ] Every difference from upstream CortenDesk is in the patch inventory
       (ADR-002), including the added development tools (PHPStan, Larastan),
@@ -98,7 +100,7 @@ reviewed any of it.
       browser and native client paths of the compatibility matrix, installer,
       upgrade, backup and restore. CI does not run these. (On 2026-12-11 the
       installer ran for real on the private installation: installed, switched
-      to built-in TLS, upgraded five times by the night, rolled back once,
+      to built-in TLS, upgraded six times by the night, rolled back once,
       doctor, a manual
       backup and the daily schedule. The third and the fourth upgrade showed
       that an update which changes the Caddyfile left the running proxy on the
@@ -106,7 +108,10 @@ reviewed any of it.
       rollback of CHG-016 made the proxy again, and the fifth upgrade showed
       the second form making the proxy again at every update, corrected in
       `e87467f`; no test of the
-      repository reaches those cases. Sessions of the browser client were made against it, from the
+      repository reaches those cases. The sixth upgrade (CHG-018) ran with the
+      tool installed before it, so it made the proxy again once more; the tool
+      installed since then holds the corrected comparison, measured by hand on
+      the installation in three cases. Sessions of the browser client were made against it, from the
       network of the installation: one to a device on that network and three to
       a device on an external network. The native client paths, a session from
       a browser on an external network, an upgrade between two released
@@ -137,9 +142,9 @@ reviewed any of it.
       the `image` workflow by hand on the tag with the commercial registry
       option. It copies the published image by digest, so the digest is the
       same there. The entries `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` are
-      set on the repository since 2026-12-11, and the job ran once on `main`
-      (run 48825489280, the image of `52b8b91`; a second run, after the last
-      merge of the night, was pending when this was written); it fails with a
+      set on the repository since 2026-12-11, and the job ran twice on `main`
+      that day (run 48825489280, the image of `52b8b91`; run 48863689701, the
+      image of `e87467f`, at 19:58 UTC); it fails with a
       message when one of them is not set.
 - [ ] Publish the GitHub release (not as a draft). Select "Set as a pre-release"
       for a tag with a dash. Publishing starts the `release` workflow, and the
@@ -176,7 +181,9 @@ release as it is now, then verifies again.
       `:1` and `:latest` exist and have the digest recorded in step 2.
       Otherwise the image is on GitHub Container Registry only, and the
       documentation must say so. (The copy under `main` that exists since
-      2026-12-11 was made as `docker.io/dashsaman/mytel-remote:main`.)
+      2026-12-11 was made as `docker.io/dashsaman/mytel-remote:main`; the
+      digest of its second copy, the image of `e87467f`, was read as
+      `sha256:f00cfaeb7a519ab6578c8e9318d3d512571043c2d1380b273f306f450f809e8e`.)
 
 ## 4. A release that turns out to be wrong
 
