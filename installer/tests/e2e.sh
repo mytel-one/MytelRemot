@@ -211,6 +211,8 @@ t_eq "the console publishes 8080 and the ports of the protocol" "$(published_por
 t_eq "login page" "$(http_code "$(console /login)")" 200
 t_ge "the sign-in page links its stylesheets and scripts" "$(linked_assets "$(console /login)" | wc -l)" 10
 t_eq "every stylesheet and script of the sign-in page is in the image and is served as what it is" "$(assets_bad /login)" 0
+t_eq "the code of the browser client is served as what it is" "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "$(console /rdclient/app.js)")" "200 application/javascript"
+t_eq "the mark beside the product name is in the image and is served as an image" "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "$(console /rdclient/logo.png)")" "200 image/png"
 t_eq "ready" "$(http_code "$(console /health/ready)")" 200
 t_eq "live" "$(http_code "$(console /health/live)")" 200
 t_eq "hidden files are not served" "$(http_code "$(console /.env)")" 404

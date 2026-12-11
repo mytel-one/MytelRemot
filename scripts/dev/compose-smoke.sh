@@ -212,6 +212,8 @@ common_checks() {
     check "the login page is served (HTTP $(hcode "http://127.0.0.1:$port/login"))" "$(hcode "http://127.0.0.1:$port/login")" 200
     check "the sign-in page links its stylesheets and scripts" "$([ "$(linked_assets "$port" | wc -l)" -ge 10 ] && echo yes)" yes
     check "every stylesheet and script of the sign-in page is in the image and is served as what it is" "$(assets_bad "$port")" 0
+    check "the code of the browser client is served as what it is" "$(hc -s -o /dev/null -w '%{http_code} %{content_type}' "http://127.0.0.1:$port/rdclient/app.js")" "200 application/javascript"
+    check "the mark beside the product name is in the image and is served as an image" "$(hc -s -o /dev/null -w '%{http_code} %{content_type}' "http://127.0.0.1:$port/rdclient/logo.png")" "200 image/png"
     check "readiness over the published port" "$(hcode "http://127.0.0.1:$port/health/ready")" 200
     check "liveness over the published port" "$(hcode "http://127.0.0.1:$port/health/live")" 200
     check "a hidden file is not served" "$(hcode "http://127.0.0.1:$port/.env")" 404
