@@ -305,6 +305,8 @@ These are settings for the owner; a workflow cannot set them.
   2026-12-11 this bullet named two crates.)
 - The alerts of the dependency updater cannot be read with the token of the
   engineering machine (403). Its update proposals were being evaluated on
-  2026-12-11.
+  2026-12-11; four were merged on the default branch later that day, after
+  `aba61ee` (`5b86659`, `7966713`, `ab0cf3a`, `8c95571`), so the state per
+  revision above does not cover the default branch after them.
 - The native client builds have no known result: five were started by hand on
   `aba61ee` on 2026-12-11 (see the state per revision).

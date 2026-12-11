@@ -193,7 +193,7 @@ marked "not rated"; this record rates nothing.
 | — | not rated | Every native client artefact is unsigned; Android is signed with the throwaway debug key of the build runner; no client was verified on a device | Native clients | Open; no client release exists |
 | — | not rated | `hbb_common` states no licence; the `security` workflow is red on every revision | Owner | Acknowledgement pending |
 | — | not rated | The token of the engineering machine should be rotated after the project | Owner | Open |
-| — | not rated | The alerts of the dependency updater cannot be read with that token (403); its update proposals are being evaluated | Release | In evaluation |
+| — | not rated | The alerts of the dependency updater cannot be read with that token (403). Its update proposals were being evaluated; four were merged on the default branch later on 2026-12-11, after `aba61ee` | Release | In evaluation; four updates merged after the revision this record was written for |
 | — | not rated | The workflow that tests a real device from an external network needs repository variables and a secret that the token cannot write; the device ports are not verified from outside | Owner, release | Open |
 | — | not rated | Security headers in a real browser, the breach lookup against the live service, and the servers against real clients | Console, backend | Not verified |
 | — | not rated | The package of the image on GitHub Container Registry is private: the installer cannot pull the published image with the token of the engineering machine | Owner | Open; the private installation was made from an image built locally |

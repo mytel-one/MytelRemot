@@ -153,6 +153,11 @@ Three more commits of the day updated dependencies and their licence
 inventory (`89166c3`, `b0c03de`) and a test (`2025a40`). No tag was created
 and nothing was released.
 
+This table ends at `aba61ee`, the revision this record was written against.
+The default branch received five more merges later on 2026-12-11 — four
+updates of the dependency updater (`5b86659`, `7966713`, `ab0cf3a`,
+`8c95571`) and `wp/e2e-rig` (`59f93c9`) — which are not listed here.
+
 ## 6. How to add an entry
 
 Give the change the next identifier of its target, write the sanitized row

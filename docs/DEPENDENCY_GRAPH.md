@@ -103,7 +103,10 @@ requests get a dependency
 review, and Dependabot keeps the manifests and the actions current
 (`.github/dependabot.yml`). On 2026-12-11 the update proposals of Dependabot
 were being evaluated, and the alerts of the repository could not be read with
-the token of the engineering machine. Update one component at a time, run the
+the token of the engineering machine. Four of them were merged on the default
+branch later that day, after `aba61ee`: `upload-artifact` 7.0.2 (`5b86659`),
+`jmuxer` 2.1.4 (`7966713`), `mockery` 1.6.15 (`ab0cf3a`) and `zstddec` 0.3.4
+(`8c95571`). Update one component at a time, run the
 whole console suite on MariaDB **and** MySQL after a change to the console's
 lock file (the two databases differ in details such as the spelling of JSON
 columns), and keep the lock files committed.
