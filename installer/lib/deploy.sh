@@ -474,9 +474,13 @@ mr_deploy() {
 # puts a new one in place by a rename, which leaves the old one mounted. Caddy reads its
 # configuration when it starts, so such a proxy serves the old one until it is made again.
 proxy_on_old_file() {
+    local mounted
     [ -f "$INSTALL_DIR/Caddyfile" ] || return 1
     [ "$(dk container inspect -f '{{.State.Running}}' mytel-remote-caddy 2>/dev/null || true)" = true ] || return 1
-    dk exec mytel-remote-caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - "$INSTALL_DIR/Caddyfile" && return 1
+    # The wrapper of the tool answers "container exec" only, as "container inspect" above.
+    # When the file cannot be read, nothing says the proxy is on another one.
+    mounted="$(dk container exec mytel-remote-caddy cat /etc/caddy/Caddyfile 2>/dev/null)" || return 1
+    [ "$mounted" = "$(cat "$INSTALL_DIR/Caddyfile")" ] && return 1
     return 0
 }
 
