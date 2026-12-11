@@ -36,11 +36,12 @@ conclusion GitHub gives a run that the concurrency group stopped (below).
 | `215b06a` (the merge of `wp/hsts`) | success (48846547860) | **failure** (48846547769): one job, `Licence inventory` | success (48846547755) | success (48846547846), the four jobs |
 | `f1eb810` (the merge of `wp/hsts2`) | success (48850302220) | **failure** (48850302278): one job, `Licence inventory`. The image scan passed | success (48850302375) | success (48850302593), the four jobs |
 | `74e0ab1` (the merge of `wp/server-lock`) | success (48857781996) | **failure** (48857781931): `Licence inventory` alone; `Rust advisories`, which reads the lock file of the servers since this revision, and the image scan passed among the others | success (48857781861) | no run: the push changed none of the paths the workflow listens to |
-| `e87467f` (the merge of `wp/hsts3`) | in progress when it was read, at 19:56 UTC (48861660310): nine of its ten jobs had passed; the job of the ID and relay servers was running | in progress when it was read (48861660342): `Licence inventory` had failed; `Rust advisories`, gitleaks, `composer audit` and `npm audit` had passed; the image scan was still running | success (48861660348) | in progress when it was read (48861660390): `unit` had passed; the image job was running |
+| `e87467f` (the merge of `wp/hsts3`) | success (48861660310) | **failure** (48861660342): `Licence inventory` alone; `Rust advisories`, which reads both lock files, gitleaks, `composer audit`, `npm audit` and the image scan passed among the others | success (48861660348); and, started by hand with the commercial registry set, success (48863689701): the copy to Docker Hub | success (48861660390), the four jobs |
 
 The night brought ten revisions to the default branch after `52b8b91`, from
 `49e844e` to `e87467f`. Their runs were read on 2026-12-11 at 18:53 UTC, at
-19:40 UTC and again at 19:56 UTC, job by job where a run had ended.
+19:40 UTC, at 19:56 UTC and, for `e87467f`, again at 20:27 UTC after its runs
+had ended, job by job where a run had ended.
 
 - The `Licence inventory` job fails **by design**: `hbb_common`, a crate of
   the servers, states no licence, and the acknowledgement of the owner is
@@ -54,13 +55,14 @@ The night brought ten revisions to the default branch after `52b8b91`, from
   none). Since `825bda8` the build context leaves the lock evidence and the
   two lists of the native client out: no native client is in the image
   (`ARCHITECTURE_DECISIONS.md`, ADR-009). At `2b6d108` and at `52b8b91` the
-  job passed, and at `15ef64a`, `758c7e4` and `215b06a`: no
+  job passed, and at `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1` and
+  `e87467f`: no
   vulnerability of high or critical severity with a fix. The job does not look
   at the medium and low severities, nor at those without a fix.
 - **Advisories of the console and of the browser client.** `composer audit`
   and `npm audit` passed in every `security` run of the default branch whose
   jobs were read on 2026-12-11 (`aba61ee`, `4d9b016`, `d214a04`, `2b6d108`,
-  `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1`).
+  `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810`, `74e0ab1`, `e87467f`).
   The result of the other jobs in the runs of `4199e70` and `f6588ae` was not
   read.
 - **Rust advisories of the native client and, since `74e0ab1`, of the
@@ -71,8 +73,8 @@ The night brought ten revisions to the default branch after `52b8b91`, from
   the lock file of the servers. Since `74e0ab1` it reads that lock file too,
   against the list of accepted advisories `licenses/server-advisories-accepted.txt`
   (six advisories accepted with their reason, after a lock update that closed
-  six), and it passed at `74e0ab1` (48857781931) and at `e87467f` (48861660342,
-  the job while its run was still going) (`docs/SECURITY_AUDIT.md`,
+  six), and it passed at `74e0ab1` (48857781931) and at `e87467f` (48861660342)
+  (`docs/SECURITY_AUDIT.md`,
   section 2.10). What the first run at `758c7e4` printed was not read: only
   its verdict.
 - **Native client builds.** The five builds started by hand on `aba61ee`
@@ -130,9 +132,8 @@ and `ci` also at `e9e5799`. `image` finished at each of the four.
 The night brought nine pushes in under three hours (16:59 to 19:45
 UTC), for ten revisions. `security` was cancelled at two of them (`49e844e`,
 `4b4f963`) and `ci` at one (`4b4f963`, six minutes before the next push); both
-ran to their end at `15ef64a`, `6a1786f`, `758c7e4`, `215b06a`, `f1eb810` and
-`74e0ab1`; the `ci` and `security` runs of `e87467f` were still going when they
-were read, at 19:56 UTC. `image` finished at each of the nine. `ops-e2e`
+ran to their end at `15ef64a`, `6a1786f`, `758c7e4`, `215b06a`, `f1eb810`,
+`74e0ab1` and `e87467f`. `image` finished at each of the nine. `ops-e2e`
 started at `215b06a`, at `f1eb810` and at `e87467f`, the three pushes that
 changed `docker/` or `installer/`.
 
@@ -216,9 +217,9 @@ Measured on the tree of commit `5f31078` plus this package:
 | Trivy image scan | the `security` workflow scanned the image built from `58151bc` on the runner (2026-12-10): the job passed |
 | **Licence inventory** | **fails** on the integrated tree, as it must: one crate of the servers states no licence anywhere (`hbb_common`; `default_net` was removed on 2026-12-10). The inventory holds 813 components; everything else is verified and admitted. It passes as soon as the owner settles that crate (`docs/LICENSING.md`, section 6) |
 | Licence inventory of the native clients | passes since 2026-12-11, when the job was added: the two committed lists equal what the lock copies and the caches produce. They hold 1028 Rust crates since the lock update of 2026-12-11 (patch 12 of the series) and 213 Flutter and Dart packages; 21 crates and every Dart package are findings for the owner, which this job does not fail on (`docs/LICENSING.md`, section 8). Measured locally in the pinned image, on a Linux copy and through WSL on the Windows worktree. On GitHub the job passed at `d214a04` and at `2b6d108` (runs 48805619258 and 48812761362), with the lists of 1025 crates; the `ci` workflow, which holds the job, was green with the lists of 1028 at `758c7e4`, `215b06a` and `f1eb810` (the output of the job was not read there) |
-| Rust advisories (`cargo-audit`) | added on 2026-12-11: `scripts/ci/advisories_check.sh` reads `licenses/native-client/locks/Cargo.lock` with cargo-audit 0.23.0, built from source in the pinned image, and fails on a vulnerability outside `licenses/native-client/advisories-accepted.txt` (22 advisories, each with its reason) and on a stale line of that list. Measured locally in a fresh container: it passes on the lock after patch 12 and fails with 13 vulnerabilities on the lock before it. On GitHub it passed at `758c7e4` (48843237071, its first run), at `215b06a` (48846547769) and at `f1eb810` (48850302278), read on 2026-12-11 at 18:53 UTC (`docs/SECURITY_AUDIT.md`, section 7.5). Until `74e0ab1` it read the lock file of the native client only. Since `74e0ab1` the script also reads `upstream/cortendesk-server/Cargo.lock`, against `licenses/server-advisories-accepted.txt` (six advisories, each with its reason); the advisory check of the repository, run by hand on that lock with an empty list in the night of 2026-12-11, found 12 vulnerabilities there, 6 of them closed by the lock update of `74e0ab1`. The job passed at `74e0ab1` (48857781931) and at `e87467f` (48861660342, the job while its run was still going) (`docs/SECURITY_AUDIT.md`, section 2.10) |
+| Rust advisories (`cargo-audit`) | added on 2026-12-11: `scripts/ci/advisories_check.sh` reads `licenses/native-client/locks/Cargo.lock` with cargo-audit 0.23.0, built from source in the pinned image, and fails on a vulnerability outside `licenses/native-client/advisories-accepted.txt` (22 advisories, each with its reason) and on a stale line of that list. Measured locally in a fresh container: it passes on the lock after patch 12 and fails with 13 vulnerabilities on the lock before it. On GitHub it passed at `758c7e4` (48843237071, its first run), at `215b06a` (48846547769) and at `f1eb810` (48850302278), read on 2026-12-11 at 18:53 UTC (`docs/SECURITY_AUDIT.md`, section 7.5). Until `74e0ab1` it read the lock file of the native client only. Since `74e0ab1` the script also reads `upstream/cortendesk-server/Cargo.lock`, against `licenses/server-advisories-accepted.txt` (six advisories, each with its reason); the advisory check of the repository, run by hand on that lock with an empty list in the night of 2026-12-11, found 12 vulnerabilities there, 6 of them closed by the lock update of `74e0ab1`. The job passed at `74e0ab1` (48857781931) and at `e87467f` (48861660342) (`docs/SECURITY_AUDIT.md`, section 2.10) |
 | `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations (`6f0cb79`). Measured since: the workflow was green on 2026-12-11 at `ecf3a44`, `076c162`, `4199e70`, `f6588ae` and `aba61ee`, and at every later push of that day that was read, up to `f1eb810`, and at `74e0ab1` (48857781861) and `e87467f` (48861660348); one queued run (`83151c5`) was cancelled before any job started. The package it publishes to is private |
-| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served). It ran again for `076c162` (2026-12-11) and succeeded; the smoke test counted 112 checks there. It succeeded at `5b86659`, `16850f6` and `2b6d108` (2026-12-11), at `215b06a` (run 48846547846, the four jobs; its counts were not read) and at `f1eb810` (48850302593, the four jobs). Read in the log of `2b6d108` (run 48812761097), where all four jobs passed: the unit tests 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04; the smoke test 112 checks, none failed; the end to end 249 checks, none failed. It did not run at `74e0ab1`: that push changed none of the paths it listens to. Its run at `e87467f` (48861660390) was still going when it was read: the job of the unit tests had passed, and the image job was running |
+| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served). It ran again for `076c162` (2026-12-11) and succeeded; the smoke test counted 112 checks there. It succeeded at `5b86659`, `16850f6` and `2b6d108` (2026-12-11), at `215b06a` (run 48846547846, the four jobs; its counts were not read) and at `f1eb810` (48850302593, the four jobs). Read in the log of `2b6d108` (run 48812761097), where all four jobs passed: the unit tests 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04; the smoke test 112 checks, none failed; the end to end 249 checks, none failed. It did not run at `74e0ab1`: that push changed none of the paths it listens to. It succeeded at `e87467f` (48861660390, the four jobs; its counts were not read) |
 
 ## Workflows of other packages
 
@@ -272,19 +273,29 @@ published to GitHub Container Registry under `main` a few minutes before:
 | Read without a credential | yes: the manifest answered HTTP 200 to a reader who was not signed in |
 | Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build |
 
-Two things follow. The copy is the image the workflow built from `52b8b91`; it
-is not an image of the installation of the owner, which was built, all day, on
+Two things follow. Neither copy is an image of the installation of the owner,
+which was built, all day, on
 a workstation (from `ac2e144` in the evening, then from `4b4f963`, `215b06a`,
-`f1eb810` and `74e0ab1`). And the copy does not repeat itself: each push to the
+`f1eb810`, `74e0ab1` and `e87467f`). And the copy does not repeat itself: each push to the
 default branch moves `main` on GitHub Container Registry, and the copy on
 Docker Hub shows the revision of the last manual run. The image there has not
-been pulled and installed anywhere (`docs/RELEASE_CHECKLIST.md`).
+been pulled and installed on the installation of the owner
+(`docs/RELEASE_CHECKLIST.md`).
 
-**A second copy, in the night.** The job was to run again after the last
-merge of the night, so that `main` on Docker Hub is the image of the last
-commit. PENDING, 2026-12-11 (19:05 UTC): the copy on Docker Hub was still the
-one made from `52b8b91`; its digest and its architectures are to be written
-into this table by the coordinator, in a commit after this pass.
+**A second copy, in the night.** The job ran again on 2026-12-11, at 19:58
+UTC (run 48863689701, on `e87467f`, started by hand), and succeeded. It
+copied, by digest, the manifest list that the push run of `e87467f`
+(48861660348) had published to GitHub Container Registry under `main`:
+
+| | |
+| --- | --- |
+| Image | `docker.io/dashsaman/mytel-remote:main` |
+| Digest of the manifest list | `sha256:f00cfaeb7a519ab6578c8e9318d3d512571043c2d1380b273f306f450f809e8e`, the same on both registries |
+| What it holds | the same manifest the workflow builds, which named linux/amd64 and linux/arm64 at its read of the afternoon. **Not read again from the workstation:** an anonymous read of the tag failed at that hour, because the authentication service of the registry did not answer that network, so the architectures of this copy were not read |
+| Tags there | `main` only, as before: no version tag, no `latest` |
+
+Since then `main` on Docker Hub is the image the workflow built from `e87467f`,
+the last merge of the night.
 
 The job does not build. `scripts/ci/image-promote.sh` copies the manifest
 list that is already on GitHub Container Registry, by digest, so both
@@ -456,16 +467,19 @@ These are settings for the owner; a workflow cannot set them.
 - `CodeQL`-style code scanning is not configured; `security` covers secrets,
   dependencies and the image.
 - The two `e2e` workflows run by hand only and need repository variables and
-  secrets for a deployment. `e2e-wan` ran three times on 2026-12-11: it failed
+  secrets for a deployment. `e2e-wan` ran four times on 2026-12-11: it failed
   once on a script that was not executable (run 48818138381; fixed in
-  `e9e5799`) and passed twice (48819987005, 48826854011). Its probe measured
+  `e9e5799`) and passed three times (48819987005, 48826854011 and 48863579644,
+  the last on the installation on the image of `e87467f`). Its probe measured
   the six TCP ports from a network outside; udp 21116 is not probed on its
   own. `e2e-session` has not run on GitHub.
 - The copy to the commercial registry ran against Docker Hub on 2026-12-11
   for the first time (run 48825489280). Before that it had been tested only
-  against a throwaway registry inside WSL. A second run, after the last merge
-  of the night, was to follow. PENDING, 2026-12-11: at 19:05 UTC the copy on
-  Docker Hub was still the one made from `52b8b91`.
+  against a throwaway registry inside WSL. It ran a second time at 19:58 UTC
+  (run 48863689701), from `e87467f`: `main` on Docker Hub is the image of
+  that revision since then. Not read: the architectures of that copy, because
+  an anonymous read of the tag from the workstation failed at that hour (the
+  authentication service of the registry did not answer that network).
 - The `Licence inventory` job fails on every revision until the owner settles
   the one crate of the servers that states no licence, `hbb_common`
   (`docs/LICENSING.md`). The second, `default_net`, was removed on 2026-12-10

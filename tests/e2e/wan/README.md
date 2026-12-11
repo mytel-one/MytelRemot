@@ -49,14 +49,18 @@ machine: sign-in, session opened in 1.3 seconds over the relay, screen 1280x800,
 the typed command created the file on the device. Run on 2026-12-11 from another
 network against the product's own installation: see below.
 
-**What ran on 2026-12-11.** The workflow ran three times by hand from a computer
+**What ran on 2026-12-11.** The workflow ran four times by hand from a computer
 of GitHub. The first run (48818138381) passed the probe and could not start the
 device (a script of the rig was not executable in the repository; fixed in
-`e9e5799`). The second (48819987005) and the third (48826854011) passed: the
+`e9e5799`). The second (48819987005), the third (48826854011) and the fourth
+(48863579644, at 19:56 UTC, against the installation on the image of
+`e87467f`; its device stayed online five minutes and was removed afterwards)
+passed: the
 probe and the registration of the device over the public Internet. The sessions
 to that device were opened from a browser in the network of the installation,
 not from the computer of GitHub: so the path that is proven is the one of a
-device that is away, not the one of a user that is away. udp 21116 was not
+device that is away, not the one of a user that is away. No session followed
+the fourth run. udp 21116 was not
 probed on its own.
 
 ## What it does not prove

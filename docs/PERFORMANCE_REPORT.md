@@ -18,7 +18,7 @@ measured here.
 | When | 2026-12-11, 12:38 UTC, with nobody using it |
 | How | read-only, by the main session (a self-measurement); the tool is in the private record |
 | From where | from inside the local network; every timed request opened a new connection |
-| Since then | the installation was upgraded in the evening (CHG-011) to an image built on the workstation from `ac2e144`, and in the night to the images of `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015, CHG-017, and the rollback and the update again of CHG-016). None is the image the workflow published. Nothing of sections 2 to 4 was measured again on them but two single reads, marked where they stand; and nothing of this report was measured on the image that is on Docker Hub |
+| Since then | the installation was upgraded in the evening (CHG-011) to an image built on the workstation from `ac2e144`, and in the night to the images of `4b4f963`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f` (CHG-013 to CHG-015, CHG-017, CHG-018, and the rollback and the update again of CHG-016). None is the image the workflow published. Nothing of sections 2 to 4 was measured again on them but two single reads, marked where they stand; and nothing of this report was measured on the image that is on Docker Hub |
 
 The number of samples behind each range is not recorded.
 
@@ -38,7 +38,9 @@ archives of images were removed from the host. It was read once more after the
 second upgrade of the installation (CHG-013): 24 percent used, with three
 images of the product on the host. After the fourth upgrade, the rollback and
 the update again (CHG-015, CHG-016) it was read once more: 24 percent used,
-with 24 backups on the server. The other figures of this section were not
+with 12 backups on the server (the figure of the night said 24: it had
+matched the files of the folder, a checksum file beside each archive;
+DEF-038). The other figures of this section were not
 read again.
 
 The host has less memory than the reference target of 2 vCPU and 4 GB (DEF-002).
@@ -172,8 +174,9 @@ work on performance starts from them.
 Two rows moved on 2026-12-11, without a measurement of this report:
 
 - **The device ports from outside (TCP).** The probe of the `e2e-wan` workflow,
-  run from a network outside, found the six TCP ports open, twice (runs
-  48819987005 and 48826854011). PUB-012 is passed in the matrix since the
+  run from a network outside, found the six TCP ports open, three times (runs
+  48819987005, 48826854011 and 48863579644, the last on the image of
+  `e87467f`). PUB-012 is passed in the matrix since the
   evening; the time of an answer was not measured, and udp 21116 was not probed
   on its own.
 - **A session over two networks.** The session tool of the same workflow opened

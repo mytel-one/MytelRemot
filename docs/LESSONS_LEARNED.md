@@ -4,7 +4,23 @@ What went wrong or better than expected, and what the next product should do
 differently. Each lesson names the evidence it comes from. New lessons go on
 top with their date.
 
-Last updated: 2026-12-11 (late evening).
+Last updated: 2026-12-12.
+
+## 2026-12-12 — A count that matches two files for each thing counts files
+
+The records of the night said 24 backups on the server, 20 before them. The
+server held 12 and 10: the folder of the backups keeps an archive and a
+checksum file for each backup, and the count of the night had matched
+`tar.gz`, which names both. The figure was written as a number of backups in
+three sentences, none of them checked against the folder (DEF-038).
+
+A count taken with a pattern is a count of what the pattern matches. Before it
+is written as a count of things, look at what it matched. Where a folder keeps
+two files for each thing, count the archives only and say so.
+
+Evidence: `DEFECT_REGISTER.md`, DEF-038; `CHANGE_MANAGEMENT.md`, the rows of
+CHG-016 and CHG-018; the list of the folder of 2026-12-12, in the private
+record.
 
 ## 2026-12-11 — A tool that judges a session by a frame rate fails on a still picture
 
@@ -284,8 +300,14 @@ Late on 2026-12-11 two things changed and the lesson stayed. The installation
 was upgraded to an image built on the workstation from `ac2e144` (CHG-011):
 a different image again, not the one the workflow builds. And the image of
 `52b8b91` that the workflow published was copied to Docker Hub, where it reads
-without a credential (run 48825489280). Neither published image has been
-installed anywhere.
+without a credential (run 48825489280). No image from a registry has been
+installed on the installation.
+
+In the night the installation was upgraded five more times, the last to an
+image built on the workstation from `e87467f` (CHG-018), and the image that
+the workflow built from the same revision was copied to Docker Hub (run
+48863689701). Same revision, two images: the one that runs is still the one
+built on the workstation.
 
 Evidence: `KNOWN_LIMITATIONS.md`; `CHANGE_MANAGEMENT.md`, the section on the
 private installation; `TEST_REPORT.md`, section 11.

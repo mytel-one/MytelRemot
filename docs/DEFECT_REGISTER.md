@@ -5,7 +5,7 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## DEF-006 — Browser client chrome has no right-to-left rules
 
@@ -410,7 +410,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the pinned upstream tree carries the crates. Three had their fix on the line they are on, and the servers compile them: `serde_json`, `zstd` and `zstd-safe`. Six others have no fix that a lock update can reach: `rsa`, `crypto-bigint` and `curve25519-dalek` need breaking versions; `users` has no fixed version; `libsqlite3-sys` needs a major upgrade of the database driver; `url` needs a version that brings ICU4X into the servers
 - Proposed solution: applied in part. `89fce74` (merged as `74e0ab1`) moves `serde_json` from 1.0.151 to 1.0.157, `zstd` from 0.13.3 to 0.13.4, `zstd-safe` from 7.3.0 to 7.4.0 and `zstd-sys` from 2.1.2+zstd.1.5.7 to 2.2.0+zstd.1.6.0, and closes six advisories: RUSTSEC-2026-0650, 2026-0649 and 2026-0659 (`serde_json`), 2026-0391 (`zstd`), 2026-0398 and 2026-0403 (`zstd-safe`). Six stay open and are accepted with their reason in `licenses/server-advisories-accepted.txt`: `rsa`, `crypto-bigint` and `curve25519-dalek` are in the lock only (in neither dependency graph of the server binaries, read with `cargo tree` in the server stage built from the new lock); `users` is compiled and has no fixed version; `libsqlite3-sys` 0.30.1 (RUSTSEC-2026-0459) is compiled and its fix needs a major upgrade of the database driver: a follow-up; `url` 2.5.8 (RUSTSEC-2026-0592) is compiled, its fault is in `Url::origin()`, and nothing under the two `src/` trees calls it: a follow-up. The two other alerts of GitHub, on `users` and on `atty`, are an unsound and an unmaintained finding of RustSec: they fail no job and are on no list. What stays is recorded as open, accepted with its reason (`docs/SECURITY_AUDIT.md`, section 2.10), or the crates are replaced
 - Regression test: the job `cargo-audit` of the `security` workflow reads this lock file against that list since `74e0ab1`, beside the lock file of the native client. Measured by the coordinator: the check passes on the new lock (17 warnings that fail nothing remain, 27 before), and the server stage builds from it (`cargo build --release --locked` made the three binaries). On GitHub the job passed at `74e0ab1` (run 48857781931), read on 2026-12-11 at 19:29 UTC
-- Status: **Open — six advisories accepted with their reason, two follow-ups** (2026-12-11). On GitHub `ci` and `image` passed at `74e0ab1` (48857781996, 48857781861), and `security` failed on the licence inventory alone (48857781931). The installation runs the image of `74e0ab1` since its fifth upgrade (CHG-017): the server binaries in its running container name `serde_json-1.0.157` (1.0.151 before the update); the `zstd` crates were not read in the binaries. The move to the image of `e87467f` was pending when this was written. `docs/SECURITY_AUDIT.md`, section 2.10; `docs/DEPENDENCY_GRAPH.md`, section 4.2
+- Status: **Open — six advisories accepted with their reason, two follow-ups** (2026-12-11). On GitHub `ci` and `image` passed at `74e0ab1` (48857781996, 48857781861), and `security` failed on the licence inventory alone (48857781931). The installation ran the image of `74e0ab1` from its fifth upgrade (CHG-017) and runs the one of `e87467f`, built from the same lock file, since the sixth (CHG-018): the server binaries in its running container name `serde_json-1.0.157` (1.0.151 before the update; read after both upgrades); the `zstd` crates were not read in the binaries. `docs/SECURITY_AUDIT.md`, section 2.10; `docs/DEPENDENCY_GRAPH.md`, section 4.2
 
 On DEF-036: of the advisories that stay, `users` (CVE-2025-5791) is rated high by its database;
 the other five are not rated in the facts of the night. The severity P2 is proposed because the
@@ -432,6 +432,19 @@ replaced.
 - Regression test: none
 - Status: **Registered, not fixed** (2026-12-11)
 
+## DEF-038 — The records counted the files of the backup folder as backups
+
+- Severity: P3
+- Priority: 3
+- Component: Records
+- Environment: the records of the night of 2026-12-11: the change log, the security audit and the performance report. Found by the coordinator on 2026-12-12. The tool is not at fault
+- Expected: a figure that says how many backups the installation holds names backups
+- Actual: the change log, the security audit and the performance report said 24 backups on the server (20 before them) after the operations of CHG-016. The server held 12 (10 before them), and 14 after CHG-018: the folder of the backups holds an archive and a checksum file for each backup
+- Root cause: every count of backups taken on the installation in that night matched `tar.gz`, which names the checksum files (`.tar.gz.sha256`) beside the archives, and the figure was written as a number of backups without a look at the folder
+- Proposed solution: applied. The change log (the rows of CHG-016 and CHG-018), the security audit (section 4) and the performance report (section 2) now give the number of backups and say what the figure of the night had counted. The rule for later counts: count the archives (the `.tar.gz` files) only, and name the checksum files apart. No code change
+- Regression test: none (records). Evidence: the list of the folder of 2026-12-12, in the private record: 14 archives and 14 checksum files, 604K in all; the oldest archive of 2026-12-10 21:50 UTC, the newest of 2026-12-11 19:54 UTC
+- Status: **Resolved** (2026-12-12: the three sentences corrected in the records; the folder counted by the coordinator)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
@@ -444,7 +457,7 @@ replaced.
 - Root cause: external — credential not supplied to any approved store
 - Proposed solution: owner supplies a registry token through an approved secure store; until then, builds publish to GitHub Container Registry and the installer keeps the registry configurable
 - Regression test: publication workflow dry run
-- Status: **Resolved** (2026-12-11: the owner gave the credential of the commercial registry and a token with full access to the repository; the two repository entries that the manual job reads are set, and the job copied the image of `52b8b91` to Docker Hub on 2026-12-11, run 48825489280, under the tag `main` only. The package on GitHub Container Registry stays private: that token has no permission for packages. Before that day the manual job had run only against a throwaway registry; against Docker Hub it ran once. At 19:05 UTC of that day the copy was still the one of `52b8b91`; a copy of a newer revision of the default branch was to follow, and its result is not in this entry)
+- Status: **Resolved** (2026-12-11: the owner gave the credential of the commercial registry and a token with full access to the repository; the two repository entries that the manual job reads are set, and the job copied the image of `52b8b91` to Docker Hub on 2026-12-11, run 48825489280, under the tag `main` only. The package on GitHub Container Registry stays private: that token has no permission for packages. Before that day the manual job had run only against a throwaway registry. It ran a second time against Docker Hub at 19:58 UTC of that day, from `e87467f` (run 48863689701): the tag `main` holds that image since then, with the digest `sha256:f00cfaeb7a519ab6578c8e9318d3d512571043c2d1380b273f306f450f809e8e`. The architectures of that copy were not read again: an anonymous read of the tag from the workstation failed at that hour, because the authentication service of the registry did not answer that network)
 
 ## DEF-002 — Deployment host has less memory than the reference target
 

@@ -234,9 +234,10 @@ their reason, two of them as follow-ups. Since `74e0ab1` the job `cargo-audit`
 of the `security` workflow reads this lock file against
 `licenses/server-advisories-accepted.txt`, beside the lock file of the native
 client; the check passed on the new lock, and on GitHub (DEF-036;
-`SECURITY_AUDIT.md`, section 2.10). The installation runs the image of
-`74e0ab1` since its fifth upgrade (CHG-017), and its server binaries name
-`serde_json-1.0.157`; the `zstd` crates were not read in them.
+`SECURITY_AUDIT.md`, section 2.10). The installation ran the image of
+`74e0ab1` from its fifth upgrade (CHG-017) and runs the one of `e87467f`,
+built from the same lock file, since the sixth (CHG-018); the server binaries
+of both name `serde_json-1.0.157`, and the `zstd` crates were not read in them.
 
 **The native client (the evidence copy).** The lock file of the native client
 holds crates with known advisories, among them `openssl` 0.10.68,

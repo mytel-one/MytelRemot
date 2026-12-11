@@ -24,14 +24,13 @@ released, nothing deployed".
   name of the product, made with the product's installer from a locally built
   image of commit `076c162`. It was upgraded in the evening to an image built
   on the workstation from `ac2e144` (CHG-011), and in the night to the images
-  of `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015, and
-  CHG-017); a rollback and an update again followed the fourth (CHG-016), and
-  it runs `74e0ab1`. PENDING: the move to the image of `e87467f`, which
-  corrects the update command (DEF-027), was to follow; its image was being
-  built and tested when this was written. None of them is the image the
-  workflow published, and neither published image — on GitHub Container
-  Registry or on Docker Hub — was installed anywhere. No customer installation
-  exists.
+  of `4b4f963`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f` (CHG-013 to
+  CHG-015, CHG-017 and CHG-018); a rollback and an update again followed the
+  fourth (CHG-016), and it runs `e87467f`, with the corrected comparison of
+  the proxy's file (DEF-027) on it since CHG-018. None of them is the image the
+  workflow published, and no image from a registry — neither published image,
+  on GitHub Container Registry or on Docker Hub — was installed on it. No
+  customer installation exists.
 - Of 353 requirements, 54 are verified with recorded evidence
   (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
   blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
@@ -42,18 +41,24 @@ released, nothing deployed".
 - **The image is on Docker Hub under the tag `main` only** (since 2026-12-11,
   run 48825489280; DEF-001 closed). That is a pre-release build: there is no
   version tag and no `latest`, the documentation does not name the image yet,
-  and it has not been pulled and installed anywhere. That copy is the image of
-  `52b8b91`; at 19:05 UTC of that day it was still the only one, and a copy of
-  a newer revision was to follow (PENDING). The `image` workflow
-  publishes to GitHub Container Registry, and that package is private.
+  and it has not been pulled and installed on the installation of the owner.
+  That copy was the image
+  of `52b8b91` until 19:58 UTC of that day; since then it is the image the
+  `image` workflow built from `e87467f`, copied by the manual job (run
+  48863689701). Its architectures were not read again from the workstation:
+  the authentication service of the registry did not answer that network at
+  that hour. The copy is the same manifest the workflow builds, which named
+  linux/amd64 and linux/arm64 at its read of the afternoon. The `image`
+  workflow publishes to GitHub Container Registry, and that package is
+  private.
 - **The production router is shared** with live voice, VPN and website
   services (DEF-003). The controlled change for the public exposure was made
   on 2026-12-11, one rule at a time with an armed rollback, and the health
   checks of the other services were identical before and after
   (`CHANGE_MANAGEMENT.md`, CHG-004). The six TCP ports (443, 21115 to 21119)
   were probed open from a network outside on 2026-12-11, and the workflow for a
-  real device from an external network (`e2e-wan`) passed twice, its variables
-  and secret being set. Still open: UDP 21116 is not probed on its own; no
+  real device from an external network (`e2e-wan`) passed three times, its
+  variables and secret being set. Still open: UDP 21116 is not probed on its own; no
   session was opened from a browser on an external network (the devices of the
   tests were outside, the browsers in the network of the installation); and the
   installation sees a device under the router's own address, so its records do
@@ -175,8 +180,10 @@ released, nothing deployed".
   update always runs with the tool that was installed before it, so
   a fix of the update command acts from the operation after the one that
   installs it, never in that one. `docs/UPGRADE_ROLLBACK.md`, section 1,
-  states it. The correction of `e87467f` reaches the installation with the
-  update after CHG-017 (PENDING when this was written). No test of the
+  states it. The correction reached the installation with CHG-018: that
+  update ran once more with the old tool, and the tool installed since then
+  holds the corrected comparison, measured there in three cases (the same
+  file: no; a file with one more line: yes; no file: no). No test of the
   repository reaches the case (see Tests and evidence).
 - The browser client's in-session toolbar, menus and file-transfer panel
   follow the document direction in their stylesheets since 2026-12-10 (DEF-006,
@@ -236,8 +243,10 @@ released, nothing deployed".
   trees calls it. The last two are follow-ups. Nothing of this was tested
   against an exploit. Since `74e0ab1` the job `cargo-audit` of the `security`
   workflow reads this lock file against that list; the check passed on the new
-  lock and on GitHub. The installation runs the image of `74e0ab1` since
-  CHG-017, and its server binaries name `serde_json-1.0.157`; the `zstd`
+  lock and on GitHub. The installation received the image of `74e0ab1` with
+  CHG-017 and runs the one of `e87467f` since CHG-018; its server binaries
+  name `serde_json-1.0.157`, and the test device of the external-network test
+  registered at them from outside (CHG-019); the `zstd`
   crates were not read in the binaries
   (`docs/SECURITY_AUDIT.md`, section 2.10; `docs/DEPENDENCY_GRAPH.md`,
   section 4.2).
@@ -280,8 +289,8 @@ released, nothing deployed".
   it (CHG-014, CHG-015), and the second was never exercised by that test,
   whose images have the same deployment files. On the installation the
   rollback of CHG-016 did, and the update of CHG-017 showed a fault of the
-  second form that the test did not see. At `e87467f` the run was still going
-  when it was read.
+  second form that the test did not see. At `e87467f` the run passed
+  (48861660390); its counts were not read.
 - Skipped tests: on 2026-12-10 the local runner skipped the comparison of the
   shipped design tokens with `design-system/`, which continuous integration
   runs. On 2026-12-11 the local run of the console suite skipped six tests and
