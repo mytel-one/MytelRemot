@@ -35,8 +35,8 @@ do not fail the run: they are not distributed. An unverified runtime component
 fails the run unless the owner has acknowledged it in
 licenses/acknowledgements.json (empty until then).
 
-The native client is not in this inventory: its dependency lists are made at
-release time from the applied RustDesk tree (see NATIVE_CLIENT).
+The native client has an inventory of its own, scripts/ci/client_licence_inventory.py
+(see NATIVE_CLIENT).
 
 Standard library only. The run needs no network, except with:
 
@@ -230,17 +230,18 @@ AGPL_VERSION = "Version 3, 19 November 2007"
 NATIVE_CLIENT = {
     "name": "Native client (MyTel Remote on RustDesk 1.5.5)",
     "in_this_inventory": False,
-    "made_at": "release time",
+    "made_by": "scripts/ci/client_licence_inventory.py",
+    "checked_by": "the `Licence inventory of the native clients` job of the `ci` workflow checks",
+    "files": ["licenses/native-client.json", "licenses/NATIVE_CLIENT.md"],
     "sources": [
-        "Cargo.lock of the applied RustDesk tree (the Rust libraries)",
-        "flutter/pubspec.lock (the Flutter and Dart packages)",
-        "vcpkg.json at vcpkg commit 9e593bb18ea69cc5095e012465dcd675a822ed0d "
-        "(VCPKG_COMMIT_ID in .github/workflows/clients-*.yml)",
+        "Cargo.lock of the applied RustDesk tree (the Rust libraries), kept as a copy under "
+        "licenses/native-client/locks/",
+        "flutter/pubspec.lock (the Flutter and Dart packages), kept beside it",
         "clients/mytel-remote/patches/ (what MyTel Remote changed, with its dates)",
     ],
-    "state": "No workflow writes this list yet. The notices to ship are drafted in "
-             "THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be "
-             "generated before any client package is distributed.",
+    "state": "The findings of that inventory are in docs/LICENSING.md, section 8. The notices to ship are "
+             "drafted in THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be completed "
+             "from that inventory, and its findings settled, before any client package is distributed.",
 }
 
 
@@ -1126,7 +1127,9 @@ def render_markdown(inventory: dict) -> str:
     out.extend([
         f"## {native['name']}",
         "",
-        f"**Not in this inventory.** The dependency lists of the native client are made at {native['made_at']}, from:",
+        f"**Not in this inventory.** Its lists are made by `{native['made_by']}` into `{native['files'][0]}` and "
+        f"`{native['files'][1]}`, which {native['checked_by']}. That inventory holds the client against the "
+        "allow-list above, and reads:",
     ])
     out.extend(f"- {source}" for source in native["sources"])
     out.extend(["", native["state"], "", "## Licence texts", "",
