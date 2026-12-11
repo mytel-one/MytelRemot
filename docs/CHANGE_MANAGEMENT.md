@@ -5,7 +5,7 @@ is recorded. The private record of the owner's infrastructure (addresses,
 credentials, router configuration) is kept outside this repository; this
 document holds the process and a sanitized log.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 ## 1. Code
 
@@ -87,13 +87,69 @@ The network equipment serves other live services. Therefore:
 
 | ID | When (UTC) | What changed | Result |
 | --- | --- | --- | --- |
-| — | — | No change yet. The change for the public exposure (destination NAT for the service's address and ports, one static DNS entry, with an automatic rollback) is prepared and rehearsed read-only. | — |
+| CHG-004 | 2026-12-11 | Destination network address translation for the ports the product publishes (the web ports and the device ports of `NETWORKING.md`): eight rules, one per port, each carrying the comment prefix of the product; and one static name entry, so that clients of the local network reach the server by the public name. Applied one rule at a time, with an automatic rollback scheduled on the device before the first rule | verified: the health checks of the neighbouring production services (telephony, VPN, websites) gave the same answer before and after; the rollback schedule was removed afterwards. Not verified: the device ports were not probed from outside |
+
+Until 2026-12-10 this table read "no change yet; the change is prepared and
+rehearsed read-only". The change was made under the seven steps of section 4;
+the exact commands, the addresses and the rollback commands are in the private
+change plan, which was rehearsed read-only on 2026-12-10.
+
+### Private installation (live since 2026-12-11 on the public name of the product)
+
+The installation was made with the product's own installer from a locally built
+image of commit `076c162`. It is not the image the `image` workflow published:
+the package on GitHub Container Registry is private, and the token of the
+engineering machine cannot pull it. The times of the day are in the private
+log.
+
+| ID | When (UTC) | What changed | Result | Way back |
+| --- | --- | --- | --- | --- |
+| CHG-005 | 2026-12-11 | TLS built in, set up through the installer with the public name of the product | verified: certificate from Let's Encrypt, valid 2026-12-11 to 2027-03-11; plain HTTP answers 308 to HTTPS; the WebSocket upgrade to the ID server answers 101 through the proxy; `mytel-remote doctor` says "All checks passed (0 warnings)". From a network outside: `/api/version` answers `1.0.0` and `/health/ready` `ready: true` | the installer run again with another TLS setting; it keeps the settings and the data and changes only what an option names (`INSTALLATION.md`). The certificate is kept in a volume of the installation |
+| CHG-006 | 2026-12-11 | HSTS switched on: the setting written into the settings file of the installation, the place its documentation names | verified: `Strict-Transport-Security: max-age=31536000; includeSubDomains` over HTTPS and not over plain HTTP; read back after a restart. On the way DEF-022 was found and entered in the register | remove the setting from the settings file and start the stack again. For browsers that have received the header this is not immediate: they keep to HTTPS for this host for up to the time the header names, one year (`DEPLOYMENT.md`, `CONFIGURATION_CONTRACT.md`) |
+| CHG-007 | 2026-12-11 | The two temporary accounts of the checks removed from the console | verified: one administrator remains. Not recorded: whether two-factor authentication is on for that account (`SECURITY_AUDIT.md`) | none is needed: the accounts were made for the checks, and an account that is needed again is created anew |
+
+A note on CHG-006: the installer does not write this setting (that is
+DEF-022), so it reached the settings file outside the installer. Section 3
+asks for the installer or the command line; until DEF-022 is resolved, a
+setting of this kind has no other way in.
+
+Looking at the installed product found three defects that no test had asked
+for: the front-end libraries missing from the image (DEF-019), the upstream
+name and mark shown to customers (DEF-020) and the mark missing from the image
+(DEF-021). All three are resolved; each has a regression test.
 
 ### Public DNS and website
 
 | ID | When (UTC) | What changed | Result |
 | --- | --- | --- | --- |
-| — | — | No change. The service name resolves to the approved public address already. The website is not modified. | — |
+| — | — | No change. The service name resolves to the approved public address already. The website is not modified: the website package is on the default branch and is not installed on the live website. | — |
+
+### Repository (default branch)
+
+Every merge is a `--no-ff` merge by the integrator (section 1). The revisions
+of 2026-12-11, in order; the state of the workflows at each is in
+`CONTINUOUS_INTEGRATION.md`. gitleaks ran before every push of the day and
+found no leak.
+
+| Revision | What reached the default branch |
+| --- | --- |
+| `828cc34` | HSTS is sent only after it is switched on (DEF-018) |
+| `604c914` | Merge of `wp/redesign`: the type scale and headings of the console |
+| `0f3baaf` | Merge of `wp/redesign`: the list keeps its action buttons in a 1366 px window |
+| `58151bc` | The front-end libraries are part of the image again, and a test asks for them (DEF-019) |
+| `5691cfc` | The release date belongs to the version that is named |
+| `96aabf9` | Merge of `wp/fa-format`: Persian digits and Jalali dates |
+| `6f0cb79` | `image`: each architecture builds on a runner of its own |
+| `ecf3a44` | Merge of `wp/webclient-brand`: the upstream name and mark are no longer shown (DEF-020) |
+| `5426f1e` | Merge of `wp/logo-image`: the mark of the browser client is in the image again (DEF-021) |
+| `076c162` | The build context keeps the mark of the browser client |
+| `4199e70` | Merge of `wp/client-builds`: the five native client build pipelines |
+| `f6588ae` | Merge of `wp/website`: the website integration package |
+| `aba61ee` | Merge of `wp/client-licence`: the native clients no longer depend on a crate that states no licence; the console tree gets its statement of modifications; DEF-022 entered |
+
+Three more commits of the day updated dependencies and their licence
+inventory (`89166c3`, `b0c03de`) and a test (`2025a40`). No tag was created
+and nothing was released.
 
 ## 6. How to add an entry
 
