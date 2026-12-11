@@ -245,6 +245,20 @@ code, kbd, pre,
     font-variant-numeric: tabular-nums;
 }
 
+/* Code, identifiers and versions are set in the mono stack, which has no
+   Persian letters: a Persian word inside it (the label of the version line of
+   the About box) came from the browser's typewriter face. In Persian the stack
+   is the token's with the Persian face in front of its last entry, so the word
+   keeps the face and the code keeps its own. The rules upstream sets by hand
+   read the stack here too. */
+html[lang="fa"] {
+    --mytel-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Vazirmatn", monospace;
+}
+
+html[lang="fa"] :is(.rd-mono, .rd-about-version, .rd-sidebar-version-num) {
+    font-family: var(--mytel-font-mono);
+}
+
 /* Identifiers, addresses and versions are left-to-right islands. */
 .rd-codechip, .mytel-code {
     direction: ltr;

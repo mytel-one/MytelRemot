@@ -79,6 +79,15 @@ it('gives the control at each end of a group its corner back in right-to-left', 
         ->toContain('border-end-end-radius: var(--mytel-corner, 0) !important');
 });
 
+it('ends the mono stack in the Persian face, so that a Persian word inside it keeps that face', function () {
+    // The mono stack has no Persian letters: without the face in front of its last entry, the
+    // Persian word of the About version line came from the browser's typewriter face.
+    expect(mytelStylesheet('mytel.css'))
+        ->toContain('html[lang="fa"] {')
+        ->toContain('--mytel-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Vazirmatn", monospace')
+        ->toContain('html[lang="fa"] :is(.rd-mono, .rd-about-version, .rd-sidebar-version-num)');
+});
+
 it('ships the brand images and the favicon the layouts point at', function () {
     foreach (['favicon.ico', 'assets/images/brand/icon-192.png', 'assets/images/brand/apple-touch-icon.png'] as $path) {
         expect(is_file(public_path($path)))->toBeTrue($path);

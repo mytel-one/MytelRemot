@@ -40,6 +40,16 @@ it('writes the day for a Persian reader on the Jalali calendar', function () {
         ->assertDontSee('دیسامبر', false);
 });
 
+it('shows the version as one left-to-right island with Latin digits, in Persian too', function () {
+    // A version is a technical identifier: it keeps its Latin digits inside a Persian line
+    // (docs/LOCALIZATION.md), as one piece that the line cannot take apart.
+    config(['cortendesk.api_version' => '1.0.0', 'cortendesk.released_at' => null]);
+
+    $this->actingAs(User::factory()->admin()->create(['locale' => 'fa']))
+        ->get('/account')->assertOk()
+        ->assertSee('<div class="rd-about-version">نسخه <bdi class="mytel-id">1.0.0</bdi></div>', false);
+});
+
 it('takes the date from the environment when one is named there, and an empty value hides it', function () {
     // The configuration file is read again for each value, as on a start of the application.
     $read = function (?string $value) {

@@ -30,7 +30,9 @@
                 <img src="{{ asset('assets/images/brand/icon-192.png') }}" alt="" width="64" height="64" class="rd-about-logo">
                 <h5 class="rd-about-title" id="rd-about-title">{{ config('brand.name') }}</h5>
                 <p class="rd-about-tagline">{{ __('mytel_ui.about_tagline') }}</p>
-                <div class="rd-about-version">{{ __('nav.about_version', ['version' => $aboutVersion]) }}</div>
+                {{-- A version is a technical identifier: it keeps its Latin digits in every
+                     language and stands as one left-to-right island (docs/LOCALIZATION.md). --}}
+                <div class="rd-about-version">{!! __('nav.about_version', ['version' => \App\Support\Locale::identifier($aboutVersion)]) !!}</div>
                 @if ($aboutReleased)
                     <div class="rd-about-released">{{ __('nav.about_released', ['date' => \App\Support\Locale::dateWords(\Illuminate\Support\Carbon::parse($aboutReleased))]) }}</div>
                 @endif
