@@ -65,6 +65,7 @@ A tree that was only patched, without `apply.sh`, cannot be built.
 | 9 | l10n: Persian and UI locale | Missing Persian strings; the interface locale follows the chosen language |
 | 10 | brand: remove the upstream artwork | Deletes 52 upstream images and SVG icons; adds a notice of modification to the README |
 | 11 | licence: the lock file without `default_net` | Takes the package out of `Cargo.lock`. Every build is `--locked`, so the lock file has to agree with `hbb_common/0002`; no other package leaves it (each of the three it needed is used by others too) |
+| 12 | security: the lock file on patched versions of crates with advisories | `Cargo.lock` only. Moves the crates that RustSec advisories name to the smallest version that clears the advisory and states no minimum compiler above the pinned one (12 crates), and the 10 packages they require; three are new. Made with `cargo update -p <crate> --precise <version>` on the applied tree, one crate at a time. Closes 13 advisories and 14 unsound ones; 22 stay open, with their reasons in `licenses/native-client/advisories-accepted.txt` (`docs/SECURITY_AUDIT.md`, section 7). The clients were not built on this lock file yet |
 
 ### Deviations from upstream and leftovers
 
@@ -128,6 +129,13 @@ path/to/repo/clients/mytel-remote/apply.sh --repo . --edition universal
   `.github/patches/apply_flutter_3.44_source_patches.sh` and
   `.github/patches/flutter_3.22_bridge_pubspec.lock.diff` (the build workflows use both).
 - Syntax of the edited files with tree-sitter. Nothing was compiled.
+
+Patch 12 was checked on 2026-12-11 on a fresh clone: `apply.sh` ran end to
+end with the 12 patches (it applies `git apply --check` first), and the
+`Cargo.lock` of the tree was byte for byte the one the `cargo update` steps
+made. With cargo 1.75.0, `cargo metadata --locked` and `cargo tree --locked`
+for the 13 builds of the five workflows read the new lock file. Nothing was
+built from it (`docs/SECURITY_AUDIT.md`, section 7.6).
 
 To change the client, make the change as a new commit in a scratch clone of the pinned commit,
 run the checks above, export with `git format-patch`, and replace the files in `patches/`.

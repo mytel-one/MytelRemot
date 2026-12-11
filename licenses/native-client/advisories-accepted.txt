@@ -1,0 +1,49 @@
+# Advisories of RustSec that stay open in licenses/native-client/locks/Cargo.lock on purpose.
+#
+# Read by scripts/ci/advisories_check.sh, which the job "Rust advisories" of the security
+# workflow runs on every push, pull request and week. One line per advisory:
+#
+#   RUSTSEC-YYYY-NNNN: reason
+#
+# A vulnerability that is open in the lock file and not listed here fails that job. A line
+# whose advisory the lock no longer carries as a vulnerability fails it too: remove the line
+# when that happens. The list says which advisories are known and open, not that they are
+# harmless. What cargo audit reports as unsound, unmaintained or yanked is not listed: it
+# fails nothing, and a line that names one is stale.
+#
+# State of 2026-12-11. Read with cargo-audit 0.23.0 and the advisory database of RustSec at
+# commit 9af89d8dc6de67777f9d58b78106c8add835ea2b. The clients pin Rust 1.75 on Linux,
+# Windows, Android and iOS, and 1.81 on macOS (.github/workflows/clients-*.yml). Which
+# build compiles a crate was read with cargo tree on the applied tree: 13 builds, normal and
+# build dependencies. The full record is docs/SECURITY_AUDIT.md, section 7.
+#
+# --- the patched version, or a crate it needs, states a minimum compiler above the builds
+
+RUSTSEC-2026-0476: openssl 0.10.78 is patched in 0.10.79, which states Rust 1.80; linked into the Linux and Android clients (vendored), compiled for build scripts on the other platforms
+RUSTSEC-2026-0474: openssl 0.10.78 is patched in 0.10.79, which states Rust 1.80; linked into the Linux and Android clients (vendored), compiled for build scripts on the other platforms
+RUSTSEC-2026-0477: openssl 0.10.78 is patched in 0.10.80, which states Rust 1.80; linked into the Linux and Android clients (vendored), compiled for build scripts on the other platforms
+RUSTSEC-2026-0009: time 0.3.36 is patched in 0.3.47, which states Rust 1.88; needed by webrtc 0.13.0 and other crates, linked by every client build
+RUSTSEC-2026-0592: url 2.5.2 is patched in 2.5.9, which needs idna 1.x and ICU4X; with the releases cargo resolves, utf8_iter 1.1.0, utf16_iter 1.1.0 and utf_types 1.0.0 state Rust 1.83 and litemap 0.7.5 states 1.81, so rustc 1.75 does not build it. It builds only with three crates held on older releases, which no client build has shown (SECURITY_AUDIT.md, section 7.4): a move for a follow-up patch; a direct dependency of the root crate, linked by every client build
+RUSTSEC-2024-0421: idna 0.5.0 is patched only in 1.0.0 and later, which url 2.5.2 does not take and which brings ICU4X (see RUSTSEC-2026-0592); needed by url 2.5.2, linked by every client build
+RUSTSEC-2026-0340: quinn-proto 0.11.15 is patched in 0.11.18, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0339: quinn-proto 0.11.15 is patched in 0.11.17, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0342: quinn-proto 0.11.15 is patched in 0.11.17, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0524: quinn-proto 0.11.15 is patched in 0.11.19, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0341: quinn-proto 0.11.15 is patched in 0.11.17, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0338: quinn-proto 0.11.15 is patched in 0.11.18, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0523: quinn-proto 0.11.15 is patched in 0.11.19, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+RUSTSEC-2026-0538: quinn-udp 0.5.14 is patched in 0.5.16, which states Rust 1.85; in the lock only through quinn 0.11.9, the optional http3 feature of reqwest 0.12.28, which no build turns on
+#
+# --- the patched version is on another version line, so the fix is a change of the sources
+
+RUSTSEC-2024-0013: libgit2-sys 0.14.2+1.5.1 is patched only in 0.16.2; git2 0.16.1 of shadow-rs 0.21.0 needs the 0.14 line; compiled and run at build time only, in the build script of keepawake (Linux and macOS)
+RUSTSEC-2026-0387: crypto-bigint 0.5.5 is patched only in 0.7.6; elliptic-curve 0.13.8 of the WebRTC stack needs the 0.5 line; linked by every client build
+RUSTSEC-2026-0620: curve25519-dalek 4.1.3 is patched only in 5.1.0; x25519-dalek 2.0.1 of the WebRTC stack needs the 4.1 line; linked by every client build
+RUSTSEC-2026-0195: quick-xml is patched only in 0.41.0; 0.30.0 is linked into the Windows client by tauri-winrt-notification 0.1.3, 0.37.5 runs at build time in the wayland-scanner 0.31.7 macro on Linux, 0.31.0 is reached by no build
+RUSTSEC-2026-0194: quick-xml is patched only in 0.41.0; 0.30.0 is linked into the Windows client by tauri-winrt-notification 0.1.3, 0.37.5 runs at build time in the wayland-scanner 0.31.7 macro on Linux, 0.31.0 is reached by no build
+RUSTSEC-2026-0293: ringbuf 0.3.3 is patched only in 0.5.2; a direct dependency of the root crate on Windows, macOS, Android and iOS (not Linux), linked into those clients
+#
+# --- no patched version exists
+
+RUSTSEC-2025-0040: users 0.11.0 has no patched release; needed by base 0.1.0 and hbb_common 0.1.0 of the tree; linked into the Linux client through base, compiled for build scripts on the other platforms
+RUSTSEC-2020-0071: time 0.1.45 has no patched release on its line (0.2.23 patched the 0.2 line); needed by fruitbasket 0.10.0, a dependency of the root crate on macOS only; linked into the macOS clients

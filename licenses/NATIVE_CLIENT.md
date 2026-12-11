@@ -12,7 +12,7 @@ The lists are of the tree `clients/mytel-remote/apply.sh` makes from RustDesk `1
 
 | Lock file of the applied tree | Packages | SHA-256 | Kept as |
 | --- | --- | --- | --- |
-| Cargo.lock | 1025 | `39db8b20189a5ba949969ed6d9cc25abc75b2d8a44af903bacbb44d858747461` | `licenses/native-client/locks/Cargo.lock` |
+| Cargo.lock | 1028 | `80ae2be30d26d9753b11a57f03e321606150aeebb21428856854e9bf8677a3ba` | `licenses/native-client/locks/Cargo.lock` |
 | flutter/pubspec.lock | 213 | `7cc8954805c2d98afea0f46285b6b21c6fd3b19e8b7780bf6b70baaade928f7a` | `licenses/native-client/locks/pubspec.lock` |
 
 The copy of `Cargo.lock` is the file as the patch series leaves it, with LF line ends. `apply.sh` then rewrites one
@@ -36,10 +36,11 @@ Patch series, by the SHA-256 of each file:
 | `clients/mytel-remote/patches/rustdesk/0009-l10n-complete-the-Persian-table-and-tie-the-UI-local.patch` | `230fbf5a8906d624746e11d8a03bb1d1eb0228c7808c9a0d2f3845ae424bd4da` |
 | `clients/mytel-remote/patches/rustdesk/0010-brand-remove-the-upstream-artwork-the-icon-pipeline-.patch` | `9a32ee730d22a57ae0d19edbc33dd646acbc744bbdd5afbb38cd5a1625edfe59` |
 | `clients/mytel-remote/patches/rustdesk/0011-licence-lock-file-without-default_net.patch` | `66662c9092804553cd050a5a3b000495c9ec1df6722833afd8f1b1c69548482a` |
+| `clients/mytel-remote/patches/rustdesk/0012-security-lock-updates.patch` | `a79ee228da5d1ebf510cc33e9cd3bcc62f811d06ffb5ace6e0c1fb2cf846a570` |
 
 ## Result
 
-**1025 Rust crates**: 991 allowed, 18 allowed-with-note, 12 not-allowed, 4 unverified (954 from crates.io, 60 git dependencies, 11 crates of the tree itself).
+**1028 Rust crates**: 994 allowed, 18 allowed-with-note, 12 not-allowed, 4 unverified (957 from crates.io, 60 git dependencies, 11 crates of the tree itself).
 
 **213 Flutter and Dart packages**: all unverified until read by hand. pub.dev or the manifest states a licence for 90 of them and none for 123.
 
@@ -51,7 +52,7 @@ Findings by kind, each named in its section below: `copyleft-admitted` 4, `dart-
 
 ### Licences by family
 
-Of the 1014 third-party Rust crates, by the licence the product relies on: permissive 1003, none stated 4, weak copyleft 4, a licence file of its own, not an SPDX identifier 2, strong copyleft 1. The 11 crates of the tree itself are the product's own code under the AGPL.
+Of the 1017 third-party Rust crates, by the licence the product relies on: permissive 1006, none stated 4, weak copyleft 4, a licence file of its own, not an SPDX identifier 2, strong copyleft 1. The 11 crates of the tree itself are the product's own code under the AGPL.
 
 ### Rust crates whose licence is outside the allow-list (12)
 
@@ -256,7 +257,7 @@ on the first admitted operand, which is the licence the product relies on.
 - The copyright line of a crate or a package: neither the lock files nor the registries state one.
 - The licence files of the Dart packages: what is listed is what pub.dev detected, not what was read by hand.
 
-## Rust libraries (Cargo: 1025 packages)
+## Rust libraries (Cargo: 1028 packages)
 
 Every crate of the lock file is listed: Cargo.lock does not mark development-only crates. The lock is the union
 of every platform the client is built for. The copyright line is not stated by any of these sources.
@@ -292,7 +293,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | anstyle-parse | 0.2.4 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | anstyle-query | 1.1.0 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | anstyle-wincon | 3.0.3 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
-| anyhow | 1.0.98 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| anyhow | 1.0.103 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | arboard | 3.4.0 | git: rustdesk-org/arboard@c7d5781f5631 | `MIT OR Apache-2.0` | MIT | permissive | allowed | LICENSE-APACHE.txt; LICENSE-MIT.txt | — |
 | arc-swap | 1.7.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | arrayref | 0.3.9 | crates.io | `BSD-2-Clause` | BSD-2-Clause | permissive | allowed | — | — |
@@ -338,7 +339,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | bindgen | 0.72.1 | crates.io | `BSD-3-Clause` | BSD-3-Clause | permissive | allowed | — | — |
 | bit_field | 0.10.2 | crates.io | `Apache-2.0/MIT` | Apache-2.0 | permissive | allowed | — | — |
 | bitflags | 1.3.2 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
-| bitflags | 2.9.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| bitflags | 2.13.2 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | bitmask-enum | 2.2.4 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | bitvec | 1.0.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | block | 0.1.6 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
@@ -431,7 +432,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | crc | 3.3.0 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | crc-catalog | 2.4.0 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | crc32fast | 1.4.2 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
-| crossbeam-channel | 0.5.13 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | yanked on crates.io |
+| crossbeam-channel | 0.5.15 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | crossbeam-deque | 0.8.5 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | crossbeam-epoch | 0.9.20 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | crossbeam-queue | 0.3.11 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
@@ -518,7 +519,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | evdev | 0.11.5 | git: rustdesk-org/evdev@cec616e37790 | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | event-listener | 2.5.3 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | event-listener | 3.1.0 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
-| event-listener | 5.3.1 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
+| event-listener | 5.4.2 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | event-listener-strategy | 0.5.2 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | exr | 1.72.0 | crates.io | `BSD-3-Clause` | BSD-3-Clause | permissive | allowed | — | — |
 | fastrand | 1.9.0 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
@@ -667,7 +668,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | lebe | 0.5.2 | crates.io | `BSD-3-Clause` | BSD-3-Clause | permissive | allowed | — | — |
 | libappindicator | 0.9.0 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | libappindicator-sys | 0.9.0 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
-| libc | 0.2.171 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| libc | 0.2.191 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | libdbus-sys | 0.2.5 | crates.io | `Apache-2.0/MIT` | Apache-2.0 | permissive | allowed | — | — |
 | libgit2-sys | 0.14.2+1.5.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | libloading | 0.7.4 | crates.io | `ISC` | ISC | permissive | allowed | — | — |
@@ -682,9 +683,9 @@ of every platform the client is built for. The copyright line is not stated by a
 | libsodium-sys | 0.2.7 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | libxdo | 0.6.0 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | libxdo-sys | 0.11.0 | tree: `libs/libxdo-sys-stub` | `AGPL-3.0-only` | AGPL-3.0-only | strong copyleft | allowed-with-note | — | — |
-| libz-sys | 1.1.18 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| libz-sys | 1.1.33 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | line-wrap | 0.2.0 | crates.io | `Apache-2.0` | Apache-2.0 | permissive | allowed | — | — |
-| linux-raw-sys | 0.11.0 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
+| linux-raw-sys | 0.12.1 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
 | linux-raw-sys | 0.3.8 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
 | linux-raw-sys | 0.4.14 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
 | linux-raw-sys | 0.6.5 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
@@ -701,7 +702,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | md5 | 0.7.0 | crates.io | `Apache-2.0/MIT` | Apache-2.0 | permissive | allowed | — | — |
 | memalloc | 0.1.0 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | memchr | 2.7.4 | crates.io | `Unlicense OR MIT` | Unlicense | permissive | allowed | — | — |
-| memmap2 | 0.9.8 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| memmap2 | 0.9.11 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | memoffset | 0.6.5 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | memoffset | 0.7.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | memoffset | 0.9.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
@@ -710,7 +711,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | miniz_oxide | 0.7.4 | crates.io | `MIT OR Zlib OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | miniz_oxide | 0.8.9 | crates.io | `MIT OR Zlib OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | mio | 0.8.11 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
-| mio | 1.0.3 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
+| mio | 1.2.5 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | mozjpeg | 0.10.11 | crates.io | `IJG` | — | permissive | not-allowed | — | — |
 | mozjpeg-sys | 2.2.2 | crates.io | `IJG AND Zlib AND BSD-3-Clause` | BSD-3-Clause \| Zlib | permissive | not-allowed | — | — |
 | muda | 0.17.1 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
@@ -793,11 +794,11 @@ of every platform the client is built for. The copyright line is not stated by a
 | oid-registry | 0.7.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | once_cell | 1.19.0 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | opaque-debug | 0.3.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
-| openssl | 0.10.68 | crates.io | `Apache-2.0` | Apache-2.0 | permissive | allowed | — | — |
+| openssl | 0.10.78 | crates.io | `Apache-2.0` | Apache-2.0 | permissive | allowed | — | — |
 | openssl-macros | 0.1.1 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | openssl-probe | 0.1.5 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | openssl-src | 300.5.3+3.5.4 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
-| openssl-sys | 0.9.104 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
+| openssl-sys | 0.9.114 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | option-ext | 0.2.0 | crates.io | `MPL-2.0` | MPL-2.0 | weak copyleft | allowed-with-note | — | — |
 | orbclient | 0.3.48 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | ordered-multimap | 0.4.3 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
@@ -879,8 +880,8 @@ of every platform the client is built for. The copyright line is not stated by a
 | r-efi | 5.2.0 | crates.io | `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | MIT | permissive | allowed | — | — |
 | radium | 0.7.0 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | rand | 0.6.5 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
-| rand | 0.8.5 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
-| rand | 0.9.2 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| rand | 0.8.6 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| rand | 0.9.3 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | rand_chacha | 0.1.1 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | rand_chacha | 0.3.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | rand_chacha | 0.9.0 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
@@ -933,7 +934,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | rusticata-macros | 4.1.0 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | rustix | 0.37.27 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
 | rustix | 0.38.34 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
-| rustix | 1.1.2 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
+| rustix | 1.1.6 | crates.io | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | Apache-2.0 WITH LLVM-exception | permissive | allowed | — | — |
 | rustls | 0.23.46 | crates.io | `Apache-2.0 OR ISC OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | rustls-native-certs | 0.8.1 | crates.io | `Apache-2.0 OR ISC OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | rustls-pki-types | 1.15.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
@@ -961,7 +962,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | serde_core | 1.0.228 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | serde_derive | 1.0.228 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | serde_json | 0.9.10 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
-| serde_json | 1.0.118 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| serde_json | 1.0.157 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | serde_repr | 0.1.19 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | serde_spanned | 0.6.6 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | serde_urlencoded | 0.7.1 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
@@ -992,6 +993,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | socket2 | 0.3.19 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | socket2 | 0.4.10 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | socket2 | 0.5.10 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| socket2 | 0.6.5 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | sodiumoxide | 0.2.7 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | softbuffer | 0.4.5 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | spin | 0.9.8 | crates.io | `MIT` | MIT | permissive | allowed | — | yanked on crates.io |
@@ -1014,6 +1016,7 @@ of every platform the client is built for. The copyright line is not stated by a
 | syn | 0.15.44 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | syn | 1.0.109 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | syn | 2.0.98 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
+| syn | 3.0.10 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
 | sync_wrapper | 1.0.2 | crates.io | `Apache-2.0` | Apache-2.0 | permissive | allowed | — | — |
 | synstructure | 0.13.2 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | sys-locale | 0.3.1 | crates.io | `MIT OR Apache-2.0` | MIT | permissive | allowed | — | — |
@@ -1051,8 +1054,8 @@ of every platform the client is built for. The copyright line is not stated by a
 | tiny-xlib | 0.2.4 | crates.io | `MIT OR Apache-2.0 OR Zlib` | MIT | permissive | allowed | — | — |
 | tinyvec | 1.6.1 | crates.io | `Zlib OR Apache-2.0 OR MIT` | Zlib | permissive | allowed | — | — |
 | tinyvec_macros | 0.1.1 | crates.io | `MIT OR Apache-2.0 OR Zlib` | MIT | permissive | allowed | — | — |
-| tokio | 1.44.2 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
-| tokio-macros | 2.5.0 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
+| tokio | 1.51.6 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
+| tokio-macros | 2.7.2 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | tokio-native-tls | 0.3.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | tokio-rustls | 0.26.0 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
 | tokio-socks | 0.5.2-3 | git: rustdesk-org/tokio-socks@bdb9aa3de5ba | `MIT` | MIT | permissive | allowed | LICENSE | — |
@@ -1281,16 +1284,17 @@ of every platform the client is built for. The copyright line is not stated by a
 | zerocopy-derive | 0.8.26 | crates.io | `BSD-2-Clause OR Apache-2.0 OR MIT` | BSD-2-Clause | permissive | allowed | — | — |
 | zeroize | 1.8.1 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
 | zeroize_derive | 1.4.2 | crates.io | `Apache-2.0 OR MIT` | Apache-2.0 | permissive | allowed | — | — |
+| zmij | 1.0.23 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | zstd | 0.13.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
-| zstd-safe | 7.1.0 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
-| zstd-sys | 2.0.11+zstd.1.5.6 | crates.io | `MIT/Apache-2.0` | MIT | permissive | allowed | — | — |
+| zstd-safe | 7.4.0 | crates.io | `BSD-3-Clause` | BSD-3-Clause | permissive | allowed | — | — |
+| zstd-sys | 2.2.0+zstd.1.6.0 | crates.io | `BSD-3-Clause AND BSD-2-Clause` | BSD-2-Clause \| BSD-3-Clause | permissive | allowed | — | — |
 | zune-inflate | 0.2.54 | crates.io | `MIT OR Apache-2.0 OR Zlib` | MIT | permissive | allowed | — | — |
 | zvariant | 3.15.2 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | zvariant_derive | 3.15.2 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 | zvariant_utils | 1.0.1 | crates.io | `MIT` | MIT | permissive | allowed | — | — |
 
-Licences as stated: `MIT OR Apache-2.0` 399, `MIT` 277, `MIT/Apache-2.0` 98, `Apache-2.0 OR MIT` 68, `Apache-2.0` 26, `Apache-2.0/MIT` 16, `BSD-3-Clause` 15, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 12, `AGPL-3.0-only` 11, `MIT OR Apache-2.0 OR Zlib` 8, `ISC` 7, `Zlib OR Apache-2.0 OR MIT` 7, `MIT / Apache-2.0` 6, `Unlicense OR MIT` 5, `(none)` 4, `BSD-2-Clause` 4, `BSD-2-Clause OR Apache-2.0 OR MIT` 4, `BSD-3-Clause OR MIT OR Apache-2.0` 4, `BSL-1.0` 4, `MPL-2.0` 4, `Zlib` 4, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `Unlicense/MIT` 3, `0BSD OR MIT OR Apache-2.0` 2, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `CC0-1.0 OR MIT-0 OR Apache-2.0` 2, `MIT AND Apache-2.0` 2, `MIT OR Zlib OR Apache-2.0` 2, `Unlicense` 2, `non-standard` 2, `(MIT OR Apache-2.0) AND Unicode-DFS-2016` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `Apache-2.0 OR MIT OR BSL-1.0` 1, `Apache-2.0 WITH LLVM-exception` 1, `BSD-2-Clause OR MIT OR Apache-2.0` 1, `BSD-3-Clause OR MIT` 1, `BSD-3-Clause/MIT` 1, `GPL-3.0+` 1, `IJG` 1, `IJG AND Zlib AND BSD-3-Clause` 1, `ISC/Apache-2.0` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 1, `MIT OR MPL-2.0+` 1, `MIT-0` 1, `MIT/X11 OR Apache-2.0` 1, `WTFPL` 1.
-Relied on: `MIT` 798, `Apache-2.0` 121, `BSD-3-Clause` 21, `Apache-2.0 WITH LLVM-exception` 13, `AGPL-3.0-only` 11, `Zlib` 11, `Unlicense` 10, `BSD-2-Clause` 9, `ISC` 9, `MPL-2.0` 4, `CDLA-Permissive-2.0` 3, `CC0-1.0` 2.
+Licences as stated: `MIT OR Apache-2.0` 401, `MIT` 278, `MIT/Apache-2.0` 96, `Apache-2.0 OR MIT` 68, `Apache-2.0` 26, `Apache-2.0/MIT` 16, `BSD-3-Clause` 16, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 12, `AGPL-3.0-only` 11, `MIT OR Apache-2.0 OR Zlib` 8, `ISC` 7, `Zlib OR Apache-2.0 OR MIT` 7, `MIT / Apache-2.0` 6, `Unlicense OR MIT` 5, `(none)` 4, `BSD-2-Clause` 4, `BSD-2-Clause OR Apache-2.0 OR MIT` 4, `BSD-3-Clause OR MIT OR Apache-2.0` 4, `BSL-1.0` 4, `MPL-2.0` 4, `Zlib` 4, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `Unlicense/MIT` 3, `0BSD OR MIT OR Apache-2.0` 2, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `CC0-1.0 OR MIT-0 OR Apache-2.0` 2, `MIT AND Apache-2.0` 2, `MIT OR Zlib OR Apache-2.0` 2, `Unlicense` 2, `non-standard` 2, `(MIT OR Apache-2.0) AND Unicode-DFS-2016` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `Apache-2.0 OR MIT OR BSL-1.0` 1, `Apache-2.0 WITH LLVM-exception` 1, `BSD-2-Clause OR MIT OR Apache-2.0` 1, `BSD-3-Clause AND BSD-2-Clause` 1, `BSD-3-Clause OR MIT` 1, `BSD-3-Clause/MIT` 1, `GPL-3.0+` 1, `IJG` 1, `IJG AND Zlib AND BSD-3-Clause` 1, `ISC/Apache-2.0` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 1, `MIT OR MPL-2.0+` 1, `MIT-0` 1, `MIT/X11 OR Apache-2.0` 1, `WTFPL` 1.
+Relied on: `MIT` 799, `Apache-2.0` 121, `BSD-3-Clause` 23, `Apache-2.0 WITH LLVM-exception` 13, `AGPL-3.0-only` 11, `Zlib` 11, `BSD-2-Clause` 10, `Unlicense` 10, `ISC` 9, `MPL-2.0` 4, `CDLA-Permissive-2.0` 3, `CC0-1.0` 2.
 
 ## Flutter and Dart packages (pub: 213 packages)
 

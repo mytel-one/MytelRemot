@@ -24,7 +24,7 @@ pre-release build on the public name of the product, on the owner's own installa
 | Remix Icon | Apache-2.0 | `remixicon.css` modified by CortenDesk; its header says how |
 | Graphics of the CortenDesk tree | AGPL-3.0-only | The upstream author's marks; to be replaced before a release |
 | MyTel marks (`branding/` and its copies) | Not under the AGPL: brand assets of MyTel.one | `branding/LICENSES.md` |
-| Native clients: 1025 Rust crates, 213 Flutter and Dart packages | RustDesk 1.5.5, AGPL-3.0, with the patch series. The third-party crates rely on 11 licences: MIT 798, Apache-2.0 121, Apache-2.0 with the LLVM exception 13, BSD-3-Clause 21, Zlib 11, Unlicense 10, BSD-2-Clause 9, ISC 9, MPL-2.0 4, CDLA-Permissive-2.0 3, CC0-1.0 2. One crate is under GPL-3.0-or-later, outside the list | `licenses/NATIVE_CLIENT.md`. Findings for the owner: 21 crates and every Dart package (section 8) |
+| Native clients: 1028 Rust crates, 213 Flutter and Dart packages | RustDesk 1.5.5, AGPL-3.0, with the patch series. The third-party crates rely on 11 licences: MIT 799, Apache-2.0 121, Apache-2.0 with the LLVM exception 13, BSD-3-Clause 23, Zlib 11, Unlicense 10, BSD-2-Clause 10, ISC 9, MPL-2.0 4, CDLA-Permissive-2.0 3, CC0-1.0 2. One crate is under GPL-3.0-or-later, outside the list | `licenses/NATIVE_CLIENT.md`. Findings for the owner: 21 crates and every Dart package (section 8) |
 
 Development-only packages are not distributed. At `d214a04` (2026-12-11, after the dependency
 updates of that day, PR #3 and PR #6) the inventory holds 52 Composer and 116 npm packages of this
@@ -167,7 +167,7 @@ changed entry is read again, the others are kept.
 | The About box shows the version of the upstream console (1.24.0) and links release notes to a tag of that number, which the product repository does not have; the product version is `brand.version` | `about-modal.blade.php`, `sidebar.blade.php` | Console: show the product version where it is known |
 | The licence of `clients/mytel-remote/` is not stated in a file of its own | `docs/CLIENTS.md`, section 5.3 | Native clients |
 | The native clients: 12 crates outside the allow-list, 5 that state no licence, 4 under MPL-2.0, and 213 Dart packages no one has read by hand. **Open 2026-12-11.** Section 8 names each and the decision it needs | `licenses/NATIVE_CLIENT.md`; read 2026-12-11 from crates.io, pub.dev and the pinned commits | Owner |
-| Copyright lines of the 1014 third-party crates and of the 213 Dart packages of the clients are not collected | `licenses/NATIVE_CLIENT.md`: neither the lock files nor the registries state one | Release: generate them from the crate and package sources at release time, and ship them |
+| Copyright lines of the 1017 third-party crates and of the 213 Dart packages of the clients are not collected | `licenses/NATIVE_CLIENT.md`: neither the lock files nor the registries state one | Release: generate them from the crate and package sources at release time, and ship them |
 
 ## 7. Decisions taken on 2026-12-10, for the owner to confirm
 
@@ -186,46 +186,47 @@ changed entry is read again, the others are kept.
 
 ## 8. Native clients: what they are built from
 
-The native client is built from 1025 Rust crates and 213 Flutter and Dart packages.
+The native client is built from 1028 Rust crates and 213 Flutter and Dart packages.
 `scripts/ci/client_licence_inventory.py` lists them with the licence their source states
 (`licenses/NATIVE_CLIENT.md`, and `licenses/native-client.json` for machines) and holds every Rust
 crate against the allow-list of section 3. Nothing was added to the list for the client. This is an
 engineering reading of the licences, not legal advice.
 
 The lists are of the tree `clients/mytel-remote/apply.sh` makes: RustDesk `c8fcee54` (tag 1.5.5),
-`libs/hbb_common` at `4aa4ed26`, the 13 patches of the series. The two lock files of that tree are
+`libs/hbb_common` at `4aa4ed26`, the 14 patches of the series. The two lock files of that tree are
 kept as copies under `licenses/native-client/locks/` (section 3 says how they are taken and checked).
-The copy of `Cargo.lock` has SHA-256 `39db8b20189a5ba949969ed6d9cc25abc75b2d8a44af903bacbb44d858747461`
-and is the file as the patch series leaves it; `pubspec.lock` has `7cc8954805c2d98afea0f46285b6b21c6fd3b19e8b7780bf6b70baaade928f7a`.
+The copy of `Cargo.lock` has SHA-256 `80ae2be30d26d9753b11a57f03e321606150aeebb21428856854e9bf8677a3ba`
+and is the file as the patch series leaves it (taken again on 2026-12-11 after patch 12 moved
+crates to patched versions: `docs/SECURITY_AUDIT.md`, section 7); `pubspec.lock` has `7cc8954805c2d98afea0f46285b6b21c6fd3b19e8b7780bf6b70baaade928f7a`.
 What the sources state was read on 2026-12-11.
 
 ### 8.1 Rust crates
 
 | | Count |
 | --- | --- |
-| Crates of the lock file | 1025 |
-| From crates.io | 954 |
+| Crates of the lock file | 1028 |
+| From crates.io | 957 |
 | Git dependencies, at the commit the lock pins | 60, from 35 repositories (29 of them under `rustdesk-org`) |
 | Crates of the RustDesk tree itself: no source in the lock | 11: the root crate and `libs/base`, `clipboard`, `enigo`, `hbb_common`, `libxdo-sys`, `portable`, `remote_printer`, `scrap`, `virtual_display` and its dylib |
 
-Verdicts by the allow-list: 991 allowed, 18 allowed with a note, 12 outside the allow-list, 4
+Verdicts by the allow-list: 994 allowed, 18 allowed with a note, 12 outside the allow-list, 4
 unverified. The 11 crates of the tree are the product's own code under the AGPL (`LICENCE` of the
 tree). `libs/enigo` states MIT in its manifest and carries the MIT text with its copyright line;
 `libs/scrap` states MIT in its manifest and carries no licence file. The MIT text travels with the
 copies.
 
-The 1014 third-party crates, by family:
+The 1017 third-party crates, by family:
 
 | Family | Crates | Of which outside the allow-list |
 | --- | --- | --- |
-| Permissive | 1003 | 9: 4 under `BSL-1.0`, 2 under `IJG`, 1 under `WTFPL`, 1 under `MIT-0`, 1 under `Unicode-DFS-2016` |
+| Permissive | 1006 | 9: 4 under `BSL-1.0`, 2 under `IJG`, 1 under `WTFPL`, 1 under `MIT-0`, 1 under `Unicode-DFS-2016` |
 | A licence file of its own, no SPDX identifier | 2 | 2 (`non-standard`) |
 | Weak copyleft | 4 | 0: `MPL-2.0`, admitted with a note |
 | Strong copyleft | 1 | 1: `GPL-3.0-or-later` |
 | No licence stated | 4 | 0: unverified |
 
-The 994 admitted permissive crates rely on: MIT 798, Apache-2.0 121, Apache-2.0 with the LLVM
-exception 13, BSD-3-Clause 21, Zlib 11, Unlicense 10, BSD-2-Clause 9, ISC 9, CDLA-Permissive-2.0 3,
+The 997 admitted permissive crates rely on: MIT 799, Apache-2.0 121, Apache-2.0 with the LLVM
+exception 13, BSD-3-Clause 23, Zlib 11, Unlicense 10, BSD-2-Clause 10, ISC 9, CDLA-Permissive-2.0 3,
 CC0-1.0 2 (`is_debug`, `ring` and `shadow-rs` under two licences at once). The lock states 49
 different licence strings in all; a choice such as `MIT OR Apache-2.0` passes on its first admitted
 operand, which is the licence the product relies on.
@@ -278,9 +279,9 @@ the sources are published.
 `MPL-2.0`: none of their forks carries a licence file. This is not a finding of the list, but the
 notices cannot be taken from the tree.
 
-**Yanked on crates.io (5).** `clipboard-win` 5.4.0, `crossbeam-channel` 0.5.13,
-`owned_ttf_parser` 0.25.1, `pin-project-lite` 0.2.14, `spin` 0.9.8. Not a licence matter: a yanked
-version stays where it was and keeps its licence. The security side is not this document's.
+**Yanked on crates.io (4).** `clipboard-win` 5.4.0, `owned_ttf_parser` 0.25.1,
+`pin-project-lite` 0.2.14, `spin` 0.9.8. Not a licence matter: a yanked version stays where it was
+and keeps its licence. The security side of the lock file is `docs/SECURITY_AUDIT.md`, section 7.
 
 ### 8.3 Flutter and Dart packages
 

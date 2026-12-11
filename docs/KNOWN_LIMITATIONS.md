@@ -62,8 +62,38 @@ released, nothing deployed".
   not have.
 - **No client was verified on a device**, and the Persian interface of the
   client is unchecked on every platform.
-- The dependency lists of the native clients do not exist yet
-  (`LICENSING.md`, section 6).
+- **The Rust lock file of the client carries 22 known vulnerabilities that
+  are open on purpose** (DEF-025). Until 2026-12-11 it carried 35 advisories
+  of RustSec on 20 crate versions. Patch 12 of the series moved 12 crates to
+  patched versions and closed 13 of them, with 14 unsound ones. What stays,
+  by severity: two crates rated high, `libgit2-sys` 0.14.2+1.5.1
+  (RUSTSEC-2024-0013), compiled and run at build time only, on Linux and
+  macOS, and `users` 0.11.0 (CVE-2025-5791), linked into the Linux client
+  and compiled for build scripts elsewhere; one advisory rated high in
+  `openssl` 0.10.78 (RUSTSEC-2026-0474), linked into the Linux and Android
+  clients; five rated medium; 14 not rated, among them `crypto-bigint`,
+  `curve25519-dalek`, `idna`, `time` 0.3 and `url`, which every client
+  build links.
+  **Fourteen of the 22 are open because of the Rust 1.75 that Linux, Windows,
+  Android and iOS pin**: their fixed versions, or a crate those need, state a
+  newer compiler. Raising the toolchain is the upstream decision that closes
+  most of them. Six have their fix on another version line (`libgit2-sys`,
+  `crypto-bigint`, `curve25519-dalek`, `quick-xml`, `ringbuf`) and two have
+  no fix (`users`, `time` 0.1). The list with a reason per advisory is
+  `licenses/native-client/advisories-accepted.txt`; the severity and the
+  build path of each are in `docs/SECURITY_AUDIT.md`, section 7.2. The job
+  `cargo-audit` of the `security` workflow is built to pass with them and to
+  fail on a vulnerability outside that list; it was measured locally on
+  2026-12-11 and has not run on GitHub yet.
+- **The clients were not built yet on the lock file that patch 12 makes.**
+  It was read with cargo 1.75 (the resolve and the dependency trees of the 13
+  builds) and its 22 moved packages compiled with `cargo check` on Linux
+  x86_64. Windows, Linux and Android are built again after the merge; macOS
+  and iOS are not rebuilt on it, by decision of the owner, and their builds at
+  `aba61ee` are the last evidence for them.
+- The dependency lists of the native clients exist since 2026-12-11
+  (`licenses/NATIVE_CLIENT.md`); 21 crates and every Dart package are
+  findings for the owner (`docs/LICENSING.md`, section 8).
 - The Official edition has no server values yet: they are written into the
   build only after the official server exists with its final key.
 - The upstream Windows package ships third-party binaries whose licences were
