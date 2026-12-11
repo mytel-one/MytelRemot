@@ -4,7 +4,109 @@ What went wrong or better than expected, and what the next product should do
 differently. Each lesson names the evidence it comes from. New lessons go on
 top with their date.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
+
+## 2026-12-11 — A licence gate has to fail, and a crate nobody chose is still distributed
+
+`default_net`, a crate of the upstream tree that the servers and the native
+clients were built with, stated no licence anywhere. Nobody on this project
+chose it. The licence inventory, made a gate that fails closed, found it on
+2026-12-10. It was replaced, not waved through: the patch
+`docker/patches/hbb_common/0001` drops it from the servers, and
+`mac_address` (MIT) reads the hardware address instead;
+`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011` do
+the same for the native clients (2026-12-11). Two crates of nearly the same
+name are not one crate: `default-net` from `rustdesk-org/netdev`, which the
+client keeps, states MIT and carries its licence file. `hbb_common` itself
+still states no licence, and the gate stays red until the owner decides.
+
+Gate only what is distributed; read the manifest of each crate yourself; and
+let an acknowledgement be an entry of the owner in a file with a history,
+never a quiet exception in a script.
+
+Evidence: `LICENSING.md`, sections 3, 6 and 7.
+
+## 2026-12-11 — The installed product is the test: two defects a green pipeline did not see
+
+The sign-in page answered 200 on the first private installation, and three of
+the twelve files it linked answered 404: the ignore file of the build context
+left out every directory named `vendor` — it meant Composer's — and with it
+nine tracked files of the console's public assets (DEF-019). The mark of the
+browser client was not in the image either, and had not been since the first
+image: the build writes code only, the image file lived in the committed
+directory that the build replaces, and so it reached neither the context nor
+the image (DEF-021). Both were found on 2026-12-11 by looking at the installed
+product — one by opening the page in a browser, one by a check written for
+another defect. The end-to-end tests asked the pages and the health endpoints,
+never the files a page links.
+
+A page that answers 200 has proven nothing. Follow the links of a page and
+require each to be served as what it is (both tests do since). Read a pattern
+of the build context as a claim about every file of that name, everywhere.
+And carry into the image, by an explicit step, what is not code: a guard on
+the source tree does not see the image.
+
+Evidence: `DEFECT_REGISTER.md`, DEF-019 and DEF-021; commits `58151bc`,
+`5426f1e` and `076c162`; the smoke test counted 112 checks at `076c162`.
+
+## 2026-12-11 — "It works" right after a start proves nothing about the next start
+
+`MYTEL_REMOTE_HSTS=on`, exported in the shell that ran the installer, reached
+the containers of that run, and the header was sent: the container engine
+hands the environment of the caller to every container. After the next start
+of the stack from the tool's own command the header was gone. The installer
+writes a fixed set of keys into the settings file, this one is not among them,
+and nothing in the output said so (DEF-022, open). It was found because the
+header was read back after a restart.
+
+A setting that is not in the settings file is not a setting. Read a setting
+back after a restart, not after the change. An installer must keep every
+variable of its own prefix, or refuse it and say where it belongs.
+
+Evidence: `DEFECT_REGISTER.md`, DEF-022; `CHANGE_MANAGEMENT.md`, CHG-006.
+
+## 2026-12-11 — A scan that read nothing is not a pass
+
+A scanner can end with "nothing found" because there was nothing to scan. The
+secret scan of this repository reads Git history, and `CONTINUOUS_INTEGRATION.md`
+warns that it cannot read a Windows worktree from inside the Linux
+environment: where the scanner cannot read the tree, it has nothing to count.
+The scans before the pushes of 2026-12-11 are recorded with what they covered
+(20 commits for the range of `f6588ae`, 2 for `aba61ee`) and found no leak.
+
+Read the count of what was scanned next to the verdict. Zero scanned is a
+failed run, whatever the exit code says.
+
+The run that showed this is in the record of the main session, not here.
+
+## 2026-12-11 — A read-only check can fail because the tool cannot read the tree
+
+A check that only reads changes nothing, so it looks harmless to run
+anywhere. One failed inside a container, and the cause was not in the tree:
+Git could not read the working copy from inside the container. The repository
+records a case of the same family: the secret scan cannot read a Windows
+worktree from the Linux environment because its Git link is a Windows path
+(`CONTINUOUS_INTEGRATION.md`).
+
+When a read-only check fails in a container, ask first whether the tool could
+read the tree at all. Then run it where the tree is readable (a copy, a clone
+on the Linux side) before reading the failure as a finding on the code.
+
+The check that showed this is in the record of the main session, not here.
+
+## 2026-12-11 — What worked
+
+- **The product's own installer, run for real.** On the first installation
+  it found what no pipeline asked for: DEF-019, DEF-021 and DEF-022. A fourth
+  defect of the same day, DEF-020, was found by looking at the pages in a
+  browser.
+- **A guard measured red before it is trusted green.** The brand guards were
+  run against the tree before the fix (5 of 7 failed) and after it. A new test
+  that has never failed has not been shown to test anything.
+- **The change on the shared equipment, as prepared.** One rule at a time,
+  the rollback armed first, the health checks of the other services read
+  before and after and identical. The counting of the rules and the read-only
+  rehearsal of the days before were part of this change.
 
 ## 2026-12-10 — Test the scripts with the shell of the platform, not with the developer's
 
