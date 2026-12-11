@@ -83,10 +83,10 @@ Livewire components of the organizations pages).
 
 | Component | Lock file | Direct dependencies |
 | --- | --- | --- |
-| Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision |
-| Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws |
-| ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence |
-| Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. The dependency lists of the native clients do not exist yet (`LICENSING.md`, section 6) |
+| Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision. Since the update of 2026-12-11 (section 4.1) the development packages — Pest 5.4.0 and what it brings — need PHP 8.4.1 or newer; the packages a production installation installs do not |
+| Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws. On 2026-12-11, after the updates of section 4.1: `jmuxer` 2.1.4, `zstddec` 0.3.4, Vitest 5.1.2, ts-proto 2.24.2, `@types/node` 26.6.11 |
+| ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence. Four advisories are open on this lock (section 4.2) |
+| Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. Since `cc4856d` (2026-12-11) the dependency lists exist: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, 1025 Rust crates and 213 Flutter and Dart packages, with the findings that wait for the owner (`LICENSING.md`, section 8). The two lock files of the applied tree are kept as evidence under `licenses/native-client/locks/` (the copy of `Cargo.lock` has 1025 package entries); they are not in the product image since `825bda8` |
 | Website plugin | none (no dependency of its own) | — |
 
 The checks of the website package need tools of their own, not shipped with
@@ -99,17 +99,128 @@ The licence of every locked package, of the images and of the files in the tree 
 
 Dependency advisories are a job of the `security` workflow (`composer audit
 --locked`, `npm audit`, Trivy on the image), as is the licence inventory; pull
-requests get a dependency
-review, and Dependabot keeps the manifests and the actions current
-(`.github/dependabot.yml`). On 2026-12-11 the update proposals of Dependabot
-were being evaluated, and the alerts of the repository could not be read with
-the token of the engineering machine. Four of them were merged on the default
-branch later that day, after `aba61ee`: `upload-artifact` 7.0.2 (`5b86659`),
-`jmuxer` 2.1.4 (`7966713`), `mockery` 1.6.15 (`ab0cf3a`) and `zstddec` 0.3.4
-(`8c95571`). Update one component at a time, run the
+requests get a dependency review, and Dependabot keeps the manifests and the
+actions current (`.github/dependabot.yml`). On 2026-12-11 the alerts of the
+repository could not be read with the token of the engineering machine; the
+advisories of section 4.2 were read from the dependency graph by the
+coordinator of the project on that day. Update one component at a time, run the
 whole console suite on MariaDB **and** MySQL after a change to the console's
 lock file (the two databases differ in details such as the spelling of JSON
 columns), and keep the lock files committed.
+
+### 4.1 Dependency updates of 2026-12-11
+
+Nine pull requests of the dependency updater were evaluated and merged on
+2026-12-11; none is open. (Until the afternoon of that day this section said
+the proposals were being evaluated and named four merges.) Each was tested on a
+local merge of its head with the main of that moment — the whole console suite
+on MariaDB 10.6 and on MySQL 8.4, `lang:check`, `composer validate --strict`,
+PHPStan (Larastan) and Pint for the console; `npm ci`, the build, the type
+check and the unit tests for the browser client (`TEST_REPORT.md`, section 3) —
+and merged with `--match-head-commit`. `d214a04` is the first revision after
+the last of them.
+
+| PR | Package | Kind | Merge |
+| --- | --- | --- | --- |
+| 2 | `actions/upload-artifact` 4.6.2 → 7.0.2 | action | `5b86659` |
+| 12 | `jmuxer` 2.1.1 → 2.1.4 | npm, runtime, patch | `7966713` |
+| 8 | `mockery` 1.6.12 → 1.6.15 (`hamcrest-php` 2.1.1 → 3.0.0) | composer, development, patch | `ab0cf3a` |
+| 10 | `zstddec` 0.1.0 → 0.3.4 | npm, runtime, minor | `8c95571` |
+| 9 | `vitest` 5.0.3 → 5.1.2 (`vite` 8.3.4 → 8.4.1) | npm, development, minor | `4d9b016` |
+| 7 | `laravel/pint` 1.29.3 → 1.32.3 | composer, development, minor | `83151c5` |
+| 4 | `ts-proto` 2.12.0 → 2.24.2 (`@bufbuild/protobuf` 2.13.0 → 2.17.0) | npm, development, minor | `8db58dd` |
+| 3 | `pestphp/pest` 4.7.5 → 5.4.0 (PHPUnit 12.5.30 → 13.4.7) | composer, development, major | `1078e0b` on the remote, taken into the line with `1902041` |
+| 6 | `@types/node` 22.20.5 → 26.6.11 (`undici-types` 6.21.0 → 8.9.0) | npm, development, major | `bf0620d` on the remote, taken into the line with `4caaf15` |
+
+What that work left behind:
+
+- **PHP 8.4.1 for the development tooling.** Pest 5 and PHPUnit 13 need PHP
+  8.4.1 or newer, and the lock file holds them since PR #3: the development
+  packages no longer install on PHP 8.3. `composer.json` still states `php:
+  ^8.3`, which is right for production, where those packages are not
+  installed (`COMPATIBILITY_MATRIX.md`). The suite was not run on PHP 8.3, 8.4
+  or 8.6.
+- **Metadata of the lock file.** The composer merges reset `plugin-api-version`
+  from 2.11.0 to 2.9.0 and changed `published-time` on about 16 entries:
+  metadata only.
+- **Red checks on four pull requests before anyone touched them.** On PRs 4, 6,
+  8 and 10 every job failed at the step that checks the source out
+  ("No url found for submodule"; runs of 2026-12-10 11:54 UTC). The later run
+  on a pull request (PR #2, 2026-12-11 11:19 UTC, run 48771924340) was green in
+  `ci`. The cause of the earlier failure was not determined.
+- **The bundle of the browser client.** It was built again from the current
+  lock file in `8b7f53a`; `session.worker.js` grew from 1,088,887 to 1,124,364
+  bytes, `app.js` is unchanged (`TEST_REPORT.md`, section 3).
+
+### 4.2 Advisories known on 2026-12-11
+
+**The servers (`upstream/cortendesk-server/Cargo.lock`).** Four alerts of the
+dependency graph are open there. None can be closed by a lock update. They are
+not fixed.
+
+| Crate in the lock | Alert | Severity | Patched |
+| --- | --- | --- | --- |
+| `rsa` 0.9.10 | CVE-2023-49092 (Marvin Attack: key recovery through timing side channels of the private key) | medium | 0.10.0, a breaking major version that the driver does not use |
+| `users` 0.11.0 | CVE-2025-5791 (RUSTSEC-2025-0040: `root` is appended wrongly to the supplementary groups of a user and to the group access list of the current process; privilege escalation if a caller uses it for access control) | high | none; the crate is unmaintained (a maintained fork exists: `uzers`) |
+| `users` 0.11.0 | GHSA-jcr6-4frq-9gjj | medium | none |
+| `atty` 0.2.14 | GHSA-g98v-hv3f-hcfr | low | none |
+
+Read in the lock on 2026-12-11: `rsa` is a dependency of `sqlx-mysql` 0.8.6,
+`users` of `hbb_common` 0.1.0, and `atty` of `clap` 2.34.0, `env_logger` 0.9.3
+and `flexi_logger` 0.22.5. The server enables of sqlx only `runtime-tokio`,
+`sqlite`, `macros`, `chrono` and `json` (`Cargo.toml`), and the installation
+uses SQLite; the MySQL driver is in the lock because a lock lists every
+optional dependency.
+
+The coordinator of the project read the sources on the same day. It is a
+reading, not a test:
+
+- The MySQL driver uses `rsa` to encrypt a password with the public key of the
+  database server. It holds no private key and decrypts nothing, which is the
+  operation the attack needs.
+- No file under `src/` of the server or under `libs/hbb_common/src/` calls
+  `users`.
+- The advisory of `atty` is an unaligned read on Windows. The server binaries
+  are built for Linux.
+
+Not verified: with `cargo tree` on the built tree that `rsa` is not compiled
+into the binaries. A check that reads this lock is being added; when it exists,
+these four need an entry in its accepted list, each with its reason.
+
+**The native client (the evidence copy).** The lock file of the native client
+holds crates with known advisories, among them `openssl` 0.10.68,
+`libgit2-sys`, `git2`, `idna`, `glib`, `time`, `rand`, `crossbeam-channel` and
+`rpassword`. On 2026-12-11 at 14:44 UTC the dependency graph started nine
+security-update jobs for the evidence copy of that lock
+(`licenses/native-client/locks/Cargo.lock`). All nine failed with `Cargo.toml
+not found` — there is no manifest next to that file — so no pull request was
+opened, and the alerts stay until someone acts on them:
+
+| Crate | Run |
+| --- | --- |
+| `rand` | 48805674850 |
+| `time` | 48805675157 |
+| `crossbeam-channel` | 48805675271 |
+| `glib` | 48805675297 |
+| `libgit2-sys` | 48805676084 |
+| `openssl` | 48805676161 |
+| `rpassword` | 48805676358 |
+| `git2` | 48805675884 |
+| `idna` | 48805677426 |
+
+A lock update for the client is in preparation; it has no result yet, and the
+five client builds have to run again after it.
+
+**The image.** The image scan of the `security` run at `d214a04` (48805619052)
+reported six findings of high severity, all in
+`app/licenses/native-client/locks/Cargo.lock`: the copy of the client's lock
+file had gone into the image with the folder `licenses/`, and the scanner read
+the dependencies of a client that is not in the image (`libgit2-sys` 0.14.2
+and `openssl` 0.10.68). Since `825bda8` the build context leaves that folder
+and the two lists of the client out (ADR-009). The scan of the image built from
+`2b6d108` (run 48812761103) passed: no vulnerability of high or critical
+severity with a fix. The job does not look at the medium and low severities,
+nor at those without a fix.
 
 ## 5. Tools the build depends on
 
