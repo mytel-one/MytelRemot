@@ -86,6 +86,13 @@ of the second (computed from the rows above). The four sizes are those of the
 files committed under `upstream/cortendesk/public/rdclient/` on the default
 branch at `aba61ee` (read on 2026-12-11).
 
+Since `8b7f53a` the committed bundle is built again from the current lock
+file: there `session.worker.js` is 1,124,364 B, and `app.js` (253,884 B),
+`app.css` (52,332 B) and the mark (16,388 B) are unchanged (read in the tree
+at `2b6d108`). The weight of the new worker with gzip was not measured. The
+installation measured here still runs the image of `076c162`, which serves
+the earlier bundle.
+
 Not weighed: everything else a page pulls in — the fonts (Vazirmatn, Estedad,
 Roboto), the stylesheets and scripts of the upstream console, the chart
 library, the catalogs of the other languages. The weight of a whole page was
@@ -104,8 +111,9 @@ work on performance starts from them.
    again, and how soon a browser picks up a new version of the files after an
    update.
 2. **The session worker is the heaviest file.** `session.worker.js` is
-   1,088,887 B (314,009 B with gzip): the WebRTC stack, and three quarters of
-   the weight of the browser client's files.
+   1,088,887 B (314,009 B with gzip) on the installation: the WebRTC stack,
+   and three quarters of the weight of the browser client's files. In the
+   committed bundle it is 1,124,364 B since `8b7f53a` (section 5).
 3. **The handshake is the larger part of a small answer on a new
    connection.** 0.14–0.21 s of 0.16–0.28 s. Whether browsers reuse a
    connection for these requests was not measured.

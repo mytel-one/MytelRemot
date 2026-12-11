@@ -10,7 +10,8 @@ GitHub.)
 ## State per revision (read on 2026-12-11)
 
 "Not recorded" means the record of the day does not name that workflow for
-that revision; it does not mean the workflow did not run.
+that revision; it does not mean the workflow did not run. "Cancelled" is the
+conclusion GitHub gives a run that the concurrency group stopped (below).
 
 | Revision | `ci` | `security` | `image` | `ops-e2e` |
 | --- | --- | --- | --- | --- |
@@ -18,19 +19,64 @@ that revision; it does not mean the workflow did not run.
 | `076c162` | not recorded | not recorded | success | success |
 | `4199e70` | success | **failure**: the `Licence inventory` job | success | not recorded |
 | `f6588ae` | success | **failure**: the same job | success | not recorded |
-| `aba61ee` | running when this was written | running | success | running |
+| `aba61ee` | success (48783145749) | **cancelled** (48783145469) by the next push, 14 minutes in: gitleaks, `composer audit` and `npm audit` had passed, the `Licence inventory` job had failed, the image scan was stopped | success (48783145639) | **cancelled** (48783145752): `unit` had passed, the other three jobs were stopped |
+| 12 pushes from `5b86659` to `bf0620d`: the nine merges of the dependency updates and three work packages (`wp/e2e-rig`, `wp/defect-024`, `wp/records`) | success at 8 of them; cancelled at 4 (`8c95571`, `83151c5`, `16850f6`, `bf0620d`) | **failure** at `4d9b016` (48793061205): the `Licence inventory` job; the other four jobs passed. **Cancelled** at the other 11, none of them at its end | success at 11; **cancelled** at `83151c5` (48797779398) before any job started | success at `5b86659` (48785262758) and `16850f6` (48798433869); no run at the others |
+| `d214a04` (with `wp/client-licences` on the default branch) | success (48805619258), 10 jobs | **failure** (48805619052): two jobs. `Licence inventory`, and the image scan with six findings of high severity, all in the copy of the native client's lock file that the image then held | success (48805618974) | no run: the push changed none of the paths the workflow listens to |
+| `2b6d108` (with `wp/client-docs` and `wp/readme`) | success (48812761362), 10 jobs | **failure** (48812761103): one job, `Licence inventory`. The image scan passed on the image that no longer holds that copy | success (48812761153) | success (48812761097), the four jobs |
 
 - The `Licence inventory` job fails **by design**: `hbb_common`, a crate of
   the servers, states no licence, and the acknowledgement of the owner is
-  pending (`LICENSING.md`, section 6). The result of the other jobs of
-  `security` in those two runs (advisories, image scan) was not read.
-- The five native client builds were started by hand on `aba61ee` (Universal
-  edition): Windows, Linux, Android, macOS (`arm64_host=cross`) and iOS
-  (`runner=cross`). **Started; result not known.** No result is claimed for
-  them.
+  pending (`LICENSING.md`, section 6). It failed in every `security` run of
+  the default branch that was read on 2026-12-11.
+- **Image scan.** At `d214a04` it failed: six findings of high severity, all
+  in `app/licenses/native-client/locks/Cargo.lock`, the copy of the native
+  client's lock file that the licence job reads and that went into the image
+  with the folder `licenses/` (`libgit2-sys` 0.14.2 and `openssl` 0.10.68;
+  Alpine 3.25.0, the web client's packages and the console's vendor directory:
+  none). Since `825bda8` the build context leaves the lock evidence and the
+  two lists of the native client out: no native client is in the image
+  (`ARCHITECTURE_DECISIONS.md`, ADR-009). At `2b6d108` the job passed: no
+  vulnerability of high or critical severity with a fix. The job does not look
+  at the medium and low severities, nor at those without a fix.
+- **Advisories of the console and of the browser client.** `composer audit`
+  and `npm audit` passed in every `security` run of the default branch whose
+  jobs were read on 2026-12-11 (`aba61ee`, `4d9b016`, `d214a04`, `2b6d108`).
+  The result of the other jobs in the runs of `4199e70` and `f6588ae` was not
+  read.
+- **Native client builds.** The five builds started by hand on `aba61ee`
+  (Universal edition) passed, once each (Windows, Linux, Android, macOS with
+  `arm64_host=cross`, iOS with `runner=cross`); the run numbers are in
+  `TEST_REPORT.md`, section 7. Every artefact is unsigned and no client was
+  started on a device. Since `aba61ee` the only change to those workflows is
+  the commit hash of the artifact action (v7.0.1 to v7.0.2); no file a build
+  compiles changed.
 - The `release` workflow has never run: there is no release.
 - gitleaks ran before every push of the day and found no leak (the ranges
-  held 20 commits for `f6588ae` and 2 for `aba61ee`).
+  held 20 commits for `f6588ae` and 2 for `aba61ee`; the last scan before the
+  push of `2b6d108`, with the rules of the repository and over the whole
+  history, read 166 commits).
+
+**How the concurrency groups behaved on 2026-12-11.** The afternoon brought
+twelve pushes to the default branch in under two hours (12:44 to 14:38 UTC).
+`ci`, `security` and `ops-e2e` cancel the run of the same ref that is still
+going, and did: eleven of the twelve `security` runs were cancelled by the next
+push, so only `4d9b016` ran to its end. In the two cancelled `security` runs
+that were read job by job (`aba61ee` and `83151c5`) the image scan was the job
+still running when the next push came. A cancelled run is not a pass: for most
+revisions of that series there is no finished `security` run. `image` never
+cancels a run in progress; its run at `83151c5` was cancelled with no job
+started, one second after the next push, which is what a waiting run does when
+a newer one is queued in the same group. That reading of the cause was not
+confirmed from a log. `release` has the same setting as `image`.
+
+- **Red checks on four pull requests before anyone touched them.** The
+  `ci` and `security` runs of PRs 4, 6, 8 and 10 (created 2026-12-10 11:54
+  UTC) failed in every job that ran, at the step that checks the source out,
+  with
+  `fatal: No url found for submodule path 'upstream/cortendesk-server/libs/hbb_common' in .gitmodules`
+  (read in the log of run 48540061433). The later run on a pull request
+  (PR #2, 2026-12-11 11:19 UTC, run 48771924340) was green in `ci`. The cause
+  of the earlier failure was not determined.
 
 The counts of the tests these workflows run are in `TEST_REPORT.md`.
 
@@ -43,10 +89,10 @@ first. All are linted by the same script.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, `cargo test --locked` of the ID and relay servers (`scripts/ci/servers-test.sh`, with the patches of `docker/patches/hbb_common` applied), ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS), the licence inventory of the native clients (`scripts/ci/client-licence-inventory.sh --check`, offline) |
-| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked` (through `scripts/ci/composer-audit.sh`), `npm audit`, the licence inventory (`scripts/ci/license-inventory.sh`), Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
-| `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
-| `ops-e2e` (`ops-e2e.yml`) | push to `main` or `wp/**` that changes `docker/**`, `installer/**` or the two scripts the jobs run, weekly, by hand | `unit`: the unit tests of the installer and of the command-line tool on Debian 12 and Ubuntu 24.04; `image`: the product image, saved to a file; `smoke`: `scripts/dev/compose-smoke.sh` against it; `e2e`: `scripts/dev/test-installer.sh`, the documented installation path end to end |
+| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | Nine jobs, ten runs of them, since `cc4856d`: `console` (PHP 8.5, on MariaDB 10.6 and on MySQL 8.4), which ends with the translation check (`php artisan lang:check`, fails on drift; English and Persian are required); `formatting` (Pint on changed files); `static-analysis` (PHPStan, Larastan); `webclient` (type check and tests); `servers` (`cargo test --locked` of the ID and relay servers, `scripts/ci/servers-test.sh`, with the patches of `docker/patches/hbb_common` applied); `shellcheck`; `actionlint`; `kit-bash32` (the native client build kit under bash 3.2, the default shell of macOS); `client-licences` (the licence inventory of the native clients, `scripts/ci/client-licence-inventory.sh --check`, offline) |
+| `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | Seven jobs. Five on every run: `secrets` (gitleaks over the history of the ref), `composer-audit` (`composer audit --locked` through `scripts/ci/composer-audit.sh`), `npm-audit`, `license-inventory` (`scripts/ci/license-inventory.sh`), `image-scan` (Trivy on the image built from the commit; a HIGH or CRITICAL vulnerability with a fix fails the run). Two by event: `dependency-review` on pull requests only, `published-image-scan` weekly and by hand only |
+| `image` (`image.yml`) | push to `main`, push of a version tag, by hand | `plan` (decide whether to publish), `build` for linux/amd64 and linux/arm64, `merge` (the tags on one image; publish to GitHub Container Registry, SBOM and provenance attestations). By hand only: `commercial-registry`, the copy of the published image to the commercial registry |
+| `ops-e2e` (`ops-e2e.yml`) | push to `main` or `wp/**` that changes `docker/**`, `installer/**`, `scripts/dev/test-installer.sh`, `scripts/dev/compose-smoke.sh` or the workflow file, weekly (Monday 05:37 UTC), by hand | `unit`: the unit tests of the installer and of the command-line tool on Debian 12 and Ubuntu 24.04; `image`: the product image, saved to a file; `smoke`: `scripts/dev/compose-smoke.sh` against it; `e2e`: `scripts/dev/test-installer.sh`, the documented installation path end to end |
 | `release` (`release.yml`) | published release (stable or pre-release), by hand for a tag | the console and web client tests on the tagged commit, then `SHA256SUMS`, SBOMs and `build-info.json` attached to the release, then a verification download |
 | `clients-*` (`clients-windows`, `clients-linux`, `clients-macos`, `clients-android`, `clients-ios`), with `clients-bridge` | by hand only | apply the patch series to a fresh clone of RustDesk 1.5.5, generate the bridge files, build the packages of the platform. The artefacts are named `...-unsigned`, hold `SHA256SUMS` and `INSPECTION.txt`, and are kept 14 days (`clients/mytel-remote/README.md`). Nothing is signed |
 
@@ -72,9 +118,13 @@ inventory` job serves LIC-001, which is not met yet: see `docs/LICENSING.md`.
   as container images are pinned by digest in `scripts/ci/`. `scripts/ci/actionlint.sh`
   fails when a third-party action is not pinned that way; no exception is
   listed at the moment.
-- **Concurrency.** `ci` and `security` cancel the older run of the same ref.
-  `image` and `release` never cancel: a publication or an attestation runs to
-  the end, and a second run of the same ref waits.
+- **Concurrency.** `ci`, `security` and `ops-e2e` cancel the older run of the
+  same ref (`cancel-in-progress: true`). `image` and `release` never cancel a
+  run in progress: a publication or an attestation runs to the end, and a
+  second run of the same ref waits. What the first setting did on 2026-12-11,
+  when the pushes came minutes apart, is under the state per revision. (Until
+  2026-12-11 this bullet named only `ci` and `security` as the ones that
+  cancel.)
 - **Timeouts** on every job, from 5 to 150 minutes.
 - **Nothing deploys.** No workflow reaches a server. `image` publishes a
   container image, `release` attaches files to the GitHub release.
@@ -98,9 +148,9 @@ Measured on the tree of commit `5f31078` plus this package:
 | ID and relay servers | `cargo test --locked` of the whole tree with the patch that removes `default_net`: 105 passed, 0 failed, measured on 2026-12-10 in the image of the server stage |
 | Trivy image scan | the `security` workflow scanned the image built from `58151bc` on the runner (2026-12-10): the job passed |
 | **Licence inventory** | **fails** on the integrated tree, as it must: one crate of the servers states no licence anywhere (`hbb_common`; `default_net` was removed on 2026-12-10). The inventory holds 813 components; everything else is verified and admitted. It passes as soon as the owner settles that crate (`docs/LICENSING.md`, section 6) |
-| Licence inventory of the native clients | passes since 2026-12-11, when the job was added: the two committed lists equal what the lock copies and the caches produce. They hold 1025 Rust crates and 213 Flutter and Dart packages; 21 crates and every Dart package are findings for the owner, which this job does not fail on (`docs/LICENSING.md`, section 8). Measured locally in the pinned image, on a Linux copy and through WSL on the Windows worktree; the job itself has not run on GitHub yet |
-| `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations (`6f0cb79`). Measured since: the workflow was green on 2026-12-11 at `ecf3a44`, `076c162`, `4199e70`, `f6588ae` and `aba61ee`. The package it publishes to is private |
-| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served). It ran again for `076c162` (2026-12-11) and succeeded; the smoke test counted 112 checks there |
+| Licence inventory of the native clients | passes since 2026-12-11, when the job was added: the two committed lists equal what the lock copies and the caches produce. They hold 1025 Rust crates and 213 Flutter and Dart packages; 21 crates and every Dart package are findings for the owner, which this job does not fail on (`docs/LICENSING.md`, section 8). Measured locally in the pinned image, on a Linux copy and through WSL on the Windows worktree. On GitHub the job passed at `d214a04` and at `2b6d108` (runs 48805619258 and 48812761362) |
+| `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations (`6f0cb79`). Measured since: the workflow was green on 2026-12-11 at `ecf3a44`, `076c162`, `4199e70`, `f6588ae` and `aba61ee`, and at every later push of that day that was read, up to `2b6d108`; one queued run (`83151c5`) was cancelled before any job started. The package it publishes to is private |
+| `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served). It ran again for `076c162` (2026-12-11) and succeeded; the smoke test counted 112 checks there. It succeeded at `5b86659`, `16850f6` and `2b6d108` (2026-12-11). Read in the log of `2b6d108` (run 48812761097), where all four jobs passed: the unit tests 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04; the smoke test 112 checks, none failed; the end to end 249 checks, none failed |
 
 ## Workflows of other packages
 
@@ -114,7 +164,11 @@ v4.6.2, both verified through the GitHub API), and `e2e-wan.yml` uses a fixed
 job timeout with a checked input instead of an addition inside an expression.
 The `clients-*` workflows of the native client package arrived with `4199e70`
 and are checked the same way: actionlint is clean on the 13 workflows and the
-composite actions at `4199e70` and at `aba61ee`.
+composite actions at `4199e70` and at `aba61ee`, and the `actionlint` job of
+`ci` passed at `d214a04` and at `2b6d108`. Since dependency update PR #2
+(`5b86659`) `upload-artifact` is at v7.0.2, at one commit hash, in every
+workflow and composite action that uses it; the two composite actions that
+build macOS and iOS followed in `825bda8`.
 
 ## Commercial registry (Docker Hub): by hand only
 
@@ -315,9 +369,18 @@ These are settings for the owner; a workflow cannot set them.
   from the servers and on 2026-12-11 from the native clients. (Until
   2026-12-11 this bullet named two crates.)
 - The alerts of the dependency updater cannot be read with the token of the
-  engineering machine (403). Its update proposals were being evaluated on
-  2026-12-11; four were merged on the default branch later that day, after
-  `aba61ee` (`5b86659`, `7966713`, `ab0cf3a`, `8c95571`), so the state per
-  revision above does not cover the default branch after them.
-- The native client builds have no known result: five were started by hand on
-  `aba61ee` on 2026-12-11 (see the state per revision).
+  engineering machine (403). Nine of its pull requests were evaluated and
+  merged on 2026-12-11; none is open (`DEPENDENCY_GRAPH.md`, section 4.1).
+  (Until that afternoon this bullet said the proposals were being evaluated
+  and named four merges.) Advisories that stay open: four on the lock file of
+  the servers, and those of the native client's lock, for which the nine
+  security-update jobs of the dependency graph failed (`DEPENDENCY_GRAPH.md`,
+  section 4.2).
+- The native client builds passed once each on `aba61ee` on 2026-12-11 (see
+  the state per revision). Every artefact is unsigned, and no client was
+  started on a device. (Until 2026-12-11 this bullet said there was no known
+  result.)
+- No revision has a green `security` run: the `Licence inventory` job fails
+  until the owner settles `hbb_common`, and at `d214a04` the image scan failed
+  as well. A cancelled run of a series of quick pushes is not a check of that
+  revision.

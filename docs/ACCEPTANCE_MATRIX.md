@@ -8,7 +8,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 
 | Total | Verified (PASS) | FAIL | BLOCKED | NOT_APPLICABLE | NOT_RUN | Verified share of applicable |
 |---:|---:|---:|---:|---:|---:|---:|
-| 353 | 23 | 0 | 2 | 0 | 328 | 6.5% |
+| 353 | 52 | 0 | 2 | 0 | 299 | 14.7% |
 
 ## By category
 
@@ -17,34 +17,34 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | ARC | 8 | 4 | 0 | 0 | 0 | 4 |
 | BRD | 19 | 0 | 0 | 0 | 0 | 19 |
 | UI | 32 | 0 | 0 | 0 | 0 | 32 |
-| NTV | 17 | 0 | 0 | 0 | 0 | 17 |
+| NTV | 17 | 1 | 0 | 0 | 0 | 16 |
 | LOC | 12 | 2 | 0 | 0 | 0 | 10 |
 | RDP | 22 | 0 | 0 | 0 | 0 | 22 |
-| CMP | 12 | 0 | 0 | 0 | 0 | 12 |
-| WEB | 12 | 0 | 0 | 0 | 0 | 12 |
+| CMP | 12 | 1 | 0 | 0 | 0 | 11 |
+| WEB | 12 | 2 | 0 | 0 | 0 | 10 |
 | ORG | 17 | 0 | 0 | 0 | 0 | 17 |
 | DSH | 4 | 0 | 0 | 0 | 0 | 4 |
 | COM | 13 | 0 | 0 | 0 | 0 | 13 |
 | API | 7 | 0 | 0 | 0 | 0 | 7 |
 | INF | 19 | 11 | 0 | 0 | 0 | 8 |
 | ADM | 6 | 0 | 0 | 0 | 0 | 6 |
-| DOCK | 12 | 0 | 0 | 2 | 0 | 10 |
-| INS | 13 | 0 | 0 | 0 | 0 | 13 |
-| MGT | 10 | 0 | 0 | 0 | 0 | 10 |
+| DOCK | 12 | 1 | 0 | 2 | 0 | 9 |
+| INS | 13 | 1 | 0 | 0 | 0 | 12 |
+| MGT | 10 | 7 | 0 | 0 | 0 | 3 |
 | UPD | 5 | 0 | 0 | 0 | 0 | 5 |
 | DLC | 6 | 0 | 0 | 0 | 0 | 6 |
 | SEC | 10 | 0 | 0 | 0 | 0 | 10 |
 | PRF | 8 | 0 | 0 | 0 | 0 | 8 |
-| TST | 11 | 3 | 0 | 0 | 0 | 8 |
+| TST | 11 | 4 | 0 | 0 | 0 | 7 |
 | ACC | 9 | 0 | 0 | 0 | 0 | 9 |
-| PUB | 28 | 0 | 0 | 0 | 0 | 28 |
+| PUB | 28 | 12 | 0 | 0 | 0 | 16 |
 | VIS | 1 | 0 | 0 | 0 | 0 | 1 |
 | BKP | 4 | 0 | 0 | 0 | 0 | 4 |
 | UPG | 3 | 0 | 0 | 0 | 0 | 3 |
-| OBS | 6 | 0 | 0 | 0 | 0 | 6 |
+| OBS | 6 | 1 | 0 | 0 | 0 | 5 |
 | DOC | 5 | 1 | 0 | 0 | 0 | 4 |
 | LIC | 1 | 0 | 0 | 0 | 0 | 1 |
-| CI | 8 | 1 | 0 | 0 | 0 | 7 |
+| CI | 8 | 3 | 0 | 0 | 0 | 5 |
 | SCL | 6 | 0 | 0 | 0 | 0 | 6 |
 | GOV | 7 | 1 | 0 | 0 | 0 | 6 |
 
@@ -58,7 +58,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | ARC-004 | Dependency compatibility information, upgrade and security-update procedures | repo | doc | NOT_RUN | — |
 | ARC-005 | Architecture diagrams: components, auth, enrollment, direct, relay, browser, DB and network boundaries, containers, admin access, backup, update flows | repo | doc | NOT_RUN | — |
 | ARC-006 | Architecture limitations documented honestly | repo | doc | NOT_RUN | — |
-| ARC-007 | Central defect register with severity, root cause, fix, regression test and verification evidence | repo | doc | PASS | docs/DEFECT_REGISTER.md: every entry has severity, component, expected and actual behaviour, root cause, solution, regression test and status with its verification evidence<br>DEF-001 to DEF-023 on 2026-12-11 |
+| ARC-007 | Central defect register with severity, root cause, fix, regression test and verification evidence | repo | doc | PASS | docs/DEFECT_REGISTER.md: every entry has severity, component, expected and actual behaviour, root cause, solution, regression test and status with its verification evidence<br>DEF-001 to DEF-024 on 2026-12-11 |
 | ARC-008 | Zero open P0/P1 and zero release-blocking P2 defects at stable publication | all | review | NOT_RUN | — |
 | BRD-001 | Actual mytel.one design language analysed on desktop and mobile (logo, colors, typography, navigation, buttons, icons, contact info) | web | manual | NOT_RUN | — |
 | BRD-002 | Verified MyTel assets used; no invented contact details, slogans or corporate information | all | manual | NOT_RUN | — |
@@ -123,13 +123,13 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | NTV-010 | Windows x64 portable executable verified | native | e2e | NOT_RUN | — |
 | NTV-011 | Windows MSI and ARM64 artifacts where supported | native | build | NOT_RUN | — |
 | NTV-012 | Linux DEB, RPM and AppImage packages (amd64; arm64 where supported) | native | e2e | NOT_RUN | — |
-| NTV-013 | macOS packages for Intel and Apple Silicon, or documented blocker | native | build | NOT_RUN | — |
+| NTV-013 | macOS packages for Intel and Apple Silicon, or documented blocker | native | build | PASS | Built on GitHub on the default branch at aba61ee (run 48783167589): mytel-remote-universal-1.0.0-1-macos-x86_64-unsigned on an Intel runner, and mytel-remote-universal-1.0.0-1-macos-aarch64-unsigned, cross-built on an Intel runner<br>the job on the Apple Silicon runner was skipped by design. Both unsigned, neither started on a device |
 | NTV-014 | Android APK (and AAB where appropriate) | native | e2e | NOT_RUN | — |
 | NTV-015 | iOS build artifacts, signing documentation and deployment instructions | native | doc | NOT_RUN | — |
 | NTV-016 | Signing status labeled accurately; no false Authenticode, notarization or store-approval claims | native | doc | NOT_RUN | — |
 | NTV-017 | Every published package verified to start (none described as verified if untested) | native | e2e | NOT_RUN | — |
 | LOC-001 | Complete, natural Persian translations reviewed for professional wording | web | manual | NOT_RUN | — |
-| LOC-002 | Complete English translations | web | auto | PASS | English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2415 keys, 15 languages, no drift (measured locally on 2026-12-11)<br>the ci workflow, which runs the same check, is green on f6588ae (run 48779498688) |
+| LOC-002 | Complete English translations | web | auto | PASS | English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2415 keys, 15 languages, no drift (measured locally on 2026-12-11)<br>the ci workflow, which runs the same check, is green on f6588ae (run 48779498688) and printed the same line at d214a04 and 2b6d108 (runs 48805619258, 48812761362), in both database jobs |
 | LOC-003 | RTL and LTR layouts | web | e2e | NOT_RUN | — |
 | LOC-004 | Persian and English typography correct | web | visual | NOT_RUN | — |
 | LOC-005 | Mixed-language behavior: IP addresses, device IDs, password fields and URLs | web | e2e | NOT_RUN | — |
@@ -137,7 +137,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | LOC-007 | Persistent language selection | web | e2e | NOT_RUN | — |
 | LOC-008 | Localized error messages, notifications and email templates | web | e2e | NOT_RUN | — |
 | LOC-009 | Localized installation instructions and user guides (Persian and English) | docs | doc | NOT_RUN | — |
-| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>green on f6588ae (run 48779498688) on 2026-12-11 |
+| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>green on f6588ae (run 48779498688) on 2026-12-11, and again at d214a04 and 2b6d108 (runs 48805619258, 48812761362) |
 | LOC-011 | RTL and LTR visual regression tests | web | auto | NOT_RUN | — |
 | LOC-012 | No supported screen with missing translations, overlapping text, incorrect alignment or unreadable mixed-language content | web | visual | NOT_RUN | — |
 | RDP-001 | Remote screen viewing | native | e2e | NOT_RUN | — |
@@ -166,7 +166,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | CMP-002 | Official RustDesk to MyTel Remote | native | e2e | NOT_RUN | — |
 | CMP-003 | MyTel Remote to official RustDesk | native | e2e | NOT_RUN | — |
 | CMP-004 | MyTel Remote to MyTel Remote | native | e2e | NOT_RUN | — |
-| CMP-005 | Browser to official RustDesk | web | e2e | NOT_RUN | — |
+| CMP-005 | Browser to official RustDesk | web | e2e | PASS | Real session on the product's own installation (2026-12-11, tests/e2e/rig/README.md): the browser client of the product opened a session to a device that runs the unmodified official RustDesk client 1.5.5 (Linux), registered at the ID server of the product with its key<br>the screen was drawn and the keyboard reached the device. One platform of the official client, from the network of the installation, direct transport only |
 | CMP-006 | Browser to MyTel Remote | web | e2e | NOT_RUN | — |
 | CMP-007 | Interoperability tested on Windows, Linux, macOS, Android and iOS where supported | native | e2e | NOT_RUN | — |
 | CMP-008 | Verified capabilities: ID/relay/API/key configuration, registration, discovery, direct and relay connections, authentication, encryption, reconnection, clipboard, file transfer, session permissions, address book | native | e2e | NOT_RUN | — |
@@ -175,8 +175,8 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | CMP-011 | Policy-bypass evaluation documented; no unenforced tenant, device or subscription restrictions advertised | web | doc | NOT_RUN | — |
 | CMP-012 | Compatibility matrix with actual versions, test environments, capabilities, limitations and evidence | docs | doc | NOT_RUN | — |
 | WEB-001 | HTTPS, secure WebSockets, authentication and session authorization for browser sessions | web | e2e | NOT_RUN | — |
-| WEB-002 | Actual remote screen rendering in the browser | web | e2e | NOT_RUN | — |
-| WEB-003 | Keyboard input verified against a controlled test application on the remote endpoint | web | e2e | NOT_RUN | — |
+| WEB-002 | Actual remote screen rendering in the browser | web | e2e | PASS | Same session: the remote screen (1280x800) was drawn in the browser at 7 to 8 frames a second, transport WebRTC direct, no console error<br>a screenshot shows the command typed into the terminal of the device. The same check passed on 2026-12-10 against a reference instance of the upstream product |
+| WEB-003 | Keyboard input verified against a controlled test application on the remote endpoint | web | e2e | PASS | Same session: a command typed through the browser client created a file on the device, in the visible terminal of the test device (the controlled application)<br>the same check passed on 2026-12-10 against a reference instance |
 | WEB-004 | Mouse input verified against a controlled test application on the remote endpoint | web | e2e | NOT_RUN | — |
 | WEB-005 | Full-screen behavior and session controls | web | e2e | NOT_RUN | — |
 | WEB-006 | Clipboard behavior | web | e2e | NOT_RUN | — |
@@ -259,7 +259,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DOCK-005 | linux/amd64 and linux/arm64 images where builds and compatibility tests permit | server | build | NOT_RUN | — |
 | DOCK-006 | SQLite for lightweight installations and MariaDB/MySQL verified | server | e2e | NOT_RUN | — |
 | DOCK-007 | Database ports not exposed publicly | infra | scan | NOT_RUN | — |
-| DOCK-008 | Backup and restore tooling | server | e2e | NOT_RUN | — |
+| DOCK-008 | Backup and restore tooling | server | e2e | PASS | The backup and restore commands of the installer, end to end on GitHub at 2b6d108 (run 48812761097): backup, verify and restore with SQLite and with MariaDB (an SQL dump, complete, restored), an encrypted backup, retention<br>healthy after each restore |
 | DOCK-009 | No secrets in image layers or metadata | server | scan | NOT_RUN | — |
 | DOCK-010 | Published image pullable and tested in a clean environment using public instructions; digests recorded | server | e2e | BLOCKED | Depends on DOCK-011 |
 | DOCK-011 | Docker Hub image published with product documentation | server | manual | BLOCKED | No Docker Hub credential is available in any approved secure store<br>publication resumes when the owner supplies it |
@@ -267,7 +267,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | INS-001 | Method A: automated quick installer published through GitHub releases with checksum verification | server | e2e | NOT_RUN | — |
 | INS-002 | Method B: Docker Compose configuration and minimal environment template | server | e2e | NOT_RUN | — |
 | INS-003 | Method C: advanced enterprise configurations (existing proxy, external database, custom domains, certificates, private networks, separate relay, backup, monitoring) | server | doc | NOT_RUN | — |
-| INS-004 | Standard installation requires no source compilation | server | e2e | NOT_RUN | — |
+| INS-004 | Standard installation requires no source compilation | server | e2e | PASS | End-to-end test at 2b6d108 (run 48812761097): the installer installs from the product image on a host that has a container engine<br>no step of the installation compiles source (the image is built before, by the workflow)<br>healthy, and the administrator signs in. The published image is private, so the run used an image it built itself |
 | INS-005 | Installer modes: interactive, non-interactive, fresh install, existing-install detection, architecture and distribution detection, Docker detection | server | auto | NOT_RUN | — |
 | INS-006 | Installer validation: dependencies, disk capacity, memory, port conflicts | server | auto | NOT_RUN | — |
 | INS-007 | Installer configuration: domain, IP-based, private network, HTTPS, existing reverse proxy, database selection, server key generation, administrator creation, persistent storage | server | e2e | NOT_RUN | — |
@@ -277,15 +277,15 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | INS-011 | Installation validation and error recovery | server | e2e | NOT_RUN | — |
 | INS-012 | Clean-install matrix: Ubuntu, Debian, Docker present and absent, existing proxy, occupied port, low memory, custom domain, IP-based, private LAN, public VPS, amd64, arm64, rerun, interrupted install, previous-version upgrade, data-preserving uninstall | server | e2e | NOT_RUN | — |
 | INS-013 | Published deployment artifacts reproduce the installation; actual installation duration measured | server | e2e | NOT_RUN | — |
-| MGT-001 | mytel-remote status, start, stop, restart, logs and health | server | e2e | NOT_RUN | — |
+| MGT-001 | mytel-remote status, start, stop, restart, logs and health | server | e2e | PASS | End-to-end test of the installer on GitHub at 2b6d108 (run 48812761097): the checks named status, health, stop, start, restart and logs passed on a real installation<br>doctor fails while the stack is stopped and says why<br>logs of an unknown service are refused |
 | MGT-002 | mytel-remote doctor detects unhealthy containers, missing services, invalid configuration, database, DNS, TLS, port conflicts, resources, server keys, storage and network problems | server | e2e | NOT_RUN | — |
 | MGT-003 | mytel-remote version and update | server | e2e | NOT_RUN | — |
-| MGT-004 | mytel-remote backup | server | e2e | NOT_RUN | — |
-| MGT-005 | mytel-remote restore | server | e2e | NOT_RUN | — |
-| MGT-006 | mytel-remote rollback | server | e2e | NOT_RUN | — |
-| MGT-007 | mytel-remote config | server | e2e | NOT_RUN | — |
-| MGT-008 | mytel-remote reset-password | server | e2e | NOT_RUN | — |
-| MGT-009 | mytel-remote uninstall preserves data by default; permanent deletion needs explicit confirmation | server | e2e | NOT_RUN | — |
+| MGT-004 | mytel-remote backup | server | e2e | PASS | Same run, sections "backup, verify, restore" and "an encrypted backup": the backup is written where the tool puts it, for root only, with its checksum file<br>the archive holds the database, the application key, the server secret, the server key pair, the settings file and a manifest<br>backup --list<br>an encrypted backup for a key<br>a retention of two. Not covered: the scheduled backup on a real systemd (pending on the installation) |
+| MGT-005 | mytel-remote restore | server | e2e | PASS | Same run: restore --verify-only checks the checksums of the archive and inside it<br>a damaged copy is refused with exit code 11 and says why<br>a restore ends healthy and the administrator signs in again, with the data that was replaced kept aside<br>restore of the encrypted backup with the key, and refusal with a wrong key. Not covered: a restore onto another machine |
+| MGT-006 | mytel-remote rollback | server | e2e | PASS | Same run, section "update and rollback": after an update to another image the installation is healthy and the image before it is recorded<br>rollback returns to that image, healthy again<br>both made a backup first<br>an update to a version that does not exist changes nothing (exit code 10). The two images are those of the test, not two released versions: no release exists |
+| MGT-007 | mytel-remote config | server | e2e | PASS | Same run: config shows the settings, does not show the password, and marks the password as set |
+| MGT-008 | mytel-remote reset-password | server | e2e | PASS | Same run, section "a new password for the administrator": the new password is shown once and works, the old one does not<br>without a terminal nothing is changed (exit code 2) |
+| MGT-009 | mytel-remote uninstall preserves data by default; permanent deletion needs explicit confirmation | server | e2e | PASS | Same run, sections "uninstall keeps the settings and the data", "installed again over the kept data" and "purge": uninstall leaves no container and no network of the installation and keeps the settings, the data and the backups<br>purge removes everything only when the project name is typed (a wrong name: exit code 2, nothing removed)<br>installed again over the kept data, the administrator signs in with the password set before and the application key is the same |
 | MGT-010 | Management utility targets only the MyTel Remote deployment and never stops or removes unrelated containers | server | review | NOT_RUN | — |
 | UPD-001 | Update version checks use trusted update sources | native | auto | NOT_RUN | — |
 | UPD-002 | Artifact integrity, release metadata and package verification | native | auto | NOT_RUN | — |
@@ -316,15 +316,15 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | PRF-006 | Concurrent sessions 1, 5, 10, 25, 50 and 100 where resources permit; simulated load distinguished from real graphical sessions | server | measure | NOT_RUN | — |
 | PRF-007 | Soak tests 1 h, 6 h, 24 h and 72 h where justified; pre/post resource comparison; no persistent abnormal memory growth | server | measure | NOT_RUN | — |
 | PRF-008 | Multiple relay servers and configurable relay endpoints validated; single-server installation stays simple | server | e2e | NOT_RUN | — |
-| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1964 passed, 6 skipped, 12573 assertions, measured on 2026-12-11 on MySQL 8.4 (commit ecf3a44) and on MariaDB 10.6<br>browser client: 777 passed, 1 skipped with a clean type check<br>ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)<br>the ci workflow is green on f6588ae (run 48779498688) |
-| TST-002 | Integration tests | repo | auto | PASS | Integration tests with real databases: the whole console suite passes on MariaDB 10.6 and on MySQL 8.4 (1964 passed each, measured on 2026-12-11)<br>the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688) |
+| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1964 passed, 6 skipped, 12573 assertions, measured on 2026-12-11 on MySQL 8.4 (commit ecf3a44) and on MariaDB 10.6<br>browser client: 777 passed, 1 skipped with a clean type check<br>ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)<br>the ci workflow is green on f6588ae (run 48779498688)<br>on GitHub at d214a04 and 2b6d108 (runs 48805619258, 48812761362) the same workflow printed 2073 passed with 17837 assertions for the console on each database, 777 passed and 1 skipped for the browser client, and 105 passed for the servers<br>the local count of the console suite is lower than the one on GitHub and the difference is not explained (docs/TEST_REPORT.md, section 2) |
+| TST-002 | Integration tests | repo | auto | PASS | Integration tests with real databases: the whole console suite passes on MariaDB 10.6 and on MySQL 8.4 (1964 passed each, measured on 2026-12-11)<br>the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688) and again at d214a04 and 2b6d108 (runs 48805619258, 48812761362) |
 | TST-003 | API contract tests and database migration tests | repo | auto | NOT_RUN | — |
 | TST-004 | Authentication, authorization and tenant isolation tests | repo | auto | NOT_RUN | — |
 | TST-005 | Browser workflow tests | repo | auto | NOT_RUN | — |
 | TST-006 | Native client build and functionality tests | repo | auto | NOT_RUN | — |
 | TST-007 | Protocol interoperability, device registration, session establishment and termination tests | repo | auto | PASS | Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key<br>a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly<br>tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors |
 | TST-008 | Localization, RTL, accessibility and visual regression tests | repo | auto | NOT_RUN | — |
-| TST-009 | Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests | repo | auto | NOT_RUN | — |
+| TST-009 | Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests | repo | auto | PASS | ops-e2e on GitHub at 2b6d108 (run 48812761097, all four jobs green): the Compose deployments on a real engine (smoke test, 112 checks, none failed)<br>the installer (unit tests 408, 76 and 289 checks on each of Debian 12 and Ubuntu 24.04, none failed<br>end to end 249 checks, none failed)<br>a port that is taken (configuration validation, exit code 7, nothing installed)<br>update and rollback<br>backup and restore |
 | TST-010 | Security and performance regression tests; failure recovery; expected failure behavior | repo | auto | NOT_RUN | — |
 | TST-011 | Test reports with executed, passed, failed and skipped counts, environments, versions and artifact ids; no deleted failing tests; skipped never counted as passed | repo | doc | NOT_RUN | — |
 | ACC-A | Scenario A: new server administrator installs from a clean Linux system using only public documentation and completes a remote session | server | e2e | NOT_RUN | — |
@@ -336,33 +336,33 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | ACC-G | Scenario G: independent self-hoster installs on a different server and hostname, independent from the official service | server | e2e | NOT_RUN | — |
 | ACC-H | Scenario H: backup, restore, upgrade, rollback, credential reset, service restart, persistent configuration and preserved server identity | server | e2e | NOT_RUN | — |
 | ACC-I | Scenario I: invalid configuration, unavailable relay, unavailable database, interrupted installation, network interruption, expired session and full disk produce useful errors and safe recovery | server | e2e | NOT_RUN | — |
-| PUB-001 | Production DNS resolves correctly | infra | e2e | NOT_RUN | — |
-| PUB-002 | Public IP matches the approved deployment | infra | e2e | NOT_RUN | — |
-| PUB-003 | HTTPS works | infra | e2e | NOT_RUN | — |
-| PUB-004 | TLS hostname matches | infra | e2e | NOT_RUN | — |
-| PUB-005 | Certificate chain is valid | infra | e2e | NOT_RUN | — |
-| PUB-006 | Login page loads | web | e2e | NOT_RUN | — |
+| PUB-001 | Production DNS resolves correctly | infra | e2e | PASS | Public DNS check of 2026-12-09: the service hostname resolves to the approved public address (same evidence as INF-005)<br>since 2026-12-11 the product answers on that name from a network outside this one (the version and readiness endpoints) |
+| PUB-002 | Public IP matches the approved deployment | infra | e2e | PASS | Public DNS check of 2026-12-09: the hostname resolves to the approved public address with no CDN or proxy in front of it (same evidence as INF-005) |
+| PUB-003 | HTTPS works | infra | e2e | PASS | On the public name of the product (2026-12-11): plain HTTP answers 308 to HTTPS<br>the sign-in page and console pages were served over HTTPS in both languages<br>from a network outside this one the version and readiness endpoints answered with their content, which plain HTTP does not give |
+| PUB-004 | TLS hostname matches | infra | e2e | PASS | The certificate of the installation is for the official hostname (Let's Encrypt, obtained by the built-in proxy of the product on 2026-12-11) and was accepted by a client of a network outside this one (same evidence as INF-010) |
+| PUB-005 | Certificate chain is valid | infra | e2e | PASS | The certificate chain (four certificates) was accepted by a client of a network outside this one (2026-12-11)<br>the renewal of the certificate has not been due yet (same evidence as INF-010) |
+| PUB-006 | Login page loads | web | e2e | PASS | The sign-in page loaded in a browser over HTTPS on the public name of the product, in Persian and in English, at desktop and phone width (2026-12-11<br>a self-check of the main session in headless Chromium) |
 | PUB-007 | Authentication succeeds | web | e2e | NOT_RUN | — |
 | PUB-008 | Unauthorized access is rejected | web | e2e | NOT_RUN | — |
 | PUB-009 | Dashboard displays actual information | web | e2e | NOT_RUN | — |
-| PUB-010 | ID service works | infra | e2e | NOT_RUN | — |
+| PUB-010 | ID service works | infra | e2e | PASS | The ID service of the product: a device registered at it and a session was established through it (2026-12-11, from the network of the installation)<br>the readiness endpoint reported it ready at 18:50 UTC, and the WebSocket upgrade to it answered 101 through the proxy. Not verified from an external network |
 | PUB-011 | Relay service works | infra | e2e | NOT_RUN | — |
 | PUB-012 | Required TCP traffic works | infra | e2e | NOT_RUN | — |
 | PUB-013 | Required UDP functionality works | infra | e2e | NOT_RUN | — |
-| PUB-014 | Official RustDesk registers | native | e2e | NOT_RUN | — |
+| PUB-014 | Official RustDesk registers | native | e2e | PASS | Same session: the unmodified official RustDesk client (1.5.5, Linux) registered at the ID server of the product with its public key<br>the device was shown online and its row was in the console. Registered from the network of the installation |
 | PUB-015 | MyTel Remote client registers | native | e2e | NOT_RUN | — |
 | PUB-016 | Direct session succeeds where network conditions permit | native | e2e | NOT_RUN | — |
 | PUB-017 | Forced relay session succeeds | native | e2e | NOT_RUN | — |
-| PUB-018 | Browser session succeeds | web | e2e | NOT_RUN | — |
-| PUB-019 | Remote keyboard control works | web | e2e | NOT_RUN | — |
+| PUB-018 | Browser session succeeds | web | e2e | PASS | Same session, over the public name of the product: a session from the browser client opened in 1.7 s and was controlled. Made from the network of the installation<br>a session from an external network is not recorded (PUB-026) |
+| PUB-019 | Remote keyboard control works | web | e2e | PASS | Same session: the keyboard typed in the browser reached the device (a file created by the typed command) |
 | PUB-020 | Remote mouse control works | web | e2e | NOT_RUN | — |
 | PUB-021 | Supported file transfer works | native | e2e | NOT_RUN | — |
 | PUB-022 | Supported clipboard works | native | e2e | NOT_RUN | — |
 | PUB-023 | Session termination works | native | e2e | NOT_RUN | — |
 | PUB-024 | Session records are correct | web | e2e | NOT_RUN | — |
-| PUB-025 | LAN access works | infra | e2e | NOT_RUN | — |
+| PUB-025 | LAN access works | infra | e2e | PASS | LAN access: one static name entry on the router resolves the official hostname for clients of the local network<br>the sign-in page and the console were opened over HTTPS with the official hostname from a workstation of the LAN (2026-12-11<br>same evidence as INF-009) |
 | PUB-026 | WAN access works from an external endpoint | infra | e2e | NOT_RUN | — |
-| PUB-027 | Existing infrastructure remains healthy | infra | e2e | NOT_RUN | — |
+| PUB-027 | Existing infrastructure remains healthy | infra | e2e | PASS | Health of the neighbouring production services (telephony, VPN, websites) measured before and after the changes of 2026-12-11 and identical<br>router reachable, internet access from the LAN as before, router load in the range of the baseline (same evidence as INF-014 and INF-004)<br>private change record |
 | PUB-028 | Published deployment artifacts reproduce the installation | server | e2e | NOT_RUN | — |
 | VIS-001 | Visual quality review: typography, alignment, hierarchy, contrast, icon and component consistency, brand consistency, truncation, keyboard navigation, zoom, display scaling, long names, large tables, loading and error states | web | visual | NOT_RUN | — |
 | BKP-001 | Backups cover database, configuration, server keys, device, user and organization records and required volumes; protected by permissions or encryption | server | e2e | NOT_RUN | — |
@@ -373,7 +373,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | UPG-002 | Upgrade uses version-pinned images, validated migrations, monitored readiness and preserves configuration and server identity | server | e2e | NOT_RUN | — |
 | UPG-003 | Post-upgrade verification of authentication, registration, sessions, persistence and data; tested recovery path; previous artifacts retained; upgrade paths documented | server | e2e | NOT_RUN | — |
 | OBS-001 | Structured logs, log rotation and retention | server | e2e | NOT_RUN | — |
-| OBS-002 | Health, readiness and liveness endpoints | server | e2e | NOT_RUN | — |
+| OBS-002 | Health, readiness and liveness endpoints | server | e2e | PASS | End-to-end test at 2b6d108 (run 48812761097): the checks named health, ready and live passed on a fresh installation<br>readiness passed again over built-in TLS and with servers of one's own, and the installation was healthy after a restart, a restore and a rollback<br>on the installation the readiness endpoint answered ready: true from a network outside this one (2026-12-11) |
 | OBS-003 | Resource metrics, relay health, connection statistics, database health and error reporting | server | e2e | NOT_RUN | — |
 | OBS-004 | Optional Prometheus and Grafana integration | server | e2e | NOT_RUN | — |
 | OBS-005 | Administrator troubleshooting procedures for incorrect DNS, invalid TLS, failed installation, occupied ports, registration failures, relay failures, browser failures, incorrect keys, database failures, storage shortages and upgrade failures | server | doc | NOT_RUN | — |
@@ -384,10 +384,10 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DOC-004 | No fabricated badges or nonexistent download links; no private deployment details | docs | doc | PASS | No badge in the two README files<br>the one download address that pointed at a release that does not exist is under a notice since DEF-023 (2026-12-11)<br>a scan of every text file the project wrote itself (the imported upstream trees excluded) for the addresses and names of the owner's network found nothing (2026-12-11) |
 | DOC-005 | Website integration pages (landing, features, download, self-hosting, installation, compatibility, FAQ, security, support, documentation links) in Persian and English with responsive design, metadata, canonical URLs and structured data | web | doc | NOT_RUN | — |
 | LIC-001 | Complete license inventory; AGPL-3.0 obligations met (copyright notices, license texts, attribution, modification notices, corresponding source, build information); fonts, icons and graphics redistributable; LICENSE and THIRD_PARTY_NOTICES published | repo | doc | NOT_RUN | — |
-| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit f6588ae (run 48779498688, green on GitHub on 2026-12-11): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2<br>the same checks ran clean locally on aba61ee |
+| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit f6588ae (run 48779498688, green on GitHub on 2026-12-11): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2<br>the same checks ran clean locally on aba61ee<br>the same five jobs passed at d214a04 and 2b6d108 (runs 48805619258, 48812761362) |
 | CI-002 | CI: unit, integration, browser and compatibility tests | repo | auto | NOT_RUN | — |
-| CI-003 | CI: dependency, secret and container scanning | repo | auto | NOT_RUN | — |
-| CI-004 | CI: Docker multi-architecture builds, native application builds and artifact packaging | repo | build | NOT_RUN | — |
+| CI-003 | CI: dependency, secret and container scanning | repo | auto | PASS | The security workflow runs dependency scanning (composer audit --locked, npm audit, and a dependency review on pull requests), secret scanning (gitleaks over the history of the ref) and container scanning (Trivy on the image built from the commit)<br>at 2b6d108 (run 48812761103) those jobs passed. No job scans the lock file of the servers yet (in progress) |
+| CI-004 | CI: Docker multi-architecture builds, native application builds and artifact packaging | repo | build | PASS | The image workflow builds for linux/amd64 and for linux/arm64 and tags one image of both (green at d214a04 and 2b6d108<br>the package is private)<br>the five client workflows built the packages of Windows, Linux, Android, macOS and iOS and uploaded them as artefacts, once each at aba61ee (runs 48783146729, 48783154042, 48783160850, 48783167589, 48783174414), started by hand, unsigned |
 | CI-005 | CI: checksums, SBOM generation and build provenance | repo | build | NOT_RUN | — |
 | CI-006 | CI: release publication and Docker Hub publication | repo | build | NOT_RUN | — |
 | CI-007 | CI: least-privilege permissions, protected release credentials, isolated pull requests, pinned third-party actions | repo | review | NOT_RUN | — |

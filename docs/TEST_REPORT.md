@@ -1,79 +1,111 @@
 # MyTel Remote — Test report
 
-Report of 2026-12-11 for the default branch at `aba61ee`. It lists, per layer,
-what was run, on which revision, and with what result.
+Report of 2026-12-11 for the default branch. It was written twice that day:
+a first pass for `aba61ee`, and a second in the evening for `2b6d108`. It
+lists, per layer, what was run, on which revision, and with what result. A
+result that stands from the first pass keeps its revision; a result of the
+second pass names its source.
 
-Every count comes from a recorded run: the fact sheet of the main session of
-2026-12-11, or a document of this repository (named where it is cited). The
-author of this report ran no test; this is a record of the runs of others.
-Where the revision of a run was not recorded, this report says so.
+Every count comes from a recorded run: a fact sheet of the main session or of
+the coordinator of 2026-12-11, a run on GitHub that was read for this report
+(named by its number), or a document of this repository (named where it is
+cited). The author of this report ran no test; this is a record of the runs of
+others. Where the revision of a run was not recorded, this report says so.
 
 **This is not an independent review.** The runs were made by the engineering
-agents and by the main session, each on its own work (self-checks). The owner
-ended the independent review on 2026-11-13; the review cycles of the directive
-are open (`docs/RELEASE_CHECKLIST.md`).
+agents and by the main session, each on its own work (self-checks), and by the
+workflows of the repository on GitHub. The owner ended the independent review
+on 2026-11-13; no independent review of anything has taken place since, and
+the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
 ## 1. Summary
 
 | Layer | Result | Revision | Section |
 |---|---|---|---|
-| Console (PHP, Pest) | 1964 passed, 6 skipped, 12573 assertions, on MariaDB 10.6 and on MySQL 8.4 | branch of the brand fix; merged tree `ecf3a44` | 2 |
-| Translation check | 2415 keys, 15 languages, no drift | not recorded | 2 |
-| Browser client (TypeScript) | 777 passed, 1 skipped; type check clean | `ecf3a44` / `5426f1e` | 3 |
-| Image: Compose smoke test | 112 checks, 0 failed, four variants | `076c162` | 4 |
-| Installer end to end (GitHub) | success; count not read | `076c162` | 4 |
+| Console (PHP, Pest), local runner | 1964 passed, 6 skipped, 12573 assertions, on MariaDB 10.6 and on MySQL 8.4 | the dependency work of 2026-12-11, on a merge of each pull request's head with the main of that moment | 2 |
+| Console (PHP, Pest), the `ci` workflow on GitHub | **2073 passed, 17837 assertions, none skipped**, on MariaDB 10.6 and on MySQL 8.4 | `aba61ee`, `4d9b016`, `1078e0b`, `d214a04`, `2b6d108` | 2 |
+| Translation check | 2415 keys, 15 languages, no drift | `d214a04` and `2b6d108` on GitHub | 2 |
+| ID and relay servers (Rust) | 105 passed, 0 failed | `2b6d108` on GitHub | 2 |
+| Browser client (TypeScript) | 777 passed, 1 skipped, in 76 files; type check clean | `d214a04` and `2b6d108` on GitHub | 3 |
+| Committed bundle, built again | the same 777 passed, 1 skipped | `8b7f53a` | 3 |
+| Installer unit tests | 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04 | `2b6d108` on GitHub | 4 |
+| Image: Compose smoke test | 112 checks, 0 failed | `2b6d108` on GitHub; four variants at `076c162` | 4 |
+| Installer end to end (GitHub) | 249 checks, 0 failed | `2b6d108` | 4 |
+| Real session, browser client to a device | four checks passed; the session opened in 1.7 s | the product's own installation, 2026-12-11 | 9 |
 | Website package | 1481 checks, 0 failed | branch; merged tree `f6588ae` | 5 |
 | Native client patch series | 13 patches apply to fresh clones of the pinned commits | series merged as `aba61ee` | 6 |
-| Continuous integration | `ci` green at three revisions; `image` green at five; `security` red at two (licence inventory, by design) and running at `aba61ee` | see the table | 7 |
-| Secret scan (gitleaks) | no leak before every push of the day | up to `aba61ee` | 8 |
+| Native client builds | five passed, once each, unsigned; none started on a device | `aba61ee` | 7 |
+| Continuous integration | `ci` and `image` green at `d214a04` and `2b6d108`; `security` red at every revision (the licence inventory; at `d214a04` also the image scan) | see the table | 7 |
+| Secret scan (gitleaks) | no leak before every push of the day; 166 commits before the last | up to `2b6d108` | 8 |
 | Browser verification | sign-in, dashboard, session top bar; two languages; two widths; 0 console errors | the private installation and the public name | 9 |
-| Native client builds | five started by hand; **result not known** | `aba61ee` | 7, 10 |
 
 No revision has every layer green: `security` fails on the licence inventory
-until the owner settles one crate, and the native client builds have no result.
+until the owner settles one crate. The console suite has two counts that
+differ, and the difference is not explained (section 2).
 
 ## 2. Console (PHP, Laravel, Pest)
 
 | Run | Revision | Result |
 |---|---|---|
-| Whole suite, MariaDB 10.6 | the branch of the brand fix (merged as `ecf3a44`) | 1964 passed, 6 skipped, 12573 assertions |
-| Whole suite, MySQL 8.4 | `ecf3a44` (merged tree) | 1964 passed, 6 skipped, 12573 assertions |
-| `php artisan lang:check` | not recorded | 2415 keys, 15 languages, no drift. Before it, `--accept-optional` recorded the baseline of the thirteen optional languages (2176 keys) |
-| Pint | not recorded | clean |
-| PHPStan with Larastan, level 1 | `0edbeba` | clean |
-| ShellCheck; actionlint on the 13 workflows and the composite actions; the native client build kit under bash 3.2 | `4199e70` and `aba61ee` | clean |
-| Brand guards of the console, `tests/Feature/MyTel/Design/ShellBrandingTest.php` (19 tests) | the tree before the fix, then the tree after it | red before (5 of 7 failed), green after |
+| Whole suite, local runner (`scripts/dev/test-php.sh`), MariaDB 10.6 and MySQL 8.4, PHP 8.5 | the dependency work of 2026-12-11, on a merge of each of the nine pull requests' heads with the main of that moment | 1964 passed, 6 skipped, 12573 assertions |
+| Whole suite, the `ci` workflow on GitHub, PHP 8.5, on MariaDB 10.6 and on MySQL 8.4 | `aba61ee` (48783145749), `4d9b016` (48793061280), `1078e0b` (48803055186), `d214a04` (48805619258), `2b6d108` (48812761362) | 2073 passed, 17837 assertions, in each job; the same count before and after the update to Pest 5 |
+| `php artisan lang:check` | `d214a04` and `2b6d108` on GitHub, in both database jobs; and locally in the dependency work | 2415 keys, 15 languages, no drift. Before it, `--accept-optional` recorded the baseline of the thirteen optional languages (2176 keys) |
+| `composer validate --strict` | the dependency work | valid |
+| PHPStan with Larastan | the dependency work; the `static-analysis` job on GitHub at `d214a04` and `2b6d108` | no errors |
+| Pint, whole tree | the dependency work, with pint 1.32.3 | findings in the same 14 files and rules as with pint 1.29.3. The workflow checks the changed files only, and passed |
+| ShellCheck; actionlint on the 13 workflows and the composite actions; the native client build kit under bash 3.2 | the jobs of `ci` at `d214a04` and `2b6d108` (first pass: clean at `4199e70` and `aba61ee`) | passed |
+| ID and relay servers, `cargo test --locked` | `2b6d108` on GitHub (48812761362): the sum of the result lines of the log | 105 passed, 0 failed |
+| Brand guards of the console, `tests/Feature/MyTel/Design/ShellBrandingTest.php` (19 tests) | the tree before the fix, then the tree after it (first pass) | red before (5 of 7 failed), green after |
 
-Where the two runs of the whole suite were made was not recorded. The `ci`
-workflow runs the same suite on both databases; it was green at `ecf3a44`,
-`4199e70` and `f6588ae` (section 7), and its counts were not read.
+**Two counts of the console suite.** The workflow on GitHub runs 103 more
+tests and 5264 more assertions than the local runner, and skips none where the
+local run skips six. Both run `php artisan test` on the same tree. Which tests
+the local run does not reach was not determined; nothing in the records of the
+day explains it. Compare the list of tests of both runs before either count is
+quoted as "the suite".
 
-Which six tests are skipped is not itemised in the record of 2026-12-11. A
-skipped test is not a pass.
+**Not run with the new development toolchain:** PHP 8.3, 8.4 and 8.6. Pest 5
+and PHPUnit 13, in the lock file since dependency update PR #3, need PHP 8.4.1
+or newer, so the development packages do not install on 8.3 any more; what
+was measured is 8.5. A production installation installs without those packages
+(`docs/COMPATIBILITY_MATRIX.md`).
 
-Earlier counts, kept for comparison (`docs/PROJECT_STATUS.md` and
-`docs/ACCEPTANCE_MATRIX.md`, 2026-12-10): 1693 and 1694 passed, 1 skipped.
+The first pass recorded the same local counts on the branch of the brand fix
+(MariaDB) and on the merged `ecf3a44` (MySQL). Which six tests the local run
+skips is not itemised. A skipped test is not a pass.
+
+Earlier counts, kept for comparison: 1693 and 1694 passed, 1 skipped
+(2026-12-10, `docs/PROJECT_STATUS.md` of that day); 1334 of 1335 on the branch
+of the security package (`docs/SECURITY_HARDENING.md`).
 
 ## 3. Browser client (TypeScript, Vitest)
 
 | Run | Revision | Result |
 |---|---|---|
-| Unit tests | `ecf3a44` / `5426f1e` | 777 passed, 1 skipped |
-| Type check (`tsc --noEmit`) | `ecf3a44` / `5426f1e` | clean |
-| Name guard, `product-name.test.ts` (DEF-020) | tree before the fix, then after | fails before, passes after (`docs/DEFECT_REGISTER.md`) |
+| Unit tests, the `ci` workflow on GitHub | `d214a04` (48805619258) and `2b6d108` (48812761362) | 76 files, 777 passed, 1 skipped |
+| Unit tests, locally: `npm ci`, esbuild build, `tsc --noEmit`, vitest | the dependency work, on a merge of each pull request's head with the main of that moment | 76 files, 777 passed, 1 skipped |
+| Unit tests on the committed bundle, built again with the documented command in the pinned development image | `8b7f53a` | 777 passed, 1 skipped |
+| Type check (`tsc --noEmit`) | the same merges; `ecf3a44` / `5426f1e` (first pass) | clean |
+| Name guard, `product-name.test.ts` (DEF-020) | tree before the fix, then after (first pass) | fails before, passes after (`docs/DEFECT_REGISTER.md`) |
 
-The skipped test is upstream's (`docs/PROJECT_STATUS.md`).
+The skipped test is upstream's. Sizes after `8b7f53a`: `app.js` 253,884 bytes
+(unchanged) and `session.worker.js` 1,124,364 bytes (1,088,887 before). The
+weight of the new worker with gzip was not measured. The installation still
+runs the image of `076c162`, which serves the earlier bundle.
 
 ## 4. Image and installer
 
 | Run | Where | Revision | Result |
 |---|---|---|---|
-| Compose smoke test, `scripts/dev/compose-smoke.sh` | not recorded (the job `smoke` of `ops-e2e` runs it, and that workflow succeeded at this revision) | `076c162` | 112 checks ok, 0 failed, over the variants sqlite, mariadb, external, tls |
-| Installer end to end, `installer/tests/e2e.sh` | GitHub, workflow `ops-e2e`, whose job `e2e` runs it | `076c162` | success; the number of its checks was not read |
-| The mark and the code of the browser client served by the image | image built from `076c162` | `076c162` | `/rdclient/app.js` as `application/javascript`; `/rdclient/logo.png` as `image/png`, with the hash of the product mark. Before DEF-021 was fixed, the mark answered 404 |
-| `mytel-remote doctor` on the private installation | the private installation | image of `076c162` | "All checks passed (0 warnings)" |
+| Installer unit tests (job `unit`) | GitHub, `ops-e2e`, run 48812761097 | `2b6d108` | 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04 |
+| Compose smoke test, `scripts/dev/compose-smoke.sh` (job `smoke`) | GitHub, the same run | `2b6d108` | 112 checks ok, 0 failed |
+| Compose smoke test, four variants | `ops-e2e` (first pass) | `076c162` | 112 checks ok, 0 failed, over the variants sqlite, mariadb, external, tls |
+| Installer end to end, `installer/tests/e2e.sh` (job `e2e`) | GitHub, the same run | `2b6d108` | 249 checks, 0 failed |
+| Installer end to end | GitHub, `ops-e2e` (first pass) | `076c162` | success; the number of its checks was not read |
+| The mark and the code of the browser client served by the image | image built from `076c162` (first pass) | `076c162` | `/rdclient/app.js` as `application/javascript`; `/rdclient/logo.png` as `image/png`, with the hash of the product mark. Before DEF-021 was fixed, the mark answered 404 |
+| `mytel-remote doctor` on the private installation | the private installation (first pass) | image of `076c162` | "All checks passed (0 warnings)" |
 
-What these runs close:
+What the runs at `076c162` close (first pass):
 
 - **DEF-019** (three of twelve files the sign-in page links were not in the
   image): the end-to-end test and the smoke test now follow the links of the
@@ -89,13 +121,13 @@ What these runs close:
 
 Earlier counts (`docs/DEPLOYMENT.md`, 2026-12-10, test engines): smoke test 100
 checks; end to end 236 checks; installer unit tests 689 checks on Debian 12 and
-689 on Ubuntu 24.04. The smoke test counted 112 on 2026-12-11.
+689 on Ubuntu 24.04.
 
 ## 5. Website package (`website/`)
 
 Run by the agent that wrote the package. This report cites its record, the
 section "What was verified, and how" of `website/README.md`; it is not a second
-run.
+run, and nothing of it was run again on 2026-12-11 after the merge.
 
 | Run | Revision | Result |
 |---|---|---|
@@ -122,9 +154,9 @@ client.
 
 ## 7. Continuous integration and the native client builds
 
-State of the workflows on GitHub, read on 2026-12-11. "Not recorded" means the
-fact sheet does not name that workflow for that revision; it does not mean the
-workflow did not run.
+State of the workflows on GitHub, read on 2026-12-11. The table per revision,
+with the runs that were cancelled by the next push, is in
+`docs/CONTINUOUS_INTEGRATION.md`.
 
 | Revision | `ci` | `security` | `image` | `ops-e2e` |
 |---|---|---|---|---|
@@ -132,17 +164,33 @@ workflow did not run.
 | `076c162` | not recorded | not recorded | success | success |
 | `4199e70` | success | **failure**: the `Licence inventory` job | success | not recorded |
 | `f6588ae` | success | **failure**: the same job | success | not recorded |
-| `aba61ee` | running when the fact sheet was written | running | success | running |
+| `aba61ee` | success | cancelled by the next push: gitleaks, `composer audit` and `npm audit` had passed, the `Licence inventory` job had failed, the image scan was stopped | success | cancelled: `unit` had passed, the other jobs were stopped |
+| `d214a04` | success (48805619258) | **failure** (48805619052): the `Licence inventory` job, and the image scan with six findings of high severity, all in the copy of the native client's lock file that the image then held. gitleaks, `composer audit` and `npm audit` passed | success (48805618974) | no run |
+| `2b6d108` | success (48812761362) | **failure** (48812761103): the `Licence inventory` job only; the image scan passed | success (48812761153) | success (48812761097) |
 
 The `Licence inventory` job fails by design: `hbb_common`, a crate of the
 servers, states no licence, and the acknowledgement of the owner is pending
 (`docs/LICENSING.md`, section 6). The result of the other jobs of `security`
-(advisories, image scan) in those runs was not read.
+in the runs of `4199e70` and `f6588ae` was not read. Between `aba61ee` and
+`d214a04` eleven of twelve `security` runs were cancelled by the next push.
 
-**Native client builds.** Five builds were started by hand on `aba61ee`
-(Universal edition): Windows, Linux, Android, macOS (`arm64_host=cross`) and iOS
-(`runner=cross`). **Their results are not known at the time of this report.**
-No result is claimed for them here, neither success nor failure.
+**Native client builds.** Every client workflow passed on `main` at `aba61ee`
+on 2026-12-11, once each, started by hand (Universal edition, unsigned):
+
+| Platform | Run | Jobs that ran |
+|---|---|---|
+| Windows | 48783146729 | x86_64 (unsigned), aarch64 (unsigned), two bridge jobs (Flutter 3.44.9 and 3.22.3) |
+| Linux | 48783154042 | x86_64 (unsigned): DEB, two RPM packages, AppImage; two bridge jobs |
+| Android | 48783160850 | arm64-v8a, armeabi-v7a, x86_64, universal, AAB (unsigned); two bridge jobs |
+| macOS | 48783167589 | x86_64 (unsigned) on an Intel runner; aarch64 (unsigned, cross-built on an Intel runner); the native aarch64 job skipped by design |
+| iOS | 48783174414 | arm64 (unsigned, built on an Intel runner); the native job skipped by design |
+
+Since `aba61ee` the four workflows that upload artefacts changed one line each:
+the commit hash of the artifact action (v7.0.1 to v7.0.2, after the build). In
+`825bda8` the two composite actions moved to the same hash. No file a build
+compiles changed. **No client was started on a device.** The builds have to
+run again after the lock update for the client that is in preparation
+(`docs/DEPENDENCY_GRAPH.md`, section 4.2).
 
 The `release` workflow has never run: there is no release.
 
@@ -150,16 +198,23 @@ The `release` workflow has never run: there is no release.
 
 | Run | Result |
 |---|---|
-| gitleaks before every push of 2026-12-11 | no leaks; the ranges held 20 commits for `f6588ae` and 2 for `aba61ee` |
-| The same scan as job `secrets` of the `security` workflow (`scripts/ci/gitleaks.sh`) | part of every run of section 7 |
+| gitleaks before every push of 2026-12-11 (first pass) | no leaks; the ranges held 20 commits for `f6588ae` and 2 for `aba61ee` |
+| gitleaks before the push of `2b6d108`, with the rules of the repository (`.github/gitleaks.toml`, v8.30.1, `--full-history`) | 166 commits scanned, no leak |
+| The scan of the coordinator over the tree for private details | 0 lines |
+| The same scan as job `secrets` of the `security` workflow (`scripts/ci/gitleaks.sh`) | passed at `aba61ee` (before that run was cancelled), `4d9b016`, `d214a04` and `2b6d108` |
+
+The rules matter: without `.github/gitleaks.toml` the scanner stops on names
+of the symbol table of libsodium in the built bundle, which the existing
+exception covers (`docs/LESSONS_LEARNED.md`).
 
 Earlier: the scan of the whole history was clean on 2026-12-10
-(`docs/PROJECT_STATUS.md`).
+(`docs/PROJECT_STATUS.md` of that day).
 
-## 9. Browser verification
+## 9. Browser verification and the real session
 
-A self-check of the main session: headless Chromium with Playwright, on
-2026-12-11. The screenshots are private and are not in the repository.
+**Pages, first pass.** A self-check of the main session: headless Chromium
+with Playwright, on 2026-12-11. The screenshots are private and are not in the
+repository.
 
 | What was checked | Where | Result |
 |---|---|---|
@@ -170,18 +225,33 @@ The facts files of the captures (private) add, for four views (Persian and
 English, desktop and phone): 0 console errors in each; the mark of the browser
 client answered 200 as `image/png` with the same hash in all four; the downloads
 page carries no upstream name or image and no second brand on its card; the
-error box of the share page shows the product mark.
+error box of the share page shows the product mark. What the captures show,
+and what they do not show, is in `docs/DESIGN_REVIEW.md`.
 
-What the captures show, and what they do not show, is in
-`docs/DESIGN_REVIEW.md`.
+**A real session, 2026-12-11.** The record is `tests/e2e/rig/README.md`, the
+test rig of the project: a headless device that runs the unmodified official
+client (1.5.5), against the product's own installation, reached through the
+public name of the service. The device ran on the network of the installation
+and the browser on a workstation of that network.
 
-This checked pages as they load. **No real remote session against the installed
-product is recorded**: the fact sheet lists a session from an external network
-as not measured, and no client was verified on a device.
+| Check | Result |
+|---|---|
+| Device registers at the ID server of the product with its public key | passed: the session's top bar showed the device as online; a device row was in the console |
+| Permanent password set through the client | passed |
+| Browser client opens a session to the device | passed: opened in 1.7 s, remote screen 1280×800 drawn at 7–8 frames a second, transport `WebRTC, direct`, no console error |
+| Keyboard typed in the browser reaches the device | passed: a command typed through the web client created a file on the device |
+
+The first attempt of that day failed for a reason of the rig (a dialog of the
+window manager took the keyboard focus); the rig was changed for it (`59f93c9`)
+and the device, its rows and its account were removed from the installation
+afterwards. This is a run of the team on its own product, a self-check that no
+second party repeated. **Not covered:** the path from an external network, the
+relay transport, file transfer, several monitors. The session test in Persian
+has not been made; it is pending.
 
 ## 10. What was not tested
 
-**Not measured at all (fact sheet):**
+**Not measured at all (the fact sheets of the day):**
 
 - any load, concurrency or long-run test; a soak test;
 - a real remote session from an external network;
@@ -194,20 +264,26 @@ directive; the task for them (T-025) is pending.
 **Not tested, by layer:**
 
 - Console: the suite on SQLite, the default database of the image
-  (`docs/TEST_MATRIX.md`); the headers in a real browser
+  (`docs/TEST_MATRIX.md`); the suite on PHP 8.3, 8.4 and 8.6 with the new
+  development toolchain; the headers in a real browser
   (`docs/SECURITY_HARDENING.md`); the breach lookup against the live service
   (faked in the tests).
-- Browser client: a live session with a remote device, fullscreen, the light
-  theme in a session (DEF-006, "not verified" in `docs/DEFECT_REGISTER.md`).
+- Browser client: a live session from an external network, the relay
+  transport, file transfer, several monitors, fullscreen, the light theme in
+  a session, and a session in Persian (DEF-006, "not verified" in
+  `docs/DEFECT_REGISTER.md`).
 - Image and installer: the installer installing Docker on a host that has none;
   the scheduled backup; updates between two versions; a restore onto another
   machine; arm64 (`docs/DEPLOYMENT.md`, section 10). The published image was
   never installed: the private installation runs an image built locally from
-  `076c162`, because the package on GitHub Container Registry is private.
-- Native clients: every build (result not known); every client on a device;
-  the compatibility checklist (`clients/mytel-remote/compatibility-checklist.md`:
-  none of its tests has been run); the Persian interface of the client on a
-  device.
+  `076c162`, because the package on GitHub Container Registry is private. Its
+  upgrade to an image of the last commit is pending.
+- Native clients: every client on a device, and the Persian interface of the
+  client on a device; the Apple Silicon runners (the native jobs of the macOS
+  and iOS workflows were skipped: both arm64 packages were built on Intel
+  runners); the compatibility checklist
+  (`clients/mytel-remote/compatibility-checklist.md`: none of its tests has
+  been run).
 - Website: the live site, the embed in a real page of the theme, other
   browsers, a real release (`website/README.md`, "What was not verified").
 - Accessibility: a screen-reader pass, a keyboard-only walk through every
@@ -221,20 +297,22 @@ directive; the task for them (T-025) is pending.
 
 ## 11. Known limits of this evidence
 
-1. **Self-checks only.** Every run was made by whoever built the thing that was
-   run. No second party repeated a run, and no independent review of the
-   integrated product has taken place.
+1. **Self-checks only.** Every local run was made by whoever built the thing
+   that was run. The workflows of the repository ran the same suites on GitHub;
+   that is the same tree checked a second time by machines, not a review by a
+   second party. No independent review of anything has taken place.
 2. **This report repeats; it does not measure.** No count was produced for it.
    A count is worth what the record behind it is worth.
-3. **The numbers come from different revisions.** The console counts are from
-   the branch of the brand fix and from `ecf3a44`; the smoke test from
-   `076c162`; the website from `f6588ae`; the patch series from `aba61ee`. No
-   single revision was measured on every layer.
+3. **The numbers come from different revisions.** The local console counts come
+   from the merges of the dependency work; the counts on GitHub from
+   `d214a04` and `2b6d108`; the real session and the browser checks from the
+   installation of `076c162`; the website from `f6588ae`; the patch series and
+   the client builds from `aba61ee`. No single revision was measured on every
+   layer.
 4. **The installation that was examined is not the published product.** It runs
-   a locally built image of `076c162`. That revision is on the default branch
-   after `ecf3a44` and before the three merges that followed it (`4199e70`,
-   `f6588ae`, `aba61ee`), and it is not the image the `image` workflow
-   published.
+   a locally built image of `076c162`, which is 24 commits of the first-parent
+   line behind `2b6d108` (18 of them merges), and it is not the image the
+   `image` workflow published.
 5. **The browser evidence cannot be checked from the repository.** The captures
    and the facts files are private. A reader has this report's word for them.
 6. **One browser engine, driven without a person looking.** Headless Chromium
@@ -242,9 +320,10 @@ directive; the task for them (T-025) is pending.
    or what a user does.
 7. **At rest, with nobody using it.** The checks of the installation were made
    while nobody used it; nothing says how it behaves with sessions open.
-8. **In flight.** The `ci`, `ops-e2e` and `security` runs of `aba61ee` and the
-   five native client builds had no result when this was written.
-9. **Skipped tests are counted as skipped.** Six in the console suite, one in
-   the browser client; none is itemised here.
+8. **Two counts of the console suite.** 2073 in the workflow on GitHub, 1964
+   and 6 skipped locally; the difference is not explained (section 2).
+9. **Skipped tests are counted as skipped.** Six in the local console suite,
+   none in the workflow on GitHub, one in the browser client; none is itemised
+   here.
 10. **Checks whose count was not read.** For the end-to-end job at `076c162`
     only the verdict is known.
