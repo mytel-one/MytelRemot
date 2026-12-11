@@ -212,8 +212,8 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Environment: server — every image built from `docker/Dockerfile`, those the workflow published included
 - Expected: the mark beside the product name is served where the browser client, the connect card and the share page load it (`/rdclient/logo.png`)
 - Actual: the installed product answered that path with 404, so the top bar of a session and the connect card showed a broken image in every installation. Found on 2026-12-11 on the private installation, by a check written for the mark of DEF-020. It had been so since the first image, with the icon of the upstream project
-- Root cause: the image takes the browser client from a fresh build, and removes the committed directory before it copies the build in. The build writes code only; the image file lives in the committed directory and went with it
-- Proposed solution: applied — the image copies the mark from the tree in beside the built code
+- Root cause: the build context leaves out the committed directory of the browser client, because the image builds the code again, and the image replaces that directory with the build. The build writes code only; the image file lived in the committed directory and reached neither the context nor the image
+- Proposed solution: applied — the context keeps the one file that is not code, and the image copies it in beside the built code
 - Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
 - Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
 

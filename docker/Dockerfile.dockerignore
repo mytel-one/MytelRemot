@@ -38,4 +38,8 @@ licenses/cache
 **/target
 upstream/cortendesk/tests
 upstream/cortendesk/.github
+# The committed bundle of the browser client is built again in the image. The
+# mark beside the product name is not code, and the build writes none: it is
+# the one file of that directory the image takes from the tree (DEF-021).
 upstream/cortendesk/public/rdclient
+!upstream/cortendesk/public/rdclient/logo.png
