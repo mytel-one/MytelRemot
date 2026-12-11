@@ -60,6 +60,10 @@
    {
     "file": "clients/mytel-remote/patches/rustdesk/0011-licence-lock-file-without-default_net.patch",
     "sha256": "66662c9092804553cd050a5a3b000495c9ec1df6722833afd8f1b1c69548482a"
+   },
+   {
+    "file": "clients/mytel-remote/patches/rustdesk/0012-security-lock-updates.patch",
+    "sha256": "a79ee228da5d1ebf510cc33e9cd3bcc62f811d06ffb5ace6e0c1fb2cf846a570"
    }
   ],
   "rustdesk_commit": "c8fcee54fa301850cbe22190e0c2dc38ba4f67bf",
@@ -67,8 +71,8 @@
   "hbb_common_commit": "4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae",
   "cargo_lock": {
    "path": "licenses/native-client/locks/Cargo.lock",
-   "sha256": "39db8b20189a5ba949969ed6d9cc25abc75b2d8a44af903bacbb44d858747461",
-   "packages": 1025
+   "sha256": "80ae2be30d26d9753b11a57f03e321606150aeebb21428856854e9bf8677a3ba",
+   "packages": 1028
   },
   "pubspec_lock": {
    "path": "licenses/native-client/locks/pubspec.lock",
@@ -195,33 +199,33 @@
  },
  "summary": {
   "rust": {
-   "packages": 1025,
+   "packages": 1028,
    "by_source": {
-    "crates.io": 954,
+    "crates.io": 957,
     "git": 60,
     "tree": 11
    },
    "by_verdict": {
-    "allowed": 991,
+    "allowed": 994,
     "allowed-with-note": 18,
     "not-allowed": 12,
     "unverified": 4
    },
    "by_family": {
-    "permissive": 1003,
+    "permissive": 1006,
     "none stated": 4,
     "weak copyleft": 4,
     "a licence file of its own, not an SPDX identifier": 2,
     "strong copyleft": 1
    },
    "licences": {
-    "MIT OR Apache-2.0": 399,
-    "MIT": 277,
-    "MIT/Apache-2.0": 98,
+    "MIT OR Apache-2.0": 401,
+    "MIT": 278,
+    "MIT/Apache-2.0": 96,
     "Apache-2.0 OR MIT": 68,
     "Apache-2.0": 26,
     "Apache-2.0/MIT": 16,
-    "BSD-3-Clause": 15,
+    "BSD-3-Clause": 16,
     "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 12,
     "AGPL-3.0-only": 11,
     "MIT OR Apache-2.0 OR Zlib": 8,
@@ -253,6 +257,7 @@
     "Apache-2.0 OR MIT OR BSL-1.0": 1,
     "Apache-2.0 WITH LLVM-exception": 1,
     "BSD-2-Clause OR MIT OR Apache-2.0": 1,
+    "BSD-3-Clause AND BSD-2-Clause": 1,
     "BSD-3-Clause OR MIT": 1,
     "BSD-3-Clause/MIT": 1,
     "GPL-3.0+": 1,
@@ -267,20 +272,20 @@
     "WTFPL": 1
    },
    "relied_on": {
-    "MIT": 798,
+    "MIT": 799,
     "Apache-2.0": 121,
-    "BSD-3-Clause": 21,
+    "BSD-3-Clause": 23,
     "Apache-2.0 WITH LLVM-exception": 13,
     "AGPL-3.0-only": 11,
     "Zlib": 11,
+    "BSD-2-Clause": 10,
     "Unlicense": 10,
-    "BSD-2-Clause": 9,
     "ISC": 9,
     "MPL-2.0": 4,
     "CDLA-Permissive-2.0": 3,
     "CC0-1.0": 2
    },
-   "distinct_licences": 49,
+   "distinct_licences": 50,
    "distinct_relied_on": 12
   },
   "dart": {
@@ -2267,7 +2272,7 @@
   },
   {
    "name": "anyhow",
-   "version": "1.0.98",
+   "version": "1.0.103",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "repository": "https://github.com/dtolnay/anyhow",
@@ -3032,7 +3037,7 @@
   },
   {
    "name": "bitflags",
-   "version": "2.9.1",
+   "version": "2.13.2",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "homepage": "https://github.com/bitflags/bitflags",
@@ -4648,14 +4653,13 @@
   },
   {
    "name": "crossbeam-channel",
-   "version": "0.5.13",
+   "version": "0.5.15",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "homepage": "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-channel",
    "repository": "https://github.com/crossbeam-rs/crossbeam",
-   "yanked": true,
+   "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
-   "note": "yanked on crates.io",
    "normalized": "(MIT OR Apache-2.0)",
    "relied_on": [
     "MIT"
@@ -6097,7 +6101,7 @@
   },
   {
    "name": "event-listener",
-   "version": "5.3.1",
+   "version": "5.4.2",
    "source": "crates.io",
    "license": "Apache-2.0 OR MIT",
    "repository": "https://github.com/smol-rs/event-listener",
@@ -8600,10 +8604,9 @@
   },
   {
    "name": "libc",
-   "version": "0.2.171",
+   "version": "0.2.191",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
-   "homepage": "https://github.com/rust-lang/libc",
    "repository": "https://github.com/rust-lang/libc",
    "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
@@ -8851,7 +8854,7 @@
   },
   {
    "name": "libz-sys",
-   "version": "1.1.18",
+   "version": "1.1.33",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "repository": "https://github.com/rust-lang/libz-sys",
@@ -8883,7 +8886,7 @@
   },
   {
    "name": "linux-raw-sys",
-   "version": "0.11.0",
+   "version": "0.12.1",
    "source": "crates.io",
    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
    "repository": "https://github.com/sunfishcode/linux-raw-sys",
@@ -9175,7 +9178,7 @@
   },
   {
    "name": "memmap2",
-   "version": "0.9.8",
+   "version": "0.9.11",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "repository": "https://github.com/RazrFalcon/memmap2-rs",
@@ -9323,7 +9326,7 @@
   },
   {
    "name": "mio",
-   "version": "1.0.3",
+   "version": "1.2.5",
    "source": "crates.io",
    "license": "MIT",
    "homepage": "https://github.com/tokio-rs/mio",
@@ -10712,10 +10715,10 @@
   },
   {
    "name": "openssl",
-   "version": "0.10.68",
+   "version": "0.10.78",
    "source": "crates.io",
    "license": "Apache-2.0",
-   "repository": "https://github.com/sfackler/rust-openssl",
+   "repository": "https://github.com/rust-openssl/rust-openssl",
    "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
    "normalized": "Apache-2.0",
@@ -10776,10 +10779,10 @@
   },
   {
    "name": "openssl-sys",
-   "version": "0.9.104",
+   "version": "0.9.114",
    "source": "crates.io",
    "license": "MIT",
-   "repository": "https://github.com/sfackler/rust-openssl",
+   "repository": "https://github.com/rust-openssl/rust-openssl",
    "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
    "normalized": "MIT",
@@ -12131,7 +12134,7 @@
   },
   {
    "name": "rand",
-   "version": "0.8.5",
+   "version": "0.8.6",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "homepage": "https://rust-random.github.io/book",
@@ -12148,7 +12151,7 @@
   },
   {
    "name": "rand",
-   "version": "0.9.2",
+   "version": "0.9.3",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "homepage": "https://rust-random.github.io/book",
@@ -13072,7 +13075,7 @@
   },
   {
    "name": "rustix",
-   "version": "1.1.2",
+   "version": "1.1.6",
    "source": "crates.io",
    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
    "repository": "https://github.com/bytecodealliance/rustix",
@@ -13558,7 +13561,7 @@
   },
   {
    "name": "serde_json",
-   "version": "1.0.118",
+   "version": "1.0.157",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "repository": "https://github.com/serde-rs/json",
@@ -14065,6 +14068,23 @@
    "family": "permissive"
   },
   {
+   "name": "socket2",
+   "version": "0.6.5",
+   "source": "crates.io",
+   "license": "MIT OR Apache-2.0",
+   "homepage": "https://github.com/rust-lang/socket2",
+   "repository": "https://github.com/rust-lang/socket2",
+   "yanked": false,
+   "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
+   "normalized": "(MIT OR Apache-2.0)",
+   "relied_on": [
+    "MIT"
+   ],
+   "reasons": [],
+   "verdict": "allowed",
+   "family": "permissive"
+  },
+  {
    "name": "sodiumoxide",
    "version": "0.2.7",
    "source": "crates.io",
@@ -14422,6 +14442,22 @@
   {
    "name": "syn",
    "version": "2.0.98",
+   "source": "crates.io",
+   "license": "MIT OR Apache-2.0",
+   "repository": "https://github.com/dtolnay/syn",
+   "yanked": false,
+   "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
+   "normalized": "(MIT OR Apache-2.0)",
+   "relied_on": [
+    "MIT"
+   ],
+   "reasons": [],
+   "verdict": "allowed",
+   "family": "permissive"
+  },
+  {
+   "name": "syn",
+   "version": "3.0.10",
    "source": "crates.io",
    "license": "MIT OR Apache-2.0",
    "repository": "https://github.com/dtolnay/syn",
@@ -15075,7 +15111,7 @@
   },
   {
    "name": "tokio",
-   "version": "1.44.2",
+   "version": "1.51.6",
    "source": "crates.io",
    "license": "MIT",
    "homepage": "https://tokio.rs",
@@ -15092,7 +15128,7 @@
   },
   {
    "name": "tokio-macros",
-   "version": "2.5.0",
+   "version": "2.7.2",
    "source": "crates.io",
    "license": "MIT",
    "homepage": "https://tokio.rs",
@@ -18989,6 +19025,22 @@
    "family": "permissive"
   },
   {
+   "name": "zmij",
+   "version": "1.0.23",
+   "source": "crates.io",
+   "license": "MIT",
+   "repository": "https://github.com/dtolnay/zmij",
+   "yanked": false,
+   "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
+   "normalized": "MIT",
+   "relied_on": [
+    "MIT"
+   ],
+   "reasons": [],
+   "verdict": "allowed",
+   "family": "permissive"
+  },
+  {
    "name": "zstd",
    "version": "0.13.1",
    "source": "crates.io",
@@ -19006,15 +19058,15 @@
   },
   {
    "name": "zstd-safe",
-   "version": "7.1.0",
+   "version": "7.4.0",
    "source": "crates.io",
-   "license": "MIT/Apache-2.0",
+   "license": "BSD-3-Clause",
    "repository": "https://github.com/gyscos/zstd-rs",
    "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
-   "normalized": "(MIT OR Apache-2.0)",
+   "normalized": "BSD-3-Clause",
    "relied_on": [
-    "MIT"
+    "BSD-3-Clause"
    ],
    "reasons": [],
    "verdict": "allowed",
@@ -19022,15 +19074,16 @@
   },
   {
    "name": "zstd-sys",
-   "version": "2.0.11+zstd.1.5.6",
+   "version": "2.2.0+zstd.1.6.0",
    "source": "crates.io",
-   "license": "MIT/Apache-2.0",
+   "license": "BSD-3-Clause AND BSD-2-Clause",
    "repository": "https://github.com/gyscos/zstd-rs",
    "yanked": false,
    "license_source": "crates.io, cached in licenses/cache/native-client/crates-io.json",
-   "normalized": "(MIT OR Apache-2.0)",
+   "normalized": "(BSD-3-Clause AND BSD-2-Clause)",
    "relied_on": [
-    "MIT"
+    "BSD-2-Clause",
+    "BSD-3-Clause"
    ],
    "reasons": [],
    "verdict": "allowed",

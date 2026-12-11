@@ -15,7 +15,7 @@ Last updated: 2026-12-11. Nothing here describes the owner's own installation.
 | `upstream/cortendesk` | `marcpope/cortendesk` | `v1.24.0`, tag `upstream/cortendesk-v1.24.0` | the console (Laravel, Livewire, Blade) and the browser client (`webclient/`) |
 | `upstream/cortendesk-server` | `marcpope/cortendesk-server` | `v1.5.1` | the ID server (`hbbs`) and the relay server (`hbbr`) |
 | `upstream/cortendesk-server/libs/hbb_common` | `rustdesk/hbb_common` | submodule, commit `229b9045` | the protocol types both servers are built with |
-| `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` (with `libs/hbb_common` at `4aa4ed2`) | the native clients (Windows, Linux, macOS, Android, iOS; macOS and iOS are left out of the release since 2026-12-11, ADR-010); 2 patches for `libs/hbb_common` and 11 for the repository |
+| `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` (with `libs/hbb_common` at `4aa4ed2`) | the native clients (Windows, Linux, macOS, Android, iOS; macOS and iOS are left out of the release since 2026-12-11, ADR-010); 2 patches for `libs/hbb_common` and 12 for the repository |
 
 Rule: MyTel code lives in clearly named modules next to the upstream trees and
 in `app/MyTel`, `config/mytel.php`, `lang/*/mytel*.php` and the `mytel-*.css`
@@ -86,7 +86,7 @@ Livewire components of the organizations pages).
 | Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision. Since the update of 2026-12-11 (section 4.1) the development packages — Pest 5.4.0 and what it brings — need PHP 8.4.1 or newer; the packages a production installation installs do not |
 | Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws. On 2026-12-11, after the updates of section 4.1: `jmuxer` 2.1.4, `zstddec` 0.3.4, Vitest 5.1.2, ts-proto 2.24.2, `@types/node` 26.6.11 |
 | ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence. Four advisories are open on this lock (section 4.2) |
-| Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. Since `cc4856d` (2026-12-11) the dependency lists exist: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, 1025 Rust crates and 213 Flutter and Dart packages, with the findings that wait for the owner (`LICENSING.md`, section 8). The two lock files of the applied tree are kept as evidence under `licenses/native-client/locks/` (the copy of `Cargo.lock` has 1025 package entries); they are not in the product image since `825bda8` |
+| Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace; since the lock update of 2026-12-11 (`clients/mytel-remote/patches/rustdesk/0012`) it holds 1028. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. Since `cc4856d` (2026-12-11) the dependency lists exist: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, 1028 Rust crates and 213 Flutter and Dart packages, with the findings that wait for the owner (`LICENSING.md`, section 8); the advisories of RustSec that stay open in the lock file, with the reason of each, are in `licenses/native-client/advisories-accepted.txt` (`SECURITY_AUDIT.md`, section 7). The two lock files of the applied tree are kept as evidence under `licenses/native-client/locks/` (the copy of `Cargo.lock` has 1028 package entries); they are not in the product image since `825bda8` |
 | Website plugin | none (no dependency of its own) | — |
 
 The checks of the website package need tools of their own, not shipped with
@@ -98,7 +98,9 @@ The licence of every locked package, of the images and of the files in the tree 
 `Licence inventory` job of the `security` workflow (`docs/LICENSING.md`).
 
 Dependency advisories are a job of the `security` workflow (`composer audit
---locked`, `npm audit`, Trivy on the image), as is the licence inventory; pull
+--locked`, `npm audit`, `cargo audit` on the lock file evidence of the native
+client since the job `cargo-audit` of 2026-12-11, Trivy on the image), as is
+the licence inventory; pull
 requests get a dependency review, and Dependabot keeps the manifests and the
 actions current (`.github/dependabot.yml`). On 2026-12-11 the alerts of the
 repository could not be read with the token of the engineering machine; the
@@ -224,9 +226,13 @@ opened, and the alerts stay until someone acts on them:
 | `git2` | 48805675884 |
 | `idna` | 48805677426 |
 
-A lock update for the client is in preparation; it has no result yet, and the
-builds of Windows, Linux and Android have to run again after it (the owner left
-macOS and iOS out on 2026-12-11, ADR-010).
+The lock update of 2026-12-11 (patch 12 of the series) closes 13 of the 35
+advisories of RustSec that the lock carried; 22 stay open (22 open alerts when
+they were read on 2026-12-11), each with its reason (`SECURITY_AUDIT.md`,
+section 7). The Windows, Linux and Android builds run again on that lock file
+after the merge; macOS and iOS are not rebuilt on it, by decision of the owner
+(ADR-010). Whether these nine alerts close on GitHub once the evidence copy on
+`main` has changed was not read.
 
 **The image.** The image scan of the `security` run at `d214a04` (48805619052)
 reported six findings of high severity, all in

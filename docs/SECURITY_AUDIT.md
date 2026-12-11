@@ -114,6 +114,7 @@ the revision they ran on; the counts of the last recorded runs are in
 | Secrets in the history: scanned before every push | gitleaks: no leak before every push of 2026-12-11 (`docs/TEST_REPORT.md`, section 8) | A scan that reads no commit is not a pass (`docs/LESSONS_LEARNED.md`) |
 | Advisories of the locked packages of the console and of the browser client | jobs `composer-audit` and `npm-audit` of `security` | Their result in the runs of `4199e70` and `f6588ae` was not read |
 | Every component the product distributes has an admitted licence | job `license-inventory` of `security` | It **fails by design** on every revision: `hbb_common` states no licence and the owner's acknowledgement is pending (`docs/LICENSING.md`, section 6) |
+| Advisories of the locked Rust crates of the native client | job `cargo-audit` of `security`: `scripts/ci/advisories_check.sh` on `licenses/native-client/locks/Cargo.lock`, with the accepted list `licenses/native-client/advisories-accepted.txt` (section 7) | Green means no vulnerability outside the advisories that list names with a reason. It does not mean the client carries no known vulnerability: 22 were open and accepted on 2026-12-11 |
 
 ## 3. The public surface as measured
 
@@ -191,6 +192,7 @@ marked "not rated"; this record rates nothing.
 | DEF-013 | P3 | Residual: a device added by hand, approved before its client has reported, stays claimable for the rest of the window | Console | Resolved with a documented remainder |
 | DEF-002 | P2 | The host has less memory than the reference target | Owner, infrastructure | In progress; the installation has 1362 MB (`docs/PERFORMANCE_REPORT.md`) |
 | — | not rated | Every native client artefact is unsigned; Android is signed with the throwaway debug key of the build runner; no client was verified on a device | Native clients | Open; no client release exists |
+| DEF-025 | P1 (proposed by the native client workstream, for the owner to confirm) | 35 advisories of RustSec and one of GitHub name crate versions of the native client's lock file; a lock update closes 13 of them and 14 unsound ones, and 22 stay open: 14 because the builds pin Rust 1.75, six whose fix is on another version line, two with no fix. Two crates rated high stay open, `libgit2-sys` (build time only) and `users` (CVE-2025-5791, linked into the Linux client) | Native clients | Lock update made on a branch, not merged; the 22 are accepted with their reason; no client was built on that lock file |
 | — | not rated | `hbb_common` states no licence; the `security` workflow is red on every revision | Owner | Acknowledgement pending |
 | — | not rated | The token of the engineering machine should be rotated after the project | Owner | Open |
 | — | not rated | The alerts of the dependency updater cannot be read with that token (403). Its update proposals were being evaluated; four were merged on the default branch later on 2026-12-11, after `aba61ee` | Release | In evaluation; four updates merged after the revision this record was written for |
@@ -218,8 +220,12 @@ prevents a change outside that process.
 - **Logs and data.** What the logs contain, how long records are kept, and
   whether a log line can hold a password, clipboard content or a file name
   were not reviewed.
-- **The native clients.** None was examined: none has a known build result and
-  none ran on a device.
+- **The native clients.** No client code was examined. The clients were built
+  on the default branch at `aba61ee` (`docs/CLIENTS.md`), on the lock file
+  before the update of section 7; none ran on a device. Their Rust lock file
+  was read for known vulnerabilities on 2026-12-11 (section 7). The Dart
+  packages, the libraries built from `vcpkg.json` and the prebuilt libraries
+  the client links were not.
 - **The host and the network.** The hardening of the deployment host and the
   rules of the network equipment are in the private record; they were not
   audited here, and no scan was made of what the network exposes.
@@ -231,3 +237,259 @@ prevents a change outside that process.
 - **Second factor, recovery, and the lifecycle of an account** beyond the
   tests that exist.
 - **Backups** of the installation and a restore from them.
+
+## 7. Dependencies of the native clients (record of 2026-12-11)
+
+Which crate versions the Rust lock file of the native client names, what
+known vulnerabilities were open in it, what a lock update closed, and what
+stays open and why. Written by the native client workstream on 2026-12-11 on
+the branch `wp/client-advisories`, from the default branch at `d214a04`; its
+lock evidence is unchanged at `49e844e`. A matching of versions: whether the
+client's own code reaches a vulnerable function was not analysed. An
+independent reviewer read the record on the same day and rejected the reason
+it gave for `url` and `idna`. That reason was wrong; sections 7.2 and 7.4 say
+what was measured since.
+
+### 7.1 What was read, and with what
+
+- **The lock file.** `licenses/native-client/locks/Cargo.lock`, the copy of
+  the `Cargo.lock` of RustDesk 1.5.5 with patches 0001 to 0011: 1025
+  packages, SHA-256 `39db8b20…747461`. It is the union of every platform.
+- **RustSec.** `cargo audit` 0.23.0, built from its source on crates.io with
+  `--locked` in `rust:1.88-bookworm` pinned by digest, against the advisory
+  database of RustSec at commit `9af89d8d` (fetched on 2026-12-11, 1641
+  advisories).
+- **GitHub.** The global advisory database, asked for each of the 1014
+  published crate versions of the lock (`ecosystem=rust&affects=<crate>@<version>`):
+  25 advisories for 14 crate versions. The alerts of the dependency updater
+  were not read (the token of the engineering machine gets 403 there).
+- **The build path.** `cargo tree --locked` with cargo 1.75.0 on the tree
+  `apply.sh` prepares, for the 13 `cargo` invocations of the five platform
+  builds, with normal and build dependencies. Development dependencies were
+  read apart: a release build compiles none of them. "Linked" below means the
+  crate is in the normal dependency tree; "build time" means it is compiled
+  for a build script or a procedural macro only; "no build" means none of the
+  13 reaches it, with every feature of the workspace on.
+
+| Builds | Target | Crate built | Features | Rust |
+| --- | --- | --- | --- | --- |
+| Linux x86_64 | `x86_64-unknown-linux-gnu` | `rustdesk` | `hwcodec, flutter, unix-file-copy-paste, drm, drm-wake` | 1.75 |
+| Windows x64 and ARM64 | `x86_64-`, `aarch64-pc-windows-msvc` | `rustdesk` | `flutter, hwcodec` (`vram` on x64) | 1.75 |
+| Windows x64 and ARM64 | the same | `dylib_virtual_display`, `rustdesk-portable-packer` | none | 1.75 |
+| macOS x86_64 and ARM64 | `x86_64-`, `aarch64-apple-darwin` | `rustdesk` | `flutter, hwcodec, unix-file-copy-paste` | 1.81 |
+| Android arm64, armv7, x86_64 | `-linux-android`, `-androideabi` | `rustdesk` | `flutter, hwcodec` | 1.75 |
+| iOS | `aarch64-apple-ios` | `rustdesk` | `flutter, hwcodec` | 1.75 |
+
+### 7.2 What was found
+
+Before the update, against the lock file with 1025 packages:
+
+- **39 vulnerabilities: 35 advisories of RustSec on 20 crate versions**, and
+  one more advisory of GitHub alone (`rpassword`).
+- **21 unsound findings: 20 advisories on 12 crate versions.** `cargo audit`
+  reports these as warnings; GitHub shows them as alerts.
+- **26 unmaintained crates.** No fix exists for these by definition.
+- **5 versions yanked on crates.io.**
+
+The dependency updater, which reads GitHub alone, saw the other face of it:
+its update jobs of 2026-12-11 named nine crates (`openssl`, `idna`,
+`rpassword`, `git2`, `libgit2-sys`, `glib`, `crossbeam-channel`, `time`,
+`rand`) and all failed before opening a pull request. GitHub's database
+answered for 16 of the 35 advisories of RustSec. Of the other 19, ten name a
+GHSA id that its API does not know (404 on that day) and nine name none:
+among them every `quinn-proto`, `quick-xml`, `serde_json` and `zstd` finding.
+
+Severity is the one of GitHub; where GitHub has no record, the base score of
+the CVSS vector the advisory carries, or nothing. "Patched" is the first
+version that clears the advisory.
+
+| Crate, version | Advisory (RustSec, CVE, GHSA) | Severity | Vulnerable range, patched | Build path | After patch 12 |
+| --- | --- | --- | --- | --- | --- |
+| `crossbeam-channel` 0.5.13 | RUSTSEC-2025-0024, CVE-2025-4574, GHSA-pg9f-39pc-qf8g | medium | `>= 0.5.12, < 0.5.15`, 0.5.15 | linked, all platforms | closed: 0.5.15 |
+| `crypto-bigint` 0.5.5 | RUSTSEC-2026-0387 | not rated | patched in 0.7.6 | linked, all platforms | open (2) |
+| `curve25519-dalek` 4.1.3 | RUSTSEC-2026-0620 | not rated | patched in 5.1.0 | linked, all platforms | open (2) |
+| `idna` 0.5.0 | RUSTSEC-2024-0421, CVE-2024-12224, GHSA-h97m-ww89-6jmq | medium | `< 1.0.0`, 1.0.0 | linked, all platforms | open (1) |
+| `libgit2-sys` 0.14.2+1.5.1 | RUSTSEC-2024-0013, GHSA-22q8-ghmq-63vf | high | `< 0.16.2`, 0.16.2 | build time: Linux, macOS | open (2) |
+| `libz-sys` 1.1.18 | RUSTSEC-2026-0418, GHSA-8p3x-q3q3-q3v5 | not rated | patched in 1.1.31 | build time: Linux, macOS | closed: 1.1.33 |
+| `openssl` 0.10.68 | RUSTSEC-2025-0004, CVE-2025-24898, GHSA-rpmj-rpgj-qmpm | medium | `>= 0.10.0, < 0.10.70`, 0.10.70 | linked: Linux, Android; build time: Windows, macOS, iOS | closed |
+| `openssl` 0.10.68 | RUSTSEC-2025-0022, GHSA-4fcv-w3qc-ppgg | medium | `>= 0.10.39, < 0.10.72`, 0.10.72 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0463, CVE-2026-41678, GHSA-8c75-8mhr-p7r9 | high | `>= 0.10.24, < 0.10.78`, 0.10.78 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0473, CVE-2026-41676, GHSA-pqf5-4pqq-29f5 | high | `>= 0.9.27, < 0.10.78`, 0.10.78 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0475, CVE-2026-41681, GHSA-ghm9-cr32-g9qj | high | `>= 0.10.39, < 0.10.78`, 0.10.78 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0478, CVE-2026-41898, GHSA-hppc-g8h3-xhp3 | high | `>= 0.9.24, < 0.10.78`, 0.10.78 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0479, CVE-2026-41677, GHSA-xmgf-hq76-4vx2 | low | `>= 0.9.0, < 0.10.78`, 0.10.78 | the same | closed |
+| `openssl` 0.10.68 | RUSTSEC-2026-0474, CVE-2026-42327, GHSA-xp3w-r5p5-63rr | high | `>= 0.9.7, < 0.10.79`, 0.10.79 | the same | open (1) |
+| `openssl` 0.10.68 | RUSTSEC-2026-0476, CVE-2026-44662, GHSA-xv59-967r-8726 | medium | `>= 0.10.0, < 0.10.79`, 0.10.79 | the same | open (1) |
+| `openssl` 0.10.68 | RUSTSEC-2026-0477, CVE-2026-45784, GHSA-phqj-4mhp-q6mq | medium | `>= 0.10.50, < 0.10.80`, 0.10.80 | the same | open (1) |
+| `quick-xml` 0.30.0 | RUSTSEC-2026-0194, RUSTSEC-2026-0195 | not rated (CVSS 7.5) | patched in 0.41.0 | linked: Windows | open (2) |
+| `quick-xml` 0.31.0 | RUSTSEC-2026-0194, RUSTSEC-2026-0195 | not rated (CVSS 7.5) | patched in 0.41.0 | no build | open (2) |
+| `quick-xml` 0.37.5 | RUSTSEC-2026-0194, RUSTSEC-2026-0195 | not rated (CVSS 7.5) | patched in 0.41.0 | build time: the `wayland-scanner` macro, Linux | open (2) |
+| `quinn-proto` 0.11.15 | RUSTSEC-2026-0338, 0339, 0340, 0341, 0342, 0523, 0524 | not rated (CVSS 7.5 on 0340 and 0341) | patched in 0.11.17 to 0.11.19 | no build | open (1) |
+| `quinn-udp` 0.5.14 | RUSTSEC-2026-0538 | not rated | patched in 0.5.16 | no build | open (1) |
+| `ringbuf` 0.3.3 | RUSTSEC-2026-0293 | not rated | patched in 0.5.2 | linked: Windows, macOS, Android, iOS | open (2) |
+| `serde_json` 1.0.118 | RUSTSEC-2026-0650, RUSTSEC-2026-0659 | not rated | patched in 1.0.157 | linked, all platforms | closed: 1.0.157 |
+| `time` 0.1.45 | RUSTSEC-2020-0071, CVE-2020-26235, GHSA-wcg3-cvx6-7396 | medium | `>= 0.1.0, < 0.2.0`, no release of the 0.1 line | linked: macOS | open (3) |
+| `time` 0.3.36 | RUSTSEC-2026-0009, CVE-2026-25727, GHSA-r6v5-fh4h-64xc | medium | `>= 0.3.6, < 0.3.47`, 0.3.47 | linked, all platforms | open (1) |
+| `url` 2.5.2 | RUSTSEC-2026-0592, GHSA-hrj5-67jp-wqp9 | not rated | patched in 2.5.9 | linked, all platforms | open (1) |
+| `users` 0.11.0 | RUSTSEC-2025-0040, CVE-2025-5791, GHSA-m65q-v92h-cm7q | high | `>= 0.8.0, <= 0.11.0`, no fix | linked: Linux; build time: Windows, macOS, Android, iOS | open (3) |
+| `zstd-safe` 7.1.0 | RUSTSEC-2026-0403 | not rated | patched in 7.4.0 | linked, all platforms | closed: 7.4.0 |
+| `zstd-sys` 2.0.11+zstd.1.5.6 | RUSTSEC-2026-0410 | not rated | patched in 2.1.2 | linked, all platforms | closed: 2.2.0+zstd.1.6.0 |
+| `rpassword` 2.1.0 | GHSA-2p6r-x3vv-xqm2 (no RustSec record) | low | `<= 7.4.0`, 7.5.0 | development only (`cargo test` of `scrap`) | open (2) |
+
+The groups of what stays open:
+
+1. **The patched version, or a crate it needs, states a minimum compiler
+   above the builds.** Fourteen advisories. Rust 1.80 for `openssl` 0.10.79
+   and later and `openssl-sys` 0.9.115 and later; 1.85 for `quinn-proto`
+   0.11.17 and `quinn-udp` 0.5.16; 1.88 for `time` 0.3.47. `url` 2.5.9 states
+   1.63 but needs `idna` 1.x, and `idna` needs `idna_adapter`: with the
+   `idna_adapter` 1.2.2 that cargo resolves, the lock does not load with cargo
+   1.75 (edition 2024, measured); held on 1.2.0 it loads, but the lock then
+   names `utf8_iter` 1.1.0, `utf16_iter` 1.1.0, `utf_types` 1.0.0 (Rust 1.83)
+   and `litemap` 0.7.5 (Rust 1.81), which rustc 1.75 refuses to build
+   (measured). Section 7.4 says what a move of `url` would take.
+2. **The patched version is on another version line**, so the fix is a
+   change of the sources, not of the lock: `libgit2-sys` (0.14 against
+   0.16.2), `crypto-bigint` (0.5 against 0.7.6), `curve25519-dalek` (4.1
+   against 5.1.0), `quick-xml` (0.30, 0.31, 0.37 against 0.41.0), `ringbuf`
+   (0.3 against 0.5.2), `rpassword` (2.1 against 7.5.0).
+3. **No patched version exists**: `users` 0.11.0 and `time` 0.1.45.
+
+What stays open, by severity. "Linked" means a client build links the crate;
+"build time" means only a build script or a procedural macro compiles it.
+
+| Severity | Crate, advisory | Build path |
+| --- | --- | --- |
+| high | `libgit2-sys` 0.14.2+1.5.1, RUSTSEC-2024-0013 (CVSS 8.6) | build time only: Linux, macOS, in the build script of `keepawake` |
+| high | `users` 0.11.0, RUSTSEC-2025-0040, CVE-2025-5791 | linked: Linux; build time: Windows, macOS, Android, iOS |
+| high | `openssl` 0.10.78, RUSTSEC-2026-0474, CVE-2026-42327 | linked: Linux, Android; build time: Windows, macOS, iOS |
+| medium | `openssl` 0.10.78, RUSTSEC-2026-0476 (CVE-2026-44662) and RUSTSEC-2026-0477 (CVE-2026-45784) | the same |
+| medium | `idna` 0.5.0, RUSTSEC-2024-0421, CVE-2024-12224 | linked, all platforms |
+| medium | `time` 0.3.36, RUSTSEC-2026-0009, CVE-2026-25727 | linked, all platforms |
+| medium | `time` 0.1.45, RUSTSEC-2020-0071, CVE-2020-26235 | linked: macOS |
+| not rated (CVSS 7.5) | `quick-xml` 0.30.0, RUSTSEC-2026-0194 and 0195 | linked: Windows |
+| not rated (CVSS 7.5) | `quick-xml` 0.37.5, the same two | build time: Linux, in the `wayland-scanner` macro |
+| not rated (CVSS 7.5) | `quick-xml` 0.31.0, the same two | no build |
+| not rated (CVSS 7.5 on two of the seven) | `quinn-proto` 0.11.15, RUSTSEC-2026-0338, 0339, 0340, 0341, 0342, 0523, 0524 | no build |
+| not rated | `quinn-udp` 0.5.14, RUSTSEC-2026-0538 | no build |
+| not rated | `crypto-bigint` 0.5.5, RUSTSEC-2026-0387 | linked, all platforms |
+| not rated | `curve25519-dalek` 4.1.3, RUSTSEC-2026-0620 | linked, all platforms |
+| not rated | `url` 2.5.2, RUSTSEC-2026-0592 | linked, all platforms |
+| not rated | `ringbuf` 0.3.3, RUSTSEC-2026-0293 | linked: Windows, macOS, Android, iOS |
+
+Unsound advisories, before the update (20): `anyhow` 1.0.98 (RUSTSEC-2026-0190),
+`atty` 0.2.14 (2021-0145), `event-listener` 5.3.1 (2026-0221), `git2` 0.16.1
+(2026-0008, 2026-0183, 2026-0184), `glib` 0.18.5 (2024-0429), `memmap2` 0.9.8
+(2026-0186), `rand` 0.8.5 and 0.9.2 (2026-0097), `rustix` 1.1.2 (2026-0486),
+`tokio` 1.44.2 (2026-0386), `users` 0.11.0 (2023-0059), `zstd-safe` 7.1.0
+(eight, 2026-0395 to 2026-0406).
+
+Unmaintained (26): `adler`, `ansi_term`, `atty`, `bincode`, `chrono`,
+`derivative`, `dlopen_derive`, `humantime`, `instant`, `paste`, `pin-utils`,
+`proc-macro-error`, `rand_os`, `serial`, `sodiumoxide`, `ttf-parser`,
+`unic-bidi`, `unic-char-property`, `unic-char-range`, `unic-common`,
+`unic-ucd-bidi`, `unic-ucd-version`, `users`, `zbus_names`, `zvariant`,
+`zvariant_derive`.
+
+### 7.3 What the lock update closed
+
+Patch `clients/mytel-remote/patches/rustdesk/0012-security-lock-updates.patch`
+changes `Cargo.lock` only; no manifest changes and every build stays
+`--locked`. It was made with cargo 1.75.0 on the tree `apply.sh` prepares,
+one `cargo update -p <crate> --precise <version>` at a time, from the lock as
+patch 0011 leaves it. Every package it moves:
+
+| Package | From, to | Why |
+| --- | --- | --- |
+| `crossbeam-channel` | 0.5.13 to 0.5.15 | RUSTSEC-2025-0024 |
+| `serde_json` | 1.0.118 to 1.0.157 | RUSTSEC-2026-0650, RUSTSEC-2026-0659 |
+| `openssl` | 0.10.68 to 0.10.78 | seven of its ten advisories; 0.10.79 needs Rust 1.80 |
+| `libz-sys` | 1.1.18 to 1.1.33 | RUSTSEC-2026-0418; not 1.1.31, the smallest patched release, because 1.1.25 to 1.1.32 have RUSTSEC-2026-0544 |
+| `zstd-safe` | 7.1.0 to 7.4.0 | RUSTSEC-2026-0403 and eight unsound ones |
+| `anyhow`, `memmap2`, `event-listener`, `rand` 0.8.5 and 0.9.2, `rustix`, `tokio` | 1.0.103, 0.9.11, 5.4.2, 0.8.6 and 0.9.3, 1.1.6, 1.51.6 | unsound: RUSTSEC-2026-0190, 0186, 0221, 0097, 0486, 0386 |
+| `openssl-sys` | 0.9.104 to 0.9.114 | `openssl` 0.10.78 needs it; 0.9.115 and later need Rust 1.80 |
+| `zstd-sys` | 2.0.11+zstd.1.5.6 to 2.2.0+zstd.1.6.0 | `zstd-safe` 7.4.0 needs it |
+| `bitflags`, `libc`, `linux-raw-sys` | 2.13.2, 0.2.191, 0.12.1 | `rustix` 1.1.6 needs them |
+| `tokio-macros`, `mio`, `socket2` 0.6.5 (new), `syn` 3.0.10 (new) | 2.7.2, 1.2.5 | `tokio` 1.51.6 and `tokio-macros` 2.7.2 need them |
+| `zmij` 1.0.23 (new) | — | `serde_json` 1.0.157 needs it |
+
+Result, against the same advisory database: **39 vulnerabilities to 26**
+(35 advisories to 22), unsound findings 21 to 6, yanked versions 5 to 4,
+unmaintained 26. The evidence lock `licenses/native-client/locks/Cargo.lock`
+holds 1028 packages, SHA-256 `80ae2be3…f8677a3ba`; the lock the patch makes
+differs from it in one line, the version of the portable packer, as before
+the patch. The licence evidence was taken again for it (`docs/LICENSING.md`,
+section 8): no new licence finding.
+
+### 7.4 Why it stops there
+
+The limit is the compiler the workflows pin. Linux, Windows, Android and iOS
+pin Rust 1.75 and macOS 1.81, and today no crate on any of the 13 build paths
+states a higher minimum (measured on both lock files). A patched version
+that does would stop the build ("requires rustc 1.80 or newer"), so it was
+left out. **Fourteen of the 22 advisories that stay open are open because of
+that pin.** Raising the toolchain is the upstream decision that closes most
+of them: by the minimums the fixes state, Rust 1.88 or later would close the
+fourteen. That was not tried, and nothing was built with another compiler.
+
+`url` is the one crate of the fourteen that could move on Rust 1.75. Measured
+on 2026-12-11 on a scratch copy of the tree, with cargo and rustc 1.75.0:
+`cargo update -p url@2.5.2 --precise 2.5.9`, then `idna_adapter` held on
+1.2.0, `utf8_iter` on 1.0.4, `utf16_iter` on 1.0.5 and `litemap` on 0.7.4. In
+that lock no package the move adds states a minimum above 1.75, and `url`
+2.5.9, `idna` 1.1.0, `idna_adapter`, `icu_normalizer`, `icu_properties`,
+`totp-rs` and `percent-encoding` pass `cargo check --locked` on Linux x86_64.
+The price: ICU4X 1.5 comes into every client build. The lock goes from 1028
+to 1051 packages (25 crates added, ten of them ICU4X; two removed; five
+moved), and three of the pins hold crates on releases older than cargo
+resolves. It was not put into patch 12: the clients that are built again on
+this lock file would carry it, and no build has shown it (decision of the
+coordinator of 2026-12-11). It is a follow-up patch, for the owner to decide,
+with builds of every platform that remains.
+
+The other eight need a change of sources: replacing `users` and `time` 0.1,
+moving `shadow-rs`, the WebRTC stack and `tauri-winrt-notification` to the
+lines that carry the fixes, or dropping `ringbuf`. Each is a change for an
+upstream sync (`docs/UPSTREAM_SYNC.md`), with builds to prove it.
+
+### 7.5 The check that keeps it true
+
+The job `cargo-audit` of the `security` workflow runs
+`scripts/ci/advisories_check.sh` on every push, pull request and week. It
+reads the lock file evidence with `cargo audit`, built from source in an
+image pinned by digest, against the advisory database of the day. A
+vulnerability that is not on the accepted list fails the job, and cargo
+audit says which. A line of the list whose advisory the lock no longer
+carries as a vulnerability fails it too, so the list says no more than is
+true.
+
+`licenses/native-client/advisories-accepted.txt` holds the 22 advisories of
+group 1, 2 and 3 above, one line each with its reason. **A green job means no
+vulnerability outside these 22.** It does not mean the client carries none.
+
+Measured on 2026-12-11 on the branch: the same command as the job passed
+locally in a fresh container with the scripts as committed (exit 0, 144
+seconds); against the lock before the update the same list fails with 13
+vulnerabilities; a line left out, a stale line and a line without a reason
+each fail the run, and so does a line that names an unsound warning. The job
+has not run on GitHub.
+
+### 7.6 What was not verified
+
+- **No client was built on the new lock file.** Not built yet on this lock:
+  Windows, Linux and Android are built again on GitHub after the merge, and
+  only the owner of the release can start them. macOS and iOS are not rebuilt
+  on it, by decision of the owner; their builds at `aba61ee`, on the lock file
+  before patch 12, are the last evidence for them.
+- What was run with the pinned compiler, on Linux x86_64 only: `cargo
+  metadata --locked` (default features and all features), `cargo tree
+  --locked` for the 13 builds, and `cargo check --locked` of the 22 packages
+  the patch moves (each with its default features, or through a crate that
+  uses it). They compile with rustc 1.75.0. That is not a client build: the
+  features the workflows select, the other targets and the C libraries were
+  not compiled.
+- Whether the client reaches a vulnerable function. The record matches
+  versions; the build path says which crate is compiled, not which code runs.
+- The advisory database moves daily: the counts are of commit `9af89d8d`.
+- The Dart packages, the `vcpkg` libraries and the prebuilt binaries of the
+  client: not read.

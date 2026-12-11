@@ -178,7 +178,7 @@ what produced it:
   | Component | Used in | Gap |
   | --- | --- | --- |
   | Custom Flutter engine, `windows-x64-release.zip` from `rustdesk/engine` (SHA-256 `ec8cabf3…`) | Windows x64 | A prebuilt binary. Its source or patch set has to be published with each release, or the build has to use the stock Flutter engine (not tested) |
-  | Third-party dependencies of the Rust crate and the Flutter project | all | Listed since 2026-12-11 in `licenses/NATIVE_CLIENT.md`: 1025 crates of `Cargo.lock` and 213 packages of `pubspec.lock`, each with the licence its source states and the verdict of the allow-list. The notices to ship are not made from that list yet (section 5.9) |
+  | Third-party dependencies of the Rust crate and the Flutter project | all | Listed since 2026-12-11 in `licenses/NATIVE_CLIENT.md`: 1028 crates of `Cargo.lock` and 213 packages of `pubspec.lock`, each with the licence its source states and the verdict of the allow-list. The notices to ship are not made from that list yet (section 5.9) |
 
 ### 5.6 Offer the source to users over the network (section 13)
 
@@ -224,7 +224,7 @@ The notices to ship are drafted in `THIRD_PARTY_NOTICES.md`.
 2. Add a licence file to the repository that covers `clients/` under the AGPL v3 (5.3).
 3. For each build, publish the source archive of 5.5 next to the download, including the
    configuration of the build and the engine source or a decision to drop the custom engine.
-4. The dependency lists exist (`licenses/NATIVE_CLIENT.md`, 2026-12-11): 1025 Rust crates and 213
+4. The dependency lists exist (`licenses/NATIVE_CLIENT.md`, 2026-12-11): 1028 Rust crates and 213
    Flutter and Dart packages, each with the licence its source states and the verdict of the
    allow-list of `docs/LICENSING.md`. What remains before the notices are made from them and
    shipped with `THIRD_PARTY_NOTICES.md`: the owner settles the findings of `docs/LICENSING.md`,
@@ -370,6 +370,13 @@ Verified, with the command or tool named:
 - The inspection step on real binaries: it passed in each of those builds, and again on a
   downloaded artefact of every platform. Its lists of forbidden and tolerated identifiers were
   written from the source; the builds show that no forbidden one is in a built file.
+- Patch 12 (2026-12-11, the lock file on patched versions of crates with
+  advisories): `apply.sh` end to end on a fresh clone with the 12 patches, and
+  the `Cargo.lock` of the tree identical to the one the `cargo update` steps
+  made. With cargo 1.75.0, the pinned version, `cargo metadata --locked` and
+  `cargo tree --locked` for the 13 builds read the new lock file, and the 22
+  packages it moves passed `cargo check` on Linux x86_64
+  (`docs/SECURITY_AUDIT.md`, section 7).
 
 Not verified:
 
@@ -378,6 +385,11 @@ Not verified:
   application cross-built on an Intel runner was not compared with a native one.
 - The runners `macos-26-intel` and `windows-11-arm` used as the upstream CI uses them have run
   whole builds now; `macos-26` has not.
+- That the clients build with the lock file of patch 12. Not built yet on this
+  lock file: Windows, Linux and Android are built again after the merge; macOS
+  and iOS are not rebuilt on it, by decision of the owner, and their builds at
+  `aba61ee` are the last evidence for them. 22 advisories stay open in the lock
+  file, with their reasons (`docs/KNOWN_LIMITATIONS.md`).
 - The behaviour of any running client: connections, clipboard, file transfer, permissions,
   address book, coexistence with an official RustDesk client, Persian rendering.
 - `apply.sh` for the Official edition on a runner: the GitHub runs used the Universal edition.
