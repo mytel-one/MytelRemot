@@ -397,6 +397,7 @@ backup_restore() {
         validate_settings
     fi
     say "Starting MyTel Remote from the restored data."
+    note_unkept_environment
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack did not start after the restore. Previous data: $aside inside the data volume."
     wait_healthy || die "$EXIT_ERROR" "the console did not become healthy after the restore. Run '$BIN_PATH doctor'. Previous data: $aside inside the data volume."
     say
@@ -428,22 +429,26 @@ database_import() {
 # Installs or removes the daily backup timer. mode: on|off. Settings:
 # BACKUP_TIME (HH:MM), BACKUP_KEEP, BACKUP_RECIPIENT.
 backup_schedule() {
+    # The options are kept in one string, not in an array: an empty array cannot be
+    # expanded under `set -u` by every shell the kit runs on.
     local mode="$1" unit=/etc/systemd/system/mytel-remote-backup time="${BACKUP_TIME:-02:30}"
-    local -a opts=()
-    command -v systemctl >/dev/null 2>&1 || die "$EXIT_CONFIG" "systemd is needed for a scheduled backup and systemctl was not found. Schedule this command with another scheduler instead: $BIN_PATH backup --scheduled"
-    systemd_running || die "$EXIT_CONFIG" "systemd is not running here, so no timer can be installed. Schedule this command with the scheduler of this system instead: $BIN_PATH backup --scheduled"
+    local schedule_options=''
+    printf '%s' "$time" | grep -Eq '^[0-9]{1,2}:[0-9]{2}$' || usage_error "--daily takes a time such as 02:30"
+    [ -z "${BACKUP_KEEP:-}" ] || schedule_options="$schedule_options --keep $BACKUP_KEEP"
+    if [ -n "${BACKUP_RECIPIENT:-}" ]; then
+        [ -r "$BACKUP_RECIPIENT" ] || usage_error "cannot read the key file $BACKUP_RECIPIENT"
+        schedule_options="$schedule_options --recipient-key $(readlink -f "$BACKUP_RECIPIENT")"
+    fi
+    # What another scheduler has to run to get the same backups.
+    local elsewhere="$BIN_PATH backup --scheduled$schedule_options"
+    command -v systemctl >/dev/null 2>&1 || die "$EXIT_CONFIG" "systemd is needed for a scheduled backup and systemctl was not found. Schedule this command with another scheduler instead: $elsewhere"
+    systemd_running || die "$EXIT_CONFIG" "systemd is not running here, so no timer can be installed. Schedule this command with the scheduler of this system instead: $elsewhere"
     if [ "$mode" = off ]; then
         systemctl disable --now mytel-remote-backup.timer >/dev/null 2>&1 || true
         rm -f "$unit.timer" "$unit.service"
         systemctl daemon-reload
         say "The scheduled backup was removed."
         return 0
-    fi
-    printf '%s' "$time" | grep -Eq '^[0-9]{1,2}:[0-9]{2}$' || usage_error "--daily takes a time such as 02:30"
-    [ -z "${BACKUP_KEEP:-}" ] || opts+=(--keep "$BACKUP_KEEP")
-    if [ -n "${BACKUP_RECIPIENT:-}" ]; then
-        [ -r "$BACKUP_RECIPIENT" ] || usage_error "cannot read the key file $BACKUP_RECIPIENT"
-        opts+=(--recipient-key "$(readlink -f "$BACKUP_RECIPIENT")")
     fi
     cat > "$unit.service" <<EOF
 [Unit]
@@ -453,7 +458,7 @@ After=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=$BIN_PATH backup --scheduled ${opts[*]:-}
+ExecStart=$BIN_PATH backup --scheduled$schedule_options
 Nice=10
 IOSchedulingClass=idle
 EOF

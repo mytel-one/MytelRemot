@@ -276,6 +276,7 @@ t_count
 if grep -qF -- "Fitting-Passw0rdFromFile" <<<"$out"; then t_fail "the password of the file is not in the output"; else t_pass "the password of the file is not in the output"; fi
 t_eq "the administrator's password is the one of the first installation" "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)" "$old_password"
 t_eq "the administrator's name is kept" "$(env_get MYTEL_REMOTE_ADMIN_USERNAME)" admin
+t_lacks "nothing is exported, so nothing is named as not kept" "$out" "in .env:"
 t_eq "the image is the new one" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.1
 t_eq "the version is the one the image reports" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.1
 t_eq "the port was changed, as given" "$(env_get MYTEL_REMOTE_HTTP_PORT)" 9090
@@ -365,6 +366,140 @@ t_rc "the ID server without the relay server: exit code 12" "$EXIT_CONFIG" try v
 t_has "says both are needed" "$T_OUT" "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER"
 fresh_install_dir
 
+t_group "a variable exported to the installer: named when it is not kept, never with its value"
+# DEF-022. Compose reads an exported variable before the same key in .env, so an
+# exported value is in effect for one start of the stack only: the next start by
+# the tool reads .env again. The installer keeps only what it writes into .env,
+# so before the start it names what it does not keep: the names, never a value.
+# (The paths the tests move, MYTEL_REMOTE_CLI_*, are exported all along here.)
+docker_ready_with_image
+fresh_install_dir
+mkdir -p "$T_WORK/install"
+printf '%s\n' 'MYTEL_REMOTE_TLS=none' 'MYTEL_REMOTE_HTTP_PORT=8080' 'MYTEL_REMOTE_HSTS=on' 'DB_PORT=3306' > "$T_WORK/install/.env"
+# Each is the note, run in a given environment (try runs it in a subshell, so
+# what one exports stays there).
+nothing_exported() { note_unkept_environment; }
+set_not_exported() { MYTEL_REMOTE_TRUSTED_PROXIES=203.0.113.7 DB_PASSWORD='Set-Not-Exported-Passw0rd'; note_unkept_environment; }
+exported_as_in_the_file() { export MYTEL_REMOTE_TLS=none MYTEL_REMOTE_HTTP_PORT=8080 MYTEL_REMOTE_HSTS=on DB_PORT=3306; note_unkept_environment; }
+exported_not_in_the_file() { export MYTEL_REMOTE_TRUSTED_PROXIES=203.0.113.7; note_unkept_environment; }
+exported_with_another_value() { export MYTEL_REMOTE_TLS=proxy; note_unkept_environment; }
+exported_password() { export DB_PASSWORD='Exported-Not-Kept-Passw0rd'; note_unkept_environment; }
+exported_several() { export MYTEL_REMOTE_TRUSTED_PROXIES=203.0.113.7 DB_CONNECTION=sqlite MYTEL_REMOTE_HSTS=off DB_PORT=3307; note_unkept_environment; }
+exported_empty() { export MYTEL_REMOTE_TRUSTED_PROXIES='' MYTEL_REMOTE_HSTS=''; note_unkept_environment; }
+exported_no_settings() {
+    # The names that begin like a setting but are not one (docs/DEPLOYMENT.md).
+    export MYTEL_REMOTE_BOOTSTRAP_VERSION=9.9.9 MYTEL_REMOTE_RELEASES_URL=file:///nowhere MYTEL_REMOTE_INSTALL_SHA256=0000000000000000000000000000000000000000000000000000000000000000 \
+        MYTEL_REMOTE_INSTALLED_VERSION=9.9.9 MYTEL_REMOTE_INSTALLED_AT=2020-01-01T00:00:00Z MYTEL_REMOTE_UPDATED_AT=2020-01-01T00:00:00Z MYTEL_REMOTE_PREVIOUS_IMAGE=none \
+        MYTEL_REMOTE_CLI_PROC_NET=/elsewhere
+    note_unkept_environment
+}
+exported_no_setting_names() { export db_host=elsewhere MYTEL_REMOTE_noSetting=x; note_unkept_environment; }
+exported_with_a_line_break() { export SOME_OTHER_VARIABLE=$'line one\nDB_HOST=looks-like-a-variable'; note_unkept_environment; }
+t_rc "nothing exported: exit code" 0 try nothing_exported
+t_eq "nothing exported: nothing is said" "$T_OUT" ''
+t_rc "set in the shell but not exported: exit code" 0 try set_not_exported
+t_eq "set in the shell but not exported: nothing is said (it does not reach the engine)" "$T_OUT" ''
+t_rc "exported with the values the file holds: exit code" 0 try exported_as_in_the_file
+t_eq "exported with the values the file holds: nothing is said" "$T_OUT" ''
+t_rc "exported and not in the file: exit code" 0 try exported_not_in_the_file
+t_has "exported and not in the file: it is named" "$T_OUT" "not in .env: MYTEL_REMOTE_TRUSTED_PROXIES"
+t_has "and it says where the setting belongs" "$T_OUT" "A setting belongs in $T_WORK/install/.env"
+t_has "and how it is put into effect" "$T_OUT" "run: $T_WORK/bin/mytel-remote start"
+t_lacks "its value is not printed" "$T_OUT" "203.0.113.7"
+t_rc "exported with another value than the file: exit code" 0 try exported_with_another_value
+t_has "exported with another value than the file: it is named" "$T_OUT" "another value than in .env: MYTEL_REMOTE_TLS"
+t_lacks "the exported value is not printed" "$T_OUT" "proxy"
+t_lacks "and a variable that agrees with the file is not named with it" "$T_OUT" "MYTEL_REMOTE_HTTP_PORT"
+t_rc "an exported password: exit code" 0 try exported_password
+t_has "an exported password: the name is given" "$T_OUT" "not in .env: DB_PASSWORD"
+t_lacks "an exported password: the password is not" "$T_OUT" 'Exported-Not-Kept-Passw0rd'
+t_rc "several at once: exit code" 0 try exported_several
+t_matches "those missing from the file, in the order of the environment" "$T_OUT" '^ *not in \.env: DB_CONNECTION MYTEL_REMOTE_TRUSTED_PROXIES$'
+t_matches "those with another value, in the order of the environment" "$T_OUT" '^ *another value than in \.env: DB_PORT MYTEL_REMOTE_HSTS$'
+t_rc "exported as empty: exit code" 0 try exported_empty
+t_lacks "exported as empty, with no key in the file: not named, it changes nothing" "$T_OUT" "MYTEL_REMOTE_TRUSTED_PROXIES"
+t_has "exported as empty, where the file holds a value: named (the empty value is what the containers get)" "$T_OUT" "another value than in .env: MYTEL_REMOTE_HSTS"
+t_rc "names that are no settings: exit code" 0 try exported_no_settings
+t_eq "names that are no settings (the bootstrap's, the tool's own, the state's): nothing is said" "$T_OUT" ''
+t_rc "names that are not setting names: exit code" 0 try exported_no_setting_names
+t_eq "names that are not setting names (lower-case): nothing is said, nothing is refused" "$T_OUT" ''
+t_rc "a value with a line break that looks like a variable: exit code" 0 try exported_with_a_line_break
+t_eq "a value with a line break that looks like a variable: nothing is said" "$T_OUT" ''
+
+# Through the installer, against the stand-in.
+fresh_install_dir
+install_hsts_exported() { export MYTEL_REMOTE_HSTS=on; installer_main "$@"; }
+t_installerf "a whole installation with a setting exported to it" 0 install_hsts_exported --yes --data-dir "$T_WORK/data"
+t_has "the installer names the variable it does not keep" "$T_OUT" "not in .env: MYTEL_REMOTE_HSTS"
+t_has "and installs all the same" "$T_OUT" "is installed"
+t_count
+if env_has MYTEL_REMOTE_HSTS; then t_fail "it is not kept: nothing is written into .env"; else t_pass "it is not kept: nothing is written into .env"; fi
+note_line="$(printf '%s\n' "$T_OUT" | grep -n -F 'not in .env: MYTEL_REMOTE_HSTS' | cut -d: -f1)"
+start_line="$(printf '%s\n' "$T_OUT" | grep -n -F 'Starting MyTel Remote.' | cut -d: -f1)"
+t_count
+if [ -n "$note_line" ] && [ -n "$start_line" ] && [ "$note_line" -lt "$start_line" ]; then t_pass "it is said before the stack is started"; else t_fail "it is said before the stack is started" "named on line '${note_line:-none}', start on line '${start_line:-none}'"; fi
+t_installerf "the installer again over the installation, the variable still exported" 0 install_hsts_exported --yes --data-dir "$T_WORK/data"
+t_has "still not kept, so it is named again" "$T_OUT" "not in .env: MYTEL_REMOTE_HSTS"
+run_installer --yes --data-dir "$T_WORK/data"
+t_eq "nothing exported: exit code" "$T_RC" 0
+t_lacks "nothing exported: nothing is named" "$T_OUT" "in .env:"
+
+fresh_install_dir
+external_db_kept() {
+    export DB_HOST=192.0.2.10 DB_PORT=3307 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
+    installer_main "$@"
+}
+external_db_kept_no_port() {
+    export DB_HOST=192.0.2.10 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
+    installer_main "$@"
+}
+external_db_other_address() {
+    export DB_HOST=192.0.2.99 DB_DATABASE=remote DB_USERNAME=remote DB_PASSWORD='Pw-With!Symbols9x'
+    installer_main "$@"
+}
+# --db external is the one case where the installer takes settings from its
+# environment: it writes them into .env as they are, so they are kept and not named.
+t_installerf "an external database: the connection from the environment is kept" 0 external_db_kept --yes --db external --data-dir "$T_WORK/data"
+t_eq "the address is in .env" "$(env_get DB_HOST)" 192.0.2.10
+t_eq "the port is in .env" "$(env_get DB_PORT)" 3307
+t_eq "the password is in .env" "$(env_get DB_PASSWORD)" 'Pw-With!Symbols9x'
+t_lacks "kept, so none of it is named" "$T_OUT" "DB_"
+fresh_install_dir
+t_installerf "without the port: kept, and the port with its default" 0 external_db_kept_no_port --yes --db external --data-dir "$T_WORK/data"
+t_eq "the port in .env" "$(env_get DB_PORT)" 3306
+t_lacks "kept, so none of it is named" "$T_OUT" "DB_"
+t_installerf "the installer again over it, with another address exported" 0 external_db_other_address --yes --db external --data-dir "$T_WORK/data"
+t_has ".env is left as it is on an existing installation, so the exported address is named" "$T_OUT" "another value than in .env: DB_HOST"
+t_eq "and .env still holds its own" "$(env_get DB_HOST)" 192.0.2.10
+t_lacks "the exported address is not printed" "$T_OUT" "192.0.2.99"
+
+fresh_install_dir
+admin_password_exported() { export MYTEL_REMOTE_ADMIN_PASSWORD='Exported-Admin-Passw0rd'; installer_main "$@"; }
+t_installerf "an administrator password exported to the installer" 0 admin_password_exported --yes --data-dir "$T_WORK/data"
+t_has "the installer does not read it: it generates one, and names the exported one" "$T_OUT" "another value than in .env: MYTEL_REMOTE_ADMIN_PASSWORD"
+t_eq "and .env holds the generated one" "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD | sed -E 's/^[A-Za-z0-9]{20}$/generated/')" generated
+t_lacks "the exported password is not in the output" "$T_OUT" 'Exported-Admin-Passw0rd'
+fresh_install_dir
+data_dir_exported() { export MYTEL_REMOTE_DATA_DIR=/elsewhere/mytel-remote; installer_main "$@"; }
+t_installerf "a data directory exported to the installer" 0 data_dir_exported --yes --data-dir "$T_WORK/data"
+t_has "the directory comes from --data-dir only, so the exported one is named" "$T_OUT" "another value than in .env: MYTEL_REMOTE_DATA_DIR"
+t_eq "and the one given is in .env" "$(env_get MYTEL_REMOTE_DATA_DIR)" "$T_WORK/data"
+
+fresh_install_dir
+printf '1.0.1\n' > "$SHIM_DIR/label-mytel-remote_1.0.1"
+# The installer as a script of its own, with the released image and version
+# exported: it assigns both its own values before anything reads them (an
+# exported name stays exported), and writes those into .env.
+try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.1 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" </dev/null
+t_eq "no image given: the installer's own image is installed (exit code)" "$T_RC" 0
+t_eq "and written into .env" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.0
+t_lacks "the environment and .env agree, so nothing is named" "$T_OUT" "in .env:"
+try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.1 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" --image mytel-remote:1.0.1 </dev/null
+t_eq "an image given: installed (exit code)" "$T_RC" 0
+t_has "the exported values are not what was written, so both are named" "$T_OUT" "another value than in .env: MYTEL_REMOTE_IMAGE MYTEL_REMOTE_VERSION"
+t_eq "and .env holds what was given" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.1
+fresh_install_dir
+
 t_group "the bootstrap checks the checksum before it runs the installer"
 rel="$T_WORK/release"
 mkdir -p "$rel"
@@ -392,5 +527,73 @@ t_eq "no docker command outside the gate" "$out" ''
 # What the installer and the gate ask of Docker, as a set of subcommands.
 out="$(grep -n -E '.' "$INSTALLER" "$TESTS_DIR/../lib/common.sh" | grep -v -E '^[^:]+:[0-9]+:[[:space:]]*#' | sed -E 's/"[^"]*"/""/g' | grep -o -E 'docker +[a-z-]+' | sed -E 's/^docker +//' | sort -u | tr '\n' ' ')"
 t_eq "and only these subcommands" "$out" "compose image info ps pull run "
+
+t_group "every start of the stack names first what it does not keep"
+# update, rollback, restore and start are run by the end-to-end test only, so
+# their sources are read here: in every function that starts the whole stack,
+# the note comes before the start.
+out="$(awk '
+    /^[A-Za-z_][A-Za-z0-9_]*\(\) \{/ { fn = $0; sub(/\(\).*/, "", fn); named = 0 }
+    /^[[:space:]]*#/ { next }
+    /^[[:space:]]*note_unkept_environment[[:space:]]*$/ { named = 1 }
+    /dc up -d --remove-orphans/ { if (!named) print FILENAME ":" FNR ": " fn }
+' "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote)"
+t_eq "in every function that starts the whole stack, the note comes first" "$out" ''
+t_eq "the whole stack is started in four places: the installer, update and rollback, restore, start" \
+    "$(cat "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote | grep -c -E '^[^#]*dc up -d --remove-orphans')" 4
+
+t_group "the daily backup schedule is written the way the guide writes it"
+# (DEF-024) `backup --schedule --daily 02:30 --keep 7` is the command of the guide and of the
+# help. The parser took the next word as the argument of --schedule, so the command stopped
+# with "unknown option", and --keep never reached the timer. The parser of the tool is run
+# here with a stand-in for what installs the timer, so that no systemd is needed.
+schedule_probe() (
+    set +e
+    load_libs common preflight deploy doctor backup
+    eval "$(sed '$d' "$TESTS_DIR/../mytel-remote")"
+    # shellcheck disable=SC2329  # called by the parser of the tool, not from here
+    backup_schedule() { printf 'schedule %s time=%s keep=%s recipient=%s\n' "$1" "${BACKUP_TIME:-02:30}" "${BACKUP_KEEP:-}" "${BACKUP_RECIPIENT:-}"; }
+    cmd_backup "$@"
+)
+out="$(schedule_probe --schedule --daily 02:30 --keep 7 2>&1)"
+t_eq "the command of the guide installs the timer with its time and its retention" "$out" "schedule on time=02:30 keep=7 recipient="
+out="$(schedule_probe --schedule on --daily 03:10 2>&1)"
+t_eq "on may be written" "$out" "schedule on time=03:10 keep= recipient="
+out="$(schedule_probe --schedule off 2>&1)"
+t_eq "off removes the timer" "$out" "schedule off time=02:30 keep= recipient="
+out="$(schedule_probe --schedule 2>&1)"
+t_eq "alone, it means on at the default time" "$out" "schedule on time=02:30 keep= recipient="
+out="$(schedule_probe --schedule --keep 4 --daily 05:00 2>&1)"
+t_eq "the order of the options is free" "$out" "schedule on time=05:00 keep=4 recipient="
+t_rc "another word after --schedule is refused" "$EXIT_USAGE" schedule_probe --schedule maybe
+t_has "and says what it takes" "$T_OUT" "--schedule takes on or off"
+t_rc "a retention that is not a number is refused" "$EXIT_USAGE" schedule_probe --schedule --daily 02:30 --keep seven
+# Without systemd the timer cannot be installed; the command printed for another scheduler
+# carries the retention, which the manual backup alone used to read.
+# shellcheck disable=SC2329  # the stand-ins are called by backup_schedule, not from here
+out="$(load_libs common backup; systemd_running() { return 1; }; BACKUP_KEEP=7; backup_schedule on 2>&1)"
+t_has "the command for another scheduler carries the retention" "$out" "backup --scheduled --keep 7"
+# The timer itself, where systemd is absent: a stand-in for systemctl takes the calls, and
+# the unit files are written the same way.
+mkdir -p "$T_WORK/bin"
+printf '%s\n' '#!/bin/sh' "echo \"call: \$*\" >> '$T_WORK/systemctl.log'" > "$T_WORK/bin/systemctl"
+chmod +x "$T_WORK/bin/systemctl"
+PATH="$T_WORK/bin:$PATH"
+rm -f /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
+: > "$T_WORK/systemctl.log"
+# shellcheck disable=SC2329
+out="$(load_libs common backup; systemd_running() { return 0; }; BACKUP_TIME=02:30; BACKUP_KEEP=7; backup_schedule on 2>&1)"
+t_has "and says when" "$out" "A backup is made every day around 02:30."
+t_eq "the service runs the tool with the retention" "$(sed -n 's/^ExecStart=//p' /etc/systemd/system/mytel-remote-backup.service)" "$T_WORK/bin/mytel-remote backup --scheduled --keep 7"
+t_eq "the timer fires every day at that time" "$(sed -n 's/^OnCalendar=//p' /etc/systemd/system/mytel-remote-backup.timer)" "*-*-* 02:30:00"
+t_has "and catches up a run the machine was off for" "$(cat /etc/systemd/system/mytel-remote-backup.timer)" "Persistent=true"
+t_eq "the timer is enabled" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: daemon-reload\ncall: enable --now mytel-remote-backup.timer\ncall: list-timers mytel-remote-backup.timer --no-pager')"
+: > "$T_WORK/systemctl.log"
+# shellcheck disable=SC2329
+out="$(load_libs common backup; systemd_running() { return 0; }; backup_schedule off 2>&1)"
+t_has "off says what it did" "$out" "The scheduled backup was removed."
+t_eq "the files are gone" "$(find /etc/systemd/system -maxdepth 1 -name 'mytel-remote-backup.*' | wc -l)" 0
+t_eq "and the timer was stopped" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: disable --now mytel-remote-backup.timer\ncall: daemon-reload')"
+rm -f "$T_WORK/bin/systemctl" /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
 
 t_done
