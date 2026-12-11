@@ -95,15 +95,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Reads the lock file evidence under licenses/ and needs a network: cargo-audit is
-      # built from its source on crates.io and the RustSec advisory database is fetched, in
-      # the image pinned by digest inside the script. A vulnerability fails the job unless
-      # the accepted list of that lock file names it, with its reason.
+      # Reads the lock file evidence under licenses/ and the lock file of the servers, and
+      # needs a network: cargo-audit is built from its source on crates.io and the RustSec
+      # advisory database is fetched, in the image pinned by digest inside the script. A
+      # vulnerability fails the job unless the accepted list of that lock file names it, with
+      # its reason. The servers are built for the image from their lock file, the native
+      # clients from the tree it is the evidence of.
       - name: cargo audit
         run: >
           scripts/ci/advisories_check.sh
           licenses/native-client/locks/Cargo.lock
           licenses/native-client/advisories-accepted.txt
+          upstream/cortendesk-server/Cargo.lock
+          licenses/server-advisories-accepted.txt
 
   license-inventory:
     name: Licence inventory

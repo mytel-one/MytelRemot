@@ -1,0 +1,32 @@
+# Advisories of RustSec that stay open in upstream/cortendesk-server/Cargo.lock on purpose.
+#
+# Read by scripts/ci/advisories_check.sh, which the job "Rust advisories" of the security
+# workflow runs on every push, pull request and week, beside the lock file of the native
+# clients. One line per advisory:
+#
+#   RUSTSEC-YYYY-NNNN: reason
+#
+# A vulnerability that is open in the lock file and not listed here fails that job. A line
+# whose advisory the lock no longer carries as a vulnerability fails it too: remove the line
+# when that happens. The list says which advisories are known and open, not that they are
+# harmless. What cargo audit reports as unsound, unmaintained or yanked is not listed: it
+# fails nothing, and a line that names one is stale.
+#
+# State of 2026-12-11. Read with cargo-audit 0.23.0 and the advisory database of RustSec at
+# commit 9af89d8dc6de67777f9d58b78106c8add835ea2b. The lock file held 12 vulnerabilities that
+# day; its update of the same day moved serde_json, zstd, zstd-safe and zstd-sys to the
+# patched version of their line and closed six. Which crate the three server binaries compile
+# was read with cargo tree in the server stage of the image, for the normal and the build
+# dependencies, on the host the image builds for. The full record is docs/SECURITY_AUDIT.md.
+#
+# --- in the lock only: in neither dependency graph of the server binaries
+
+RUSTSEC-2023-0071: rsa 0.9.10 is in the lock through the MySQL driver of sqlx, which the servers do not enable (their graph holds sqlx and sqlx-sqlite only); the fix is 0.10.0, a breaking version that driver does not use
+RUSTSEC-2026-0387: crypto-bigint 0.5.5 is in the lock through an optional dependency that the servers do not enable (which one was not read); its fix is 0.7.6, another major version
+RUSTSEC-2026-0620: curve25519-dalek 4.1.3 is in the lock through an optional dependency that the servers do not enable (which one was not read); its fix is 5.1.0, another major version
+
+# --- no fixed version on the line in use, or one that needs a larger change
+
+RUSTSEC-2025-0040: users 0.11.0 is a dependency of the pinned hbb_common on Linux and is compiled into the servers; no file under src/ of the servers or of libs/hbb_common calls it; the crate is unmaintained and states no fixed version; it closes with an upstream sync (a maintained fork exists)
+RUSTSEC-2026-0459: libsqlite3-sys 0.30.1, the C SQLite it bundles (CVE-2026-119375), is compiled into the servers through sqlx 0.8.6, which holds this line; the fix is 0.39.0 and needs a major upgrade of the database driver: a follow-up
+RUSTSEC-2026-0592: url 2.5.8; the fault is in Url::origin() on nested blob: URLs; no file under the two src/ trees calls origin(); whether a dependency does was not read; the fix brings ICU4X into the servers and is a follow-up

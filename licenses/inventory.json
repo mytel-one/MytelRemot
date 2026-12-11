@@ -204,7 +204,7 @@
      "MIT OR Apache-2.0": 285,
      "Apache-2.0 OR MIT": 43,
      "Unlicense OR MIT": 8,
-     "MIT": 83,
+     "MIT": 82,
      "MIT/Apache-2.0": 35,
      "BSD-3-Clause": 8,
      "Apache-2.0/MIT": 5,
@@ -228,27 +228,28 @@
      "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
      "Apache-2.0 OR BSL-1.0 OR MIT": 2,
      "CDLA-Permissive-2.0": 3,
-     "BSD-2-Clause OR Apache-2.0 OR MIT": 2
+     "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+     "BSD-3-Clause AND BSD-2-Clause": 1
     },
     "relied_on": {
      "AGPL-3.0-only": 1,
-     "MIT": 411,
+     "MIT": 410,
      "Apache-2.0": 61,
      "Unlicense": 10,
-     "BSD-3-Clause": 8,
+     "BSD-3-Clause": 9,
      "Zlib": 3,
      "Unicode-3.0": 19,
      "ISC": 4,
      "Apache-2.0 WITH LLVM-exception": 7,
      "CDLA-Permissive-2.0": 3,
-     "BSD-2-Clause": 2
+     "BSD-2-Clause": 3
     }
    },
    "container-images": {
     "by_role": {
      "runtime": 5,
-     "development": 3,
-     "build": 3
+     "build": 3,
+     "development": 3
     },
     "by_verdict": {
      "allowed": 1,
@@ -11312,7 +11313,7 @@
    "component": "id-relay-servers",
    "kind": "package",
    "name": "serde_json",
-   "version": "1.0.151",
+   "version": "1.0.157",
    "role": "runtime",
    "license": "MIT OR Apache-2.0",
    "license_source": "crates.io, cached in licenses/cache/crates-io.json",
@@ -14838,14 +14839,14 @@
    "component": "id-relay-servers",
    "kind": "package",
    "name": "zstd",
-   "version": "0.13.3",
+   "version": "0.13.4",
    "role": "runtime",
-   "license": "MIT",
+   "license": "BSD-3-Clause",
    "license_source": "crates.io, cached in licenses/cache/crates-io.json",
    "relied_on": [
-    "MIT"
+    "BSD-3-Clause"
    ],
-   "normalized": "MIT",
+   "normalized": "BSD-3-Clause",
    "verdict": "allowed",
    "reasons": [],
    "source": "https://github.com/gyscos/zstd-rs",
@@ -14856,7 +14857,7 @@
    "component": "id-relay-servers",
    "kind": "package",
    "name": "zstd-safe",
-   "version": "7.3.0",
+   "version": "7.4.0",
    "role": "runtime",
    "license": "BSD-3-Clause",
    "license_source": "crates.io, cached in licenses/cache/crates-io.json",
@@ -14874,14 +14875,15 @@
    "component": "id-relay-servers",
    "kind": "package",
    "name": "zstd-sys",
-   "version": "2.1.2+zstd.1.5.7",
+   "version": "2.2.0+zstd.1.6.0",
    "role": "runtime",
-   "license": "BSD-3-Clause",
+   "license": "BSD-3-Clause AND BSD-2-Clause",
    "license_source": "crates.io, cached in licenses/cache/crates-io.json",
    "relied_on": [
+    "BSD-2-Clause",
     "BSD-3-Clause"
    ],
-   "normalized": "BSD-3-Clause",
+   "normalized": "(BSD-3-Clause AND BSD-2-Clause)",
    "verdict": "allowed",
    "reasons": [],
    "source": "https://github.com/gyscos/zstd-rs",
@@ -14923,37 +14925,6 @@
    "kind": "image",
    "name": "Composer, official image",
    "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
-   "role": "development",
-   "license": "MIT",
-   "license_source": "LICENSE of composer/composer. The image carries no licence label.",
-   "relied_on": [
-    "MIT"
-   ],
-   "normalized": "MIT",
-   "verdict": "not-distributed",
-   "would_be": "allowed",
-   "reasons": [],
-   "homepage": "https://getcomposer.org",
-   "source": "https://github.com/composer/composer",
-   "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
-   "copyright_source": "LICENSE of composer/composer",
-   "note": "Build stage of the dependencies of the console. Nothing of the image reaches the product image; in the development image only its composer binary is copied.",
-   "image": "composer:2",
-   "declaration": {
-    "file": "docker/dev/Dockerfile.php",
-    "on_this_revision": true
-   },
-   "evidence": [
-    "https://github.com/composer/composer/blob/main/LICENSE",
-    "COMPOSER_VERSION in the image config, read 2026-12-10"
-   ],
-   "read": "2026-12-10"
-  },
-  {
-   "component": "container-images",
-   "kind": "image",
-   "name": "Composer, official image",
-   "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
    "role": "build",
    "license": "MIT",
    "license_source": "LICENSE of composer/composer. The image carries no licence label.",
@@ -14972,6 +14943,37 @@
    "image": "composer:2",
    "declaration": {
     "file": "docker/Dockerfile",
+    "on_this_revision": true
+   },
+   "evidence": [
+    "https://github.com/composer/composer/blob/main/LICENSE",
+    "COMPOSER_VERSION in the image config, read 2026-12-10"
+   ],
+   "read": "2026-12-10"
+  },
+  {
+   "component": "container-images",
+   "kind": "image",
+   "name": "Composer, official image",
+   "version": "Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10)",
+   "role": "development",
+   "license": "MIT",
+   "license_source": "LICENSE of composer/composer. The image carries no licence label.",
+   "relied_on": [
+    "MIT"
+   ],
+   "normalized": "MIT",
+   "verdict": "not-distributed",
+   "would_be": "allowed",
+   "reasons": [],
+   "homepage": "https://getcomposer.org",
+   "source": "https://github.com/composer/composer",
+   "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
+   "copyright_source": "LICENSE of composer/composer",
+   "note": "Build stage of the dependencies of the console. Nothing of the image reaches the product image; in the development image only its composer binary is copied.",
+   "image": "composer:2",
+   "declaration": {
+    "file": "docker/dev/Dockerfile.php",
     "on_this_revision": true
    },
    "evidence": [
@@ -15592,6 +15594,7 @@
    "note": "Written into the native client packages by the client workflows: the Android mipmaps and adaptive layers, the iOS app icon and launch images, the macOS, Windows and Linux icons. Generated by clients/mytel-remote/icons/generate-icons.sh from the masters. Not under the AGPL.",
    "files": {
     "clients/mytel-remote/icons/out/.generated": null,
+    "clients/mytel-remote/icons/out/MANIFEST.txt": null,
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": null,
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": null,
     "clients/mytel-remote/icons/out/flutter/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": null,
@@ -15643,7 +15646,6 @@
     "clients/mytel-remote/icons/out/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": null,
     "clients/mytel-remote/icons/out/flutter/macos/Runner/AppIcon.icns": null,
     "clients/mytel-remote/icons/out/flutter/windows/runner/resources/app_icon.ico": null,
-    "clients/mytel-remote/icons/out/MANIFEST.txt": null,
     "clients/mytel-remote/icons/out/res/128x128.png": null,
     "clients/mytel-remote/icons/out/res/128x128@2x.png": null,
     "clients/mytel-remote/icons/out/res/32x32.png": null,
