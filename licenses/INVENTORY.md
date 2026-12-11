@@ -690,7 +690,7 @@ Every crate of the lock file is a runtime entry: Cargo.lock (format 4) does not 
 | serde | 1.0.229 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/serde-rs/serde |
 | serde_core | 1.0.229 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/serde-rs/serde |
 | serde_derive | 1.0.229 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/serde-rs/serde |
-| serde_json | 1.0.151 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/serde-rs/json |
+| serde_json | 1.0.157 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/serde-rs/json |
 | serde_spanned | 0.6.9 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/toml-rs/toml |
 | serde_urlencoded | 0.7.1 | `MIT/Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/nox/serde_urlencoded |
 | sha1 | 0.10.7 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/RustCrypto/hashes |
@@ -880,13 +880,13 @@ Every crate of the lock file is a runtime entry: Cargo.lock (format 4) does not 
 | zerovec-derive | 0.11.6 | `Unicode-3.0` | Unicode-3.0 | runtime | allowed-with-note | not stated | https://github.com/unicode-org/icu4x |
 | zlib-rs | 0.6.8 | `Zlib` | Zlib | runtime | allowed | not stated | https://github.com/trifectatechfoundation/zlib-rs |
 | zmij | 1.0.23 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/dtolnay/zmij |
-| zstd | 0.13.3 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
-| zstd-safe | 7.3.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
-| zstd-sys | 2.1.2+zstd.1.5.7 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
+| zstd | 0.13.4 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
+| zstd-safe | 7.4.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
+| zstd-sys | 2.2.0+zstd.1.6.0 | `BSD-3-Clause AND BSD-2-Clause` | BSD-2-Clause \| BSD-3-Clause | runtime | allowed | not stated | https://github.com/gyscos/zstd-rs |
 
-Licences of the runtime entries, as stated: `MIT OR Apache-2.0` 285, `MIT` 83, `Apache-2.0 OR MIT` 43, `MIT/Apache-2.0` 35, `Unicode-3.0` 18, `BSD-3-Clause` 8, `Unlicense OR MIT` 8, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 7, `Apache-2.0` 5, `Apache-2.0/MIT` 5, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `ISC` 3, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `BSD-2-Clause OR Apache-2.0 OR MIT` 2, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 2, `Unlicense/MIT` 2, `Zlib` 2, `(MIT OR Apache-2.0) AND Unicode-3.0` 1, `(none)` 1, `0BSD OR MIT OR Apache-2.0` 1, `AGPL-3.0-only` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR Zlib` 1, `MIT OR Zlib OR Apache-2.0` 1, `MIT/X11 OR Apache-2.0` 1, `Zlib OR Apache-2.0 OR MIT` 1.
+Licences of the runtime entries, as stated: `MIT OR Apache-2.0` 285, `MIT` 82, `Apache-2.0 OR MIT` 43, `MIT/Apache-2.0` 35, `Unicode-3.0` 18, `BSD-3-Clause` 8, `Unlicense OR MIT` 8, `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 7, `Apache-2.0` 5, `Apache-2.0/MIT` 5, `Apache-2.0 OR ISC OR MIT` 3, `CDLA-Permissive-2.0` 3, `ISC` 3, `Apache-2.0 OR BSL-1.0 OR MIT` 2, `BSD-2-Clause OR Apache-2.0 OR MIT` 2, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` 2, `Unlicense/MIT` 2, `Zlib` 2, `(MIT OR Apache-2.0) AND Unicode-3.0` 1, `(none)` 1, `0BSD OR MIT OR Apache-2.0` 1, `AGPL-3.0-only` 1, `Apache-2.0 / MIT` 1, `Apache-2.0 AND ISC` 1, `Apache-2.0 OR BSL-1.0` 1, `BSD-3-Clause AND BSD-2-Clause` 1, `MIT OR Apache-2.0 OR BSD-1-Clause` 1, `MIT OR Apache-2.0 OR Zlib` 1, `MIT OR Zlib OR Apache-2.0` 1, `MIT/X11 OR Apache-2.0` 1, `Zlib OR Apache-2.0 OR MIT` 1.
 
-Relied on: `MIT` 411, `Apache-2.0` 61, `Unicode-3.0` 19, `Unlicense` 10, `BSD-3-Clause` 8, `Apache-2.0 WITH LLVM-exception` 7, `ISC` 4, `CDLA-Permissive-2.0` 3, `Zlib` 3, `BSD-2-Clause` 2, `AGPL-3.0-only` 1.
+Relied on: `MIT` 410, `Apache-2.0` 61, `Unicode-3.0` 19, `Unlicense` 10, `BSD-3-Clause` 9, `Apache-2.0 WITH LLVM-exception` 7, `ISC` 4, `BSD-2-Clause` 3, `CDLA-Permissive-2.0` 3, `Zlib` 3, `AGPL-3.0-only` 1.
 
 ## Container images (Dockerfiles and Compose files; licenses/images.json)
 
@@ -895,8 +895,8 @@ An image is an aggregate: its row states the licence of its principal software, 
 | Name | Version | Licence as stated | Relied on | Role | Verdict | Copyright | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Caddy, official image on Alpine | v2.11.9 on Alpine 3.24.4 (org.opencontainers.image.version in the image; the tag moves; resolved 2026-12-10) | `Apache-2.0` | Apache-2.0 | runtime | allowed | not stated in the tree | https://github.com/caddyserver/caddy |
-| Composer, official image | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | development | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
 | Composer, official image | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | build | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
+| Composer, official image | Composer 2.11.3 on PHP 8.5.13, Alpine 3.25.0 (the tag moves; resolved 2026-12-10) | `MIT` | MIT | development | not-distributed (would be allowed) | Copyright (c) Nils Adermann, Jordi Boggiano | https://github.com/composer/composer |
 | MyTel Remote image | dashsaman/mytel-remote:1.0.0 | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/mytel-one/MytelRemot |
 | Debian GNU/Linux, official image | the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release) | none stated | — | development | not-distributed (would be unverified) | not stated in the tree | https://www.debian.org |
 | MariaDB Server, official image | 11.4.14 on Ubuntu 24.04.5 (org.opencontainers.image.version and MARIADB_VERSION in the image; the tag moves; resolved 2026-12-10) | `GPL-2.0-only` | GPL-2.0-only | runtime | allowed-with-note | Copyright (c) 2008, 2026, MariaDB plc. | https://github.com/MariaDB/server |

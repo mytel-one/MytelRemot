@@ -2640,6 +2640,14 @@
    "yanked": false,
    "read": "2026-12-10"
   },
+  "serde_json@1.0.157": {
+   "license": "MIT OR Apache-2.0",
+   "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+   "repository": "https://github.com/serde-rs/json",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-11"
+  },
   "serde_spanned@0.6.9": {
    "license": "MIT OR Apache-2.0",
    "checksum": "bf41e0cfaf7226dca15e8197172c295a782857fcb97fad1808a166870dee75a3",
@@ -4136,6 +4144,14 @@
    "yanked": false,
    "read": "2026-12-10"
   },
+  "zstd-safe@7.4.0": {
+   "license": "BSD-3-Clause",
+   "checksum": "1c8ea04668f5de8d8d51051714ba560c9536519cadcdb8829bba4fe2ad159b03",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-11"
+  },
   "zstd-sys@2.1.2+zstd.1.5.7": {
    "license": "BSD-3-Clause",
    "checksum": "481ada9c543b2323cbb7bbdbb5249177fbf0188ed959ed2c15e4b22421c84ed3",
@@ -4144,6 +4160,14 @@
    "yanked": false,
    "read": "2026-12-10"
   },
+  "zstd-sys@2.2.0+zstd.1.6.0": {
+   "license": "BSD-3-Clause AND BSD-2-Clause",
+   "checksum": "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-11"
+  },
   "zstd@0.13.3": {
    "license": "MIT",
    "checksum": "e91ee311a569c327171651566e07972200e76fcfe2242a4fa446149a3881c08a",
@@ -4151,6 +4175,14 @@
    "homepage": null,
    "yanked": false,
    "read": "2026-12-10"
+  },
+  "zstd@0.13.4": {
+   "license": "BSD-3-Clause",
+   "checksum": "cdb02c3132d251ab1606e9fc913a7da6c6ed08cc263df15edf082e1dc497d157",
+   "repository": "https://github.com/gyscos/zstd-rs",
+   "homepage": null,
+   "yanked": false,
+   "read": "2026-12-11"
   }
  }
 }
