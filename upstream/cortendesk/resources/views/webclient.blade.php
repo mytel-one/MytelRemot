@@ -22,10 +22,16 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Asset::url('assets/images/brand/icon-192.png') }}">
     <script src="{{ \App\Support\Asset::url('assets/js/theme-init.js') }}"></script>
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
+    {{-- The faces of the console. The browser client names the faces of the operating system
+         alone, so a Persian sentence fell to the system face; the rule below gives a Persian
+         document the Persian face. An English page downloads none of these files, as nothing
+         on it names them. --}}
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/mytel-fonts.css') }}">
     <link rel="stylesheet" href="/rdclient/app.css?v={{ $rdVer }}">
     <style>
         html, body { height: 100%; margin: 0; overflow: hidden; background: #000; overscroll-behavior: none; }
         #rd-root { height: 100vh; height: 100dvh; }
+        html[lang="fa"] #rd-root { font-family: "Vazirmatn", "Roboto", Tahoma, "Segoe UI", sans-serif; }
     </style>
 </head>
 <body>

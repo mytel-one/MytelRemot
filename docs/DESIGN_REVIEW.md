@@ -451,7 +451,11 @@ sample, unless marked otherwise.
   (`docker/entrypoint.sh`), and the development script does not.
 - **The browser client sets Persian text in the system face**, not in
   Vazirmatn: `webclient/src` declares no Persian face (the tagline of its
-  card is drawn in Segoe UI on Windows).
+  card is drawn in Segoe UI on Windows). **No longer open** (`2945d98`): the
+  page of the browser client and the share page in Persian take the Persian
+  face of the console. Seen on a development sample of that tree in Persian
+  at 1440 and at 390 px: the root of the client computes to Vazirmatn first
+  and its face files are loaded; the same pages in English load none.
 - **The button of the release notes in the About box** shows, in Persian, the
   arrow between the label and the version at 1440, and at the far end at
   390.

@@ -48,6 +48,10 @@ and are not in that history are the files of the original work, unchanged.
   Jalali calendar and translated validation messages.
 - `lang/optional-baseline.php`: records which strings the optional languages do
   not have yet, so that a missing translation is a known state and not a drift.
+- `resources/views/webclient.blade.php`, `resources/views/share.blade.php`: the
+  page of the browser client and the share page in Persian take the Persian face
+  of the console (`assets/css/mytel-fonts.css`); the browser client alone names
+  the faces of the operating system only.
 
 ### Design
 
