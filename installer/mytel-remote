@@ -97,6 +97,7 @@ cmd_status() {
 
 cmd_start() {
     require_installed
+    note_unkept_environment
     dc up -d --remove-orphans
     wait_healthy || { show_recent_logs; die "$EXIT_ERROR" "the console did not become healthy. See the log above and run: $BIN_PATH doctor"; }
     say "MyTel Remote is running: $(console_url)"

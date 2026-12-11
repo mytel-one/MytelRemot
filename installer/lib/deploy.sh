@@ -204,6 +204,89 @@ database_settings_from_environment() {
     env_set DB_PASSWORD "$DB_PASSWORD"
 }
 
+# Names that begin like a setting but are not one: what the bootstrap and the
+# installer read from their environment, and what the tool records in state.env
+# (docs/DEPLOYMENT.md, "Settings of the deployment"). The third kind, the paths
+# the tests move, is told by its prefix: MYTEL_REMOTE_CLI_*.
+NOT_SETTINGS='MYTEL_REMOTE_BOOTSTRAP_VERSION MYTEL_REMOTE_RELEASES_URL MYTEL_REMOTE_INSTALL_SHA256 MYTEL_REMOTE_INSTALLED_VERSION MYTEL_REMOTE_INSTALLED_AT MYTEL_REMOTE_UPDATED_AT MYTEL_REMOTE_PREVIOUS_IMAGE'
+
+# Says before the stack is started which exported variables this start is given
+# and the installer does not keep (DEFECT_REGISTER.md, DEF-022).
+#
+# Why: Compose reads an exported variable before the same key in .env. An
+# exported MYTEL_REMOTE_HSTS=on is what the Caddy container is made with, and
+# it stays in that container until the container is made again: at the next
+# start of the stack by the tool it comes from .env, where it never was, and
+# the setting is gone. Measured with the Compose files of this repository and
+# Compose 5.8.1 (`docker compose config`): an exported MYTEL_REMOTE_IMAGE is
+# the image that runs, an exported MYTEL_REMOTE_DATA_DIR is the directory that
+# is mounted, and an exported DB_PORT= replaces the port the file holds.
+#
+# What is named: a variable in the environment of this command (only an
+# exported one reaches the engine; `env` prints what a child process is given,
+# sorted here because GNU env does not) whose name is that of a setting,
+# MYTEL_REMOTE_* or DB_*, and whose value is not the value of that key in .env.
+# A missing key is an empty value, as it is to Compose's ${VAR:-} and ${VAR:?},
+# so an exported empty value is named only where the file holds a value.
+#
+# Not named, on purpose:
+#   - What the installer persists itself. This is compared after env_set, so a
+#     variable it writes with the value it holds agrees with the file. That is
+#     the connection of an external database on a new installation: --db
+#     external is the one case where the installer takes settings from its
+#     environment (DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD) and
+#     writes them into .env as they are (the port as 3306 when none is given).
+#     MYTEL_REMOTE_VERSION and MYTEL_REMOTE_IMAGE are assigned by install.sh
+#     before anything reads them, so an exported one carries the installer's
+#     own value from then on, which is what is written. Anything else that is
+#     exported with the value the file holds is not named either: this start
+#     and the next are the same.
+#   - A variable that is set but not exported: the engine never sees it.
+#   - NOT_SETTINGS and MYTEL_REMOTE_CLI_*: not settings, .env is not their
+#     place, and no Compose file reads them. The tests export the latter and
+#     the bootstrap exports MYTEL_REMOTE_INSTALL_SHA256, so the note must not
+#     sound for them on a normal run.
+#
+# Named:
+#   - An exported value the file does not hold, such as MYTEL_REMOTE_HSTS. The
+#     installer reads no setting from its environment but the five of the
+#     external database, so every other one is a second source that lasts one
+#     start.
+#   - MYTEL_REMOTE_ADMIN_PASSWORD with another value than the one written: the
+#     installer does not read it (it writes the password of the file, or a
+#     generated one, and shows that), while compose.yml passes the exported one
+#     on and the entry point hands it to the application, which would create
+#     the first administrator with it.
+#   - MYTEL_REMOTE_DATA_DIR: the directory comes from --data-dir only; the
+#     exported value would be mounted instead.
+#   - DB_* on an existing installation: .env is left as it is there, so an
+#     exported DB_HOST (a name many a host has in its environment for something
+#     else) would be what the console connects to for this start.
+#
+# Never a value: a password can be among them (MYTEL_REMOTE_ADMIN_PASSWORD,
+# DB_PASSWORD, MYTEL_REMOTE_DB_ROOT_PASSWORD). Never fails: it is called on the
+# way to a start.
+note_unkept_environment() {
+    local name missing='' differing=''
+    while IFS= read -r name; do
+        case "$name" in MYTEL_REMOTE_CLI_*) continue ;; esac
+        case " $NOT_SETTINGS " in *" $name "*) continue ;; esac
+        # A line of a value that holds a line break can look like a variable
+        # (env prints it as a line of its own): one that is not set is not.
+        [ -n "${!name+x}" ] || continue
+        [ "${!name}" = "$(env_get "$name")" ] && continue
+        if env_has "$name"; then differing="$differing $name"; else missing="$missing $name"; fi
+    done < <(env | LC_ALL=C sed -n -E 's/^((MYTEL_REMOTE_|DB_)[A-Z0-9_]+)=.*/\1/p' | LC_ALL=C sort)
+    [ -n "$missing$differing" ] || return 0
+    note "Exported in the environment of this command, and not kept by it:"
+    [ -z "$missing" ] || note "   not in .env:$missing"
+    [ -z "$differing" ] || note "   another value than in .env:$differing"
+    note "Compose reads an exported value before .env, so it is in effect for this start only;"
+    note "the next start of the stack takes .env again. A setting belongs in $(env_file)."
+    note "Put it there, then run: $BIN_PATH start"
+    return 0
+}
+
 # Installs or upgrades the deployment from the PLAN_* settings. The settings
 # are the installer's options; on an existing installation .env and the data
 # are kept, and only what the options explicitly change is touched.
@@ -345,6 +428,8 @@ mr_deploy() {
     mkdir -p "$PLAN_DATA_DIR" && chmod 711 "$PLAN_DATA_DIR"
 
     # --- start ---
+    # .env is complete here: what is exported and differs from it is said now.
+    note_unkept_environment
     say "Starting MyTel Remote."
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack could not be started."$'\n'"$(show_recent_logs)"
     if wait_healthy; then
@@ -412,6 +497,7 @@ switch_image() {
     env_set MYTEL_REMOTE_VERSION "$version"
     install_deployment_files "$STAGE_DIR"
     install_cli "$STAGE_DIR"
+    note_unkept_environment
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack did not start with $image. Run '$BIN_PATH rollback' to go back to $current."
     if ! wait_healthy; then
         show_recent_logs

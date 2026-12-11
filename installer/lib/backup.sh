@@ -397,6 +397,7 @@ backup_restore() {
         validate_settings
     fi
     say "Starting MyTel Remote from the restored data."
+    note_unkept_environment
     dc up -d --remove-orphans || die "$EXIT_ERROR" "the stack did not start after the restore. Previous data: $aside inside the data volume."
     wait_healthy || die "$EXIT_ERROR" "the console did not become healthy after the restore. Run '$BIN_PATH doctor'. Previous data: $aside inside the data volume."
     say
