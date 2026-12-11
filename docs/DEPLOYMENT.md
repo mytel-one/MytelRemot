@@ -331,21 +331,27 @@ to 6.3, in the two runs of this kind.
 
 ## 10. Not verified here
 
-- **A public certificate.** Built-in TLS ran with a certificate of Caddy's own
-  local authority. Obtaining and renewing one over ACME from Let's Encrypt or
-  ZeroSSL was not tried.
+- **A public certificate.** Built-in TLS ran here with a certificate of Caddy's
+  own local authority. Obtaining one over ACME was done on the private
+  installation of the project on 2026-12-11 (Let's Encrypt, for its public
+  name); a renewal has not been due yet, so renewal is not measured anywhere.
 - **The installer installing Docker.** On a host without Docker the installer
   installs it from `download.docker.com` after checking the signing key's
   fingerprint. The unit tests cover that path with a stand-in for the package
   manager, and the check of the key was run against Docker's published key;
   the installer itself was not run on a machine that had no Docker.
 - **The scheduled backup.** `backup --schedule` writes a systemd timer; the
-  host of the tests has no systemd, so the timer never fired.
+  host of the tests has no systemd. The unit tests install the timer with a
+  stand-in for systemctl and read its unit files (DEFECT_REGISTER.md, DEF-024:
+  the command of this guide did not work on a real installation until it was
+  fixed). A timer firing on a real systemd is not measured by any test here.
 - **arm64.** Every run was on amd64.
-- **Load and real clients.** No desktop or mobile client was connected and no
-  remote session was opened: sessions, relay throughput, memory per session,
-  and hundreds of clients are untested. The WebSocket bridge was checked with
-  a handshake, not with a browser client.
+- **Load and many clients.** In these tests no client was connected and no
+  remote session was opened: relay throughput, memory per session under load,
+  and hundreds of clients are untested. On the private installation
+  (2026-12-11) one device with the official client registered and two browser
+  sessions were opened and controlled over a direct WebRTC transport
+  (`tests/e2e/rig/README.md`); the relay transport was not used.
 - **Updates between versions.** `update` and `rollback` were run with the same
   image under two names. A migration of the database by a newer version, and
   going back from it, were not run.
@@ -354,10 +360,16 @@ to 6.3, in the two runs of this kind.
   they do not exist yet.
 - **Restore onto another machine** was run in the same host container of the
   test, not across machines.
-- **The RouterOS rules** ([MIKROTIK.md](MIKROTIK.md)) were not run on a router.
-- **On GitHub Actions.** `.github/workflows/ops-e2e.yml` has not run there.
-  Its jobs were run as a runner runs them, on a private engine inside
-  Docker-in-Docker (section 9).
+- **The RouterOS rules** ([MIKROTIK.md](MIKROTIK.md)) were not run on a router
+  by these tests. They were applied on the production router of the project on
+  2026-12-11: eight rules and one name entry, with the health of the other
+  services identical before and after. The device ports were not reached from
+  a network outside that one.
+- **On GitHub Actions.** `.github/workflows/ops-e2e.yml` runs there on every
+  push that changes the image, the installer or the workflow, and ran green at
+  `076c162`: the image built from the Dockerfile, the unit tests, a real
+  installation with the command, and the Compose deployments. What the
+  workflow leaves out is listed at its top.
 - **The check for a newer version.** `MYTEL_REMOTE_UPDATE_CHECK` is off by
   default and was not turned on in any test.
 - **Rootless Docker** was not tried. An engine of this machine that is

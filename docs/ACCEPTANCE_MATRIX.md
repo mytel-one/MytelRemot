@@ -8,13 +8,13 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 
 | Total | Verified (PASS) | FAIL | BLOCKED | NOT_APPLICABLE | NOT_RUN | Verified share of applicable |
 |---:|---:|---:|---:|---:|---:|---:|
-| 353 | 10 | 0 | 2 | 0 | 341 | 2.8% |
+| 353 | 23 | 0 | 2 | 0 | 328 | 6.5% |
 
 ## By category
 
 | Category | Total | PASS | FAIL | BLOCKED | NOT_APPLICABLE | NOT_RUN |
 |---|---:|---:|---:|---:|---:|---:|
-| ARC | 8 | 0 | 0 | 0 | 0 | 8 |
+| ARC | 8 | 4 | 0 | 0 | 0 | 4 |
 | BRD | 19 | 0 | 0 | 0 | 0 | 19 |
 | UI | 32 | 0 | 0 | 0 | 0 | 32 |
 | NTV | 17 | 0 | 0 | 0 | 0 | 17 |
@@ -26,7 +26,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DSH | 4 | 0 | 0 | 0 | 0 | 4 |
 | COM | 13 | 0 | 0 | 0 | 0 | 13 |
 | API | 7 | 0 | 0 | 0 | 0 | 7 |
-| INF | 19 | 4 | 0 | 0 | 0 | 15 |
+| INF | 19 | 11 | 0 | 0 | 0 | 8 |
 | ADM | 6 | 0 | 0 | 0 | 0 | 6 |
 | DOCK | 12 | 0 | 0 | 2 | 0 | 10 |
 | INS | 13 | 0 | 0 | 0 | 0 | 13 |
@@ -35,14 +35,14 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DLC | 6 | 0 | 0 | 0 | 0 | 6 |
 | SEC | 10 | 0 | 0 | 0 | 0 | 10 |
 | PRF | 8 | 0 | 0 | 0 | 0 | 8 |
-| TST | 11 | 2 | 0 | 0 | 0 | 9 |
+| TST | 11 | 3 | 0 | 0 | 0 | 8 |
 | ACC | 9 | 0 | 0 | 0 | 0 | 9 |
 | PUB | 28 | 0 | 0 | 0 | 0 | 28 |
 | VIS | 1 | 0 | 0 | 0 | 0 | 1 |
 | BKP | 4 | 0 | 0 | 0 | 0 | 4 |
 | UPG | 3 | 0 | 0 | 0 | 0 | 3 |
 | OBS | 6 | 0 | 0 | 0 | 0 | 6 |
-| DOC | 5 | 0 | 0 | 0 | 0 | 5 |
+| DOC | 5 | 1 | 0 | 0 | 0 | 4 |
 | LIC | 1 | 0 | 0 | 0 | 0 | 1 |
 | CI | 8 | 1 | 0 | 0 | 0 | 7 |
 | SCL | 6 | 0 | 0 | 0 | 0 | 6 |
@@ -52,13 +52,13 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 
 | ID | Requirement | Platform | Method | Status | Evidence |
 |---|---|---|---|---|---|
-| ARC-001 | Upstream commit tracking: exact upstream versions, commits and dependency versions recorded | repo | doc | NOT_RUN | — |
-| ARC-002 | Upstream synchronization documentation and patch inventory | repo | doc | NOT_RUN | — |
-| ARC-003 | Architecture decision records maintained | repo | doc | NOT_RUN | — |
+| ARC-001 | Upstream commit tracking: exact upstream versions, commits and dependency versions recorded | repo | doc | PASS | docs/UPSTREAM_SYNC.md and docs/ARCHITECTURE_DECISIONS.md pin every upstream: console CortenDesk v1.24.0 (af723feb), ID and relay servers through CortenDesk Server (rustdesk-server 1.1.17), client RustDesk 1.5.5 (c8fcee5) with hbb_common at 4aa4ed2<br>the lock files of the console, the browser client and the servers are in the tree<br>subtree tags and a registered submodule<br>read on 2026-12-11 |
+| ARC-002 | Upstream synchronization documentation and patch inventory | repo | doc | PASS | docs/UPSTREAM_SYNC.md inventories every patch of the two server trees and of the client series (2 for hbb_common and 11 for the repository on 2026-12-11), states how each is made and applied, and lists the deviations from upstream<br>the servers and the console each carry a statement of modifications (CHANGES.md) |
+| ARC-003 | Architecture decision records maintained | repo | doc | PASS | docs/ARCHITECTURE_DECISIONS.md holds the decision records of the project (ADR-001 pins the audited upstream revisions<br>cited by task T-009)<br>on the default branch, read on 2026-12-11 |
 | ARC-004 | Dependency compatibility information, upgrade and security-update procedures | repo | doc | NOT_RUN | — |
 | ARC-005 | Architecture diagrams: components, auth, enrollment, direct, relay, browser, DB and network boundaries, containers, admin access, backup, update flows | repo | doc | NOT_RUN | — |
 | ARC-006 | Architecture limitations documented honestly | repo | doc | NOT_RUN | — |
-| ARC-007 | Central defect register with severity, root cause, fix, regression test and verification evidence | repo | doc | NOT_RUN | — |
+| ARC-007 | Central defect register with severity, root cause, fix, regression test and verification evidence | repo | doc | PASS | docs/DEFECT_REGISTER.md: every entry has severity, component, expected and actual behaviour, root cause, solution, regression test and status with its verification evidence<br>DEF-001 to DEF-023 on 2026-12-11 |
 | ARC-008 | Zero open P0/P1 and zero release-blocking P2 defects at stable publication | all | review | NOT_RUN | — |
 | BRD-001 | Actual mytel.one design language analysed on desktop and mobile (logo, colors, typography, navigation, buttons, icons, contact info) | web | manual | NOT_RUN | — |
 | BRD-002 | Verified MyTel assets used; no invented contact details, slogans or corporate information | all | manual | NOT_RUN | — |
@@ -129,7 +129,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | NTV-016 | Signing status labeled accurately; no false Authenticode, notarization or store-approval claims | native | doc | NOT_RUN | — |
 | NTV-017 | Every published package verified to start (none described as verified if untested) | native | e2e | NOT_RUN | — |
 | LOC-001 | Complete, natural Persian translations reviewed for professional wording | web | manual | NOT_RUN | — |
-| LOC-002 | Complete English translations | web | auto | PASS | English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2361 keys, 15 languages, no drift, on MariaDB 10.6 and on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269, success) |
+| LOC-002 | Complete English translations | web | auto | PASS | English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2415 keys, 15 languages, no drift (measured locally on 2026-12-11)<br>the ci workflow, which runs the same check, is green on f6588ae (run 48779498688) |
 | LOC-003 | RTL and LTR layouts | web | e2e | NOT_RUN | — |
 | LOC-004 | Persian and English typography correct | web | visual | NOT_RUN | — |
 | LOC-005 | Mixed-language behavior: IP addresses, device IDs, password fields and URLs | web | e2e | NOT_RUN | — |
@@ -137,7 +137,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | LOC-007 | Persistent language selection | web | e2e | NOT_RUN | — |
 | LOC-008 | Localized error messages, notifications and email templates | web | e2e | NOT_RUN | — |
 | LOC-009 | Localized installation instructions and user guides (Persian and English) | docs | doc | NOT_RUN | — |
-| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>commit c55074e, run 48587613269, success |
+| LOC-010 | Translation completeness checks in CI | web | auto | PASS | The ci workflow runs php artisan lang:check after the console suite and fails on drift<br>green on f6588ae (run 48779498688) on 2026-12-11 |
 | LOC-011 | RTL and LTR visual regression tests | web | auto | NOT_RUN | — |
 | LOC-012 | No supported screen with missing translations, overlapping text, incorrect alignment or unreadable mixed-language content | web | visual | NOT_RUN | — |
 | RDP-001 | Remote screen viewing | native | e2e | NOT_RUN | — |
@@ -230,22 +230,22 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | INF-001 | Read-only preflight inspection of the deployment server completed | infra | manual | PASS | Read-only preflight of the designated deployment host completed 2026-12-09<br>evidence kept in the private deployment record (owner-auditable, not published) |
 | INF-002 | Infrastructure baseline captured before deployment (router, NAT, firewall, interfaces, routes, containers, ports, proxies, resources) | infra | manual | PASS | Infrastructure baseline (router export, NAT, firewall, addresses, routes, listening ports, resources) captured 2026-12-09 before any change<br>private deployment record |
 | INF-003 | Isolated directory and namespace, dedicated volumes, project networks, project container names and resource controls | server | manual | NOT_RUN | — |
-| INF-004 | Health of pre-existing services checked before and after deployment | infra | manual | NOT_RUN | — |
+| INF-004 | Health of pre-existing services checked before and after deployment | infra | manual | PASS | Health of the neighbouring production services (telephony, VPN, websites) measured before and after the router change of 2026-12-11 and identical<br>private change record |
 | INF-005 | DNS verified: A record, authoritative servers, TTL, no CDN or proxy interference | infra | manual | PASS | Public DNS check 2026-12-09: service hostname resolves to the approved public address with no CDN or proxy in front of it |
 | INF-006 | Read-only router discovery completed (interfaces, routes, firewall, NAT, existing forwards, VPN and voice policies) | infra | manual | PASS | Read-only router discovery completed 2026-12-09<br>private deployment record |
-| INF-007 | NAT rules scoped to public address, WAN interface, protocol, port and destination, with unique comments; existing forwards untouched | infra | manual | NOT_RUN | — |
+| INF-007 | NAT rules scoped to public address, WAN interface, protocol, port and destination, with unique comments; existing forwards untouched | infra | manual | PASS | Eight destination-NAT rules scoped to the public address, the WAN interface, the protocol and the port, each with the comment prefix of the project, added one at a time on 2026-12-11 with a rollback armed first<br>no existing rule edited or removed (rule count 274 before, 282 after)<br>private change record |
 | INF-008 | No router SSH, Winbox, API, server SSH, database or internal service exposed publicly | infra | scan | NOT_RUN | — |
-| INF-009 | Internal access to the official hostname works from LAN clients, the server and workstations via the least disruptive method | infra | e2e | NOT_RUN | — |
-| INF-010 | Valid trusted TLS certificate with automated renewal, correct hostname and chain | infra | manual | NOT_RUN | — |
+| INF-009 | Internal access to the official hostname works from LAN clients, the server and workstations via the least disruptive method | infra | e2e | PASS | One static name entry on the router resolves the official hostname to the internal address for LAN clients (split horizon, no hairpin rule)<br>the sign-in page and the console were opened over HTTPS with the official hostname from a workstation of the LAN on 2026-12-11 |
+| INF-010 | Valid trusted TLS certificate with automated renewal, correct hostname and chain | infra | manual | PASS | Certificate of Let's Encrypt for the official hostname, obtained by the built-in proxy of the product on 2026-12-11, valid to 2027-03-11, chain of four<br>accepted by a client of a network outside this one<br>renewal is the automatic behaviour of that proxy and has not been due yet |
 | INF-011 | Reverse proxy: hostname routing, HTTPS redirection, secure WebSocket forwarding, timeouts, forwarded headers, trusted proxies, secure cookies, upload limits, security headers, base URL | server | review | NOT_RUN | — |
 | INF-012 | Private staging passed all pre-production gates before public exposure | infra | manual | NOT_RUN | — |
-| INF-013 | Secure administrator initialization completed before public exposure | server | manual | NOT_RUN | — |
-| INF-014 | Existing infrastructure remains healthy; no unresolved disruption | infra | manual | NOT_RUN | — |
+| INF-013 | Secure administrator initialization completed before public exposure | server | manual | PASS | The administrator was created by the installer of the product with a generated password before the public change<br>the two temporary accounts of the checks were removed before it<br>one administrator account remains (2026-12-11) |
+| INF-014 | Existing infrastructure remains healthy; no unresolved disruption | infra | manual | PASS | No disruption of the existing infrastructure during the four changes of 2026-12-11: router reachable, internet access from the LAN, the public services of the neighbouring systems answering as before, router load in the range of the baseline<br>private change record |
 | INF-015 | Required TCP connectivity verified from LAN and WAN | infra | e2e | NOT_RUN | — |
 | INF-016 | Required UDP functionality verified with protocol-level tests | infra | e2e | NOT_RUN | — |
 | INF-017 | Actual WAN sessions verified (mandatory for public deployment) | infra | e2e | NOT_RUN | — |
 | INF-018 | Startup, readiness, dependencies, migrations, administrator access, device registration, session establishment and termination, persistence, server identity and recovery validated | server | e2e | NOT_RUN | — |
-| INF-019 | Website integration package prepared without modifying the live main website | web | doc | NOT_RUN | — |
+| INF-019 | Website integration package prepared without modifying the live main website | web | doc | PASS | website/ on the default branch (f6588ae): a WordPress plugin, a static preview, a guide in English and Persian and its checks<br>the package check passed with 1481 checks and none failed on the merged tree<br>nothing was installed on the live website |
 | ADM-001 | Strong unique administrator credential from a secure generator; no universal administrator password; secure initial setup | server | review | NOT_RUN | — |
 | ADM-002 | MFA enabled where supported | web | e2e | NOT_RUN | — |
 | ADM-003 | Private handover with actual values: URL, username, credential retrieval, MFA and reset instructions, ID/relay/API addresses, public key, version, directory, service status | infra | manual | NOT_RUN | — |
@@ -316,13 +316,13 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | PRF-006 | Concurrent sessions 1, 5, 10, 25, 50 and 100 where resources permit; simulated load distinguished from real graphical sessions | server | measure | NOT_RUN | — |
 | PRF-007 | Soak tests 1 h, 6 h, 24 h and 72 h where justified; pre/post resource comparison; no persistent abnormal memory growth | server | measure | NOT_RUN | — |
 | PRF-008 | Multiple relay servers and configurable relay endpoints validated; single-server installation stays simple | server | e2e | NOT_RUN | — |
-| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1694 passed, 0 skipped, 7506 assertions on MariaDB 10.6 and the same on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269)<br>browser client: 738 passed, 1 skipped in the same workflow<br>ID and relay servers: 105 passed (cargo test, local) |
-| TST-002 | Integration tests | repo | auto | PASS | Integration tests with real databases in the ci workflow on commit c55074e (run 48587613269): the whole suite passes on MariaDB 10.6 and on MySQL 8.4 (1694 passed each)<br>the same suite with the updated dependency locks also passed locally on both (1693 passed, 1 skipped, 7505 assertions: the local runner does not mount the design-system folder) |
+| TST-001 | Unit tests | repo | auto | PASS | Unit and feature suite of the console: 1964 passed, 6 skipped, 12573 assertions, measured on 2026-12-11 on MySQL 8.4 (commit ecf3a44) and on MariaDB 10.6<br>browser client: 777 passed, 1 skipped with a clean type check<br>ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)<br>the ci workflow is green on f6588ae (run 48779498688) |
+| TST-002 | Integration tests | repo | auto | PASS | Integration tests with real databases: the whole console suite passes on MariaDB 10.6 and on MySQL 8.4 (1964 passed each, measured on 2026-12-11)<br>the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688) |
 | TST-003 | API contract tests and database migration tests | repo | auto | NOT_RUN | — |
 | TST-004 | Authentication, authorization and tenant isolation tests | repo | auto | NOT_RUN | — |
 | TST-005 | Browser workflow tests | repo | auto | NOT_RUN | — |
 | TST-006 | Native client build and functionality tests | repo | auto | NOT_RUN | — |
-| TST-007 | Protocol interoperability, device registration, session establishment and termination tests | repo | auto | NOT_RUN | — |
+| TST-007 | Protocol interoperability, device registration, session establishment and termination tests | repo | auto | PASS | Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key<br>a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly<br>tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors |
 | TST-008 | Localization, RTL, accessibility and visual regression tests | repo | auto | NOT_RUN | — |
 | TST-009 | Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests | repo | auto | NOT_RUN | — |
 | TST-010 | Security and performance regression tests; failure recovery; expected failure behavior | repo | auto | NOT_RUN | — |
@@ -381,10 +381,10 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DOC-001 | README in English and Persian: logo, introduction, website, service URL, real screenshots, verified features, platforms, compatibility matrix, verified badges, Docker links, quick start, Compose, client downloads, RustDesk interoperability, self-hosting, ports, HTTPS, MikroTik guidance, backup, upgrade, troubleshooting, security, license, attribution | docs | doc | NOT_RUN | — |
 | DOC-002 | Full documentation set: architecture, installation, quick start, user guide, admin guide, configuration, networking, MikroTik, security, privacy, backup and restore, upgrade and rollback, troubleshooting, compatibility matrix, API, development, upstream sync, design system, performance report, test report, known limitations, release checklist | docs | doc | NOT_RUN | — |
 | DOC-003 | Every documented command matches the released software; documentation links tested | docs | doc | NOT_RUN | — |
-| DOC-004 | No fabricated badges or nonexistent download links; no private deployment details | docs | doc | NOT_RUN | — |
+| DOC-004 | No fabricated badges or nonexistent download links; no private deployment details | docs | doc | PASS | No badge in the two README files<br>the one download address that pointed at a release that does not exist is under a notice since DEF-023 (2026-12-11)<br>a scan of every text file the project wrote itself (the imported upstream trees excluded) for the addresses and names of the owner's network found nothing (2026-12-11) |
 | DOC-005 | Website integration pages (landing, features, download, self-hosting, installation, compatibility, FAQ, security, support, documentation links) in Persian and English with responsive design, metadata, canonical URLs and structured data | web | doc | NOT_RUN | — |
 | LIC-001 | Complete license inventory; AGPL-3.0 obligations met (copyright notices, license texts, attribution, modification notices, corresponding source, build information); fonts, icons and graphics redistributable; LICENSE and THIRD_PARTY_NOTICES published | repo | doc | NOT_RUN | — |
-| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit c55074e (run 48587613269, all eight jobs green on GitHub): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2 |
+| CI-001 | CI: formatting, linting and static analysis | repo | auto | PASS | ci workflow on commit f6588ae (run 48779498688, green on GitHub on 2026-12-11): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2<br>the same checks ran clean locally on aba61ee |
 | CI-002 | CI: unit, integration, browser and compatibility tests | repo | auto | NOT_RUN | — |
 | CI-003 | CI: dependency, secret and container scanning | repo | auto | NOT_RUN | — |
 | CI-004 | CI: Docker multi-architecture builds, native application builds and artifact packaging | repo | build | NOT_RUN | — |
