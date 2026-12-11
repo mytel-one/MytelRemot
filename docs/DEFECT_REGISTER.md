@@ -217,6 +217,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
 - Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
 
+## DEF-024 — The daily backup schedule could not be switched on as documented
+
+- Severity: P2
+- Priority: 2
+- Component: Command line tool / backup
+- Environment: every installation with systemd. Found on 2026-12-11 on the private installation, while the daily schedule of the guide was switched on before the service went into use
+- Expected: `mytel-remote backup --schedule --daily 02:30 --keep 7`, the command of `docs/BACKUP_RESTORE.md` and of the help, installs the timer
+- Actual: the command stopped with `unknown option '02:30'`. The option `--schedule` always took the next word as its argument, so `--daily` was swallowed and the time became an unknown option. A second fault sat behind it: `--keep` was read by the manual backup only, so a timer would never have removed an old backup
+- Root cause: the parser and the documentation were written for two different shapes of the command, and no test ran the documented one: the end-to-end test runs in a container without systemd and the unit tests never called the schedule
+- Proposed solution: applied — `--schedule` takes `on` or `off`, or nothing, which means `on`; `--keep` reaches the timer and must be a number; where systemd is absent the message names the whole command another scheduler has to run
+- Regression test: 17 checks in `installer/tests/30-install.sh`: the parser of the tool with a stand-in for what installs the timer, and the timer installed with a stand-in for systemctl, its unit files read. Measured red on the tree before the fix (5 of the new checks fail on Debian 12 and on Ubuntu 24.04), green after (773 checks, none failed)
+- Status: **Resolved** (2026-12-11). Not measured on a real systemd at the time of the fix: the end-to-end test has no systemd. The private installation enables the schedule with this build; the change record of the deployment says what came out
+
 ## DEF-023 — The installation guide gave the addresses of a release that does not exist
 
 - Severity: P2
