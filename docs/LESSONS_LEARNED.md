@@ -64,7 +64,16 @@ in the build that ships, for the target and for the host, before calling a
 crate absent — and before calling one present. "Not reached" is a reading of
 the code: record it as one, next to the measurement.
 
-Evidence: `DEPENDENCY_GRAPH.md`, section 4.2; `TASK_REGISTER.md`, T-031.
+The night of that day added a second lesson to it. The advisory check of the
+repository, run by hand on the lock file with an empty list, found twelve
+vulnerabilities where the dependency graph of GitHub showed four. A lock
+update closed six (`74e0ab1`); six are accepted with their reason, two of
+them as follow-ups. The graph of the hosting platform is a view of the lock
+file, not the whole of it: read the lock with the advisory database of the
+language before writing how many advisories stand on it.
+
+Evidence: `DEPENDENCY_GRAPH.md`, section 4.2; `TASK_REGISTER.md`, T-031;
+`DEFECT_REGISTER.md`, DEF-036.
 
 ## 2026-12-11 — A fix reaches an installation only with the image that carries it
 
@@ -80,8 +89,21 @@ on the installation" in the same sentence, and both were true.
 both states until the installation has the image. And run a command of a guide
 once exactly as the guide prints it.
 
-Evidence: `DEFECT_REGISTER.md`, DEF-024; `CHANGE_MANAGEMENT.md`, CHG-011 and
-CHG-012; `TEST_REPORT.md`, section 4.
+The night added two cases to it. A fix of the `update` command itself reached
+the default branch three times (`215b06a`, `f1eb810`, `e87467f`). The first
+form did not work on an installation. The second did not run in the upgrade
+that installed it, because an update always runs with the command that was
+installed before it; the documented rollback, run with the new command, made
+the proxy again (CHG-016). And the second form, once it ran, did something
+wrong at every update: its comparison was written in a form the wrapper of the
+tool refuses, and no test had run it (CHG-017). A fix of the command that
+installs is one operation later than any other fix; the guide says so now.
+A command of the tool is only measured on an installation, with the wrapper
+it has there.
+
+Evidence: `DEFECT_REGISTER.md`, DEF-024 and DEF-027; `CHANGE_MANAGEMENT.md`,
+CHG-011, CHG-012 and CHG-014 to CHG-017; `TEST_REPORT.md`, section 4;
+`UPGRADE_ROLLBACK.md`, section 1.
 
 ## 2026-12-11 — A test from outside that had the browser inside
 
