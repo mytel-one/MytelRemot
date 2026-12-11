@@ -82,22 +82,31 @@ try {
     result.sessionMs = sessionMs;
     await sleep(3000);
 
-    // The remote screen is being drawn when the canvas has a size and the client
-    // reports frames per second. (The canvas is painted from a worker, so its
-    // pixels cannot be read here; the screenshots show the picture.)
-    result.screen = await page.evaluate(() => ({
+    // The remote screen is being drawn when the canvas has the size of the remote
+    // picture: a canvas that received no frame keeps its default 300 x 150. (It is
+    // painted from a worker, so its pixels cannot be read here; the screenshots show
+    // the picture.) The frames per second are written down as information only: a
+    // picture that does not change delivers no new frame, so the figure may stay
+    // empty on a session that works (seen on 2026-12-11 with a still desktop).
+    const defaultCanvas = (size) => size.width === 300 && size.height === 150;
+    const sizeNow = () => page.evaluate(() => ({
         width: document.querySelector('#rd-canvas')?.width ?? 0,
         height: document.querySelector('#rd-canvas')?.height ?? 0,
         resolution: document.querySelector('#rd-stat-res')?.textContent?.trim() ?? null,
     }));
+    result.screen = await sizeNow();
+    for (let i = 0; i < 30 && (result.screen.width === 0 || defaultCanvas(result.screen)); i += 1) {
+        await sleep(1000);
+        result.screen = await sizeNow();
+    }
     result.framesPerSecond = null;
-    for (let i = 0; i < 30 && result.framesPerSecond === null; i += 1) {
+    for (let i = 0; i < 10 && result.framesPerSecond === null; i += 1) {
         const text = (await page.textContent('#rd-stat-fps').catch(() => null)) ?? '';
         const fps = Number.parseFloat(text);
         if (Number.isFinite(fps) && fps > 0) result.framesPerSecond = fps;
         else await sleep(1000);
     }
-    result.screenDrawn = result.screen.width > 0 && result.screen.height > 0 && result.framesPerSecond !== null;
+    result.screenDrawn = result.screen.width > 0 && result.screen.height > 0 && !defaultCanvas(result.screen);
     result.transport = (await page.textContent('#rd-stat-transport').catch(() => null)) ?? null;
     await page.screenshot({ path: `${shots}/04-session.png` });
 
