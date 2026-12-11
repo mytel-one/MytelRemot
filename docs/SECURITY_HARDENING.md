@@ -164,19 +164,28 @@ The advisory text was read from the GitHub advisory database; the NVD records co
 
 ## Open points
 
-For integration and deployment; none of these files was changed here.
+These were the open points of the branch `wp/security-hardening` before integration; none of these files
+was changed on that branch. The first column keeps them as they were written. The second column is what
+the default branch holds at `2b6d108`, read on 2026-12-11 (a reading of the tree and of its history, not
+a test run for this table).
 
-- The console image sets `SESSION_DRIVER=file`; it must set `database`.
-- `app/Services/ServerLink.php` keys the access tokens it sends the server by the empty `token` column; it
-  must send `token_hash`.
-- `ImportLejianwen` matches client tokens on `token`; it must match on `token_hash`.
-- Hints that still say "At least 8 characters" in the language files and three views.
-- `Device.php`, `SettingsPage.php` and `SetupWizard.php` fall back to "approval off" when the setting row is
-  missing; the seeder now stores the row.
-- `PasswordReset` and `DeviceShare` do not hide their token columns from JSON.
-- `config/cortendesk.php` `update_check` has no effect any more.
-- Enforcing the full Content-Security-Policy needs the inline scripts removed from four views and the
-  browser-side components built for it.
+| Open point, as written | State on 2026-12-11 | Where |
+|---|---|---|
+| The console image sets `SESSION_DRIVER=file`; it must set `database`. | Done. The default of the console is `database` and a test asserts it (`eee61d1`). The product image, the Compose file and the entry point set `database` since the image entered the default branch (`8821696`). One development script still sets `file` | `config/session.php:21`; `SessionRevocationTest.php:97`; `docker/Dockerfile:191`; `docker/compose.yml:66`; `docker/entrypoint.sh:249`; `scripts/dev/serve.sh:53` |
+| `app/Services/ServerLink.php` keys the access tokens it sends the server by the empty `token` column; it must send `token_hash`. | Done (`eee61d1`): the query selects `token_hash` and the map of the tokens is keyed by it | `app/Services/ServerLink.php:95-106` |
+| `ImportLejianwen` matches client tokens on `token`; it must match on `token_hash`. | Done (`eee61d1`): each carried-over token is matched on its hash | `app/Console/Commands/ImportLejianwen.php:582-583` |
+| Hints that still say "At least 8 characters" in the language files and three views. | Done for what a page shows (`eee61d1`): the three views print the minimum of the policy, and the key `at_least_8_characters` left the English and the Persian catalog. Left: that unused key is still in the 13 optional catalogs (two files each); no view and no class reads it | `auth/invite.blade.php:45`; `auth/password-reset.blade.php:24`; `livewire/account-profile.blade.php:106` (all under `resources/views/`); `lang/en/mytel.php:111` |
+| `Device.php`, `SettingsPage.php` and `SetupWizard.php` fall back to "approval off" when the setting row is missing; the seeder now stores the row. | Still as written: the three files read the setting with the default `'0'`, so a missing row still means approval off there. What stands between that and an installation is the seeder, which stores the row when it is missing and runs at every start of the container | `app/Models/Device.php:119`; `app/Livewire/SettingsPage.php:243`; `app/Livewire/SetupWizard.php:71`; `database/seeders/MyTelSecuritySeeder.php:85-86`; `docker/entrypoint.sh:719` (through `DockerSeeder.php:20`) |
+| `PasswordReset` and `DeviceShare` do not hide their token columns from JSON. | `PasswordReset`: done (`eee61d1`). `DeviceShare`: hides its `token_hash` as well; that line is in the tree since the upstream was imported (`09bb4b9`), and no commit of this project added it. Why the point named this model: not determined. No test of `HiddenSecretsTest.php` asserts the two (it names `AddressBook`, `ApiToken`, `ClientToken` and `User`) | `app/Models/PasswordReset.php:17`; `app/Models/DeviceShare.php:44` |
+| `config/cortendesk.php` `update_check` has no effect any more. | Done (`eee61d1`): the key is gone from that file, and the check is read from the brand configuration only | `config/cortendesk.php:219-225` (a comment says where it went); `config/brand.php:49` and `:51`; `app/Support/UpdateChecker.php:31` and `:37` |
+| Enforcing the full Content-Security-Policy needs the inline scripts removed from four views and the browser-side components built for it. | Still open: four views hold an inline script block, the switch is off by default, and DEF-014 is open in the register. The policy enforced was not verified in a browser | `livewire/client-download-manager.blade.php:262`; `overview.blade.php:263`; `share.blade.php:41`; `webclient.blade.php:42` (all under `resources/views/`); `config/mytel.php:69`; `app/Http/Middleware/SecurityHeaders.php:71` |
+
+Paths are under `upstream/cortendesk/` unless they start with `docker/` or `scripts/`.
+
+Of the eight, six are done — one of them leaves an unused line in the optional catalogs, and one carries
+a detail that was not determined — and two are open: the default of the approval setting in the three
+files, and the enforcement of the full policy. The "Verification" section below was measured before
+these were closed and keeps its counts of that time.
 
 ## Verification
 

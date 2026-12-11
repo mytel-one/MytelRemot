@@ -77,7 +77,7 @@
    "status": "PASS",
    "evidence": [
     "docs/DEFECT_REGISTER.md: every entry has severity, component, expected and actual behaviour, root cause, solution, regression test and status with its verification evidence",
-    "DEF-001 to DEF-023 on 2026-12-11"
+    "DEF-001 to DEF-024 on 2026-12-11"
    ]
   },
   {
@@ -662,8 +662,11 @@
    "method": "build",
    "platform": "native",
    "title": "macOS packages for Intel and Apple Silicon, or documented blocker",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Built on GitHub on the default branch at aba61ee (run 48783167589): mytel-remote-universal-1.0.0-1-macos-x86_64-unsigned on an Intel runner, and mytel-remote-universal-1.0.0-1-macos-aarch64-unsigned, cross-built on an Intel runner",
+    "the job on the Apple Silicon runner was skipped by design. Both unsigned, neither started on a device"
+   ]
   },
   {
    "id": "NTV-014",
@@ -719,7 +722,7 @@
    "status": "PASS",
    "evidence": [
     "English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2415 keys, 15 languages, no drift (measured locally on 2026-12-11)",
-    "the ci workflow, which runs the same check, is green on f6588ae (run 48779498688)"
+    "the ci workflow, which runs the same check, is green on f6588ae (run 48779498688) and printed the same line at d214a04 and 2b6d108 (runs 48805619258, 48812761362), in both database jobs"
    ]
   },
   {
@@ -794,7 +797,7 @@
    "status": "PASS",
    "evidence": [
     "The ci workflow runs php artisan lang:check after the console suite and fails on drift",
-    "green on f6588ae (run 48779498688) on 2026-12-11"
+    "green on f6588ae (run 48779498688) on 2026-12-11, and again at d214a04 and 2b6d108 (runs 48805619258, 48812761362)"
    ]
   },
   {
@@ -1055,8 +1058,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Browser to official RustDesk",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Real session on the product's own installation (2026-12-11, tests/e2e/rig/README.md): the browser client of the product opened a session to a device that runs the unmodified official RustDesk client 1.5.5 (Linux), registered at the ID server of the product with its key",
+    "the screen was drawn and the keyboard reached the device. One platform of the official client, from the network of the installation, direct transport only"
+   ]
   },
   {
    "id": "CMP-006",
@@ -1136,8 +1142,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Actual remote screen rendering in the browser",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same session: the remote screen (1280x800) was drawn in the browser at 7 to 8 frames a second, transport WebRTC direct, no console error",
+    "a screenshot shows the command typed into the terminal of the device. The same check passed on 2026-12-10 against a reference instance of the upstream product"
+   ]
   },
   {
    "id": "WEB-003",
@@ -1145,8 +1154,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Keyboard input verified against a controlled test application on the remote endpoint",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same session: a command typed through the browser client created a file on the device, in the visible terminal of the test device (the controlled application)",
+    "the same check passed on 2026-12-10 against a reference instance"
+   ]
   },
   {
    "id": "WEB-004",
@@ -1928,8 +1940,11 @@
    "method": "e2e",
    "platform": "server",
    "title": "Backup and restore tooling",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The backup and restore commands of the installer, end to end on GitHub at 2b6d108 (run 48812761097): backup, verify and restore with SQLite and with MariaDB (an SQL dump, complete, restored), an encrypted backup, retention",
+    "healthy after each restore"
+   ]
   },
   {
    "id": "DOCK-009",
@@ -2005,8 +2020,12 @@
    "method": "e2e",
    "platform": "server",
    "title": "Standard installation requires no source compilation",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "End-to-end test at 2b6d108 (run 48812761097): the installer installs from the product image on a host that has a container engine",
+    "no step of the installation compiles source (the image is built before, by the workflow)",
+    "healthy, and the administrator signs in. The published image is private, so the run used an image it built itself"
+   ]
   },
   {
    "id": "INS-005",
@@ -2095,8 +2114,12 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote status, start, stop, restart, logs and health",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "End-to-end test of the installer on GitHub at 2b6d108 (run 48812761097): the checks named status, health, stop, start, restart and logs passed on a real installation",
+    "doctor fails while the stack is stopped and says why",
+    "logs of an unknown service are refused"
+   ]
   },
   {
    "id": "MGT-002",
@@ -2122,8 +2145,14 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote backup",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run, sections \"backup, verify, restore\" and \"an encrypted backup\": the backup is written where the tool puts it, for root only, with its checksum file",
+    "the archive holds the database, the application key, the server secret, the server key pair, the settings file and a manifest",
+    "backup --list",
+    "an encrypted backup for a key",
+    "a retention of two. Not covered: the scheduled backup on a real systemd (pending on the installation)"
+   ]
   },
   {
    "id": "MGT-005",
@@ -2131,8 +2160,13 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote restore",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run: restore --verify-only checks the checksums of the archive and inside it",
+    "a damaged copy is refused with exit code 11 and says why",
+    "a restore ends healthy and the administrator signs in again, with the data that was replaced kept aside",
+    "restore of the encrypted backup with the key, and refusal with a wrong key. Not covered: a restore onto another machine"
+   ]
   },
   {
    "id": "MGT-006",
@@ -2140,8 +2174,13 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote rollback",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run, section \"update and rollback\": after an update to another image the installation is healthy and the image before it is recorded",
+    "rollback returns to that image, healthy again",
+    "both made a backup first",
+    "an update to a version that does not exist changes nothing (exit code 10). The two images are those of the test, not two released versions: no release exists"
+   ]
   },
   {
    "id": "MGT-007",
@@ -2149,8 +2188,10 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote config",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run: config shows the settings, does not show the password, and marks the password as set"
+   ]
   },
   {
    "id": "MGT-008",
@@ -2158,8 +2199,11 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote reset-password",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run, section \"a new password for the administrator\": the new password is shown once and works, the old one does not",
+    "without a terminal nothing is changed (exit code 2)"
+   ]
   },
   {
    "id": "MGT-009",
@@ -2167,8 +2211,12 @@
    "method": "e2e",
    "platform": "server",
    "title": "mytel-remote uninstall preserves data by default; permanent deletion needs explicit confirmation",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same run, sections \"uninstall keeps the settings and the data\", \"installed again over the kept data\" and \"purge\": uninstall leaves no container and no network of the installation and keeps the settings, the data and the backups",
+    "purge removes everything only when the project name is typed (a wrong name: exit code 2, nothing removed)",
+    "installed again over the kept data, the administrator signs in with the password set before and the application key is the same"
+   ]
   },
   {
    "id": "MGT-010",
@@ -2451,7 +2499,9 @@
     "Unit and feature suite of the console: 1964 passed, 6 skipped, 12573 assertions, measured on 2026-12-11 on MySQL 8.4 (commit ecf3a44) and on MariaDB 10.6",
     "browser client: 777 passed, 1 skipped with a clean type check",
     "ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)",
-    "the ci workflow is green on f6588ae (run 48779498688)"
+    "the ci workflow is green on f6588ae (run 48779498688)",
+    "on GitHub at d214a04 and 2b6d108 (runs 48805619258, 48812761362) the same workflow printed 2073 passed with 17837 assertions for the console on each database, 777 passed and 1 skipped for the browser client, and 105 passed for the servers",
+    "the local count of the console suite is lower than the one on GitHub and the difference is not explained (docs/TEST_REPORT.md, section 2)"
    ]
   },
   {
@@ -2463,7 +2513,7 @@
    "status": "PASS",
    "evidence": [
     "Integration tests with real databases: the whole console suite passes on MariaDB 10.6 and on MySQL 8.4 (1964 passed each, measured on 2026-12-11)",
-    "the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688)"
+    "the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688) and again at d214a04 and 2b6d108 (runs 48805619258, 48812761362)"
    ]
   },
   {
@@ -2530,8 +2580,15 @@
    "method": "auto",
    "platform": "repo",
    "title": "Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "ops-e2e on GitHub at 2b6d108 (run 48812761097, all four jobs green): the Compose deployments on a real engine (smoke test, 112 checks, none failed)",
+    "the installer (unit tests 408, 76 and 289 checks on each of Debian 12 and Ubuntu 24.04, none failed",
+    "end to end 249 checks, none failed)",
+    "a port that is taken (configuration validation, exit code 7, nothing installed)",
+    "update and rollback",
+    "backup and restore"
+   ]
   },
   {
    "id": "TST-010",
@@ -2638,8 +2695,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Production DNS resolves correctly",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Public DNS check of 2026-12-09: the service hostname resolves to the approved public address (same evidence as INF-005)",
+    "since 2026-12-11 the product answers on that name from a network outside this one (the version and readiness endpoints)"
+   ]
   },
   {
    "id": "PUB-002",
@@ -2647,8 +2707,10 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Public IP matches the approved deployment",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Public DNS check of 2026-12-09: the hostname resolves to the approved public address with no CDN or proxy in front of it (same evidence as INF-005)"
+   ]
   },
   {
    "id": "PUB-003",
@@ -2656,8 +2718,12 @@
    "method": "e2e",
    "platform": "infra",
    "title": "HTTPS works",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "On the public name of the product (2026-12-11): plain HTTP answers 308 to HTTPS",
+    "the sign-in page and console pages were served over HTTPS in both languages",
+    "from a network outside this one the version and readiness endpoints answered with their content, which plain HTTP does not give"
+   ]
   },
   {
    "id": "PUB-004",
@@ -2665,8 +2731,10 @@
    "method": "e2e",
    "platform": "infra",
    "title": "TLS hostname matches",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The certificate of the installation is for the official hostname (Let's Encrypt, obtained by the built-in proxy of the product on 2026-12-11) and was accepted by a client of a network outside this one (same evidence as INF-010)"
+   ]
   },
   {
    "id": "PUB-005",
@@ -2674,8 +2742,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Certificate chain is valid",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The certificate chain (four certificates) was accepted by a client of a network outside this one (2026-12-11)",
+    "the renewal of the certificate has not been due yet (same evidence as INF-010)"
+   ]
   },
   {
    "id": "PUB-006",
@@ -2683,8 +2754,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Login page loads",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The sign-in page loaded in a browser over HTTPS on the public name of the product, in Persian and in English, at desktop and phone width (2026-12-11",
+    "a self-check of the main session in headless Chromium)"
+   ]
   },
   {
    "id": "PUB-007",
@@ -2719,8 +2793,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "ID service works",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The ID service of the product: a device registered at it and a session was established through it (2026-12-11, from the network of the installation)",
+    "the readiness endpoint reported it ready at 18:50 UTC, and the WebSocket upgrade to it answered 101 through the proxy. Not verified from an external network"
+   ]
   },
   {
    "id": "PUB-011",
@@ -2755,8 +2832,11 @@
    "method": "e2e",
    "platform": "native",
    "title": "Official RustDesk registers",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same session: the unmodified official RustDesk client (1.5.5, Linux) registered at the ID server of the product with its public key",
+    "the device was shown online and its row was in the console. Registered from the network of the installation"
+   ]
   },
   {
    "id": "PUB-015",
@@ -2791,8 +2871,11 @@
    "method": "e2e",
    "platform": "web",
    "title": "Browser session succeeds",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same session, over the public name of the product: a session from the browser client opened in 1.7 s and was controlled. Made from the network of the installation",
+    "a session from an external network is not recorded (PUB-026)"
+   ]
   },
   {
    "id": "PUB-019",
@@ -2800,8 +2883,10 @@
    "method": "e2e",
    "platform": "web",
    "title": "Remote keyboard control works",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Same session: the keyboard typed in the browser reached the device (a file created by the typed command)"
+   ]
   },
   {
    "id": "PUB-020",
@@ -2854,8 +2939,12 @@
    "method": "e2e",
    "platform": "infra",
    "title": "LAN access works",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "LAN access: one static name entry on the router resolves the official hostname for clients of the local network",
+    "the sign-in page and the console were opened over HTTPS with the official hostname from a workstation of the LAN (2026-12-11",
+    "same evidence as INF-009)"
+   ]
   },
   {
    "id": "PUB-026",
@@ -2872,8 +2961,12 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Existing infrastructure remains healthy",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Health of the neighbouring production services (telephony, VPN, websites) measured before and after the changes of 2026-12-11 and identical",
+    "router reachable, internet access from the LAN as before, router load in the range of the baseline (same evidence as INF-014 and INF-004)",
+    "private change record"
+   ]
   },
   {
    "id": "PUB-028",
@@ -2971,8 +3064,12 @@
    "method": "e2e",
    "platform": "server",
    "title": "Health, readiness and liveness endpoints",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "End-to-end test at 2b6d108 (run 48812761097): the checks named health, ready and live passed on a fresh installation",
+    "readiness passed again over built-in TLS and with servers of one's own, and the installation was healthy after a restart, a restore and a rollback",
+    "on the installation the readiness endpoint answered ready: true from a network outside this one (2026-12-11)"
+   ]
   },
   {
    "id": "OBS-003",
@@ -3077,7 +3174,8 @@
    "status": "PASS",
    "evidence": [
     "ci workflow on commit f6588ae (run 48779498688, green on GitHub on 2026-12-11): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2",
-    "the same checks ran clean locally on aba61ee"
+    "the same checks ran clean locally on aba61ee",
+    "the same five jobs passed at d214a04 and 2b6d108 (runs 48805619258, 48812761362)"
    ]
   },
   {
@@ -3095,8 +3193,11 @@
    "method": "auto",
    "platform": "repo",
    "title": "CI: dependency, secret and container scanning",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The security workflow runs dependency scanning (composer audit --locked, npm audit, and a dependency review on pull requests), secret scanning (gitleaks over the history of the ref) and container scanning (Trivy on the image built from the commit)",
+    "at 2b6d108 (run 48812761103) those jobs passed. No job scans the lock file of the servers yet (in progress)"
+   ]
   },
   {
    "id": "CI-004",
@@ -3104,8 +3205,12 @@
    "method": "build",
    "platform": "repo",
    "title": "CI: Docker multi-architecture builds, native application builds and artifact packaging",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The image workflow builds for linux/amd64 and for linux/arm64 and tags one image of both (green at d214a04 and 2b6d108",
+    "the package is private)",
+    "the five client workflows built the packages of Windows, Linux, Android, macOS and iOS and uploaded them as artefacts, once each at aba61ee (runs 48783146729, 48783154042, 48783160850, 48783167589, 48783174414), started by hand, unsigned"
+   ]
   },
   {
    "id": "CI-005",

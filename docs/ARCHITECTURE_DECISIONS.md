@@ -80,3 +80,27 @@ corresponding source published; see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
   (`scripts/dev/test-php.sh`), and identically in GitHub Actions.
 - Browser end-to-end tests and visual regression tests run against a real deployment.
 - CI adds formatting, static analysis and dependency, secret and container scanning before any release.
+
+## ADR-009 — The product image carries no lists and no lock evidence of the native clients (accepted 2026-12-11, `825bda8`)
+
+- **What happened.** The product image holds the console, the browser client, the ID and relay
+  servers and the installer's command line; it holds no native client. Since `cc4856d` the
+  repository keeps the two lock files of the applied RustDesk tree as evidence for the licence
+  job (`licenses/native-client/locks/`) and the two dependency lists of the client
+  (`licenses/native-client.json`, `licenses/NATIVE_CLIENT.md`). The image file copies the folder
+  `licenses/` beside the licence text (since `a47a8ee`), so that evidence went into the image
+  built from `d214a04`.
+- **Why it was changed.** The image scan of `d214a04` (`security` run 48805619052) stopped on six
+  findings of high severity, all in `app/licenses/native-client/locks/Cargo.lock`: the advisories
+  of a client that is not in the image, read as findings of the image.
+- **Decision.** The build context leaves `licenses/native-client`, `licenses/native-client.json` and
+  `licenses/NATIVE_CLIENT.md` out, as it already left the cache of registry answers
+  (`docker/Dockerfile.dockerignore`). The lists stay in the repository, where the `Licence inventory
+  of the native clients` job of `ci` checks them offline. The product inventory does not list the
+  crates of the client: it says of the native client `in_this_inventory: false` and names the two
+  lists (`licenses/inventory.json`).
+- **What the decision does not do.** It closes no advisory of the native client. Those stay
+  findings of the client and are followed there (`docs/DEPENDENCY_GRAPH.md`, section 4.2).
+- **Result read.** The image scan of the image built from `2b6d108` (`security` run 48812761103)
+  passed: no HIGH or CRITICAL vulnerability with a fix. The job does not look at the medium and low
+  severities, nor at those without a fix.
