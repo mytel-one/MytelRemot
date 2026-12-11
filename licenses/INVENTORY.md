@@ -942,13 +942,12 @@ Relied on: `LicenseRef-MyTel-Brand` 4.
 
 ## Native client (MyTel Remote on RustDesk 1.5.5)
 
-**Not in this inventory.** The dependency lists of the native client are made at release time, from:
-- Cargo.lock of the applied RustDesk tree (the Rust libraries)
-- flutter/pubspec.lock (the Flutter and Dart packages)
-- vcpkg.json at vcpkg commit 9e593bb18ea69cc5095e012465dcd675a822ed0d (VCPKG_COMMIT_ID in .github/workflows/clients-*.yml)
+**Not in this inventory.** Its lists are made by `scripts/ci/client_licence_inventory.py` into `licenses/native-client.json` and `licenses/NATIVE_CLIENT.md`, which the `Licence inventory of the native clients` job of the `ci` workflow checks. That inventory holds the client against the allow-list above, and reads:
+- Cargo.lock of the applied RustDesk tree (the Rust libraries), kept as a copy under licenses/native-client/locks/
+- flutter/pubspec.lock (the Flutter and Dart packages), kept beside it
 - clients/mytel-remote/patches/ (what MyTel Remote changed, with its dates)
 
-No workflow writes this list yet. The notices to ship are drafted in THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be generated before any client package is distributed.
+The findings of that inventory are in docs/LICENSING.md, section 8. The notices to ship are drafted in THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be completed from that inventory, and its findings settled, before any client package is distributed.
 
 ## Licence texts
 

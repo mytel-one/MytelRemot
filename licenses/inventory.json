@@ -322,14 +322,18 @@
  "native_client": {
   "name": "Native client (MyTel Remote on RustDesk 1.5.5)",
   "in_this_inventory": false,
-  "made_at": "release time",
+  "made_by": "scripts/ci/client_licence_inventory.py",
+  "checked_by": "the `Licence inventory of the native clients` job of the `ci` workflow checks",
+  "files": [
+   "licenses/native-client.json",
+   "licenses/NATIVE_CLIENT.md"
+  ],
   "sources": [
-   "Cargo.lock of the applied RustDesk tree (the Rust libraries)",
-   "flutter/pubspec.lock (the Flutter and Dart packages)",
-   "vcpkg.json at vcpkg commit 9e593bb18ea69cc5095e012465dcd675a822ed0d (VCPKG_COMMIT_ID in .github/workflows/clients-*.yml)",
+   "Cargo.lock of the applied RustDesk tree (the Rust libraries), kept as a copy under licenses/native-client/locks/",
+   "flutter/pubspec.lock (the Flutter and Dart packages), kept beside it",
    "clients/mytel-remote/patches/ (what MyTel Remote changed, with its dates)"
   ],
-  "state": "No workflow writes this list yet. The notices to ship are drafted in THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be generated before any client package is distributed."
+  "state": "The findings of that inventory are in docs/LICENSING.md, section 8. The notices to ship are drafted in THIRD_PARTY_NOTICES.md and docs/CLIENTS.md, section 5.9; they have to be completed from that inventory, and its findings settled, before any client package is distributed."
  },
  "licence_texts": [
   "AGPL-3.0-only",

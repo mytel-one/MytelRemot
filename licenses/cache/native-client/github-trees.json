@@ -1,0 +1,1676 @@
+{
+ "trees": {
+  "21pages/flutter-desktop-embedding@51e67ce047c72b26810b99e8473ddb44612fe356": {
+   "manifests": [
+    "plugins/menubar/example/pubspec.yaml",
+    "plugins/menubar/pubspec.yaml",
+    "plugins/window_size/example/pubspec.yaml",
+    "plugins/window_size/pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE",
+    "plugins/menubar/LICENSE",
+    "plugins/window_size/LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "plugins/window_size/pubspec.yaml": {
+     "name": "window_size",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "bjornsnoen/x11-rs@c2e9bfaa7b196938f8700245564d8ac5d447786a": {
+   "manifests": [
+    "Cargo.toml",
+    "x11-dl/Cargo.toml",
+    "x11/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-MIT",
+    "x11-dl/LICENSE-MIT",
+    "x11/LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": null,
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "x11-dl/Cargo.toml": {
+     "name": "x11-dl",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/AltF02/x11-rs.git"
+    },
+    "x11/Cargo.toml": {
+     "name": "x11",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/AltF02/x11-rs.git"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "clslaid/cacao@05e1536b0b43aaae308ec72c0eed703e875b7b95": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-MIT.md",
+    "LICENSE-MPL.md"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "cacao",
+     "license": "MIT OR MPL-2.0+",
+     "license-file": null,
+     "repository": "https://github.com/ryanmcgrath/cacao"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "clslaid/x11-clipboard@5fc2e73bc01ada3681159b34cf3ea8f0d14cd904": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "x11-clipboard",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/quininer/x11-clipboard"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "madsmtm/core-foundation-rs@7d593d016175755e492a92ef89edca68ac3bd5cd": {
+   "manifests": [
+    "Cargo.toml",
+    "cocoa-foundation/Cargo.toml",
+    "cocoa/Cargo.toml",
+    "core-foundation-sys/Cargo.toml",
+    "core-foundation/Cargo.toml",
+    "core-graphics-types/Cargo.toml",
+    "core-graphics/Cargo.toml",
+    "core-text/Cargo.toml",
+    "io-surface/Cargo.toml"
+   ],
+   "license_files": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "cocoa/COPYRIGHT",
+    "cocoa/LICENSE-APACHE",
+    "cocoa/LICENSE-MIT",
+    "core-foundation-sys/LICENSE-APACHE",
+    "core-foundation-sys/LICENSE-MIT",
+    "core-foundation/LICENSE-APACHE",
+    "core-foundation/LICENSE-MIT",
+    "core-graphics/COPYRIGHT",
+    "core-graphics/LICENSE-APACHE",
+    "core-graphics/LICENSE-MIT",
+    "core-text/COPYRIGHT",
+    "core-text/LICENSE-APACHE",
+    "core-text/LICENSE-MIT",
+    "io-surface/COPYRIGHT",
+    "io-surface/LICENSE-APACHE",
+    "io-surface/LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": null,
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "cocoa-foundation/Cargo.toml": {
+     "name": "cocoa-foundation",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "cocoa/Cargo.toml": {
+     "name": "cocoa",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "core-foundation-sys/Cargo.toml": {
+     "name": "core-foundation-sys",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "core-foundation/Cargo.toml": {
+     "name": "core-foundation",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "core-graphics-types/Cargo.toml": {
+     "name": "core-graphics-types",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "core-graphics/Cargo.toml": {
+     "name": "core-graphics",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "core-text/Cargo.toml": {
+     "name": "core-text",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    },
+    "io-surface/Cargo.toml": {
+     "name": "io-surface",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/servo/core-foundation-rs"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/Dash-Chat-2@bd6b5b41254e57c5bcece202ebfb234de63e6487": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "dash_chat_2",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/The-Fat-Controller@78bb80a8e596e4c14ae57c8448f5fca75f91f2b0": {
+   "manifests": [
+    "Cargo.toml",
+    "generator/Cargo.toml",
+    "interpreter/Cargo.toml",
+    "server/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "server/LICENSE-APACHE",
+    "server/LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tfc",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/indianakernick/The-Fat-Controller"
+    },
+    "generator/Cargo.toml": {
+     "name": "generator",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "interpreter/Cargo.toml": {
+     "name": "tfc-interpreter",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/indianakernick/The-Fat-Controller"
+    },
+    "server/Cargo.toml": {
+     "name": "tfc-server",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/indianakernick/The-Fat-Controller"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/android-wakelock@d0292e5a367e627c4fa6f1ca6bdfad005dca7d90": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "android-wakelock",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/sagebind/android-wakelock"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/arboard@c7d5781f563176df9efd8df6287e823fb1b9bed5": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE.txt",
+    "LICENSE-MIT.txt"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "arboard",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/1Password/arboard"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/clipboard-master@522fafb65edfe7939cf63fa797f916569ecab595": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "clipboard-master",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/DoumanAsh/clipboard-master"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/confy@83db9ec19a2f97e9718aef69e4fc5611bb382479": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "confy",
+     "license": "MIT/X11 OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/rust-cli/confy"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/cpal@3361bd6aa877e110f6df6cd98dc7c7f6427cb79b": {
+   "manifests": [
+    "Cargo.toml",
+    "asio-sys/Cargo.toml",
+    "examples/ios-feedback/Cargo.toml",
+    "examples/wasm-beep/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "cpal",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/rustaudio/cpal"
+    },
+    "asio-sys/Cargo.toml": {
+     "name": "asio-sys",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/RustAudio/cpal/"
+    },
+    "examples/ios-feedback/Cargo.toml": {
+     "name": "cpal-ios-example",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/wasm-beep/Cargo.toml": {
+     "name": "wasm-beep",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/dynamic_layouts@24cb88413fa5181d949ddacbb30a65d5c459e7d9": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "dynamic_layouts",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/evdev@cec616e37790293d2cd2aa54a96601ed6b1b35a9": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "evdev",
+     "license": "Apache-2.0 OR MIT",
+     "license-file": null,
+     "repository": "https://github.com/cmr/evdev"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/flutter_custom_cursor@db63b785c38153603e9fb84b50d3ec46f0d7e05e": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "flutter_custom_cursor",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/flutter_gpu_texture_renderer@08a471bb8ceccdd50483c81cdfa8b81b07b14b87": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "flutter_gpu_texture_renderer",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/flutter_texture_rgba_renderer@42797e0f03141dc2b585f76c64a13974508058b4": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "texture_rgba_renderer",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/fuser@a3c0babe4a533f8dbcff5bce59ae7f2424b8d877": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "fuser",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/cberner/fuser"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/hwcodec@ec38ebaf2454269d4c5668a57e3813c6e5541be7": {
+   "manifests": [
+    "Cargo.toml",
+    "dev/capture/Cargo.toml",
+    "dev/render/Cargo.toml",
+    "dev/tool/Cargo.toml"
+   ],
+   "license_files": [],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "hwcodec",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "dev/capture/Cargo.toml": {
+     "name": "capture",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "dev/render/Cargo.toml": {
+     "name": "render",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "dev/tool/Cargo.toml": {
+     "name": "tool",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/impersonate-system@2f429010a5a10b1fe5eceb553c6672fd53d20167": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "impersonate_system",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/kcp-sys@938eda3e5e9757a612385503af7a6cb1189b2cdd": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "kcp-sys",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/EasyTier/kcp-sys"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/keepawake-rs@64d568586dd16551d02120e19668d2b0fec8e3c9": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "keepawake",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/segevfiner/keepawake-rs/"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/machine-uid@381ff579c1dc3a6c54db9dfec47c44bcb0246542": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "machine-uid",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/Hanaasagi/machine-uid"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/magnum-opus@588c6e1f9ed50c3a01fa64f3bd3e7cdb0378a114": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "magnum-opus",
+     "license": "MIT/Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/DuckerMan/magnum-opus"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/netdev@cda9ab9d65b7c9e5d455d4300187d3fb96a542ab": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "default-net",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/shellrow/default-net"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/nokhwa@f149b074d081004920495f04444503a2379ca795": {
+   "manifests": [
+    "Cargo.toml",
+    "examples/captesting/Cargo.toml",
+    "examples/capture/Cargo.toml",
+    "examples/decoder_test/Cargo.toml",
+    "examples/setting/Cargo.toml",
+    "examples/threaded-capture/Cargo.toml",
+    "nokhwa-bindings-linux/Cargo.toml",
+    "nokhwa-bindings-macos/Cargo.toml",
+    "nokhwa-bindings-windows/Cargo.toml",
+    "nokhwa-core/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "nokhwa",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/l1npengtul/nokhwa"
+    },
+    "examples/captesting/Cargo.toml": {
+     "name": "captesting",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/capture/Cargo.toml": {
+     "name": "nokhwactl",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/decoder_test/Cargo.toml": {
+     "name": "decoder_test",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/setting/Cargo.toml": {
+     "name": "setting",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/threaded-capture/Cargo.toml": {
+     "name": "threaded-capture",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "nokhwa-bindings-linux/Cargo.toml": {
+     "name": "nokhwa-bindings-linux",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/l1npengtul/nokhwa"
+    },
+    "nokhwa-bindings-macos/Cargo.toml": {
+     "name": "nokhwa-bindings-macos",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/l1npengtul/nokhwa"
+    },
+    "nokhwa-bindings-windows/Cargo.toml": {
+     "name": "nokhwa-bindings-windows",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/l1npengtul/nokhwa"
+    },
+    "nokhwa-core/Cargo.toml": {
+     "name": "nokhwa-core",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/l1npengtul/nokhwa"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/parity-tokio-ipc@d0ae39bffe5d5a3e8d82a1b6bcb1ca5a9b2f1c01": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "parity-tokio-ipc",
+     "license": "MIT/Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/nikvolf/parity-tokio-ipc"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/pulsectl@d2ec086b5770dce934a66956364d09df8cc9484c": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "rust-pulsectl",
+     "license": "GPL-3.0+",
+     "license-file": null,
+     "repository": "https://github.com/krruzic/pulsectl"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/rdev@bfb285414f04be94a98063e645c334a9966758ea": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "rdev",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/Narsil/rdev"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/rust-sciter@5322f3a755a0e6bf999fbc60d1efc35246c0f821": {
+   "manifests": [
+    "Cargo.toml",
+    "examples/extension/Cargo.toml",
+    "examples/windowless/Cargo.toml",
+    "serde/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "sciter-rs",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/sciter-sdk/rust-sciter"
+    },
+    "examples/extension/Cargo.toml": {
+     "name": "extension",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/windowless/Cargo.toml": {
+     "name": "windowless",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "serde/Cargo.toml": {
+     "name": "sciter-serde",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/sciter-sdk/rust-sciter"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/rust-webm@d2c4d3ac133c7b0e4c0f656da710b48391981e64": {
+   "manifests": [
+    "Cargo.toml",
+    "src/sys/Cargo.toml"
+   ],
+   "license_files": [],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "webm",
+     "license": "MPL-2.0",
+     "license-file": null,
+     "repository": "https://github.com/DiamondLovesYou/rust-webm.git"
+    },
+    "src/sys/Cargo.toml": {
+     "name": "webm-sys",
+     "license": "MPL-2.0",
+     "license-file": null,
+     "repository": "https://github.com/DiamondLovesYou/rust-webm.git"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/rustdesk_desktop_multi_window@27d0a46fcff13153b46e0777fe92ff03a5834286": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "desktop_multi_window",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/sysinfo@90b1705d909a4902dbbbdea37ee64db17841077d": {
+   "manifests": [
+    "Cargo.toml",
+    "test-unknown/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "sysinfo",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/GuillaumeGomez/sysinfo"
+    },
+    "test-unknown/Cargo.toml": {
+     "name": "test-unknown",
+     "license": "MIT",
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/tao@74684bd8b7f565a0edf9412f7403f6433f0d5efb": {
+   "manifests": [
+    "Cargo.toml",
+    "tao-macros/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE",
+    "LICENSE.spdx"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tao",
+     "license": "Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/tauri-apps/tao"
+    },
+    "tao-macros/Cargo.toml": {
+     "name": "tao-macros",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/tauri-apps/tao"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/tokio-socks@bdb9aa3de5bac41602d0742b8ef6bbc6bfebd127": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tokio-socks",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/sticnarf/tokio-socks"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/tokio-tungstenite@c241b11b03de4881faf1ecd2fe6e867c92f3013b": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tokio-tungstenite",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/snapview/tokio-tungstenite"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/tungstenite-rs@efce47e5364f00a63302cf07ab1fb13ded478914": {
+   "manifests": [
+    "Cargo.toml",
+    "fuzz/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tungstenite",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/snapview/tungstenite-rs"
+    },
+    "fuzz/Cargo.toml": {
+     "name": "tungstenite-fuzz",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/uni_links@f416118d843a7e9ed117c7bb7bdc2deda5a9e86f": {
+   "manifests": [
+    "uni_links/example/pubspec.yaml",
+    "uni_links/pubspec.yaml",
+    "uni_links_platform_interface/pubspec.yaml",
+    "uni_links_web/pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE",
+    "uni_links/LICENSE",
+    "uni_links_platform_interface/LICENSE",
+    "uni_links_web/LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "uni_links/pubspec.yaml": {
+     "name": "uni_links",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/wallpaper.rs@ce4a0cd3f58327c7cc44d15a63706fb0c022bacf": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "wallpaper",
+     "license": "Unlicense",
+     "license-file": null,
+     "repository": "https://github.com/reujab/wallpaper.rs"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/webrtc@49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63": {
+   "manifests": [
+    "Cargo.toml",
+    "data/Cargo.toml",
+    "dtls/Cargo.toml",
+    "dtls/examples/hub/Cargo.toml",
+    "examples/Cargo.toml",
+    "examples/examples/signal/Cargo.toml",
+    "ice/Cargo.toml",
+    "interceptor/Cargo.toml",
+    "mdns/Cargo.toml",
+    "media/Cargo.toml",
+    "rtcp/Cargo.toml",
+    "rtp/Cargo.toml",
+    "sctp/Cargo.toml",
+    "sctp/fuzz/Cargo.toml",
+    "sdp/Cargo.toml",
+    "sdp/fuzz/Cargo.toml",
+    "srtp/Cargo.toml",
+    "stun/Cargo.toml",
+    "turn/Cargo.toml",
+    "util/Cargo.toml",
+    "webrtc/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "data/LICENSE-APACHE",
+    "data/LICENSE-MIT",
+    "dtls/LICENSE-APACHE",
+    "dtls/LICENSE-MIT",
+    "examples/LICENSE-APACHE",
+    "examples/LICENSE-MIT",
+    "ice/LICENSE-APACHE",
+    "ice/LICENSE-MIT",
+    "interceptor/LICENSE-APACHE",
+    "interceptor/LICENSE-MIT",
+    "mdns/LICENSE-APACHE",
+    "mdns/LICENSE-MIT",
+    "media/LICENSE-APACHE",
+    "media/LICENSE-MIT",
+    "rtcp/LICENSE-APACHE",
+    "rtcp/LICENSE-MIT",
+    "rtp/LICENSE-APACHE",
+    "rtp/LICENSE-MIT",
+    "sctp/LICENSE-APACHE",
+    "sctp/LICENSE-MIT",
+    "sdp/LICENSE-APACHE",
+    "sdp/LICENSE-MIT",
+    "srtp/LICENSE-APACHE",
+    "srtp/LICENSE-MIT",
+    "stun/LICENSE-APACHE",
+    "stun/LICENSE-MIT",
+    "turn/LICENSE-APACHE",
+    "turn/LICENSE-MIT",
+    "util/LICENSE-APACHE",
+    "util/LICENSE-MIT"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": null,
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "data/Cargo.toml": {
+     "name": "webrtc-data",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/data"
+    },
+    "dtls/Cargo.toml": {
+     "name": "webrtc-dtls",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/dtls"
+    },
+    "dtls/examples/hub/Cargo.toml": {
+     "name": "hub",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "examples/Cargo.toml": {
+     "name": "examples",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/examples"
+    },
+    "examples/examples/signal/Cargo.toml": {
+     "name": "signal",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "ice/Cargo.toml": {
+     "name": "webrtc-ice",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/ice"
+    },
+    "interceptor/Cargo.toml": {
+     "name": "interceptor",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/interceptor"
+    },
+    "mdns/Cargo.toml": {
+     "name": "webrtc-mdns",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/mdns"
+    },
+    "media/Cargo.toml": {
+     "name": "webrtc-media",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/media"
+    },
+    "rtcp/Cargo.toml": {
+     "name": "rtcp",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/rtcp"
+    },
+    "rtp/Cargo.toml": {
+     "name": "rtp",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/rtp"
+    },
+    "sctp/Cargo.toml": {
+     "name": "webrtc-sctp",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/sctp"
+    },
+    "sctp/fuzz/Cargo.toml": {
+     "name": "webrtc-sctp-fuzz",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "sdp/Cargo.toml": {
+     "name": "sdp",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/sdp"
+    },
+    "sdp/fuzz/Cargo.toml": {
+     "name": "sdp-fuzz",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "srtp/Cargo.toml": {
+     "name": "webrtc-srtp",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/srtp"
+    },
+    "stun/Cargo.toml": {
+     "name": "stun",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/stun"
+    },
+    "turn/Cargo.toml": {
+     "name": "turn",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/turn"
+    },
+    "util/Cargo.toml": {
+     "name": "webrtc-util",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc/tree/master/util"
+    },
+    "webrtc/Cargo.toml": {
+     "name": "webrtc",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/webrtc-rs/webrtc"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/wezterm@a181db18cbd59fc797ad5f34a06569de3dfab927": {
+   "manifests": [
+    "Cargo.toml",
+    "async_ossl/Cargo.toml",
+    "base91/Cargo.toml",
+    "bidi/Cargo.toml",
+    "bidi/generate/Cargo.toml",
+    "bintree/Cargo.toml",
+    "codec/Cargo.toml",
+    "color-types/Cargo.toml",
+    "config/Cargo.toml",
+    "config/derive/Cargo.toml",
+    "deps/fontconfig/Cargo.toml",
+    "deps/freetype/Cargo.toml",
+    "deps/harfbuzz/Cargo.toml",
+    "env-bootstrap/Cargo.toml",
+    "filedescriptor/Cargo.toml",
+    "frecency/Cargo.toml",
+    "lfucache/Cargo.toml",
+    "lua-api-crates/battery/Cargo.toml",
+    "lua-api-crates/color-funcs/Cargo.toml",
+    "lua-api-crates/filesystem/Cargo.toml",
+    "lua-api-crates/json/Cargo.toml",
+    "lua-api-crates/logging/Cargo.toml",
+    "lua-api-crates/mux/Cargo.toml",
+    "lua-api-crates/plugin/Cargo.toml",
+    "lua-api-crates/procinfo-funcs/Cargo.toml",
+    "lua-api-crates/share-data/Cargo.toml",
+    "lua-api-crates/spawn-funcs/Cargo.toml",
+    "lua-api-crates/ssh-funcs/Cargo.toml",
+    "lua-api-crates/termwiz-funcs/Cargo.toml",
+    "lua-api-crates/time-funcs/Cargo.toml",
+    "lua-api-crates/window-funcs/Cargo.toml",
+    "luahelper/Cargo.toml",
+    "mux/Cargo.toml",
+    "procinfo/Cargo.toml",
+    "promise/Cargo.toml",
+    "pty/Cargo.toml",
+    "rangeset/Cargo.toml",
+    "ratelim/Cargo.toml",
+    "strip-ansi-escapes/Cargo.toml",
+    "sync-color-schemes/Cargo.toml",
+    "tabout/Cargo.toml",
+    "term/Cargo.toml",
+    "termwiz/Cargo.toml",
+    "termwiz/codegen/Cargo.toml",
+    "termwiz/fuzz/Cargo.toml",
+    "umask/Cargo.toml",
+    "vtparse/Cargo.toml",
+    "wezterm-client/Cargo.toml",
+    "wezterm-dynamic/Cargo.toml",
+    "wezterm-dynamic/derive/Cargo.toml",
+    "wezterm-font/Cargo.toml",
+    "wezterm-gui-subcommands/Cargo.toml",
+    "wezterm-gui/Cargo.toml",
+    "wezterm-input-types/Cargo.toml",
+    "wezterm-mux-server-impl/Cargo.toml",
+    "wezterm-mux-server/Cargo.toml",
+    "wezterm-ssh/Cargo.toml",
+    "wezterm-toast-notification/Cargo.toml",
+    "wezterm/Cargo.toml",
+    "window/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE.md",
+    "assets/colors/LICENSE",
+    "assets/fonts/LICENSE_OFL.txt",
+    "assets/fonts/LICENSE_POWERLINE_EXTRA.txt",
+    "bidi/LICENSE.md",
+    "color-types/LICENSE.md",
+    "config/derive/LICENSE.md",
+    "filedescriptor/LICENSE.md",
+    "pty/LICENSE.md",
+    "tabout/LICENSE.md",
+    "term/LICENSE.md",
+    "termwiz/LICENSE.md",
+    "vtparse/LICENSE.md",
+    "wezterm-dynamic/LICENSE.md",
+    "wezterm-dynamic/derive/LICENSE.md",
+    "wezterm-ssh/LICENSE.md",
+    "window/LICENSE.md"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": null,
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "async_ossl/Cargo.toml": {
+     "name": "async_ossl",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "base91/Cargo.toml": {
+     "name": "base91",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "bidi/Cargo.toml": {
+     "name": "wezterm-bidi",
+     "license": "MIT AND Unicode-DFS-2016",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "bidi/generate/Cargo.toml": {
+     "name": "generate-bidi",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "bintree/Cargo.toml": {
+     "name": "bintree",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "codec/Cargo.toml": {
+     "name": "codec",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "color-types/Cargo.toml": {
+     "name": "wezterm-color-types",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "config/Cargo.toml": {
+     "name": "config",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "config/derive/Cargo.toml": {
+     "name": "wezterm-config-derive",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "deps/fontconfig/Cargo.toml": {
+     "name": "fontconfig",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "deps/freetype/Cargo.toml": {
+     "name": "freetype",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "deps/harfbuzz/Cargo.toml": {
+     "name": "harfbuzz",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "env-bootstrap/Cargo.toml": {
+     "name": "env-bootstrap",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "filedescriptor/Cargo.toml": {
+     "name": "filedescriptor",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "frecency/Cargo.toml": {
+     "name": "frecency",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lfucache/Cargo.toml": {
+     "name": "lfucache",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/battery/Cargo.toml": {
+     "name": "battery",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/color-funcs/Cargo.toml": {
+     "name": "color-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/filesystem/Cargo.toml": {
+     "name": "filesystem",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/json/Cargo.toml": {
+     "name": "json",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/logging/Cargo.toml": {
+     "name": "logging",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/mux/Cargo.toml": {
+     "name": "mux-lua",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/plugin/Cargo.toml": {
+     "name": "plugin",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/procinfo-funcs/Cargo.toml": {
+     "name": "procinfo-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/share-data/Cargo.toml": {
+     "name": "share-data",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/spawn-funcs/Cargo.toml": {
+     "name": "spawn-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/ssh-funcs/Cargo.toml": {
+     "name": "ssh-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/termwiz-funcs/Cargo.toml": {
+     "name": "termwiz-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/time-funcs/Cargo.toml": {
+     "name": "time-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "lua-api-crates/window-funcs/Cargo.toml": {
+     "name": "window-funcs",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "luahelper/Cargo.toml": {
+     "name": "luahelper",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "mux/Cargo.toml": {
+     "name": "mux",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "procinfo/Cargo.toml": {
+     "name": "procinfo",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "promise/Cargo.toml": {
+     "name": "promise",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "pty/Cargo.toml": {
+     "name": "portable-pty",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "rangeset/Cargo.toml": {
+     "name": "rangeset",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "ratelim/Cargo.toml": {
+     "name": "ratelim",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "strip-ansi-escapes/Cargo.toml": {
+     "name": "strip-ansi-escapes",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "sync-color-schemes/Cargo.toml": {
+     "name": "sync-color-schemes",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "tabout/Cargo.toml": {
+     "name": "tabout",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "term/Cargo.toml": {
+     "name": "wezterm-term",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "termwiz/Cargo.toml": {
+     "name": "termwiz",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "termwiz/codegen/Cargo.toml": {
+     "name": "codegen",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "termwiz/fuzz/Cargo.toml": {
+     "name": "termwiz-fuzz",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "umask/Cargo.toml": {
+     "name": "umask",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "vtparse/Cargo.toml": {
+     "name": "vtparse",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "wezterm-client/Cargo.toml": {
+     "name": "wezterm-client",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-dynamic/Cargo.toml": {
+     "name": "wezterm-dynamic",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "wezterm-dynamic/derive/Cargo.toml": {
+     "name": "wezterm-dynamic-derive",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "wezterm-font/Cargo.toml": {
+     "name": "wezterm-font",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-gui-subcommands/Cargo.toml": {
+     "name": "wezterm-gui-subcommands",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-gui/Cargo.toml": {
+     "name": "wezterm-gui",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-input-types/Cargo.toml": {
+     "name": "wezterm-input-types",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-mux-server-impl/Cargo.toml": {
+     "name": "wezterm-mux-server-impl",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-mux-server/Cargo.toml": {
+     "name": "wezterm-mux-server",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm-ssh/Cargo.toml": {
+     "name": "wezterm-ssh",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    },
+    "wezterm-toast-notification/Cargo.toml": {
+     "name": "wezterm-toast-notification",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "wezterm/Cargo.toml": {
+     "name": "wezterm",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "window/Cargo.toml": {
+     "name": "window",
+     "license": "MIT",
+     "license-file": null,
+     "repository": "https://github.com/wez/wezterm"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "rustdesk-org/window_manager@cf4aef0512092fad9344a27ffe1c47ad83269dfc": {
+   "manifests": [
+    "example/pubspec.yaml",
+    "pubspec.yaml"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "pubspec.yaml": {
+     "name": "window_manager",
+     "license": null
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "tauri-apps/tray-icon@0a5835b0e6828e37a1f781de9c2d671ae7a939e6": {
+   "manifests": [
+    "Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "LICENSE.spdx"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": "tray-icon",
+     "license": "MIT OR Apache-2.0",
+     "license-file": null,
+     "repository": "https://github.com/tauri-apps/tray-icon"
+    }
+   },
+   "read_on": "2026-12-11"
+  },
+  "yury/cidre@f05c4288f9870c9fab53272ddafd6ec01c7b2dbf": {
+   "manifests": [
+    "Cargo.toml",
+    "cidre-macros/Cargo.toml",
+    "cidre/Cargo.toml"
+   ],
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "paths_not_read": 0,
+   "read": {
+    "Cargo.toml": {
+     "name": null,
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "cidre-macros/Cargo.toml": {
+     "name": "cidre-macros",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    },
+    "cidre/Cargo.toml": {
+     "name": "cidre",
+     "license": null,
+     "license-file": null,
+     "repository": null
+    }
+   },
+   "read_on": "2026-12-11"
+  }
+ }
+}
