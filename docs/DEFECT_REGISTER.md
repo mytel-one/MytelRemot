@@ -202,7 +202,20 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: a name split over two tags (`Corten<span>Desk</span>`) is not one string, so two guards that looked for `CortenDesk` in the sources passed. The guard of the views covered a fixed list, and the downloads page was not on it. The asset ledger recorded the icon and the logos as "to be replaced before a release", and nothing carried the item to a defect
 - Proposed solution: applied — the top bar and the connect card take the name from the console configuration (first word in the ink, the rest in the accent colour, as the lock-up of the console), the line under the name is a product text in all fifteen catalogs, the brand build writes the product mark to the path the client loads, the downloads page leaves the brand to the layout, the three upstream logos are removed from the tree, and the two downloads and the restore line take the product name. With the name in place, two things of the browser client were finished in the same change: the two words of the name were printed without the space between them, and the accent of the client was the orange of the upstream project — it is the brand orange now, with the brand ink on it in dark, as a button of the console. The parts of the imported program keep their names (artisan commands, settings, environment variables, backup file names, the browser's storage keys): they are listed in the notices
 - Regression test: `product-name.test.ts` of the browser client (every source, comments aside, in any spelling; the three storage keys are the only exceptions and are listed; the mark shown is the product mark, byte for byte) and `ShellBrandingTest` (every view file; no image of the upstream project in the tree; the downloads page, the diagnostics export, the recovery-code file and the restore line carry the product name). Measured against the tree before the fix: both guards fail
-- Status: **Resolved** (2026-12-11; the tests are measured on the merged tree, the pages in a browser)
+- Status: **Resolved** (2026-12-11; the tests are measured on the merged tree, the pages in a browser. The check of the mark on the installed product found DEF-021)
+
+## DEF-021 — The image did not contain the mark of the browser client
+
+- Severity: P2
+- Priority: 2
+- Component: Image / browser client files
+- Environment: server — every image built from `docker/Dockerfile`, those the workflow published included
+- Expected: the mark beside the product name is served where the browser client, the connect card and the share page load it (`/rdclient/logo.png`)
+- Actual: the installed product answered that path with 404, so the top bar of a session and the connect card showed a broken image in every installation. Found on 2026-12-11 on the private installation, by a check written for the mark of DEF-020. It had been so since the first image, with the icon of the upstream project
+- Root cause: the image takes the browser client from a fresh build, and removes the committed directory before it copies the build in. The build writes code only; the image file lives in the committed directory and went with it
+- Proposed solution: applied — the image copies the mark from the tree in beside the built code
+- Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
+- Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

@@ -144,9 +144,13 @@ RUN v="$(nginx -v 2>&1 | sed 's|.*nginx/||')" \
 
 WORKDIR /app
 COPY --from=deps /app /app
-# Replace the committed browser client with the build from stage 3.
+# Replace the committed browser client with the build from stage 3. The build
+# writes code only: the mark beside the product name, which the top bar of a
+# session, the connect card and the share page load, is a file of the tree
+# (written there by the brand build) and goes in beside the code.
 RUN rm -rf /app/public/rdclient
 COPY --from=webclient /build/public/rdclient /app/public/rdclient
+COPY upstream/cortendesk/public/rdclient/logo.png /app/public/rdclient/logo.png
 COPY --from=server /build/out/hbbs /build/out/hbbr /build/out/cortendesk-utils /usr/local/bin/
 
 # The notices of everything this image is built from, beside the licence text
