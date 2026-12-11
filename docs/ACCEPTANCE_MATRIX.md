@@ -8,7 +8,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 
 | Total | Verified (PASS) | FAIL | BLOCKED | NOT_APPLICABLE | NOT_RUN | Verified share of applicable |
 |---:|---:|---:|---:|---:|---:|---:|
-| 353 | 22 | 0 | 2 | 0 | 329 | 6.2% |
+| 353 | 23 | 0 | 2 | 0 | 328 | 6.5% |
 
 ## By category
 
@@ -35,7 +35,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | DLC | 6 | 0 | 0 | 0 | 0 | 6 |
 | SEC | 10 | 0 | 0 | 0 | 0 | 10 |
 | PRF | 8 | 0 | 0 | 0 | 0 | 8 |
-| TST | 11 | 2 | 0 | 0 | 0 | 9 |
+| TST | 11 | 3 | 0 | 0 | 0 | 8 |
 | ACC | 9 | 0 | 0 | 0 | 0 | 9 |
 | PUB | 28 | 0 | 0 | 0 | 0 | 28 |
 | VIS | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -322,7 +322,7 @@ BLOCKED, NOT_RUN and NOT_APPLICABLE are never passes.
 | TST-004 | Authentication, authorization and tenant isolation tests | repo | auto | NOT_RUN | — |
 | TST-005 | Browser workflow tests | repo | auto | NOT_RUN | — |
 | TST-006 | Native client build and functionality tests | repo | auto | NOT_RUN | — |
-| TST-007 | Protocol interoperability, device registration, session establishment and termination tests | repo | auto | NOT_RUN | — |
+| TST-007 | Protocol interoperability, device registration, session establishment and termination tests | repo | auto | PASS | Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key<br>a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly<br>tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors |
 | TST-008 | Localization, RTL, accessibility and visual regression tests | repo | auto | NOT_RUN | — |
 | TST-009 | Docker deployment, installer, configuration validation, upgrade, rollback, backup and restore tests | repo | auto | NOT_RUN | — |
 | TST-010 | Security and performance regression tests; failure recovery; expected failure behavior | repo | auto | NOT_RUN | — |

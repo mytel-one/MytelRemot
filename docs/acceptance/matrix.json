@@ -2508,8 +2508,12 @@
    "method": "auto",
    "platform": "repo",
    "title": "Protocol interoperability, device registration, session establishment and termination tests",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key",
+    "a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly",
+    "tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors"
+   ]
   },
   {
    "id": "TST-008",
