@@ -1,5 +1,9 @@
 @php
     $rdVer = @filemtime(public_path('rdclient/app.js')) ?: time();
+    // The name as the lock-up of the browser client splits it: the first word, then the rest.
+    $shareName = trim((string) config('brand.name'));
+    $shareFirst = strtok($shareName, ' ') ?: $shareName;
+    $shareRest = trim(substr($shareName, strlen($shareFirst)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction(app()->getLocale()) }}" data-bs-theme="dark" data-rd-theme-pref="dark">
@@ -20,12 +24,16 @@
             color: #e8e8e8; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
         #cd-share-error.on { display: flex; }
         #cd-share-error img { display: block; margin: 0 auto 16px; }
+        #cd-share-error .rd-wordmark { margin: 0 0 12px; font-size: 22px; font-weight: 700; }
     </style>
 </head>
 <body>
+    {{-- The mark never stands alone (DEF-020): the box of a link that fails names the
+         product too, the first word in the ink and the rest in the accent. --}}
     <div id="cd-share-error" role="alert">
         <div>
             <img src="/rdclient/logo.png" alt="" width="48" height="48">
+            <p class="rd-wordmark" dir="auto">{{ $shareFirst }}@if ($shareRest) <span>{{ $shareRest }}</span>@endif</p>
             <p id="cd-share-error-text">{{ __('shares.link_invalid') }}</p>
         </div>
     </div>
