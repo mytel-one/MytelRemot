@@ -88,6 +88,7 @@ import {
   type IconName,
   type RdGlobalConfig,
   type ShareInfo,
+  wordmarkOf,
 } from './common';
 import { FilePanel } from './file-panel';
 import { TerminalPanel } from './terminal-panel';
@@ -196,7 +197,7 @@ type Els = ConnectCardEls & {
   statPlatform: HTMLElement;
 };
 
-const HOME_SCREEN_HINT_KEY = 'cortendesk.rdhomescreenhint.v1';
+const HOME_SCREEN_HINT_KEY = 'cortendesk.rdhomescreenhint.v1'; // brand-ignore: a storage key of the imported client, shown to nobody; a new name would drop what a reader of an earlier build stored
 
 /**
  * Offer Add to Home Screen: an iPhone/iPod browser tab (no fullscreen API),
@@ -698,8 +699,8 @@ export class RdApp {
       <div class="rd-tb-brand">
         <img src="/rdclient/logo.png" alt="" width="30" height="30">
         <span class="rd-tb-brandtext">
-          <span class="rd-tb-name">Corten<span>Desk</span></span>
-          <span class="rd-tb-sub">${htl('rustdesk_remote_console')}</span>
+          <span class="rd-tb-name">${wordmarkOf(productNameOf(this.cfg))}</span>
+          <span class="rd-tb-sub">${htl('remote_support_console')}</span>
         </span>
       </div>
       <div class="rd-tb-island">

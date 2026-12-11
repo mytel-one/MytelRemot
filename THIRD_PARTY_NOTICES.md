@@ -60,8 +60,11 @@ notice travels with it inside the console (82 of 82 packages had it in an image 
 - Licence: AGPL-3.0-only (`webclient/package.json`, `license` field).
 
 Modified by MyTel Remote contributors: the product name is read from the console configuration
-instead of being written in the source (the window title no longer says CortenDesk), and a
-recorded session is saved as `remote-session-…` instead of `cortendesk-session-…`; the built files
+instead of being written in the source (the window title, the top bar of a session and the connect
+card no longer say CortenDesk), the mark beside the name is the MyTel Remote mark
+(`public/rdclient/logo.png`, written there by `branding/tools/build.py`), the line under the name in
+the top bar describes the product instead of naming the upstream project, and a recorded session is
+saved as `remote-session-…` instead of `cortendesk-session-…`; the built files
 under `public/rdclient/` were built again from it
 (`git diff upstream/cortendesk-v1.24.0 <release tag> -- upstream/cortendesk/webclient`). The
 protocol definitions in `webclient/protos/` come from the RustDesk project and are AGPL-3.0
@@ -202,14 +205,15 @@ Texts: `licenses/texts/MIT.txt`, `licenses/texts/Apache-2.0.txt`.
 
 | File | What it is | Licence |
 | --- | --- | --- |
-| `public/assets/images/cortendesk-logo-dark.svg`, `-light.svg`, `cortendesk-sm.svg` | CortenDesk logos | AGPL-3.0-only: CortenDesk's `NOTICE` states that everything else under `public/assets/` is part of CortenDesk |
-| `public/assets/images/login-bkg.jpg` | the sign-in background | the same |
-| `public/rdclient/logo.png` | the CortenDesk application icon, shown by the browser client and the share page | AGPL-3.0-only as a file of the imported tree |
+| `public/assets/images/login-bkg.jpg` | the sign-in background | AGPL-3.0-only: CortenDesk's `NOTICE` states that everything else under `public/assets/` is part of CortenDesk |
 
-Copyright: not stated in the tree. These are the marks of the upstream author. They may be
-redistributed as files of the tree under the AGPL, but they must not present MyTel Remote as
-CortenDesk, and they should be replaced by the MyTel marks before a release (`cortendesk-sm.svg`
-is still shown on the downloads page).
+Copyright: not stated in the tree. The CortenDesk logos and the CortenDesk application icon that the
+tree imported (`cortendesk-logo-dark.svg`, `cortendesk-logo-light.svg`, `cortendesk-sm.svg` and the
+former `public/rdclient/logo.png`) are no longer part of MyTel Remote: the downloads page was the
+last to show one, and the path the browser client and the share page load now holds the MyTel Remote
+mark. The names are used only to state the origin. Inside the program, parts of the imported code
+keep their names (the artisan commands, the settings, the environment variables, the backup file
+names and the browser's storage keys); they name parts of the program, not the product.
 
 ## 9. Native client (MyTel Remote on RustDesk 1.5.5)
 
@@ -322,7 +326,7 @@ The About box of the console links the source of the version that is running.
 | Offer the Corresponding Source with the object code (section 6) | Section 11: the tag, the release page and its build information; the image labels | Mechanism in place; to be done for the first release |
 | Offer the source to users of the network service (section 13) | The About box links the release of the running version | Met for administrators; same open point as the legal notices |
 | Pass on the notices of the other licences (MIT, BSD, ISC, Apache-2.0, OFL, Unicode, CDLA) | Composer packages carry their files; the browser client's packages are listed above; the fonts, the icon set and the libraries keep their licence files; the licence texts are in `licenses/texts/` | **Open:** the copyright lines of the 528 crates of the servers |
-| No rights in upstream names and marks (section 7) | Names used only to state the origin | **Open:** the CortenDesk logos and icon are still shipped (section 8) |
+| No rights in upstream names and marks (section 7) | Names used only to state the origin; the upstream logos and icon are not shipped (section 8) | Met |
 
 These points stay open until the change that closes them is on the default branch: `docs/LICENSING.md`
 lists them with their owner.

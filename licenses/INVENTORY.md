@@ -14,7 +14,7 @@ Notes (none of these fails the run):
 
 - Debian GNU/Linux, official image the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release): development, not distributed; its verdict would be unverified: no licence statement, or not an SPDX expression
 
-Verdicts: 598 allowed, 40 allowed-with-note, 174 not-distributed, 1 unverified.
+Verdicts: 598 allowed, 39 allowed-with-note, 174 not-distributed, 1 unverified.
 
 ## Policy
 
@@ -920,13 +920,12 @@ Relied on: `AGPL-3.0-only` 2, `Apache-2.0` 1, `GPL-2.0-only` 1, `PHP-3.01` 1.
 | Bootstrap (CSS and bundled JavaScript) | 5.3.8 (the header of both files) | `MIT` | MIT | runtime | allowed | Copyright (c) 2011-2025 The Bootstrap Authors; Copyright 2011-2025 The Bootstrap Authors | https://github.com/twbs/bootstrap |
 | ApexCharts | 3.35.4 (the header of the file) | `MIT` | MIT | runtime | allowed | Copyright (c) 2018 ApexCharts; (c) 2018-2022 ApexCharts | https://github.com/apexcharts/apexcharts.js |
 | Remix Icon (style sheet and font files) | 4.8.0 (the header of remixicon.css) | `Apache-2.0` | Apache-2.0 | runtime | allowed | Copyright RemixIcon.com | https://github.com/Remix-Design/RemixIcon |
-| CortenDesk logos and sign-in background | — | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/marcpope/cortendesk |
-| CortenDesk application icon (browser client and share page) | — | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/marcpope/cortendesk |
+| CortenDesk sign-in background | — | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/marcpope/cortendesk |
 | Bootstrap RTL (style sheet of the design-system reference) | 5.3.8 (the header of the file) | `MIT` | MIT | documentation | not-distributed (would be allowed) | Copyright 2011-2025 The Bootstrap Authors | https://github.com/twbs/bootstrap |
 
-Licences of the runtime entries, as stated: `OFL-1.1` 4, `AGPL-3.0-only` 2, `MIT` 2, `Apache-2.0` 1.
+Licences of the runtime entries, as stated: `OFL-1.1` 4, `MIT` 2, `AGPL-3.0-only` 1, `Apache-2.0` 1.
 
-Relied on: `OFL-1.1` 4, `AGPL-3.0-only` 2, `MIT` 2, `Apache-2.0` 1.
+Relied on: `OFL-1.1` 4, `MIT` 2, `AGPL-3.0-only` 1, `Apache-2.0` 1.
 
 ## Brand marks (branding/ and the copies the console serves)
 

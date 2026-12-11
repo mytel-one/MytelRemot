@@ -147,7 +147,7 @@
     {
       "component": "assets",
       "group": "graphics",
-      "name": "CortenDesk logos and sign-in background",
+      "name": "CortenDesk sign-in background",
       "version": null,
       "role": "runtime",
       "license": "AGPL-3.0-only",
@@ -155,27 +155,9 @@
       "homepage": "https://github.com/marcpope/cortendesk",
       "source": "https://github.com/marcpope/cortendesk",
       "files": {
-        "upstream/cortendesk/public/assets/images/cortendesk-logo-dark.svg": "289f47c9be138feee59b0474ceb6017e5a048015dd9c31dd2ac19175b1af73a4",
-        "upstream/cortendesk/public/assets/images/cortendesk-logo-light.svg": "04865876cfdd6d246899d6a9c9e144955626949cd9f2609cf16dea5c4294c39b",
-        "upstream/cortendesk/public/assets/images/cortendesk-sm.svg": "fa9a770d245d57ec43ce6ea6345e93de7fc148f9ccc4afa8a9f1906af5785609",
         "upstream/cortendesk/public/assets/images/login-bkg.jpg": "f1037abd14b213bd1364b579cb1fd1d8f723de1ccf2b25c4e4706917242a2629"
       },
-      "note": "Graphics of the upstream tree. cortendesk-sm.svg is still shown on the downloads page (resources/views/downloads/index.blade.php); login-bkg.jpg is the background of the sign-in pages. The CortenDesk name and marks belong to the upstream author: they are redistributed under the AGPL as files of the tree, must not be used to promote MyTel Remote, and should be replaced by the MyTel marks before a release."
-    },
-    {
-      "component": "assets",
-      "group": "graphics",
-      "name": "CortenDesk application icon (browser client and share page)",
-      "version": null,
-      "role": "runtime",
-      "license": "AGPL-3.0-only",
-      "license_source": "a file of the CortenDesk tree as imported (tag upstream/cortendesk-v1.24.0); the tree's licence is the GNU AGPL v3",
-      "homepage": "https://github.com/marcpope/cortendesk",
-      "source": "https://github.com/marcpope/cortendesk",
-      "files": {
-        "upstream/cortendesk/public/rdclient/logo.png": "8679929615af438a9e3209de60b00df0c1a4bdaadefee3696947323796e2079b"
-      },
-      "note": "Shown by the browser client (webclient/src/ui) and by the share page (resources/views/share.blade.php). The image is replaced in the product image by the build of webclient/, which carries this committed copy along. It is the mark of the upstream product, not of MyTel Remote: replace it before a release."
+      "note": "The background of the signed-out pages (class rd-auth-bg, from cortendesk.css). The three CortenDesk logos that the tree imported beside it are no longer part of MyTel Remote: the downloads page was the last to show one, and the browser client and the share page load the MyTel Remote mark (public/rdclient/logo.png, a brand mark). The CortenDesk name belongs to the upstream author and is not used to promote MyTel Remote."
     },
     {
       "component": "assets",
@@ -231,8 +213,8 @@
       "license_source": "branding/LICENSES.md, section 1",
       "homepage": "https://mytel.one",
       "source": "https://github.com/mytel-one/MytelRemot/blob/main/branding/LICENSES.md",
-      "files_glob": ["upstream/cortendesk/public/assets/images/brand/*", "upstream/cortendesk/public/favicon.ico"],
-      "note": "The favicon, the touch icon and the icons and lock-ups the layouts load. Not under the AGPL."
+      "files_glob": ["upstream/cortendesk/public/assets/images/brand/*", "upstream/cortendesk/public/favicon.ico", "upstream/cortendesk/public/rdclient/logo.png"],
+      "note": "The favicon, the touch icon and the icons and lock-ups the layouts load, and the browser client's logo, which the top bar of a session, the connect card and the share page load (a copy of branding/png/icon-256.png, written by branding/tools/build.py). Not under the AGPL."
     },
     {
       "component": "brand-marks",

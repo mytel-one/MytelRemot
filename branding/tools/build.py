@@ -6,7 +6,8 @@ Runs inside the container defined by branding/tools/Dockerfile (see build.sh):
     svg masters   branding/svg/**             written by this script, deterministically
     png + ico     branding/png/**             rsvg-convert + ImageMagick
     client masters branding/*-icon*.svg      flat artwork for the native client's icons
-    deployables   upstream/cortendesk/public  favicon, icons, brand svg copies
+    deployables   upstream/cortendesk/public  favicon, icons, brand svg copies,
+                  and the browser client's logo (public/rdclient/logo.png)
 
 Two rules this file exists to enforce.
 
@@ -785,7 +786,13 @@ def build_rasters(repo: Path) -> None:
     shutil.copyfile(png / "apple-touch-icon-180.png", images / "apple-touch-icon.png")
     for name in PUBLIC_SVG:
         shutil.copyfile(svg / name, images / name)
-    print("  copy  favicon.ico, assets/images/brand/* -> upstream/cortendesk/public")
+    # The browser client's mark: the top bar of a session (30 px), the connect
+    # card (60 px) and the error box of a share link (48 px) load this one path,
+    # on a screen of two dots per pixel at most, so the 256 px raster is enough.
+    rdclient = public / "rdclient"
+    rdclient.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(png / "icon-256.png", rdclient / "logo.png")
+    print("  copy  favicon.ico, assets/images/brand/*, rdclient/logo.png -> upstream/cortendesk/public")
 
 
 def main() -> int:

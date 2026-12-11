@@ -270,11 +270,11 @@
    },
    "assets": {
     "by_role": {
-     "runtime": 9,
+     "runtime": 8,
      "documentation": 1
     },
     "by_verdict": {
-     "allowed-with-note": 6,
+     "allowed-with-note": 5,
      "allowed": 3,
      "not-distributed": 1
     },
@@ -282,13 +282,13 @@
      "OFL-1.1": 4,
      "MIT": 2,
      "Apache-2.0": 1,
-     "AGPL-3.0-only": 2
+     "AGPL-3.0-only": 1
     },
     "relied_on": {
      "OFL-1.1": 4,
      "MIT": 2,
      "Apache-2.0": 1,
-     "AGPL-3.0-only": 2
+     "AGPL-3.0-only": 1
     }
    },
    "brand-marks": {
@@ -308,7 +308,7 @@
   },
   "verdicts": {
    "allowed": 598,
-   "allowed-with-note": 40,
+   "allowed-with-note": 39,
    "not-distributed": 174,
    "unverified": 1
   }
@@ -15386,7 +15386,7 @@
   {
    "component": "assets",
    "kind": "asset",
-   "name": "CortenDesk logos and sign-in background",
+   "name": "CortenDesk sign-in background",
    "role": "runtime",
    "license": "AGPL-3.0-only",
    "license_source": "upstream/cortendesk/NOTICE: \"Everything else under public/assets/ is part of CortenDesk and covered by the AGPL.\"",
@@ -15401,36 +15401,9 @@
    "homepage": "https://github.com/marcpope/cortendesk",
    "source": "https://github.com/marcpope/cortendesk",
    "copyright_source": "not stated in the tree",
-   "note": "Graphics of the upstream tree. cortendesk-sm.svg is still shown on the downloads page (resources/views/downloads/index.blade.php); login-bkg.jpg is the background of the sign-in pages. The CortenDesk name and marks belong to the upstream author: they are redistributed under the AGPL as files of the tree, must not be used to promote MyTel Remote, and should be replaced by the MyTel marks before a release.",
+   "note": "The background of the signed-out pages (class rd-auth-bg, from cortendesk.css). The three CortenDesk logos that the tree imported beside it are no longer part of MyTel Remote: the downloads page was the last to show one, and the browser client and the share page load the MyTel Remote mark (public/rdclient/logo.png, a brand mark). The CortenDesk name belongs to the upstream author and is not used to promote MyTel Remote.",
    "files": {
-    "upstream/cortendesk/public/assets/images/cortendesk-logo-dark.svg": "289f47c9be138feee59b0474ceb6017e5a048015dd9c31dd2ac19175b1af73a4",
-    "upstream/cortendesk/public/assets/images/cortendesk-logo-light.svg": "04865876cfdd6d246899d6a9c9e144955626949cd9f2609cf16dea5c4294c39b",
-    "upstream/cortendesk/public/assets/images/cortendesk-sm.svg": "fa9a770d245d57ec43ce6ea6345e93de7fc148f9ccc4afa8a9f1906af5785609",
     "upstream/cortendesk/public/assets/images/login-bkg.jpg": "f1037abd14b213bd1364b579cb1fd1d8f723de1ccf2b25c4e4706917242a2629"
-   },
-   "group": "graphics"
-  },
-  {
-   "component": "assets",
-   "kind": "asset",
-   "name": "CortenDesk application icon (browser client and share page)",
-   "role": "runtime",
-   "license": "AGPL-3.0-only",
-   "license_source": "a file of the CortenDesk tree as imported (tag upstream/cortendesk-v1.24.0); the tree's licence is the GNU AGPL v3",
-   "relied_on": [
-    "AGPL-3.0-only"
-   ],
-   "normalized": "AGPL-3.0-only",
-   "verdict": "allowed-with-note",
-   "reasons": [
-    "The licence of the product and of the upstream trees it is built from."
-   ],
-   "homepage": "https://github.com/marcpope/cortendesk",
-   "source": "https://github.com/marcpope/cortendesk",
-   "copyright_source": "not stated in the tree",
-   "note": "Shown by the browser client (webclient/src/ui) and by the share page (resources/views/share.blade.php). The image is replaced in the product image by the build of webclient/, which carries this committed copy along. It is the mark of the upstream product, not of MyTel Remote: replace it before a release.",
-   "files": {
-    "upstream/cortendesk/public/rdclient/logo.png": "8679929615af438a9e3209de60b00df0c1a4bdaadefee3696947323796e2079b"
    },
    "group": "graphics"
   },
@@ -15555,7 +15528,7 @@
    "homepage": "https://mytel.one",
    "source": "https://github.com/mytel-one/MytelRemot/blob/main/branding/LICENSES.md",
    "copyright_source": "not stated in the tree",
-   "note": "The favicon, the touch icon and the icons and lock-ups the layouts load. Not under the AGPL.",
+   "note": "The favicon, the touch icon and the icons and lock-ups the layouts load, and the browser client's logo, which the top bar of a session, the connect card and the share page load (a copy of branding/png/icon-256.png, written by branding/tools/build.py). Not under the AGPL.",
    "files": {
     "upstream/cortendesk/public/assets/images/brand/apple-touch-icon.png": null,
     "upstream/cortendesk/public/assets/images/brand/icon-16.png": null,
@@ -15567,7 +15540,8 @@
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-fa-dark.svg": null,
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-fa-light.svg": null,
     "upstream/cortendesk/public/assets/images/brand/mytel-remote-lockup-light.svg": null,
-    "upstream/cortendesk/public/favicon.ico": null
+    "upstream/cortendesk/public/favicon.ico": null,
+    "upstream/cortendesk/public/rdclient/logo.png": null
    },
    "group": "brand"
   },
