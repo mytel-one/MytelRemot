@@ -14,7 +14,7 @@ by the same script.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, `cargo test --locked` of the ID and relay servers (`scripts/ci/servers-test.sh`, with the patches of `docker/patches/hbb_common` applied), ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS) |
+| `ci` (`ci.yml`) | push to `main` and `wp/**`, pull requests, by hand | console tests on MariaDB 10.6 and MySQL 8.4, then the translation check (`php artisan lang:check`, fails on drift; English and Persian are required), Pint on changed files, PHPStan (Larastan), web client type check and tests, `cargo test --locked` of the ID and relay servers (`scripts/ci/servers-test.sh`, with the patches of `docker/patches/hbb_common` applied), ShellCheck, actionlint, the native client build kit under bash 3.2 (the default shell of macOS), the licence inventory of the native clients (`scripts/ci/client-licence-inventory.sh --check`, offline) |
 | `security` (`security.yml`) | the same pushes, version tags (`v<digit>…`), pull requests, weekly (Monday 06:17 UTC), by hand | gitleaks over the history of the ref, `composer audit --locked` (through `scripts/ci/composer-audit.sh`), `npm audit`, the licence inventory (`scripts/ci/license-inventory.sh`), Trivy scan of the image built from the commit, dependency review on pull requests; weekly also the published `latest` image |
 | `image` (`image.yml`) | push to `main`, push of a version tag, by hand | build for linux/amd64 and linux/arm64, publish to GitHub Container Registry, SBOM and provenance attestations. By hand only: copy the published image to the commercial registry |
 | `ops-e2e` (`ops-e2e.yml`) | push to `main` or `wp/**` that changes `docker/**`, `installer/**` or the two scripts the jobs run, weekly, by hand | `unit`: the unit tests of the installer and of the command-line tool on Debian 12 and Ubuntu 24.04; `image`: the product image, saved to a file; `smoke`: `scripts/dev/compose-smoke.sh` against it; `e2e`: `scripts/dev/test-installer.sh`, the documented installation path end to end |
@@ -68,6 +68,7 @@ Measured on the tree of commit `5f31078` plus this package:
 | ID and relay servers | `cargo test --locked` of the whole tree with the patch that removes `default_net`: 105 passed, 0 failed, measured on 2026-12-10 in the image of the server stage |
 | Trivy image scan | the `security` workflow scanned the image built from `58151bc` on the runner (2026-12-10): the job passed |
 | **Licence inventory** | **fails** on the integrated tree, as it must: one crate of the servers states no licence anywhere (`hbb_common`; `default_net` was removed on 2026-12-10). The inventory holds 813 components; everything else is verified and admitted. It passes as soon as the owner settles that crate (`docs/LICENSING.md`, section 6) |
+| Licence inventory of the native clients | passes since 2026-12-11, when the job was added: the two committed lists equal what the lock copies and the caches produce. They hold 1025 Rust crates and 213 Flutter and Dart packages; 21 crates and every Dart package are findings for the owner, which this job does not fail on (`docs/LICENSING.md`, section 8). Measured locally in the pinned image, on a Linux copy and through WSL on the Windows worktree; the job itself has not run on GitHub yet |
 | `image` workflow | **did not finish on 2026-12-10**: four runs (`d8e36b9` to `0f3baaf`) were stopped at the 60 minutes a job may take. One job built both architectures on an x86 runner, and the arm64 half emulated a processor through the Rust servers. Since the commit that carries this line each architecture builds on a runner of its own (`ubuntu-24.04-arm` for arm64, 90 minutes at most), pushes by digest, and a third job puts the tags on one image and confirms the attestations. Measured with the next run of `main` |
 | `ops-e2e` workflow | ran on GitHub for `58151bc` (2026-12-10): all four jobs passed, among the end-to-end checks the two that follow the stylesheets and scripts the sign-in page links (they failed by hand against an image that lacked them, 12 linked and 3 not served) |
 
@@ -140,6 +141,7 @@ scripts/ci/composer-audit.sh         # composer audit --locked, with the documen
 scripts/ci/gitleaks.sh               # secrets in the history (needs a Linux-side clone; see below)
 scripts/ci/image-scan.sh             # build docker/Dockerfile and scan it
 scripts/ci/license-inventory.sh      # the licence inventory: the committed files must match the tree
+scripts/ci/client-licence-inventory.sh --check   # the native clients: their inventory must match the lock copies and the caches
 ```
 
 The licence inventory fails on the tree of this package by design (see the table above).
@@ -151,6 +153,15 @@ scripts/ci/license-inventory.sh --write                  # regenerate licenses/,
 scripts/ci/license-inventory.sh --write --fetch-crates   # after Cargo.lock changed: read crates.io for what moved
 scripts/ci/license-inventory.sh --write --fetch-git      # after a git dependency moved
 ```
+
+The inventory of the native clients (`scripts/ci/client-licence-inventory.sh`) is checked by the
+`Licence inventory of the native clients` job of the `ci` workflow. That job passes: it fails only
+when `licenses/native-client.json` or `licenses/NATIVE_CLIENT.md` is missing or differs from what
+the committed lock copies and caches produce, or when an entry of a lock has no cached answer.
+The findings of that inventory are the owner's decisions and do not fail any workflow
+(`docs/LICENSING.md`, section 8). The run has no network: the RustDesk tree is not cloned, the two
+lock files of the applied tree are kept under `licenses/native-client/locks/`. How they are taken
+and how the caches are read after the tree moves: `docs/LICENSING.md`, section 5.
 
 The console tree is copied into a Docker volume (`mytel-remote-tools-app-<hash>`)
 so the working tree is not touched; `fix` writes the changed PHP files back.
@@ -204,7 +215,7 @@ does not update these.
 | Trivy | 0.77.0 | `scripts/ci/image-scan.sh`, `scripts/ci/release-attest.sh` |
 | ShellCheck | v0.12.0 | `scripts/ci/shellcheck.sh` |
 | actionlint | 1.7.12 | `scripts/ci/actionlint.sh` |
-| Python | 3.12.16 | `scripts/ci/license-inventory.sh` |
+| Python | 3.12.16 | `scripts/ci/license-inventory.sh`, `scripts/ci/client-licence-inventory.sh` |
 | bash | 3.2.57 | `scripts/ci/kit-bash32.sh` |
 
 ## Release evidence

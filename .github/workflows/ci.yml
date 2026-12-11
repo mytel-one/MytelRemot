@@ -212,3 +212,18 @@ jobs:
           submodules: recursive
       - name: Tests of the ID and relay servers
         run: scripts/ci/servers-test.sh
+
+  client-licences:
+    name: Licence inventory of the native clients
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the tree only and has no network: the lock files of the applied
+      # RustDesk tree are kept under licenses/, and the image is pinned by digest
+      # inside the script.
+      - name: Licence inventory of the native clients
+        run: scripts/ci/client-licence-inventory.sh --check

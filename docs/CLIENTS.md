@@ -178,7 +178,7 @@ what produced it:
   | Component | Used in | Gap |
   | --- | --- | --- |
   | Custom Flutter engine, `windows-x64-release.zip` from `rustdesk/engine` (SHA-256 `ec8cabf3…`) | Windows x64 | A prebuilt binary. Its source or patch set has to be published with each release, or the build has to use the stock Flutter engine (not tested) |
-  | Third-party dependencies of the Rust crate and the Flutter project | all | Not listed yet. Generate the notices from `Cargo.lock` and `pubspec.lock` at release time (section 5.8) |
+  | Third-party dependencies of the Rust crate and the Flutter project | all | Listed since 2026-12-11 in `licenses/NATIVE_CLIENT.md`: 1025 crates of `Cargo.lock` and 213 packages of `pubspec.lock`, each with the licence its source states and the verdict of the allow-list. The notices to ship are not made from that list yet (section 5.9) |
 
 ### 5.6 Offer the source to users over the network (section 13)
 
@@ -224,8 +224,14 @@ The notices to ship are drafted in `THIRD_PARTY_NOTICES.md`.
 2. Add a licence file to the repository that covers `clients/` under the AGPL v3 (5.3).
 3. For each build, publish the source archive of 5.5 next to the download, including the
    configuration of the build and the engine source or a decision to drop the custom engine.
-4. Generate the dependency notices (5.5, 5.7) and ship `THIRD_PARTY_NOTICES.md` with the
-   packages.
+4. The dependency lists exist (`licenses/NATIVE_CLIENT.md`, 2026-12-11): 1025 Rust crates and 213
+   Flutter and Dart packages, each with the licence its source states and the verdict of the
+   allow-list of `docs/LICENSING.md`. What remains before the notices are made from them and
+   shipped with `THIRD_PARTY_NOTICES.md`: the owner settles the findings of `docs/LICENSING.md`,
+   section 8 (12 crates outside the allow-list, among them `rust-pulsectl` under GPL-3.0-or-later;
+   5 crates that state no licence); the licences of the 213 Dart packages are read by hand, none is
+   verified; the inventory does not cover the custom Flutter engine, the SDKs, the vcpkg libraries
+   and the prebuilt libraries. `scripts/ci/client-licence-inventory.sh --gate` exits 1 until then.
 5. Have counsel review 5.6, 5.7 and the use of the name.
 
 ## 6. Building and signing

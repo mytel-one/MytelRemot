@@ -64,9 +64,10 @@ licence is unverified and not acknowledged by the owner in
 licenses/acknowledgements.json. Exit 2 when an input cannot be read, or when
 an entry of a lock has no cached answer.
 
-With --tree DIR and without --write, the lock files and the manifests of an
-applied tree are compared with the committed copies: a build whose tree
-differs has no inventory.
+With --tree DIR and without --write, an applied tree is compared with what is
+committed: its two lock files with the copies, and what the crates of the tree
+state about their licence with path-crates.json. A build whose tree differs
+has no inventory.
 
 The run needs no network, except with:
 
@@ -915,9 +916,15 @@ def rust_records(crates: list, cache: dict, acknowledged: dict, findings: list) 
         unlicensed = crate["kind"] == "tree" and own["own_repository"] and not own["license"] and not own["license_files"]
         if unlicensed:
             # The LICENCE of the tree speaks for the tree, not for a repository of its own.
-            finding("no-licence-statement", "rust", record, "a repository of its own with no license field and no "
-                   "licence file; distributed as part of the AGPL work and treated as AGPL v3 "
-                   "(docs/CLIENTS.md, section 5.7)", findings)
+            decision = POLICY.acknowledged_for(record, acknowledged)
+            if decision:
+                record["acknowledged"] = decision
+                finding("acknowledged", "rust", record, f"unverified, acknowledged by {decision['approved_by']} "
+                       f"until {decision['expires']}", findings)
+            else:
+                finding("no-licence-statement", "rust", record, "a repository of its own with no license field and no "
+                       "licence file; distributed as part of the AGPL work and treated as AGPL v3 "
+                       "(docs/CLIENTS.md, section 5.7)", findings)
         if record["verdict"] == "not-allowed":
             finding("outside-allow-list", "rust", record, f"`{record['license']}`: {record['family']}. "
                    + "; ".join(record["reasons"]), findings)
@@ -1210,11 +1217,27 @@ def compare_tree(committed: bytes, tree: bytes, what: str, tree_at: Path) -> lis
             + ": take the copies again (--tree DIR --write) after checking what moved"]
 
 
-def same_facts(read: dict, kept: dict) -> bool:
-    """Whether two readings of the manifests of the tree state the same, the day of reading apart."""
-    strip = lambda facts: {key: value for key, value in facts.items() if key != "read"}  # noqa: E731
-    return (strip(read.get("crates", {})) == strip(kept.get("crates", {}))
-            and read.get("root_license_files") == kept.get("root_license_files"))
+def statements(reading: dict) -> dict:
+    """What each crate of a tree states about its licence.
+
+    The reading without the day it was taken and without the hash of the
+    manifest: apply.sh writes the product version into one manifest, and a
+    version is no licence statement.
+    """
+    return {key: {field: value for field, value in item.items() if field not in ("read", "manifest_sha256")}
+            for key, item in reading.get("crates", {}).items()}
+
+
+def compare_crates(read: dict, kept: dict) -> list:
+    """What differs between what the crates of an applied tree state and path-crates.json."""
+    mine, theirs = statements(read), statements(kept)
+    roots = read.get("root_license_files") == kept.get("root_license_files")
+    if mine == theirs and roots:
+        return []
+    moved = sorted(key for key in mine.keys() | theirs.keys() if mine.get(key) != theirs.get(key))
+    return [f"the crates of the tree do not state what path-crates.json keeps for {', '.join(moved[:8])}"
+            + ("" if roots else ", or the licence files at its root moved")
+            + ": read what moved, then take the copies again (--tree DIR --write)"]
 
 
 def main() -> int:
@@ -1259,8 +1282,7 @@ def main() -> int:
         if args.tree and not args.write:
             problems += compare_tree(committed[CARGO_LOCK], taken[CARGO_LOCK], CARGO_LOCK, tree)
             problems += compare_tree(committed[PUBSPEC_LOCK], taken[PUBSPEC_LOCK], PUBSPEC_LOCK, tree)
-            if not same_facts(read_tree_crates(tree, crates), cache["path"]):
-                problems.append(f"the manifests of the crates of {tree} differ from licenses/cache/native-client/path-crates.json")
+            problems += compare_crates(read_tree_crates(tree, crates), cache["path"])
         if args.git_requests:
             print(json.dumps(github_requests(crates, packages, cache), indent=1))
             return 0
