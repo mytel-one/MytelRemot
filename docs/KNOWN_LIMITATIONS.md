@@ -15,46 +15,78 @@ released, nothing deployed".
   package. The version is `1.0.0` in preparation only. The release progression
   is alpha, beta, release candidate, stable. The `image` workflow publishes an
   image of every push to the default branch to GitHub Container Registry, but
-  that package is private: the public cannot pull it. (On 2026-12-10 this said
-  there was no published image on either registry.)
+  that package is private: the public cannot pull it. Since 2026-12-11 a copy
+  of the image of the default branch is on Docker Hub, under the tag `main`
+  only (see Infrastructure). (On 2026-12-10 this said there was no published
+  image on either registry.)
 - **One installation runs, and it is the owner's.** Nothing was deployed until
   2026-12-10. Since 2026-12-11 a private installation is live on the public
   name of the product, made with the product's installer from a locally built
-  image of commit `076c162`. It is not the image the workflow published, and
-  the published image was installed nowhere. No customer installation exists.
-- Of 353 requirements, 10 are verified with recorded evidence
-  (`docs/acceptance/status.txt`; the matrix was generated on 2026-12-09). Code
-  that exists is not a verified requirement.
+  image of commit `076c162`. It was upgraded in the evening to an image built
+  on the workstation from `ac2e144` (CHG-011), and in the night to the images
+  of `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015, and
+  CHG-017); a rollback and an update again followed the fourth (CHG-016), and
+  it runs `74e0ab1`. PENDING: the move to the image of `e87467f`, which
+  corrects the update command (DEF-027), was to follow; its image was being
+  built and tested when this was written. None of them is the image the
+  workflow published, and neither published image — on GitHub Container
+  Registry or on Docker Hub — was installed anywhere. No customer installation
+  exists.
+- Of 353 requirements, 54 are verified with recorded evidence
+  (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
+  blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
+  Code that exists is not a verified requirement.
 
 ## Infrastructure
 
-- **Docker Hub publication is blocked** (DEF-001, P1): no credential of the
-  commercial namespace is available. The `image` workflow publishes to GitHub
-  Container Registry; the copy to Docker Hub is a manual step until the
-  credential exists.
+- **The image is on Docker Hub under the tag `main` only** (since 2026-12-11,
+  run 48825489280; DEF-001 closed). That is a pre-release build: there is no
+  version tag and no `latest`, the documentation does not name the image yet,
+  and it has not been pulled and installed anywhere. That copy is the image of
+  `52b8b91`; at 19:05 UTC of that day it was still the only one, and a copy of
+  a newer revision was to follow (PENDING). The `image` workflow
+  publishes to GitHub Container Registry, and that package is private.
 - **The production router is shared** with live voice, VPN and website
   services (DEF-003). The controlled change for the public exposure was made
   on 2026-12-11, one rule at a time with an armed rollback, and the health
   checks of the other services were identical before and after
-  (`CHANGE_MANAGEMENT.md`, CHG-004). Still open: the device ports (21115 to
-  21119, UDP 21116) are not verified from outside, and the workflow for a real
-  device from an external network (`e2e-wan`) needs repository variables and a
-  secret that are not set.
+  (`CHANGE_MANAGEMENT.md`, CHG-004). The six TCP ports (443, 21115 to 21119)
+  were probed open from a network outside on 2026-12-11, and the workflow for a
+  real device from an external network (`e2e-wan`) passed twice, its variables
+  and secret being set. Still open: UDP 21116 is not probed on its own; no
+  session was opened from a browser on an external network (the devices of the
+  tests were outside, the browsers in the network of the installation); and the
+  installation sees a device under the router's own address, so its records do
+  not show where a device connects from.
 - The deployment host has less memory than the reference target (DEF-002):
   1362 MB. The stack needs about 120 MiB at rest on it
   (`PERFORMANCE_REPORT.md`); capacity for large installations is not measured.
-- **The token of the engineering machine** can push to the repository, but it
-  cannot read the alerts of the dependency updater, write the secrets the
-  `e2e-wan` workflow needs, or pull the package of the image. The owner should
-  rotate it after the project (`SECURITY_AUDIT.md`).
+- **The token of the engineering machine** could not read the alerts of the
+  dependency updater or write the secrets the `e2e-wan` workflow needs, and it
+  cannot pull the package of the image. On 2026-12-11 the owner gave a token
+  with full access to the repository: the alerts were read, and the variables
+  and the secret of the test are set. The package on GitHub Container Registry
+  stays private. The owner should rotate the token after the project
+  (`SECURITY_AUDIT.md`).
+- **E-mail is not configured on the installation**: no invitation and no
+  verification code is sent.
+- **The daily backup schedule is on, and its first automatic run has not been
+  seen** (the timer is enabled and active; the next run was announced for
+  2026-12-12 02:33:17 UTC). A manual backup was made and tested first; backups
+  stay on the server only.
 
 ## Native clients
 
-- **No native package has a known build result.** The five build pipelines are
-  on the default branch since `4199e70`. Five builds were started by hand on
-  `aba61ee` (Universal edition) on 2026-12-11; their result was not known when
-  this was written. (Until 2026-12-10 this said no package had been built to
-  the end.) Bridge files and the patch series apply on every platform.
+- **Every native package was built once, and none was started on a device.**
+  The five client workflows passed on the default branch at `aba61ee` on
+  2026-12-11, once each (Universal edition): Windows x86_64 and ARM64, Linux
+  x86_64, Android, macOS x86_64 and arm64, and iOS arm64
+  (`docs/TEST_REPORT.md`, section 7). The two packages for Apple's arm64 were
+  built on Intel runners; the Apple Silicon runners were not used. Windows,
+  Linux and Android were built again on the lock file of patch 12 (`758c7e4`):
+  see the bullet on that lock below. (Until 2026-12-10 this said no package had
+  been built to the end.) Bridge files and the patch series apply on every
+  platform.
 - Every package of the current workflows is **unsigned**: no Authenticode
   signature, no Apple notarization, no Play Store signing. SmartScreen,
   Gatekeeper and Android will warn. Android is signed with the throwaway debug
@@ -84,12 +116,18 @@ released, nothing deployed".
   build path of each are in `docs/SECURITY_AUDIT.md`, section 7.2. The job
   `cargo-audit` of the `security` workflow is built to pass with them and to
   fail on a vulnerability outside that list; it was measured locally on
-  2026-12-11 and has not run on GitHub yet.
-- **The clients were not built yet on the lock file that patch 12 makes.**
-  It was read with cargo 1.75 (the resolve and the dependency trees of the 13
-  builds) and its 22 moved packages compiled with `cargo check` on Linux
-  x86_64. Windows, Linux and Android are built again after the merge; macOS
-  and iOS are not rebuilt on it, by decision of the owner, and their builds at
+  2026-12-11, and it passed on GitHub at `758c7e4` (its first run), at
+  `215b06a` and at `f1eb810`.
+- **On the lock file that patch 12 makes, three clients were built, and none
+  was started on a device.** That lock was read with cargo 1.75 (the resolve
+  and the dependency trees of the 13 builds) and its 22 moved packages
+  compiled with `cargo check` on Linux x86_64. Windows, Linux and Android were
+  built again by hand on `758c7e4` on 2026-12-11, and all three passed,
+  unsigned: Windows (run 48843255126), Linux (48843277823) and Android
+  (48843319498). The artefacts stay on GitHub as workflow artefacts and
+  expire (the Windows ones on 2026-12-25, the bridge files on 2026-12-14).
+  macOS and iOS are not
+  rebuilt on it, by decision of the owner, and their builds at
   `aba61ee` are the last evidence for them.
 - The dependency lists of the native clients exist since 2026-12-11
   (`licenses/NATIVE_CLIENT.md`); 21 crates and every Dart package are
@@ -110,15 +148,44 @@ released, nothing deployed".
   (DEF-014): four views and the Livewire script injection still need inline
   scripts. `frame-ancestors`, `base-uri`, `form-action` and `object-src` are
   enforced.
-- A setting exported to the installer **reaches the containers once and is
-  then lost** (DEF-022, open): the installer writes a fixed set of keys into
-  the settings file and says nothing about a variable of its own prefix that
-  is not among them. Its documented place is the settings file.
+- A setting exported to the installer **reached the containers once and was
+  then lost** (DEF-022). Resolved on the default branch since `16850f6`:
+  before each start the installer names every exported setting it will not
+  keep and says where it belongs; measured on the GitHub runner at `2b6d108`.
+  The setting's place is the settings file. The owner's installation has the
+  fix since its first upgrade (CHG-011).
+- With the built-in TLS and HSTS switched on, the installation sent **two
+  `Strict-Transport-Security` headers** from its first upgrade until the night
+  of 2026-12-11, the proxy's and then the console's, so the promise a browser
+  kept was thirty days without the subdomains (DEF-026). Found after the second
+  upgrade (CHG-013); it had not shown before, because while DEF-022 was open
+  the console of that installation did not receive the setting. The proxy drops
+  the header of the console since `215b06a`, with a check in the smoke test,
+  and the installation has it since the rollback of CHG-016: it sends one
+  header, the proxy's (`docs/CHANGE_MANAGEMENT.md`). Not a limitation any more;
+  the bullet stays because the fix reached the installation only through a
+  rollback.
+- An update that changes the Caddyfile **left the running proxy on the old
+  one** (DEF-027), on the default branch until `f1eb810` and on the
+  installation until the rollback of CHG-016. The first form of the fix did
+  not work on an installation, and the second, once it ran, made the proxy
+  again at every update until its comparison was corrected (`e87467f`; seen
+  in CHG-017: the proxy was made again although its file had not changed,
+  which harmed nothing and was wrong in what it said). **A limit stays:** an
+  update always runs with the tool that was installed before it, so
+  a fix of the update command acts from the operation after the one that
+  installs it, never in that one. `docs/UPGRADE_ROLLBACK.md`, section 1,
+  states it. The correction of `e87467f` reaches the installation with the
+  update after CHG-017 (PENDING when this was written). No test of the
+  repository reaches the case (see Tests and evidence).
 - The browser client's in-session toolbar, menus and file-transfer panel
   follow the document direction in their stylesheets since 2026-12-10 (DEF-006,
   resolved; checked in a browser engine with the built bundle). Until then
-  this file said they were written for left-to-right layouts. Not verified: a
-  live Persian session with a remote device, fullscreen, and the light theme
+  this file said they were written for left-to-right layouts. A live session in
+  Persian was seen on 2026-12-11, in two session tests to a device on an
+  external network: the resolution in Persian digits and the transport in
+  Persian words were on the screen. Not verified: the menus and the
+  file-transfer panel in a session in Persian, fullscreen, and the light theme
   in a session.
 - The action and area names of the audit filter were English only until
   2026-12-10 (DEF-008). They are in the English and Persian catalogs since;
@@ -136,9 +203,44 @@ released, nothing deployed".
 - The remaining console pages (devices, users, strategies, logs, settings,
   organizations…) still use the upstream layout inside the new shell; only the
   shell, the sign-in pages and the dashboard are redesigned so far.
+- On the roles page in Persian the names and the descriptions of the
+  **built-in roles are English** (DEF-037, cosmetic): the page prints them as
+  they are stored in the database. Seen on the installation on 2026-12-11; not
+  fixed.
 - The files of the browser client are sent **without a `Cache-Control`
-  header**, and its session worker weighs 1,088,887 B (314,009 B with gzip).
-  Both are observations, not defects that were fixed (`PERFORMANCE_REPORT.md`).
+  header**, and its session worker weighs 1,088,887 B (314,009 B with gzip) in
+  the reading on the installation while it ran the image of `076c162`. Both are
+  observations, not defects that were fixed (`PERFORMANCE_REPORT.md`). In the
+  bundle that runs since the first upgrade, built again in `8b7f53a`, the
+  worker is 1,124,364 B; its weight with gzip was not measured.
+
+## The ID and relay servers
+
+- **Twelve vulnerabilities were open in the lock file of the servers; six are
+  still open, and they are not fixed** (`upstream/cortendesk-server/Cargo.lock`).
+  The dependency graph of GitHub showed four of them (`rsa` 0.9.10,
+  CVE-2023-49092; `users` 0.11.0, CVE-2025-5791 and GHSA-jcr6-4frq-9gjj; and
+  `atty` 0.2.14, GHSA-g98v-hv3f-hcfr), and until the night the records spoke
+  of four. The advisory check of the repository, run by hand on the lock file
+  on 2026-12-11, found twelve. The lock update of `74e0ab1` closed six, on
+  `serde_json`, `zstd` and `zstd-safe`, which the servers compile. **The six
+  that stay are accepted with their reason**
+  (`licenses/server-advisories-accepted.txt`; DEF-036): `rsa`,
+  `crypto-bigint` and `curve25519-dalek` are in the lock and in neither
+  dependency graph of the server binaries (measured with `cargo tree` in the
+  server stage built from the new lock; their fixes are breaking versions);
+  `users` is compiled and has no fixed version, and no file under the two
+  `src/` trees calls it; `libsqlite3-sys` 0.30.1 (CVE-2026-119375) is compiled
+  and its fix needs a major upgrade of the database driver; `url` 2.5.8 is
+  compiled, its fault is in `Url::origin()`, and nothing under the two `src/`
+  trees calls it. The last two are follow-ups. Nothing of this was tested
+  against an exploit. Since `74e0ab1` the job `cargo-audit` of the `security`
+  workflow reads this lock file against that list; the check passed on the new
+  lock and on GitHub. The installation runs the image of `74e0ab1` since
+  CHG-017, and its server binaries name `serde_json-1.0.157`; the `zstd`
+  crates were not read in the binaries
+  (`docs/SECURITY_AUDIT.md`, section 2.10; `docs/DEPENDENCY_GRAPH.md`,
+  section 4.2).
 
 ## Tests and evidence
 
@@ -146,8 +248,15 @@ released, nothing deployed".
   The browser client was verified against a reference instance and over an
   external network path before a product image existed. On 2026-12-11 its
   pages were loaded from the installed product in a browser, in both languages
-  and at two widths; a real session with a remote device against the product
-  is not recorded.
+  and at two widths, and one real session was made from the browser client to
+  a device that runs the unmodified official client, on the product's own
+  installation and from its network (`tests/e2e/rig/README.md`). In the
+  evening three session tests were made from the workstation's browser, in the
+  network of the installation, to a device on an external network; two of them
+  in Persian. In the two Persian sessions the resolution and the transport
+  were Persian on the screen; the menus and the file-transfer panel were not
+  seen. Not recorded: a session opened from a browser on an external network,
+  and a session through the relay.
 - **No load, stress or soak test was run**, and no session was measured. The
   numbers of 2026-12-11 are those of one installation at rest with nobody
   using it (`PERFORMANCE_REPORT.md`); stress tests on the shared production
@@ -159,12 +268,28 @@ released, nothing deployed".
   integrated product has taken place, and the review cycles 1 to 6 of the
   directive are open.
 - **The `security` workflow is red on every revision** until the owner settles
-  a crate of the servers that states no licence (below).
+  a crate of the servers that states no licence (below). At `d214a04` the
+  image scan failed as well, on the copy of the native client's lock file that
+  the image held; it passed at `2b6d108` and at every later revision whose
+  finished run was read.
+- **No test of the repository reaches the update of the installer in the case
+  of DEF-027.** No unit test calls `mytel-remote update`. The end-to-end test
+  of the installer passed on GitHub at `215b06a` and at `f1eb810` (runs
+  48846547846 and 48850302593, the four jobs each) with the two forms of the
+  fix in it. The first did not make the proxy again in the update that carried
+  it (CHG-014, CHG-015), and the second was never exercised by that test,
+  whose images have the same deployment files. On the installation the
+  rollback of CHG-016 did, and the update of CHG-017 showed a fault of the
+  second form that the test did not see. At `e87467f` the run was still going
+  when it was read.
 - Skipped tests: on 2026-12-10 the local runner skipped the comparison of the
   shipped design tokens with `design-system/`, which continuous integration
-  runs. On 2026-12-11 the recorded runs skipped six console tests and one
-  browser client test; which they are is not itemised (`TEST_REPORT.md`).
-- Browser checks ran in headless Chromium only.
+  runs. On 2026-12-11 the local run of the console suite skipped six tests and
+  the run on GitHub none; the browser client skipped one; which they are is
+  not itemised (`TEST_REPORT.md`).
+- Browser checks ran in Chromium only: headless, and on 2026-12-11 also in
+  Chromium on Windows, for the pages of the Persian interface
+  (`docs/DESIGN_REVIEW.md`).
 
 ## Documentation
 
@@ -182,14 +307,21 @@ released, nothing deployed".
   `default_net`, was removed on 2026-12-10 from the servers and on 2026-12-11 from the native
   clients (`clients/mytel-remote/patches/hbb_common/0002`). Since `aba61ee` the console tree
   carries its statement of modifications (`upstream/cortendesk/CHANGES.md`) and the image
-  copies it. Still open: the copyright lines of the crates of the servers, the source offer
-  for console users without settings access, the dependency lists of the native clients
-  (`docs/LICENSING.md`, section 6).
+  copies it. Still open: the copyright lines of the crates of the servers, the
+  source offer for console users without settings access, and the decisions on
+  the dependency lists of the native clients, which exist since `cc4856d`
+  (`docs/LICENSING.md`, sections 6 and 8.5).
 - The website integration package is on the default branch (`website/`); nothing was installed
   on the live website. Its pages state facts with a date, which have to be read again before
   it goes live.
-- On the default branch at `aba61ee` these documents still described the state before the
-  go-live of 2026-12-11: `README.md` ("the official service is not live yet"),
-  `PROJECT_STATUS.md`, `TASK_REGISTER.md`, the register entry of DEF-003,
-  `DEPLOYMENT.md` (section 10), the open points of `SECURITY_HARDENING.md`, and the header
-  line of `LICENSING.md`.
+- Until the evening of 2026-12-11 this bullet listed the documents that still
+  described the state before the go-live of that day: `README.md` ("the
+  official service is not live yet"), `PROJECT_STATUS.md`, `TASK_REGISTER.md`,
+  the register entry of DEF-003, `DEPLOYMENT.md` (section 10), the open points
+  of `SECURITY_HARDENING.md`, and the header line of `LICENSING.md`. They were
+  brought up to date on 2026-12-11: the READMEs say that the official service
+  runs a pre-release build (`2b6d108`), the register entry of DEF-003 and
+  section 10 of the deployment guide are current, and the second pass of the
+  records brought the other four to the default branch at `2b6d108`. The
+  fourth pass, in the night, corrected one sentence more in both READMEs: they
+  said that no container image is published (DEF-032).

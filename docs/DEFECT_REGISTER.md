@@ -18,7 +18,7 @@ Last updated: 2026-12-11
 - Root cause: upstream stylesheet written for left-to-right only
 - Proposed solution: replace the physical values with logical properties and verify in a real Persian session on desktop and mobile widths
 - Regression test: `logical-properties.test.ts` of the web client (twelve tests: no unmarked physical left or right value in either stylesheet, no stale or reason-less marker, Latin tracking dropped in right-to-left, the side panel docks and parks at the inline end, the direction-following icons flip and keep their quarter turn)
-- Status: **Resolved** (2026-12-10: the two stylesheets of the browser client place and align with logical properties, so the top bar, the menus, the Files, Chat and Details panel, the transfer table, the monitor menu, the camera panel and the phone toolbars follow the document direction. The values that must stay physical — the trackpad cursor, safe-area insets, a toolbar docked at a chosen edge, the centred toast — carry a justified marker. The three icons whose meaning follows the reading order are flipped in a right-to-left session and keep their quarter turn inside the stacked Files pane; Persian tracking is dropped and the local-pane hint gets more leading. Checked in a browser engine with a page that loads the real built bundle and the real catalogs: against the previous build the left-to-right layout is identical box for box in twenty-three state and width combinations, and in right-to-left every box is the exact mirror of its left-to-right box except icon interiors and the Latin wordmark. Persian screenshots were taken at desktop and phone widths. Not verified: a live session with a remote device, fullscreen, and the light theme)
+- Status: **Resolved** (2026-12-10: the two stylesheets of the browser client place and align with logical properties, so the top bar, the menus, the Files, Chat and Details panel, the transfer table, the monitor menu, the camera panel and the phone toolbars follow the document direction. The values that must stay physical — the trackpad cursor, safe-area insets, a toolbar docked at a chosen edge, the centred toast — carry a justified marker. The three icons whose meaning follows the reading order are flipped in a right-to-left session and keep their quarter turn inside the stacked Files pane; Persian tracking is dropped and the local-pane hint gets more leading. Checked in a browser engine with a page that loads the real built bundle and the real catalogs: against the previous build the left-to-right layout is identical box for box in twenty-three state and width combinations, and in right-to-left every box is the exact mirror of its left-to-right box except icon interiors and the Latin wordmark. Persian screenshots were taken at desktop and phone widths. Not verified: fullscreen, and the light theme in a session. A live session in Persian was seen on 2026-12-11, in two session tests to a device on an external network: the resolution in Persian digits and the transport in Persian words were on the screen; the menus and the file-transfer panel were not (`docs/TEST_REPORT.md`, section 9))
 
 ## DEF-007 — Rolling usage limit of the engineering account stops parallel work
 
@@ -228,7 +228,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the parser and the documentation were written for two different shapes of the command, and no test ran the documented one: the end-to-end test runs in a container without systemd and the unit tests never called the schedule
 - Proposed solution: applied — `--schedule` takes `on` or `off`, or nothing, which means `on`; `--keep` reaches the timer and must be a number; where systemd is absent the message names the whole command another scheduler has to run
 - Regression test: 17 checks in `installer/tests/30-install.sh`: the parser of the tool with a stand-in for what installs the timer, and the timer installed with a stand-in for systemctl, its unit files read. Measured red on the tree before the fix (5 of the new checks fail on Debian 12 and on Ubuntu 24.04), green after (773 checks, none failed)
-- Status: **Resolved** (2026-12-11). Not measured on a real systemd at the time of the fix: the end-to-end test has no systemd. The private installation enables the schedule with this build; the change record of the deployment says what came out
+- Status: **Resolved** (2026-12-11). Not measured on a real systemd at the time of the fix: the end-to-end test has no systemd. The private installation enables the schedule with this build since its upgrade (CHG-011): the documented command ran there as written (CHG-012), the timer is enabled and active, and the first automatic run has not been seen yet
 
 ## DEF-023 — The installation guide gave the addresses of a release that does not exist
 
@@ -254,7 +254,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the container engine hands the environment of the caller to every container, and the installer neither keeps nor mentions a variable of its own prefix that is outside its set
 - Proposed solution: applied — before each start of the whole stack (the installer, update and rollback, restore, and start) the kit names every exported `MYTEL_REMOTE_*` or `DB_*` variable whose value is not the one in `.env` ("not in .env" or "another value than in .env"), says that the value is in effect for this start only, and says where the setting belongs. Names only, never a value. Not named: what the installer persists itself (the connection of an external database, compared after it is written), a variable exported with the value the file holds, one that is set but not exported, and the names that are no settings (`MYTEL_REMOTE_CLI_*`, the bootstrap's, the state's). The reasoning for each case is in the comment of `note_unkept_environment` in `installer/lib/deploy.sh`
 - Regression test: `installer/tests/30-install.sh`: the note on its own for each case (exported and not kept; exported with another value; not exported; exported as in the file; exported as empty; names that are no settings; a password among them, and not printed; several, in order); through the installer against the stand-in (a setting exported on a new installation and again over it; the external database kept, and not kept when it differs on an existing installation; an exported administrator password, data directory, image and version); and the sources read for the four starts. `installer/tests/e2e.sh`: a normal installation names nothing; the installer over an installation names an exported variable and not its value; with built-in TLS, `mytel-remote start` with `MYTEL_REMOTE_HSTS=on` exported names it, the header is sent for that start, and it is gone after the next start. Measured against the tree before the change: 33 of the 272 checks of the installer suite fail on Debian 12 and on Ubuntu 24.04, and the end-to-end test fails its three checks that ask for the name
-- Status: **Resolved** (2026-12-11; on the private installation the setting was put into `.env`, where it belongs, and read back after a restart. On the tree with the change the unit tests of the installer pass with 756 checks on each of Debian 12 and Ubuntu 24.04, and the end-to-end test with 249 checks on a local engine — Docker 29.10.1, Compose 5.8.1 — against an image made of the newest local product image with the kit of this commit on top. How Compose resolves an exported variable was measured with `docker compose config` on the Compose files of the repository: the exported value is the image that runs, the directory that is mounted and the port the console reads. Not measured: the GitHub runner; and the installer itself, as against the tool's start, starting Caddy with an exported value on a real engine, which the end-to-end test cannot show because the installer replaces the Caddyfile that test needs patched. No customer installation exists yet)
+- Status: **Resolved** (2026-12-11; on the private installation the setting was put into `.env`, where it belongs, and read back after a restart. On the tree with the change the unit tests of the installer pass with 756 checks on each of Debian 12 and Ubuntu 24.04, and the end-to-end test with 249 checks on a local engine — Docker 29.10.1, Compose 5.8.1 — against an image made of the newest local product image with the kit of this commit on top. How Compose resolves an exported variable was measured with `docker compose config` on the Compose files of the repository: the exported value is the image that runs, the directory that is mounted and the port the console reads. Not measured: the GitHub runner; and the installer itself, as against the tool's start, starting Caddy with an exported value on a real engine, which the end-to-end test cannot show because the installer replaces the Caddyfile that test needs patched. No customer installation exists yet. The GitHub runner measured it at `2b6d108` (`ops-e2e`, run 48812761097), and the installation received the installer's files with its upgrade (CHG-011))
 
 ## DEF-025 — Known vulnerabilities in the lock file of the native client
 
@@ -267,7 +267,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the lock file is the one of upstream at tag 1.5.5 and nothing moved it since. The builds pin Rust 1.75 on Linux, Windows, Android and iOS, and the fixes of several advisories state a newer compiler. **Fourteen of the 22 advisories that stay open are open because of that pin**: raising the toolchain is the upstream decision that closes most of them
 - Proposed solution: applied in part. Patch 12 of the series moves 12 crates to patched versions, with the 10 packages they require, and closes 13 advisories and 14 unsound ones. The job `cargo-audit` of the `security` workflow fails on any vulnerability outside `licenses/native-client/advisories-accepted.txt`, which holds the 22 that stay, each with its reason. Their severities and whether a client build links them or only reaches them at build time are in `docs/SECURITY_AUDIT.md`, section 7.2. Open: 14 for the toolchain (above), 8 that need a change of the sources (an upstream sync). `url` and `idna` are among the 14: their fixed versions bring ICU4X and compile with Rust 1.75 only when three crates are held on older releases than cargo resolves. That move is measured and not made; it is written down as a follow-up patch
 - Regression test: job `cargo-audit` of `security.yml` (`scripts/ci/advisories_check.sh`). Measured on 2026-12-11: against the lock before the fix it fails with 13 vulnerabilities; against the lock after it passes; a line missing from the list, a stale line and a line without a reason each fail it
-- Status: **In progress** (2026-12-11: fixed in the branch `wp/client-advisories` by a patch of the lock file only; not merged. Not built yet on this lock file: Windows, Linux and Android are built again after the merge, and macOS and iOS are not rebuilt on it, by decision of the owner. The 22 advisories that stay are accepted with reasons in `docs/SECURITY_AUDIT.md`, section 7)
+- Status: **Merged, with 22 advisories accepted and still open** (2026-12-11: patch 12 is on the default branch since `758c7e4`, with the job `cargo-audit`; the job passed on GitHub at `758c7e4` (its first run), at `215b06a`, at `f1eb810`, at `74e0ab1` and at `e87467f`. On the lock file of patch 12 the three platforms that stay were built again, started by hand on `758c7e4` at 18:03 UTC, Universal edition, and all three passed: Linux (run 48843277823), Android (48843319498) and Windows (48843255126), read in the result file of the coordinator, final at 19:50 UTC, and on GitHub; none was started on a device. The 22 that stay are accepted with their reasons in `docs/SECURITY_AUDIT.md`, section 7, and stay open until the toolchain moves or the sources change. macOS and iOS are not rebuilt on this lock, by decision of the owner)
 
 ## DEF-026 — Two promises of Strict-Transport-Security went out when the built-in TLS and the switch are on
 
@@ -280,7 +280,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: both layers follow one switch on purpose, and each was measured alone: the proxy with the switch of the console off, the console with no proxy in front. No test had both on
 - Proposed solution: applied — the proxy drops the header of the console (`header_down -Strict-Transport-Security` in `docker/Caddyfile`). With the switch off nothing goes out either way. Measured in a throwaway network with the image of Caddy the product uses: one header with the switch on, none with it off
 - Regression test: `scripts/dev/compose-smoke.sh`, the variant of the built-in TLS: the console is made again with the switch on, and the header lines must be exactly the one of the proxy. Measured red on the Caddyfile before the fix (two lines), green after
-- Status: **Fix made, the measurement on the installation is pending** (2026-12-11, branch `wp/hsts`)
+- Status: **Resolved** (2026-12-11: the fix is on the default branch since `215b06a`, with the check in the smoke test. On the installation the two headers were found after its second upgrade (CHG-013), and were still there after the third (CHG-014: the proxy was not made again) and after the fourth (CHG-015: for the reason of DEF-027). **One header since the rollback of CHG-016, at 18:56 UTC**, `max-age=31536000; includeSubDomains`, read on the sign-in page through the proxy over HTTPS after the rollback, and again after the update that followed)
 
 ## DEF-027 — An update that changes the Caddyfile leaves the running proxy on the old one
 
@@ -295,6 +295,143 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: none in the unit tests of the installer, which do not call the update. Measured on the installation: the first form did not make the proxy again (its start time did not change, and the file it had mounted was the previous one); the second form did, in a rollback of 18:55 UTC on 2026-12-11, and one security header went out from then on; the corrected comparison was measured there in three cases before an image carried it (the same file: no; a file with one more line: yes; no file: no)
 - Status: **Resolved** (2026-12-11). One limit stays and is written in the guide: an update runs with the tool that was installed before it, so a fix of the update reaches an installation with the update after the one that installs it
 
+## DEF-028 — The external-network test could not start its device
+
+- Severity: P3
+- Priority: 3
+- Component: Tests / workflow `e2e-wan`
+- Environment: GitHub Actions. Found on 2026-12-11 in the first run of the workflow (48818138381, 15:51 UTC)
+- Expected: the step that registers the test device starts the headless device of the rig and keeps it online
+- Actual: the step stopped at once with `Permission denied` on `tests/e2e/rig/up.sh`: the device script calls that script by its path, and the file was not executable in the repository. The probe step of the same run had passed: every public entry point answered from a network outside the server's
+- Root cause: the mode of a file is part of the repository, and a checkout on Windows cannot set the executable bit; the bit was never written to the index, and the workflow had not run on GitHub before
+- Proposed solution: applied — the three scripts that are run by their path are executable in the index, and the device script calls the script of the rig through `bash`, so that a checkout without the bit still runs (`e9e5799`)
+- Regression test: none in the repository; the workflow itself is the test. It was run again and passed (48819987005, 48826854011)
+- Status: **Resolved** (2026-12-11). The registration of a device from an external network was verified by the rerun
+
+## DEF-029 — The product image carried the lock evidence of the native clients
+
+- Severity: P2
+- Priority: 2
+- Component: Image / build context
+- Environment: the images built between `cc4856d` (the lists of the client were committed) and `825bda8` (they were left out). Found on 2026-12-11 by the image scan of the `security` run at `d214a04` (48805619052)
+- Expected: the image holds the console, the browser client, the ID and relay servers and the command line of the installer, and nothing of the native client
+- Actual: the folder `licenses/` went into the image with the copy of the native client's lock file (`licenses/native-client/locks/Cargo.lock`), and the scan stopped on six findings of high severity in it: `libgit2-sys` (GHSA-22q8-ghmq-63vf) and `openssl` 0.10.68 (CVE-2026-41676, -41678, -41681, -41898, -42327), the advisories of a client that is not in the image
+- Root cause: the build context copied the whole folder of the licence texts to carry the notices, and that folder also held the evidence of the client; the ignore file of the context named no exception
+- Proposed solution: applied — the build context leaves the lists and the lock evidence of the native clients out (`825bda8`, ADR-009); the lists stay in the repository for the licence job
+- Regression test: none is named in the records of the day. Measured by the image scan: passed on the images built from `2b6d108` (run 48812761103), `52b8b91` (48824724127), `15ef64a` (48832743908), `758c7e4` (48843237071), `215b06a` (48846547769) and `f1eb810` (48850302278)
+- Status: **Resolved** (2026-12-11). The advisories of the native client itself are not closed by this
+
+## DEF-030 — Two composite actions of the client builds uploaded with an old version of the artifact action
+
+- Severity: P3
+- Priority: 3
+- Component: Continuous integration / native client builds
+- Environment: `clients/mytel-remote/actions/build-macos/action.yml` and `build-ios/action.yml`
+- Expected: every workflow and composite action pins `actions/upload-artifact` to the same commit
+- Actual: the two composite actions pinned v7.0.1 while the four workflows had moved to v7.0.2 with dependency update PR #2
+- Root cause: the update changed the workflows and missed the two composite actions
+- Proposed solution: applied — both pin v7.0.2 (`825bda8`)
+- Regression test: none. Not verified by a build: the owner left macOS and iOS out on 2026-12-11 before a build with this change ran (ADR-010)
+- Status: **Resolved in the tree, not verified by a build** (2026-12-11)
+
+## DEF-031 — The committed bundle of the browser client was stale
+
+- Severity: P3
+- Priority: 3
+- Component: Browser client / committed bundle
+- Environment: `upstream/cortendesk/public/rdclient/` on the default branch, after the dependency updates of 2026-12-11. Found on 2026-12-11
+- Expected: the committed bundle is built from the current lock file
+- Actual: the bundle still held `jmuxer` 2.1.1 and `zstddec` 0.1.0 after the lock had moved to 2.1.4 and 0.3.4. The image builds its own bundle and was not affected
+- Root cause: the bundle is a built artefact that is committed; a dependency update changes the lock and not the bundle
+- Proposed solution: applied — built again with the documented command in the pinned development image (`8b7f53a`)
+- Regression test: the unit tests of the browser client on the rebuilt bundle: 777 passed, 1 skipped. The sizes are in `docs/TEST_REPORT.md`, section 3
+- Status: **Resolved** (2026-12-11)
+
+## DEF-032 — Documents described a state that had ended
+
+- Severity: P3
+- Priority: 3
+- Component: Documentation
+- Environment: the notices of the repository, the two READMEs and the documents of the native clients. Found on 2026-12-11
+- Expected: a public document says what is true at the revision it is read at
+- Actual: the notices said in two places that the dependency lists of the native clients do not exist; both READMEs said the official service was not live; the documents of the clients said nothing was built on the default branch
+- Root cause: each document was written at the start of a work package and not read again at its end
+- Proposed solution: applied — `369378f` (the notices), `2b6d108` (the READMEs), `3ccbe6d` (the documents of the clients). One sentence of the READMEs outlived the pass: until the fourth pass of the records both said that no container image is published
+- Regression test: none (documents)
+- Status: **Resolved** (2026-12-11). The READMEs name the copy of the image on Docker Hub since the fourth pass of the records
+
+## DEF-033 — The development toolchain of the console needs a newer PHP than the manifest states
+
+- Severity: P3
+- Priority: 3
+- Component: Console / development dependencies
+- Environment: the development installation of the console, since dependency update PR #3 (Pest 5.4 and PHPUnit 13.4) entered the lock on 2026-12-11
+- Expected: `composer.json` states the platform the development packages need
+- Actual: the development packages need PHP 8.4.1 or newer and do not install on 8.3; `composer.json` still states `^8.3`
+- Root cause: the update raised the requirement of two packages and the manifest's platform hint was not moved with them
+- Proposed solution: not a defect of the product — a production installation installs without the development packages. Decision for the owner: raise the platform hint in `require-dev`, or keep the state as documented (`docs/COMPATIBILITY_MATRIX.md`, `825bda8`)
+- Regression test: none
+- Status: **Open — a decision** (2026-12-11: read again on the default branch at `f1eb810`; `composer.json` still states `^8.3` and no platform for the development packages)
+
+## DEF-034 — Observations on the Persian interface from the screenshots of the READMEs
+
+- Severity: P3
+- Priority: 3
+- Component: Console / Persian interface
+- Environment: the screenshots taken for the header of the two READMEs on 2026-12-11, at widths of 1280 to 1444
+- Expected: every field and every table of the Persian interface is set with a Persian face and fits its card
+- Actual: the placeholder of the quick-connect field in the top bar was set in a monospace stack without a Persian face; the table of the devices was wider than its card at viewport widths 1280 to 1444 in English and at 1280 in Persian
+- Root cause: the hint of the quick-connect field takes the monospace stack of the field, which had no Persian face; and the theme kept every value cell of a list with row actions on one line from 1000 px of its wrapper, where the list needs 1072 to 1148 px (`docs/DESIGN_REVIEW.md`, section 8, items 7 and 8)
+- Proposed solution: applied by the writer of the Persian interface — `86c5e3f` (merged as `f7681b7`) gives the monospace stack a Persian face, so the hint of the field is drawn in Vazirmatn; `633199d` (merged as `ac2e144`) puts the hint next to its icon; `7d8678f` (merged as `15ef64a`) makes lists with row actions keep one line only from 1160 px of their wrapper, and sit closer below it
+- Regression test: none in the test suites. Measured in a browser by the author of the fix, on the development sample at 1280, 1366, 1440 and 1536 px in both languages: the list fills its wrapper without a scroll range and every action is whole (`docs/DESIGN_REVIEW.md`, section 8). Measured on the private installation on 2026-12-11, in a browser, on the image of `4b4f963`: the list of the roles page in Persian equals its wrapper at 1366 px (1032 in 1032 px, the tallest row 153 px) and at 1160 px (826 in 826 px, 186 px), with every column and the actions visible; in English at 1366 px: 1032 in 1032 px, 139 px. The devices page in Persian at 1280 px: 946 in 946 px, in its empty state
+- Status: **Resolved** (2026-12-11). What stays true by design: the roles list needs 2176 px on one line and scrolls from 1160 px of its wrapper up; a devices list with more actions than the sample shows still scrolls between 1160 px and its own need
+
+## DEF-035 — Five smaller observations on the console and the browser client, registered and not scheduled
+
+- Severity: P3
+- Priority: 3
+- Component: Console and browser client / interface
+- Environment: the same screenshots of 2026-12-11 (a development installation) and the Persian dashboard of the installation
+- Expected: one name for the sign-in action; the page in Persian laid out right to left throughout; a device cell that begins with its content; the product's own version in a development installation
+- Actual: (1) on the English sign-in page the heading of the form and the button do not use one name for the login; (2) the footer of the Persian sign-in page is laid out left to right; (3) the date axis of the charts stays left to right in Persian; (4) the second line of a device cell can start with a separator; (5) a development sample shows the version of the upstream tree in the foot of the sidebar and in the About box, because the development script does not set the product version
+- Root cause: upstream strings and layouts that were not revisited (1 to 4); a sample script that does not set the version (5)
+- Proposed solution: to register, not to fix now. (5) is the open point of `docs/LICENSING.md`, section 6, on the About box
+- Regression test: none
+- Status: **Registered, not scheduled** (2026-12-11). The five were seen again by the author of the design record on the same day and left as they are (`docs/DESIGN_REVIEW.md`, section 8)
+
+## DEF-036 — Advisories are open on the lock file of the ID and relay servers
+
+- Severity: P2 (proposed; one advisory that stays is rated high by its database)
+- Priority: 2
+- Component: ID and relay servers / dependencies
+- Environment: `upstream/cortendesk-server/Cargo.lock`, every image. The four alerts of the dependency graph of GitHub were read on 2026-12-11; the lock file itself was read with the advisory check of the repository on the same day
+- Expected: no crate with a known advisory is built into the server
+- Actual: the advisory check (`cargo audit` 0.23.0, the advisory database of RustSec at `9af89d8d`), run by hand on the lock file with an empty list, found 12 vulnerabilities. The dependency graph of GitHub shows four of them: `rsa` 0.9.10 (CVE-2023-49092), `users` 0.11.0 (CVE-2025-5791 and GHSA-jcr6-4frq-9gjj) and `atty` 0.2.14 (GHSA-g98v-hv3f-hcfr). Until that reading this entry and the records spoke of four alerts
+- Root cause: the pinned upstream tree carries the crates. Three had their fix on the line they are on, and the servers compile them: `serde_json`, `zstd` and `zstd-safe`. Six others have no fix that a lock update can reach: `rsa`, `crypto-bigint` and `curve25519-dalek` need breaking versions; `users` has no fixed version; `libsqlite3-sys` needs a major upgrade of the database driver; `url` needs a version that brings ICU4X into the servers
+- Proposed solution: applied in part. `89fce74` (merged as `74e0ab1`) moves `serde_json` from 1.0.151 to 1.0.157, `zstd` from 0.13.3 to 0.13.4, `zstd-safe` from 7.3.0 to 7.4.0 and `zstd-sys` from 2.1.2+zstd.1.5.7 to 2.2.0+zstd.1.6.0, and closes six advisories: RUSTSEC-2026-0650, 2026-0649 and 2026-0659 (`serde_json`), 2026-0391 (`zstd`), 2026-0398 and 2026-0403 (`zstd-safe`). Six stay open and are accepted with their reason in `licenses/server-advisories-accepted.txt`: `rsa`, `crypto-bigint` and `curve25519-dalek` are in the lock only (in neither dependency graph of the server binaries, read with `cargo tree` in the server stage built from the new lock); `users` is compiled and has no fixed version; `libsqlite3-sys` 0.30.1 (RUSTSEC-2026-0459) is compiled and its fix needs a major upgrade of the database driver: a follow-up; `url` 2.5.8 (RUSTSEC-2026-0592) is compiled, its fault is in `Url::origin()`, and nothing under the two `src/` trees calls it: a follow-up. The two other alerts of GitHub, on `users` and on `atty`, are an unsound and an unmaintained finding of RustSec: they fail no job and are on no list. What stays is recorded as open, accepted with its reason (`docs/SECURITY_AUDIT.md`, section 2.10), or the crates are replaced
+- Regression test: the job `cargo-audit` of the `security` workflow reads this lock file against that list since `74e0ab1`, beside the lock file of the native client. Measured by the coordinator: the check passes on the new lock (17 warnings that fail nothing remain, 27 before), and the server stage builds from it (`cargo build --release --locked` made the three binaries). On GitHub the job passed at `74e0ab1` (run 48857781931), read on 2026-12-11 at 19:29 UTC
+- Status: **Open — six advisories accepted with their reason, two follow-ups** (2026-12-11). On GitHub `ci` and `image` passed at `74e0ab1` (48857781996, 48857781861), and `security` failed on the licence inventory alone (48857781931). The installation runs the image of `74e0ab1` since its fifth upgrade (CHG-017): the server binaries in its running container name `serde_json-1.0.157` (1.0.151 before the update); the `zstd` crates were not read in the binaries. The move to the image of `e87467f` was pending when this was written. `docs/SECURITY_AUDIT.md`, section 2.10; `docs/DEPENDENCY_GRAPH.md`, section 4.2
+
+On DEF-036: of the advisories that stay, `users` (CVE-2025-5791) is rated high by its database;
+the other five are not rated in the facts of the night. The severity P2 is proposed because the
+code path is not called, as far as a reading of the sources shows; the register says that a
+severity is never changed to satisfy a release gate, so if the owner reads CVE-2025-5791 as P1
+for this product, the entry takes P1 and blocks the stable publication until the crate is
+replaced.
+
+## DEF-037 — The built-in roles show an English name and description on the Persian roles page
+
+- Severity: P4
+- Priority: 4
+- Component: Console / Persian interface
+- Environment: the roles page of the console in Persian, on the private installation. Seen on 2026-12-11 in a browser, on the image of `4b4f963`, after the second upgrade of the installation
+- Expected: on the roles page in Persian the name and the description of every role are Persian, the built-in roles included
+- Actual: the names and the descriptions of the built-in roles are English; the rest of the page is Persian. The list itself fits: it equals its wrapper at 1366 px (1032 in 1032 px) and at 1160 px (826 in 826 px), with every column and the actions visible
+- Root cause: read in the sources, not tested. The page prints the name and the description of a role as they are stored in its row (`resources/views/livewire/role-list.blade.php`), without the language catalogs; the descriptions of the built-in roles are English literals in `app/MyTel/Tenancy/SystemRoles.php`. Every other text of the page goes through the catalogs
+- Proposed solution: none made. Cosmetic: to take with the next pass on the Persian interface, with the observations of DEF-035
+- Regression test: none
+- Status: **Registered, not fixed** (2026-12-11)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
@@ -307,7 +444,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: external — credential not supplied to any approved store
 - Proposed solution: owner supplies a registry token through an approved secure store; until then, builds publish to GitHub Container Registry and the installer keeps the registry configurable
 - Regression test: publication workflow dry run
-- Status: **Blocked (external)**
+- Status: **Resolved** (2026-12-11: the owner gave the credential of the commercial registry and a token with full access to the repository; the two repository entries that the manual job reads are set, and the job copied the image of `52b8b91` to Docker Hub on 2026-12-11, run 48825489280, under the tag `main` only. The package on GitHub Container Registry stays private: that token has no permission for packages. Before that day the manual job had run only against a throwaway registry; against Docker Hub it ran once. At 19:05 UTC of that day the copy was still the one of `52b8b91`; a copy of a newer revision of the default branch was to follow, and its result is not in this entry)
 
 ## DEF-002 — Deployment host has less memory than the reference target
 
@@ -331,7 +468,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Actual: the approved public address already serves another production service, and generic port-forwarding rules would catch the web ports before product-specific rules
 - Root cause: shared addressing on a multi-service router
 - Proposed solution: product-specific destination-NAT rules placed above the generic ones, unique comments, exact rollback commands, health checks of existing services before and after each change
-- Status: **Resolved** (2026-12-11: eight destination-NAT rules scoped to the public address, the WAN interface, the protocol and the port, each with the comment prefix of the project, placed above the generic rules, and one name entry for the local network. Applied one rule at a time with a rollback armed first; the health of the other services was identical before and after. Not verified: the device ports from a network outside that one)
+- Status: **Resolved** (2026-12-11: eight destination-NAT rules scoped to the public address, the WAN interface, the protocol and the port, each with the comment prefix of the project, placed above the generic rules, and one name entry for the local network. Applied one rule at a time with a rollback armed first; the health of the other services was identical before and after. The six TCP ports (443, 21115 to 21119) were probed open from a network outside that one on 2026-12-11, by the workflow `e2e-wan` (runs 48819987005 and 48826854011). Not verified: udp 21116, which no probe checks on its own)
 
 ## DEF-004 — No local container, Rust or Flutter toolchain on the development machine
 
