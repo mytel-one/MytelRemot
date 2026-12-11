@@ -4,53 +4,68 @@ What the product is built for, and what was actually exercised. "Verified"
 means a recorded run or test exists; "designed" means it is implemented and
 not yet run. Nothing is called compatible because it is meant to be.
 
-Last updated: 2026-12-10 (nothing released, nothing deployed).
+Last updated: 2026-12-11 (no release; one private installation is live on the
+public name of the product). The counts of the runs named here are in
+`TEST_REPORT.md`.
 
 ## Server
 
 | Component | Built for | State |
 | --- | --- | --- |
-| Processor | x86-64 (amd64) and arm64 | amd64: verified (image built, tests run). arm64: designed; not run |
-| Operating system of the host (installer) | Ubuntu 22.04 and 24.04, Debian 12 and 13 | installer unit tests on Debian 12 and Ubuntu 24.04; the end-to-end test on Debian 12. Not run: Ubuntu 22.04, Debian 13, a real host |
-| Container engine | Docker Engine with its Compose plugin (installed by the installer when missing) | verified with Docker 29.10.1 and Compose 5.8.1 |
-| Memory | 1 GiB or more | measured at rest: 136–143 MiB with SQLite; plus 105–143 MiB with the MariaDB sidecar; plus 14–16 MiB with built-in TLS. A host under the reference size is DEF-002 |
+| Processor | x86-64 (amd64) and arm64 | amd64: verified (image built, tests run). arm64: built by the `image` workflow, which was green on 2026-12-11 at five revisions; never run on an arm64 host |
+| Operating system of the host (installer) | Ubuntu 22.04 and 24.04, Debian 12 and 13 | installer unit tests on Debian 12 and Ubuntu 24.04; the end-to-end test on Debian 12 and on GitHub (`076c162`). The installer ran for real once, on the private installation (2026-12-11, built-in TLS); the system of that host is not named here. Not run: Ubuntu 22.04, Debian 13 |
+| Container engine | Docker Engine with its Compose plugin (installed by the installer when missing) | verified with Docker 29.10.1 and Compose 5.8.1 (`DEPLOYMENT.md`) |
+| Memory | 1 GiB or more | measured at rest on test engines: 136–143 MiB with SQLite; plus 105–143 MiB with the MariaDB sidecar; plus 14–16 MiB with built-in TLS (`DEPLOYMENT.md`). On the private installation on 2026-12-11 (1362 MB, built-in TLS): console 109 MiB, proxy 10.7 MiB (`PERFORMANCE_REPORT.md`). A host under the reference size is DEF-002 |
 | Disk | 10 GB free | designed |
-| Database | SQLite (built in), MariaDB as a sidecar, an external MySQL or MariaDB | SQLite and MariaDB: verified in the smoke test of the four deployments. External: unit test only |
-| TLS | built in (Caddy), an existing proxy, or none | built-in TLS ran with Caddy's local authority only: no public certificate yet. An existing proxy: covered by the end-to-end test of the installer |
-| Ports | 80 and 443 with TLS, 8080 without, 21115–21119 TCP and 21116 UDP for the clients | published ports verified in the smoke test |
+| Database | SQLite (built in), MariaDB as a sidecar, an external MySQL or MariaDB | the smoke test at `076c162` (2026-12-11) ran the variants sqlite, mariadb, external and tls: 112 checks, none failed. (Until 2026-12-10 this said: external, unit test only.) Which type the private installation uses is not recorded |
+| TLS | built in (Caddy), an existing proxy, or none | built-in TLS ran with Caddy's local authority only until 2026-12-10. Since 2026-12-11 it runs on the private installation with a certificate from Let's Encrypt (valid 2026-12-11 to 2027-03-11); its renewal has not been seen. An existing proxy: covered by the end-to-end test of the installer |
+| Ports | 80 and 443 with TLS, 8080 without, 21115–21119 TCP and 21116 UDP for the clients | published ports verified in the smoke test; the web ports answer from a network outside; the device ports are not verified from outside |
 | Console | PHP 8.3 or newer (8.5 in CI), Laravel 13.46, Livewire 4 | verified |
-| Console database in tests | MariaDB 10.6 and MySQL 8.4 | verified, both, in every `ci` run |
-| ID and relay servers | Rust 1.100, the same image as the production build | their tests are a job of the `ci` workflow since 2026-12-10; the result is in `docs/TEST_REPORT.md` |
+| Console database in tests | MariaDB 10.6 and MySQL 8.4 | verified, both, in every `ci` run (`ci` green at `ecf3a44`, `4199e70` and `f6588ae` on 2026-12-11) |
+| ID and relay servers | Rust 1.100, the same image as the production build | their tests are a job of the `ci` workflow since 2026-12-10: 105 passed on 2026-12-10 (`CONTINUOUS_INTEGRATION.md`). Not verified against real clients |
+| Website plugin (`website/`) | WordPress 6.5 or newer, PHP 8.0 or newer | run by its author in throwaway installations: WordPress 6.5.5, 6.6.2 and 7.2 with PHP 8.3, and WordPress 6.5.5 and 7.2 with PHP 8.0.30 (573 unit checks and 431 smoke checks on each); the syntax of every file under both PHP versions. Not started: WordPress 6.7 to 7.1. Not installed on the live website (`website/README.md`) |
 
 ## Browsers
 
-| Browser | Console | Browser client (in session) |
-| --- | --- | --- |
-| Chromium (and Chrome, Edge) | verified in an automated Chromium; not tested by hand on the others | verified against a reference instance, on a local network path and over an external network path |
-| Firefox | designed (no browser-specific code) | not tested |
-| Safari | designed (no browser-specific code) | not tested |
+Chromium, headless, is the only engine in which anything was exercised on
+2026-12-11. The console and the browser client were checked by the main
+session (a self-check); the website pages by the agent that wrote them.
+
+| Browser | Console | Browser client | Website package |
+| --- | --- | --- | --- |
+| Chromium, headless | sign-in page and dashboard in Persian and English, at desktop and phone width, on the private installation and over the public name; other pages captured at desktop width | its connect card and session top bar checked the same way. Before that, verified against a reference instance, on a local network path and over an external network path. No real session against the installed product | the eight preview pages at 360, 768, 1024 and 1440 px: 32 of 32 pass |
+| Chrome and Edge by hand | not tested | not tested | not tested |
+| Firefox | designed (no browser-specific code) | not tested | not tested |
+| Safari; phones and tablets by hand | designed (no browser-specific code) | not tested | not tested |
 
 ## Clients
 
+The five build pipelines are on the default branch since `4199e70`. One build
+of each platform was started by hand on `aba61ee` on 2026-12-11 (Universal
+edition); **the result of none was known when this was written.** Every
+artefact of these workflows is unsigned, no client was verified on a device,
+and the compatibility checklist (`clients/mytel-remote/compatibility-checklist.md`)
+was not run.
+
 | Client | Built for | State |
 | --- | --- | --- |
-| Windows | x86-64 and arm64, unsigned | pipeline under repair; no package yet |
-| Linux | x86-64, DEB and RPM packages, unsigned | pipeline under repair; no package yet |
-| macOS | x86-64 and arm64, unsigned | pipeline under repair; no package yet |
-| Android | arm64-v8a, armeabi-v7a, x86-64, a universal APK and an AAB, unsigned | pipeline under repair; no package yet |
-| iOS | arm64, unsigned | pipeline under repair; no package yet |
+| Windows | x86-64 and arm64, unsigned | build started on `aba61ee`, result not known; not verified on a device |
+| Linux | x86-64, DEB and RPM packages, unsigned | build started on `aba61ee`, result not known; not verified on a device |
+| macOS | x86-64 and arm64, unsigned | build started on `aba61ee`, result not known; not verified on a device |
+| Android | arm64-v8a, armeabi-v7a, x86-64, a universal APK and an AAB | build started on `aba61ee`, result not known; signed with the throwaway debug key of the build runner; not verified on a device |
+| iOS | arm64, unsigned | build started on `aba61ee`, result not known; not verified on a device |
 | Unmodified RustDesk clients | RustDesk 1.4.1 and newer (encrypted signalling); 1.5 for WebRTC signalling, key exchange version 1, UDP hole punching and IPv6 | the protocol of RustDesk 1.5.5 was exercised with the headless test rig against a reference instance; not yet against the product image |
 
 ## Languages
 
-| Language | Console | E-mail | Browser client |
-| --- | --- | --- | --- |
-| Persian (fa-IR), right-to-left | complete | complete, right-to-left | complete; the in-session toolbar, menus and file-transfer panel are not yet mirrored (DEF-006) |
-| English (en-US) | complete | complete | complete |
-| The thirteen other languages of the upstream console | as upstream: newer keys and pages appear in English | as upstream | as upstream |
+| Language | Console | E-mail | Browser client | Native client | Website package |
+| --- | --- | --- | --- | --- | --- |
+| Persian (fa-IR), right-to-left | complete; Persian digits and the Jalali calendar since 2026-12-11; checked in a browser at two widths on 2026-12-11 | complete, right-to-left | complete. The in-session toolbar, menus and file-transfer panel follow the document direction since DEF-006 was resolved (2026-12-10); a live Persian session with a remote device is not verified | translated upstream; the patch series completes the table and ties the layout to the chosen language. Unchecked on every device (`CLIENTS.md`) | complete |
+| English (en-US) | complete | complete | complete | upstream's | complete |
+| The thirteen other languages of the upstream console | as upstream: newer keys and pages appear in English | as upstream | as upstream | as upstream | not offered |
 
 ## Updating the matrix
 
 Add a row when a platform or a component is added. Move a "designed" to
 "verified" only with the run, test or measurement that proves it, named in
-`docs/TEST_REPORT.md`.
+`TEST_REPORT.md`.
