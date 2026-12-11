@@ -16,6 +16,8 @@
     <title>{{ __('shares.page_title') }} — {{ config('brand.name') }}</title>
     <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
+    {{-- The faces of the console, for the rule below (see the browser client page). --}}
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/mytel-fonts.css') }}">
     <link rel="stylesheet" href="/rdclient/app.css?v={{ $rdVer }}">
     <style>
         html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
@@ -23,6 +25,8 @@
         #cd-share-error { display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
             color: #e8e8e8; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
         #cd-share-error.on { display: flex; }
+        html[lang="fa"] #rd-root,
+        html[lang="fa"] #cd-share-error { font-family: "Vazirmatn", "Roboto", Tahoma, "Segoe UI", sans-serif; }
         #cd-share-error img { display: block; margin: 0 auto 16px; }
         #cd-share-error .rd-wordmark { margin: 0 0 12px; font-size: 22px; font-weight: 700; }
     </style>
