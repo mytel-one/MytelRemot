@@ -82,7 +82,9 @@ was not read.
 The four files of the browser client together are 1,411,491 B (about 1.4 MB)
 and 415,570 B with gzip (about 0.4 MB), the mark counted once and not
 compressed. The worker alone is 77 percent of the first number and 76 percent
-of the second (computed from the rows above).
+of the second (computed from the rows above). The four sizes are those of the
+files committed under `upstream/cortendesk/public/rdclient/` on the default
+branch at `aba61ee` (read on 2026-12-11).
 
 Not weighed: everything else a page pulls in — the fonts (Vazirmatn, Estedad,
 Roboto), the stylesheets and scripts of the upstream console, the chart
