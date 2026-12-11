@@ -736,26 +736,33 @@ html[lang="fa"] .table > thead > tr > th {
    of a list are as tall as each other and nothing breaks in the middle of a name or a time; a
    device still carries its system over a second line, which wraps when it is long. The wrapper of
    the table is the measure, not the window: it is narrower with the sidebar open than with it
-   folded to a rail. Below 1000 px the list needs 988 px with these columns, so the cells sit
-   closer together there; from 1080 px they get their full padding. Without room, and in a browser
-   without container queries, the cells wrap as upstream lays them out. (With the window as the
-   measure, the list lost its action buttons at the left edge of a 1366 px window.) */
+   folded to a rail.
+
+   Two widths of wrapper, named here and nowhere else. The numbers were measured on the
+   development sample; a few pixels follow the text of "last seen".
+
+   1000 px — from there the rows of a list are as tall as each other, and a header keeps its label
+   with its arrow.
+
+   1160 px — from there every value cell holds one line with its full padding. The devices list
+   with its default columns and five actions a row needs 1140 to 1148 px in English for that, so
+   this is the smallest width at which it holds one line. Below it the cells sit closer (0.5rem)
+   and wrap where upstream breaks them: the same list then needs 920 px in English and 836 px in
+   Persian, and fits a 1280 px window with the sidebar open (946 px). There it used to be 110 px
+   wider than its wrapper, with the last two actions of every row cut off. Narrower than that it
+   still scrolls inside its wrapper: in English at windows from about 1152 to 1253 px with the
+   sidebar open, and up to about 1060 px with it folded; in Persian a little lower.
+
+   Wider rows still scroll from 1160 px: with seven actions a row the devices list needs about
+   1180 px, and the roles list, whose permissions are one long row of badges, 2144 to 2176 px.
+
+   In a browser without container queries the cells wrap as upstream lays them out. (With the
+   window as the measure, the list lost its action buttons at the left edge of a 1366 px window.) */
 .table-responsive:has(td.rd-rowact) {
     container-type: inline-size;
 }
 
-@container (min-width: 1000px) {
-    .table:has(td.rd-rowact) > :not(caption) > * > * {
-        padding-inline: 0.5rem;
-    }
-
-    .table:has(td.rd-rowact) td:not(:has(.rd-cell-title)),
-    .table .rd-cell-title,
-    .table:has(td.rd-rowact) th,
-    html[lang="fa"] .table:has(td.rd-rowact) th {
-        white-space: nowrap;
-    }
-
+@container (width >= 1000px) {
     .table:has(td.rd-rowact) th .rd-sort-btn {
         white-space: nowrap;
     }
@@ -771,9 +778,22 @@ html[lang="fa"] .table > thead > tr > th {
     }
 }
 
-@container (min-width: 1080px) {
+@container (width < 1160px) {
+    .table:has(td.rd-rowact) > :not(caption) > * > * {
+        padding-inline: 0.5rem;
+    }
+}
+
+@container (width >= 1160px) {
     .table:has(td.rd-rowact) > :not(caption) > * > * {
         padding-inline: 0.75rem;
+    }
+
+    .table:has(td.rd-rowact) td:not(:has(.rd-cell-title)),
+    .table .rd-cell-title,
+    .table:has(td.rd-rowact) th,
+    html[lang="fa"] .table:has(td.rd-rowact) th {
+        white-space: nowrap;
     }
 }
 

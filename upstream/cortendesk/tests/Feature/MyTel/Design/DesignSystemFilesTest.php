@@ -105,6 +105,24 @@ it('puts the hint and the digits of the quick-connect field next to its icon in 
         ->and($end)->toBeGreaterThan($start);
 });
 
+it('keeps the two widths of the lists with row actions in one place', function () {
+    // A list with row actions holds one line from 1160 px of its wrapper and wraps, with the cells
+    // closer, below it. With one line from 1000 px the devices list was wider than its wrapper at
+    // windows up to 1440 px and lost its last actions. The comment above the rules names both.
+    $css = mytelStylesheet('mytel.css');
+
+    preg_match_all('/^@container ([^{]+) \{$/m', $css, $queries);
+
+    expect($queries[1])->toBe(['(width >= 1000px)', '(width < 1160px)', '(width >= 1160px)'])
+        ->and($css)->toContain('1000 px — from there the rows of a list are as tall as each other')
+        ->toContain('1160 px — from there every value cell holds one line with its full padding')
+        ->toContain('@container (width < 1160px) {
+    .table:has(td.rd-rowact) > :not(caption) > * > * {
+        padding-inline: 0.5rem;
+    }
+}');
+});
+
 it('ships the brand images and the favicon the layouts point at', function () {
     foreach (['favicon.ico', 'assets/images/brand/icon-192.png', 'assets/images/brand/apple-touch-icon.png'] as $path) {
         expect(is_file(public_path($path)))->toBeTrue($path);
