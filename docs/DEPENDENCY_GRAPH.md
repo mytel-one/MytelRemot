@@ -85,7 +85,7 @@ Livewire components of the organizations pages).
 | --- | --- | --- |
 | Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision. Since the update of 2026-12-11 (section 4.1) the development packages — Pest 5.4.0 and what it brings — need PHP 8.4.1 or newer; the packages a production installation installs do not |
 | Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws. On 2026-12-11, after the updates of section 4.1: `jmuxer` 2.1.4, `zstddec` 0.3.4, Vitest 5.1.2, ts-proto 2.24.2, `@types/node` 26.6.11 |
-| ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence. Four advisories are open on this lock (section 4.2) |
+| ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence. Twelve vulnerabilities were found on this lock on 2026-12-11; the lock update of `74e0ab1` closed six, and six are accepted with their reason (section 4.2) |
 | Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace; since the lock update of 2026-12-11 (`clients/mytel-remote/patches/rustdesk/0012`) it holds 1028. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. Since `cc4856d` (2026-12-11) the dependency lists exist: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, 1028 Rust crates and 213 Flutter and Dart packages, with the findings that wait for the owner (`LICENSING.md`, section 8); the advisories of RustSec that stay open in the lock file, with the reason of each, are in `licenses/native-client/advisories-accepted.txt` (`SECURITY_AUDIT.md`, section 7). The two lock files of the applied tree are kept as evidence under `licenses/native-client/locks/` (the copy of `Cargo.lock` has 1028 package entries); they are not in the product image since `825bda8` |
 | Website plugin | none (no dependency of its own) | — |
 
@@ -99,13 +99,16 @@ The licence of every locked package, of the images and of the files in the tree 
 
 Dependency advisories are a job of the `security` workflow (`composer audit
 --locked`, `npm audit`, `cargo audit` on the lock file evidence of the native
-client since the job `cargo-audit` of 2026-12-11, Trivy on the image), as is
+client since the job `cargo-audit` of 2026-12-11, and since `74e0ab1` on the
+lock file of the servers, against a list of accepted advisories; Trivy on the
+image), as is
 the licence inventory; pull
 requests get a dependency review, and Dependabot keeps the manifests and the
 actions current (`.github/dependabot.yml`). On 2026-12-11 the alerts of the
 repository could not be read with the token of the engineering machine; the
 advisories of section 4.2 were read from the dependency graph by the
-coordinator of the project on that day. Update one component at a time, run the
+coordinator of the project on that day, and in the night with the advisory
+check of the repository. Update one component at a time, run the
 whole console suite on MariaDB **and** MySQL after a change to the console's
 lock file (the two databases differ in details such as the spelling of JSON
 columns), and keep the lock files committed.
@@ -156,16 +159,37 @@ What that work left behind:
 
 ### 4.2 Advisories known on 2026-12-11
 
-**The servers (`upstream/cortendesk-server/Cargo.lock`).** Four alerts of the
-dependency graph are open there. None can be closed by a lock update. They are
-not fixed.
+**The servers (`upstream/cortendesk-server/Cargo.lock`).** The dependency graph
+of GitHub showed four alerts there, and until the night of 2026-12-11 this
+section spoke of four. The advisory check of the repository, run by hand on
+the lock file in that night (`cargo audit` 0.23.0, the advisory database of
+RustSec at `9af89d8d`, with an empty list), found **twelve vulnerabilities**.
 
-| Crate in the lock | Alert | Severity | Patched |
+The lock update of `89fce74`, merged as `74e0ab1`, closed six of them:
+
+| Crate in the lock | Was | Is | Advisories closed |
 | --- | --- | --- | --- |
-| `rsa` 0.9.10 | CVE-2023-49092 (Marvin Attack: key recovery through timing side channels of the private key) | medium | 0.10.0, a breaking major version that the driver does not use |
-| `users` 0.11.0 | CVE-2025-5791 (RUSTSEC-2025-0040: `root` is appended wrongly to the supplementary groups of a user and to the group access list of the current process; privilege escalation if a caller uses it for access control) | high | none; the crate is unmaintained (a maintained fork exists: `uzers`) |
-| `users` 0.11.0 | GHSA-jcr6-4frq-9gjj | medium | none |
-| `atty` 0.2.14 | GHSA-g98v-hv3f-hcfr | low | none |
+| `serde_json` | 1.0.151 | 1.0.157 | RUSTSEC-2026-0650, RUSTSEC-2026-0649, RUSTSEC-2026-0659 |
+| `zstd` | 0.13.3 | 0.13.4 | RUSTSEC-2026-0391 |
+| `zstd-safe` | 7.3.0 | 7.4.0 | RUSTSEC-2026-0398, RUSTSEC-2026-0403 |
+
+`zstd-sys` moved with them, from 2.1.2+zstd.1.5.7 to 2.2.0+zstd.1.6.0.
+
+Six stay open. They are accepted with their reason in
+`licenses/server-advisories-accepted.txt`, and they are not fixed:
+
+| Crate in the lock | Alert | Compiled into the server | Reason accepted |
+| --- | --- | --- | --- |
+| `rsa` 0.9.10 | RUSTSEC-2023-0071 (CVE-2023-49092, the Marvin Attack: key recovery through timing side channels of the private key) | no; it is in the lock only | the fix is 0.10.0, a breaking major version that the driver does not use, and the crate is not built into the server |
+| `crypto-bigint` 0.5.5 | RUSTSEC-2026-0387 | no; it is in the lock only | its fix is a breaking version |
+| `curve25519-dalek` 4.1.3 | RUSTSEC-2026-0620 | no; it is in the lock only | its fix is a breaking version |
+| `users` 0.11.0 | RUSTSEC-2025-0040 (CVE-2025-5791: `root` is appended wrongly to the supplementary groups of a user and to the group access list of the current process; privilege escalation if a caller uses it for access control) | yes | there is no fixed version (the crate is unmaintained; a maintained fork exists: `uzers`), and nothing under the two `src/` trees calls it |
+| `libsqlite3-sys` 0.30.1 | RUSTSEC-2026-0459 (CVE-2026-119375; the C SQLite it bundles) | yes | the fix needs a major upgrade of the database driver: a follow-up |
+| `url` 2.5.8 | RUSTSEC-2026-0592 | yes | the fault is in `Url::origin()`, and nothing under the two `src/` trees calls it: a follow-up |
+
+The two other alerts of the dependency graph (`users` GHSA-jcr6-4frq-9gjj and
+`atty` GHSA-g98v-hv3f-hcfr) are an unsound and an unmaintained finding of
+RustSec: they fail no job and they are on no list.
 
 Read in the lock on 2026-12-11: `rsa` is a dependency of `sqlx-mysql` 0.8.6,
 `users` of `hbb_common` 0.1.0, and `atty` of `clap` 2.34.0, `env_logger` 0.9.3
@@ -200,10 +224,19 @@ the server is built for (`x86_64-unknown-linux-musl`) and once for all targets:
   server calls `users`, and the defect of `atty` is on Windows while the server
   is built for Linux.
 
-So one of the four alerts is measured away from the binary, and three are
-compiled in with a reason each. None is fixed. A check that reads this lock is
-being added; when it exists, these four need an entry in its accepted list,
-each with its reason, or the crates are replaced.
+**Measured again in the night, on the new lock.** `cargo tree`, run in the
+server stage built from the lock file of `74e0ab1`, finds `rsa`,
+`crypto-bigint` and `curve25519-dalek` in neither dependency graph of the
+server binaries, and `users`, `libsqlite3-sys` and `url` compiled in.
+
+So six advisories are closed by the lock update and six are accepted with
+their reason, two of them as follow-ups. Since `74e0ab1` the job `cargo-audit`
+of the `security` workflow reads this lock file against
+`licenses/server-advisories-accepted.txt`, beside the lock file of the native
+client; the check passed on the new lock, and on GitHub (DEF-036;
+`SECURITY_AUDIT.md`, section 2.10). The installation runs the image of
+`74e0ab1` since its fifth upgrade (CHG-017), and its server binaries name
+`serde_json-1.0.157`; the `zstd` crates were not read in them.
 
 **The native client (the evidence copy).** The lock file of the native client
 holds crates with known advisories, among them `openssl` 0.10.68,
@@ -229,10 +262,15 @@ opened, and the alerts stay until someone acts on them:
 The lock update of 2026-12-11 (patch 12 of the series) closes 13 of the 35
 advisories of RustSec that the lock carried; 22 stay open (22 open alerts when
 they were read on 2026-12-11), each with its reason (`SECURITY_AUDIT.md`,
-section 7). The Windows, Linux and Android builds run again on that lock file
-after the merge; macOS and iOS are not rebuilt on it, by decision of the owner
-(ADR-010). Whether these nine alerts close on GitHub once the evidence copy on
-`main` has changed was not read.
+section 7). On 2026-12-11 at 18:05 UTC the dependency graph started seven
+security-update jobs again, on `758c7e4`, for the evidence copy of the new
+lock: `git2` (48843417543), `rpassword` (48843417680), `idna` (48843417822),
+`glib` (48843418175), `time` (48843418326), `openssl` (48843418726) and
+`libgit2-sys` (48843421238). All seven failed; their logs were not read.
+`rand` and `crossbeam-channel` were not named again. Whether the alerts
+themselves closed on GitHub was not read. The Windows, Linux and Android builds
+were started again on that lock file, by hand on `758c7e4`; macOS and iOS are
+not rebuilt on it, by decision of the owner (ADR-010).
 
 **The image.** The image scan of the `security` run at `d214a04` (48805619052)
 reported six findings of high severity, all in
@@ -241,8 +279,9 @@ file had gone into the image with the folder `licenses/`, and the scanner read
 the dependencies of a client that is not in the image (`libgit2-sys` 0.14.2
 and `openssl` 0.10.68). Since `825bda8` the build context leaves that folder
 and the two lists of the client out (ADR-009). The scan of the image built from
-`2b6d108` (run 48812761103) passed, and so did the scan of the image built from
-`52b8b91` (run 48824724127): no vulnerability of high or critical
+`2b6d108` (run 48812761103) passed, and so did the scans of the images built
+from `52b8b91` (run 48824724127), `15ef64a` (48832743908), `758c7e4`
+(48843237071) and `215b06a` (48846547769): no vulnerability of high or critical
 severity with a fix. The job does not look at the medium and low severities,
 nor at those without a fix.
 

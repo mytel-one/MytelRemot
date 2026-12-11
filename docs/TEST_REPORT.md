@@ -1,20 +1,27 @@
 # MyTel Remote — Test report
 
-Report of 2026-12-11 for the default branch. It was written three times that day:
-a first pass for `aba61ee`, a second in the evening for `2b6d108`, and a third
+Report of 2026-12-11 for the default branch. It was written four times that day:
+a first pass for `aba61ee`, a second in the evening for `2b6d108`, a third
 late in the evening for `52b8b91`, which adds what the external-network test
-and the upgrade of the installation showed. It
+and the upgrade of the installation showed, and a fourth in the night for
+`e87467f`, which adds the five further upgrades of the installation and its
+rollback, the reads of its public surface that came with them, and what the
+runs on GitHub said. It
 lists, per layer, what was run, on which revision, and with what result. A
 result that stands from an earlier pass keeps its revision; a result of a
-later pass names its source. Two commits reached the default branch after
-`52b8b91` (`49e844e`, `15ef64a`); they are not described here.
+later pass names its source.
 
 Every count comes from a recorded run: a fact sheet of the main session or of
 the coordinator of 2026-12-11, a run on GitHub that was read for this report
 (named by its number), or a document of this repository (named where it is
 cited). The third pass also read two private records of the evening that the
 fact sheet of the day points to: the output of the cleanup after the
-external-network tests, and the result files that the session tool wrote. The author of this report ran no test; this is a record of the runs of
+external-network tests, and the result files that the session tool wrote. The
+fourth pass read on GitHub, on 2026-12-11 at 18:53 UTC, at 19:40 UTC and again
+at 19:56 UTC,
+the runs of the commits from `15ef64a` to `e87467f` job by job, and the summary
+lines of the `ci` runs of `f1eb810` and `74e0ab1`; and the three result files
+the coordinator wrote in the night. The author of this report ran no test; this is a record of the runs of
 others. Where the revision of a run was not recorded, this report says so.
 
 **This is not an independent review.** The runs were made by the engineering
@@ -28,24 +35,24 @@ the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 | Layer | Result | Revision | Section |
 |---|---|---|---|
 | Console (PHP, Pest), local runner | 1964 passed, 6 skipped, 12573 assertions, on MariaDB 10.6 and on MySQL 8.4; 1968 passed, 6 skipped, 12587 assertions on the merged tree of the Persian interface work (`bd8386e`) | the dependency work of 2026-12-11, on a merge of each pull request's head with the main of that moment; `bd8386e` | 2 |
-| Console (PHP, Pest), the `ci` workflow on GitHub | **2073 passed, 17837 assertions at `aba61ee` to `2b6d108`; 2078 passed, 17853 assertions at `52b8b91`; none skipped**, on MariaDB 10.6 and on MySQL 8.4 | `aba61ee`, `4d9b016`, `1078e0b`, `d214a04`, `2b6d108`; `52b8b91` | 2 |
-| Translation check | 2415 keys, 15 languages, no drift | `d214a04`, `2b6d108` and `52b8b91` on GitHub | 2 |
-| ID and relay servers (Rust) | 105 passed, 0 failed | `2b6d108` and `52b8b91` on GitHub | 2 |
-| Browser client (TypeScript) | 777 passed, 1 skipped, in 76 files; type check clean | `d214a04`, `2b6d108` and `52b8b91` on GitHub | 3 |
+| Console (PHP, Pest), the `ci` workflow on GitHub | **2073 passed, 17837 assertions at `aba61ee` to `2b6d108`; 2078 passed, 17853 assertions at `52b8b91`; 2080 passed, 17865 assertions at `f1eb810` and at `74e0ab1`; none skipped**, on MariaDB 10.6 and on MySQL 8.4 | `aba61ee`, `4d9b016`, `1078e0b`, `d214a04`, `2b6d108`; `52b8b91`; `f1eb810`; `74e0ab1` | 2 |
+| Translation check | 2415 keys, 15 languages, no drift | `d214a04`, `2b6d108` and `52b8b91` on GitHub (at `f1eb810` and at `74e0ab1` the job passed; its count was not read) | 2 |
+| ID and relay servers (Rust) | 105 passed, 0 failed | `2b6d108` and `52b8b91` on GitHub; `f1eb810` and `74e0ab1` (the sum of the result lines of each log) | 2 |
+| Browser client (TypeScript) | 777 passed, 1 skipped, in 76 files; type check clean | `d214a04`, `2b6d108`, `52b8b91`, `f1eb810` and `74e0ab1` on GitHub | 3 |
 | Committed bundle, built again | the same 777 passed, 1 skipped | `8b7f53a` | 3 |
-| Installer unit tests | 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04 | `2b6d108` on GitHub, the last run of `ops-e2e` | 4 |
-| Image: Compose smoke test | 112 checks, 0 failed | `2b6d108` on GitHub; four variants at `076c162`; on the workstation for the images of `ac2e144` and `e9e5799` | 4 |
-| Installer end to end (GitHub) | 249 checks, 0 failed | `2b6d108` | 4 |
-| The installer's commands on the installation | upgrade exit 0, doctor all checks passed (0 warnings); a manual backup tested; the daily schedule on | image of `ac2e144`, 2026-12-11 | 4 |
+| Installer unit tests | 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04 | `2b6d108` on GitHub; the tree with the second form of the fix of DEF-027 and the tree with its correction, by the coordinator; the job passed again at `215b06a` and at `f1eb810` on GitHub, its counts not read there | 4 |
+| Image: Compose smoke test | 112 checks, 0 failed; 113 with the new check of DEF-026 | `2b6d108` on GitHub; four variants at `076c162`; on the workstation for the images of `ac2e144`, `e9e5799` and `4b4f963` (112), and of `215b06a`, `f1eb810` and `74e0ab1` (113) | 4 |
+| Installer end to end (GitHub) | 249 checks, 0 failed; passed again at `215b06a` and at `f1eb810`, the count of its checks not read there | `2b6d108`; `215b06a`; `f1eb810` | 4 |
+| The installer's commands on the installation | five upgrades, each exit 0; doctor all checks passed (0 warnings) after each; a manual backup tested; the daily schedule on; one rollback, run with the new tool, which made the proxy again, and then the update again. The fifth upgrade made the proxy again although its file had not changed: a fault in the tool, corrected in `e87467f`. The move to the image of `e87467f` was not made (PENDING) | images of `ac2e144`, `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1`, 2026-12-11 | 4 |
 | Real session, browser client to a device | four checks passed; the session opened in 1.7 s | the product's own installation, 2026-12-11 | 9 |
 | From an external network: the `e2e-wan` workflow | first run failed on the start of its device; two runs passed (the probe, a device registered over the public Internet) | `e9e5799` (48819987005), `52b8b91` (48826854011) | 9 |
 | Sessions to a device on an external network | three session tests from the workstation's browser, one in English and two in Persian; each opened in 1.7 to 2.1 s over direct WebRTC, and the command typed in each ran on the device | images of `076c162` and `ac2e144`, 2026-12-11 | 9 |
 | Website package | 1481 checks, 0 failed | branch; merged tree `f6588ae` | 5 |
 | Native client patch series | 13 patches apply to fresh clones of the pinned commits | series merged as `aba61ee` | 6 |
-| Native client builds | five passed, once each, unsigned; none started on a device. macOS and iOS are left out by the owner's decision of 2026-12-11; Windows, Linux and Android stay and are built again after the lock update of the client | `aba61ee` | 7 |
-| Continuous integration | `ci` and `image` green at `d214a04`, `2b6d108` and `52b8b91`; `security` red at every revision (the licence inventory; at `d214a04` also the image scan) | see the table | 7 |
-| Secret scan (gitleaks) | no leak before every push of the day; 166 commits before the push of `2b6d108`; no count read for the pushes after it | up to `52b8b91` | 8 |
-| Browser verification | sign-in, dashboard, session top bar; two languages; two widths; 0 console errors | the private installation and the public name | 9 |
+| Native client builds | five passed, once each, unsigned; none started on a device. macOS and iOS are left out by the owner's decision of 2026-12-11; Windows, Linux and Android stay, and were built again on the lock file of patch 12, started by hand on `758c7e4`: all three passed, unsigned, so every client that stays in the release was built on that lock once | `aba61ee`; `758c7e4` | 7 |
+| Continuous integration | `ci` and `image` green at `d214a04`, `2b6d108`, `52b8b91`, `15ef64a`, `758c7e4`, `215b06a`, `f1eb810` and `74e0ab1`; at `e87467f` `image` green and `ci`, `security` and `ops-e2e` still running when this was written; `security` red at every revision (the licence inventory; at `d214a04` also the image scan) | see the table | 7 |
+| Secret scan (gitleaks) | no leak before every push of the day; 166 commits before the push of `2b6d108`, a count taken on a clone that stayed behind the default branch (corrected in the night); 257 commits at `f1eb810`, the whole history | up to `f1eb810` | 8 |
+| Browser verification | sign-in, dashboard, session top bar; two languages; two widths; 0 console errors. After the second upgrade: the browser client page, the share page, the roles page and the devices page in Persian; 0 console errors | the private installation and the public name | 9 |
 
 No revision has every layer green: `security` fails on the licence inventory
 until the owner settles one crate. The console suite has two counts that
@@ -62,18 +69,21 @@ was in the network of the installation and only the device was outside (section
 | Whole suite, local runner, on the merged tree of the Persian interface work | `bd8386e` (the merge of the default branch up to `2b6d108` into the branch); the count is in the message of the merge `f7681b7`; the database was not recorded | 1968 passed, 6 skipped, 12587 assertions |
 | Whole suite, the `ci` workflow on GitHub, PHP 8.5, on MariaDB 10.6 and on MySQL 8.4 | `aba61ee` (48783145749), `4d9b016` (48793061280), `1078e0b` (48803055186), `d214a04` (48805619258), `2b6d108` (48812761362) | 2073 passed, 17837 assertions, in each job; the same count before and after the update to Pest 5 |
 | Whole suite, the `ci` workflow on GitHub, PHP 8.5, on MariaDB 10.6 and on MySQL 8.4 | `52b8b91` (48824723970) | 2078 passed, 17853 assertions, in each job |
+| Whole suite, the `ci` workflow on GitHub, PHP 8.5, on MariaDB 10.6 and on MySQL 8.4 | `f1eb810` (48850302220); `74e0ab1` (48857781996) | 2080 passed, 17865 assertions, in each job |
 | `php artisan lang:check` | `d214a04`, `2b6d108` and `52b8b91` on GitHub, in both database jobs; and locally in the dependency work | 2415 keys, 15 languages, no drift. Before it, `--accept-optional` recorded the baseline of the thirteen optional languages (2176 keys) |
 | `composer validate --strict` | the dependency work | valid |
 | PHPStan with Larastan | the dependency work; the `static-analysis` job on GitHub at `d214a04`, `2b6d108` and `52b8b91` | no errors |
 | Pint, whole tree | the dependency work, with pint 1.32.3 | findings in the same 14 files and rules as with pint 1.29.3. The workflow checks the changed files only, and passed |
 | ShellCheck; actionlint on the 13 workflows and the composite actions; the native client build kit under bash 3.2 | the jobs of `ci` at `d214a04`, `2b6d108` and `52b8b91` (first pass: clean at `4199e70` and `aba61ee`) | passed |
-| ID and relay servers, `cargo test --locked` | `2b6d108` on GitHub (48812761362): the sum of the result lines of the log; `52b8b91` (48824723970) | 105 passed, 0 failed |
+| ID and relay servers, `cargo test --locked` | `2b6d108` on GitHub (48812761362): the sum of the result lines of the log; `52b8b91` (48824723970); `f1eb810` (48850302220) and `74e0ab1` (48857781996), the sum of the result lines of each | 105 passed, 0 failed |
 | Brand guards of the console, `tests/Feature/MyTel/Design/ShellBrandingTest.php` (19 tests) | the tree before the fix, then the tree after it (first pass) | red before (5 of 7 failed), green after |
 
 **Two counts of the console suite.** At `2b6d108` the workflow on GitHub ran
 103 more tests (executed, skipped included) and 5264 more assertions than the
 local runner, and skipped none where the local run skipped six; at `52b8b91`
-against `bd8386e` it is 104 more tests and 5266 more assertions. Both run
+against `bd8386e` it is 104 more tests and 5266 more assertions; at `f1eb810`
+it is 112 more tests and 5278 more assertions (computed); at `74e0ab1` the same,
+since no test changed. Both run
 `php artisan test` on the same tree. Which tests the
 local run does not reach was not determined; nothing in the records of the
 day explains it. Compare the list of tests of both runs before either count is
@@ -97,7 +107,7 @@ of the security package (`docs/SECURITY_HARDENING.md`).
 
 | Run | Revision | Result |
 |---|---|---|
-| Unit tests, the `ci` workflow on GitHub | `d214a04` (48805619258), `2b6d108` (48812761362) and `52b8b91` (48824723970) | 76 files, 777 passed, 1 skipped |
+| Unit tests, the `ci` workflow on GitHub | `d214a04` (48805619258), `2b6d108` (48812761362), `52b8b91` (48824723970), `f1eb810` (48850302220) and `74e0ab1` (48857781996) | 76 files, 777 passed, 1 skipped |
 | Unit tests, locally: `npm ci`, esbuild build, `tsc --noEmit`, vitest | the dependency work, on a merge of each pull request's head with the main of that moment | 76 files, 777 passed, 1 skipped |
 | Unit tests on the committed bundle, built again with the documented command in the pinned development image | `8b7f53a` | 777 passed, 1 skipped |
 | Type check (`tsc --noEmit`) | the same merges; `ecf3a44` / `5426f1e` (first pass) | clean |
@@ -108,7 +118,9 @@ The skipped test is upstream's. Sizes after `8b7f53a`: `app.js` 253,884 bytes
 weight of the new worker with gzip was not measured. The installation serves
 this bundle since its upgrade to the image of `ac2e144` (CHG-011): the two
 sizes were read from it over the public name after the upgrade. Before, it ran
-the image of `076c162`, which served the earlier bundle.
+the image of `076c162`, which served the earlier bundle. After the second
+upgrade (CHG-013), on the image of `4b4f963`, the two sizes were read again
+over the public name: the same.
 
 ## 4. Image and installer
 
@@ -126,13 +138,44 @@ the image of `076c162`, which served the earlier bundle.
 | `mytel-remote doctor` after the upgrade | the private installation | image of `ac2e144` | all checks passed, 0 warnings |
 | What the installation serves after the upgrade | the private installation | image of `ac2e144` | the 12 files the sign-in page links, the browser client and its mark; `/login`, `/downloads` and `/health/ready` answer 200; `/api/version` answers `1.0.0`; HSTS on every answer |
 | `mytel-remote backup`, by hand, then `--schedule --daily 02:30 --keep 7` (CHG-012) | the private installation | image of `ac2e144` | the backup tested by the tool: the checksum of the archive and of its 23 files, the integrity of the database, "The backup can be restored."; the timer enabled and active, the next run announced for 2026-12-12 02:33:17 UTC. Not seen: the first automatic run. Not made: a restore from that backup |
+| Compose smoke test, on the workstation | the workstation | image built from `4b4f963` | 112 checks ok, 0 failed (374 seconds) |
+| Compose smoke test, built-in TLS variant with the new check of DEF-026 (the console is made again with the switch on; the header lines must be exactly the one of the proxy) | the workstation | image built from `215b06a` (323 seconds); and the Caddyfile before the fix | 113 checks ok, 0 failed; the variant: 23 checks, none failed. Red on the Caddyfile before the fix (two header lines) |
+| The header of the proxy in a throwaway network, with the image of Caddy the product uses and a backend that sends the header of the console | the coordinator | the form of the product before the fix; `header_down` in the proxy | two headers before the fix; one with `header_down`; none with the switch off |
+| ShellCheck on the shell scripts | the coordinator | `d2ddda3` and `5231f3a` | clean |
+| Installer unit tests, by the coordinator | the workstation | the tree with the second form of the fix of DEF-027 | 408, 76 and 289 checks, none failed, on each of Debian 12 and Ubuntu 24.04 |
+| Installer unit tests (job `unit`) | GitHub, `ops-e2e`, runs 48846547846 and 48850302593 | `215b06a`, `f1eb810` | passed in both; the counts were not read |
+| Installer end to end, smoke test, image | GitHub, `ops-e2e`, runs 48846547846 and 48850302593 | `215b06a`, `f1eb810` | success, the four jobs in each; the counts were not read |
+| `mytel-remote update --image <image> --yes` (CHG-013) | the private installation | image of `4b4f963` | exit 0, after a backup; running `4b4f963`, previous `ac2e144`; the application healthy; doctor: all checks passed, 0 warnings |
+| `mytel-remote update --image <image> --yes` (CHG-014) | the private installation | image of `215b06a` | exit 0; running `215b06a`, previous `4b4f963`; the application healthy; doctor: all checks passed, 0 warnings. **The proxy was not made again:** its start time did not change and the file it had mounted was the previous one, although the update had installed the new Caddyfile (DEF-027) |
+| Read of the public surface after the second upgrade (CHG-013), over the public name from the workstation | the workstation | image of `4b4f963` | `/health/ready` 200 in 0.15 s; `/api/version` `1.0.0`; the security headers of the sign-in page; plain HTTP 308 to HTTPS; `/.env`, `/storage/.gitignore`, `/CONSOLE-CHANGES.md`, `/licenses/packages.json` 404; `/webclient` 302 to a guest; **two `Strict-Transport-Security` headers**, the proxy's and the console's (DEF-026) |
+| Compose smoke test, four variants | the workstation | image built from `f1eb810` (390,584,620 bytes) | 113 checks ok, 0 failed (396 seconds); the check "with the switch on in both layers, one promise goes out: the one of the proxy" passed |
+| `mytel-remote update --image <image> --yes` (CHG-015) | the private installation | image of `f1eb810` | exit 0, after a backup; running `f1eb810`, previous `215b06a`; the application healthy; doctor: all checks passed, 0 warnings; the 12 files the sign-in page links, the mark and the faces served; `/login`, `/downloads` and `/health/ready` 200; `/api/version` `1.0.0`. **The proxy was not made again**, as after CHG-014: its start time was still the one of the morning and the file it had mounted was the previous one; two `Strict-Transport-Security` headers still went out. The update ran with the tool of `215b06a`, which holds the first form of the fix of DEF-027, and installed the tool of `f1eb810` for the next operation |
+| `mytel-remote rollback --yes` (CHG-016), run with the tool of `f1eb810` | the private installation | the image of `215b06a` put back | made a backup and **made the proxy again**: the proxy started on the installed Caddyfile, and one `Strict-Transport-Security` header goes out, `max-age=31536000; includeSubDomains`. The documented rollback ran on a real installation and did what it says |
+| `mytel-remote update --image <image> --yes`, again (CHG-016) | the private installation | image of `f1eb810` | exit 0, after a backup; the proxy kept the installed file; still one header; running `f1eb810`, previous `215b06a`; doctor: all checks passed, 0 warnings. Over the public name: `/health/ready`, `/login`, `/downloads` and `/s` 200; `/webclient` 302 to a guest; plain HTTP 308 to HTTPS |
+| Compose smoke test, four variants | the workstation | image built from `74e0ab1` (390,589,926 bytes) | 113 checks ok, 0 failed (321 seconds) |
+| `mytel-remote update --image <image> --yes` (CHG-017) | the private installation | image of `74e0ab1` | exit 0; running `74e0ab1`, previous `f1eb810`; the application healthy; doctor: all checks passed, 0 warnings. The server binaries in the running container name `serde_json-1.0.157` (1.0.151 before); the `zstd` crates were not read in the binaries. Readiness: the database, the ID server and the relay server ready; the five ports of the protocol answer on the host (21115 to 21119 over TCP). Over the public name: `/health/ready`, `/login`, `/downloads` and `/s` 200; `/webclient` 302 to a guest; plain HTTP 308 to HTTPS; one `Strict-Transport-Security` header. **One thing was wrong:** the update made the proxy again although its file had not changed, and said the proxy ran another file. The call that reads the file of the proxy in its container was written as `exec` in the tool of `f1eb810`, and the wrapper of the tool answers `container exec` only: the read failed and the comparison saw an empty file. Harmless for the service (the proxy started again within a second); it would have happened on every update |
+| The corrected comparison of the proxy's file, measured by hand | the private installation, before an image carried it, with the wrapper of the installed tool | `d08d58e` (`e87467f`) | the same file: no; a file with one more line: yes; no file: no. ShellCheck clean; the unit tests of the installer: 408, 76 and 289 checks on each of Debian 12 and Ubuntu 24.04, none failed |
 
-`ops-e2e` has not run since `2b6d108`: it starts only on a change under the
-paths it watches, and the revisions after `2b6d108` changed none of them up to
-`52b8b91`. The unit tests and the end-to-end test of the installer were
-therefore not run again on the image of `ac2e144`; what was run on that image
-is the smoke test on the workstation and the commands of the upgrade on the
-installation.
+`ops-e2e` did not run between `2b6d108` and `215b06a`: it starts only on a
+change under the paths it watches, and the revisions in between changed none
+of them. The unit tests and the end-to-end test of the installer were
+therefore not run again on the images of `ac2e144` and `4b4f963`; what was
+run on those is the smoke test on the workstation and the commands of the
+upgrades on the installation. It ran at `215b06a` (48846547846) and at
+`f1eb810` (48850302593) and passed, the four jobs each. **What those passes
+are worth:** they carried the first and the second form of the fix of DEF-027,
+and neither form made the proxy again in the upgrade of the installation that
+carried it (CHG-014, CHG-015; the second upgrade ran with the tool of the
+first form). The
+images the end-to-end test uses have the same deployment files, so the test
+does not reach the case of a Caddyfile that changed between two images. No
+unit test calls the update. `ops-e2e` does not run at `74e0ab1`: that push
+changes nothing under the paths it watches; it runs at `e87467f`, which
+changes the installer. **What the fifth upgrade showed:** the second form, run
+at last with its own tool, made the proxy again although the file had not
+changed, because the call that reads the file of the proxy was written in a
+form the wrapper of the tool refuses (CHG-017). No test of the repository saw
+it; it is corrected in `e87467f`.
 
 What the runs at `076c162` close (first pass):
 
@@ -201,6 +244,15 @@ with the runs that were cancelled by the next push, is in
 | `ac2e144` | cancelled by the next push (48823044424) | cancelled by the next push (48823044455) | success (48823044201) | no run |
 | `55b9b2b` | no run of its own | no run of its own | no run of its own | no run |
 | `52b8b91` | success (48824723970) | **failure** (48824724127): the `Licence inventory` job only; `npm audit`, `composer audit`, the secret scan and the image scan passed | success (48824724202); and, started by hand, success (48825489280): the copy of the image to Docker Hub | no run |
+| `49e844e` | success (48831099642) | cancelled by the next push (48831099412) | success (48831099456) | no run |
+| `15ef64a` | success (48832744025) | **failure** (48832743908): the `Licence inventory` job only; gitleaks, `composer audit`, `npm audit` and the image scan passed | success (48832744108) | no run |
+| `4b4f963` | cancelled by the next push (48838388744) | cancelled by the next push (48838388765) | success (48838388776) | no run |
+| `6a1786f` | success (48839560505) | **failure** (48839560581); not read job by job | success (48839560529) | no run |
+| `758c7e4` | success (48843237012) | **failure** (48843237071): the `Licence inventory` job only. `Rust advisories` passed, its first run on GitHub; gitleaks, `composer audit`, `npm audit` and the image scan passed | success (48843236820) | no run |
+| `215b06a` | success (48846547860) | **failure** (48846547769): the `Licence inventory` job only; the same five jobs passed, `Rust advisories` among them | success (48846547755) | success (48846547846), the four jobs |
+| `f1eb810` | success (48850302220) | **failure** (48850302278): the `Licence inventory` job only; the same five jobs passed, `Rust advisories` among them; the image scan passed | success (48850302375) | success (48850302593), the four jobs |
+| `74e0ab1` | success (48857781996) | **failure** (48857781931): the `Licence inventory` job only; `Rust advisories`, which reads the lock file of the servers since this revision, gitleaks, `composer audit`, `npm audit` and the image scan passed | success (48857781861) | no run: the push changed none of the paths the workflow listens to |
+| `e87467f` | in progress when it was read, at 19:56 UTC (48861660310): nine of its ten jobs had passed; the job of the ID and relay servers was still running | in progress when it was read (48861660342): the `Licence inventory` job had failed; `Rust advisories`, gitleaks, `composer audit` and `npm audit` had passed; the image scan was still running | success (48861660348) | in progress when it was read (48861660390): the job of the unit tests had passed; the image job was running |
 
 The `Licence inventory` job fails by design: `hbb_common`, a crate of the
 servers, states no licence, and the acknowledgement of the owner is pending
@@ -209,8 +261,16 @@ in the runs of `4199e70` and `f6588ae` was not read. Between `aba61ee` and
 `d214a04` eleven of twelve `security` runs were cancelled by the next push,
 and in the evening three more (`f7681b7`, `e9e5799`, `ac2e144`): each was
 still running when the next push came. `55b9b2b` has no run of its own; the
-runs that follow it are those of `52b8b91`. `ops-e2e` did not start after
-`2b6d108`, because nothing under the paths it watches changed up to `52b8b91`.
+runs that follow it are those of `52b8b91`. `f3d4a3a` and `4b4f963` were
+pushed together: the runs are those of `4b4f963`, which was cancelled by the
+next push, and both workflows ran to their end at `6a1786f`. `ops-e2e` did
+not start after `2b6d108`, because nothing under the paths it watches changed
+up to `15ef64a`; it started again at `215b06a` and ran at `f1eb810`; it did
+not start at `74e0ab1`, for the same reason, and it started again at
+`e87467f`, which changes the installer. Two jobs of `security` do
+not run on a push to the default branch, by their own condition in the
+workflow file: the dependency review, which runs for pull requests only, and
+the scan of the published image, which runs weekly and by hand.
 
 **The external-network test (`e2e-wan`).** Started by hand three times on
 2026-12-11, from a computer of GitHub, which is in a network outside the
@@ -248,17 +308,31 @@ on 2026-12-11, once each, started by hand (Universal edition, unsigned):
 
 Since `aba61ee` the four workflows that upload artefacts changed one line each:
 the commit hash of the artifact action (v7.0.1 to v7.0.2, after the build). In
-`825bda8` the two composite actions moved to the same hash. No file a build
-compiles changed. **No client was started on a device.**
+`825bda8` the two composite actions moved to the same hash. Until `758c7e4` no
+file a build compiles changed; since then the lock file is the one of patch
+12. **No client was started on a device.**
 
 **The owner's decision of 2026-12-11 (`docs/ARCHITECTURE_DECISIONS.md`,
 ADR-010):** macOS and iOS are left out; Windows, Linux and Android stay. The
 two builds of the Apple platforms in the table above are evidence only: they
-are not published and they are not built again. The builds of the three
-platforms that stay have to run again after the lock update of the client that
-is in preparation (`docs/DEPENDENCY_GRAPH.md`, section 4.2), because the lock
-file of the client changes there; the builds of `aba61ee` then show an older
-set of dependencies.
+are not published and they are not built again.
+
+**The builds on the lock file of patch 12 (night).** The lock update is on
+the default branch since `758c7e4`. On it the three platforms that stay were
+built again, started by hand (Universal edition, unsigned) at 18:03 UTC:
+
+| Platform | Run | Result |
+|---|---|---|
+| Windows | 48843255126 | success (the result file of the coordinator, final at 19:50 UTC; read on GitHub at 19:40 UTC): x86_64 (51,124,600 bytes) and aarch64 (47,251,743 bytes), unsigned; the bridge files of 3.22 and 3.44 |
+| Linux | 48843277823 | success: one artefact, x86_64, 183,715,951 bytes, unsigned; two bridge jobs |
+| Android | 48843319498 | success: one artefact, 259,430,128 bytes, unsigned; its jobs arm64-v8a, armeabi-v7a, x86_64, universal and AAB; two bridge jobs |
+
+So every client that stays in the release was built on that lock file once.
+The artefacts stay on GitHub as workflow artefacts and expire (the Windows
+ones on 2026-12-25, the bridge files on 2026-12-14).
+
+The builds of `aba61ee` show an older set of dependencies than the lock file
+that patch 12 makes.
 
 The `release` workflow has never run: there is no release.
 
@@ -269,8 +343,9 @@ The `release` workflow has never run: there is no release.
 | gitleaks before every push of 2026-12-11 (first pass) | no leaks; the ranges held 20 commits for `f6588ae` and 2 for `aba61ee` |
 | gitleaks before the push of `2b6d108`, with the rules of the repository (`.github/gitleaks.toml`, v8.30.1, `--full-history`) | 166 commits scanned, no leak |
 | gitleaks before every push of the evening, up to `52b8b91` | no leak; the number of commits read was not recorded |
-| The scan of the coordinator over the tree for private details | 0 lines |
-| The same scan as job `secrets` of the `security` workflow (`scripts/ci/gitleaks.sh`) | passed at `aba61ee` (before that run was cancelled), `4d9b016`, `d214a04`, `2b6d108` and `52b8b91` (48824724127) |
+| gitleaks before the pushes of the night | no leak. The scans of the day before 17:35 UTC ran on a clone that stayed behind the default branch and said so nowhere: it reported 166 commits for three pushes. Since then the clone is moved to the tip on every call and the count is printed beside the count of the branch: 257 commits at `f1eb810`, the whole history |
+| The scan of the coordinator over the tree for private details | 0 lines at every push, up to `f1eb810` |
+| The same scan as job `secrets` of the `security` workflow (`scripts/ci/gitleaks.sh`) | passed at `aba61ee` (before that run was cancelled), `4d9b016`, `d214a04`, `2b6d108`, `52b8b91` (48824724127), `15ef64a` (48832743908), `758c7e4` (48843237071), `215b06a` (48846547769), `f1eb810` (48850302278), `74e0ab1` (48857781931) and `e87467f` (48861660342, the job while its run was still going) |
 
 The rules matter: without `.github/gitleaks.toml` the scanner stops on names
 of the symbol table of libsodium in the built bundle, which the existing
@@ -296,6 +371,28 @@ client answered 200 as `image/png` with the same hash in all four; the downloads
 page carries no upstream name or image and no second brand on its card; the
 error box of the share page shows the product mark. What the captures show,
 and what they do not show, is in `docs/DESIGN_REVIEW.md`.
+
+**Pages, after the second upgrade of the installation (night).** Seen by the
+coordinator in Chromium on Windows, on the image of `4b4f963`, with a
+temporary account that was removed afterwards. A self-check; no second party
+repeated it.
+
+| What was checked | Result |
+|---|---|
+| The page of the browser client in Persian, at 1440 and at 390 px | `lang="fa"`, `dir="rtl"`; the root of the client computes to Vazirmatn first, and the Persian sentences are drawn in it; the version shown is v1.0.0 |
+| The share page in Persian | the same face |
+| The same two pages in English | set in the stack of the client |
+| The roles page in Persian, at 1366 and at 1160 px | the list equals its wrapper: 1032 in 1032 px (the tallest row 153 px) and 826 in 826 px (186 px); every column and the actions visible. The names and the descriptions of the built-in roles are English (DEF-037) |
+| The roles page in English, at 1366 px | 1032 in 1032 px; the tallest row 139 px |
+| The devices page in Persian, at 1280 px | 946 in 946 px; its empty state |
+| Console errors on these pages | none |
+
+The images of `215b06a` and `f1eb810` change no file of the console, so the
+same captures stand for the third and the fourth upgrade. After the rollback
+and the update again (CHG-016) the header was read on the sign-in page, through
+the proxy over HTTPS: exactly one `Strict-Transport-Security` header,
+`max-age=31536000; includeSubDomains`. After the fifth upgrade (CHG-017) the
+same: one header.
 
 **A real session, 2026-12-11.** The record is `tests/e2e/rig/README.md`, the
 test rig of the project: a headless device that runs the unmodified official
@@ -400,15 +497,28 @@ directive; the task for them (T-025) is pending.
   the first automatic run of the scheduled backup (the schedule is on; the
   timer's first run is announced for 2026-12-12 02:33:17 UTC); an update
   between two released versions (one update between two pre-release builds of
-  the same version was made, CHG-011); a restore onto another machine, and a
+  the same version was made, CHG-011 and CHG-013 to CHG-017); an update that
+  changes the Caddyfile, run with the tool that holds the corrected comparison
+  of the proxy's file (`e87467f`; that image was not installed yet, and on the
+  installation the tool of `74e0ab1` makes the proxy again at every update
+  until it is); a
+  restore onto another machine, and a
   restore made from a backup of the installation itself; arm64
   (`docs/DEPLOYMENT.md`, section 10). The
-  published image was never installed: the private installation runs an image
-  built on the workstation from `ac2e144`, because the package on GitHub
+  published image was never installed: the private installation was upgraded
+  all day to images built on the workstation, the last of them from
+  `74e0ab1`, because the package on GitHub
   Container Registry is private, and the copy on Docker Hub has not been pulled.
+  The image of `e87467f` was not installed either (PENDING, 2026-12-11).
+- ID and relay servers: the binaries built from the lock file of `74e0ab1`
+  run on the installation since CHG-017, where `serde_json-1.0.157` was read
+  in them; what was checked on them there was readiness and the ports of the
+  protocol. No session went through them, and the `zstd` crates were not read
+  in the binaries. `cargo test --locked` passed on that lock on GitHub
+  (section 2).
 - Native clients: every client on a device, and the Persian interface of the
-  client on a device; the builds of Windows, Linux and Android after the lock
-  update of the client (the builds that exist are those of `aba61ee`). macOS
+  client on a device. The builds of Windows, Linux and Android on the lock
+  file of patch 12 (started on `758c7e4`) passed, unsigned (section 7). macOS
   and iOS are left out by the owner's decision of 2026-12-11; while they were
   in, the Apple Silicon runners were not used (the native jobs of the macOS and
   iOS workflows were skipped: both arm64 packages were built on Intel runners);
@@ -437,15 +547,20 @@ directive; the task for them (T-025) is pending.
    A count is worth what the record behind it is worth.
 3. **The numbers come from different revisions.** The local console counts come
    from the merges of the dependency work and from `bd8386e`; the counts on
-   GitHub from `d214a04`, `2b6d108` and `52b8b91`; the sessions and the browser
-   checks from the installations of `076c162` and `ac2e144`; the external
-   network runs from `e9e5799` and `52b8b91`; the website from `f6588ae`; the
-   patch series and the client builds from `aba61ee`. No single revision was
+   GitHub from `d214a04`, `2b6d108`, `52b8b91`, `f1eb810` and `74e0ab1`; the
+   commands of the installation from the images of `076c162`, `ac2e144`,
+   `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1`; the browser checks from `076c162`,
+   `ac2e144` and `4b4f963`; the external network runs from `e9e5799` and `52b8b91`; the
+   website from `f6588ae`; the patch series and the first client builds from
+   `aba61ee`; the second client builds from `758c7e4`. No single revision was
    measured on every layer.
 4. **The installation that was examined is not the published product.** It ran
    a locally built image of `076c162` (24 commits of the first-parent line
-   behind `2b6d108`, 18 of them merges) until the evening, and runs a locally
-   built image of `ac2e144` since CHG-011. Neither is the image the `image`
+   behind `2b6d108`, 18 of them merges) until the evening, and from the evening
+   on images built on the workstation: `ac2e144` (CHG-011), then `4b4f963`,
+   `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015, CHG-017, and the
+   rollback of CHG-016).
+   None is the image the `image`
    workflow published or the copy on Docker Hub; that copy has not been
    installed anywhere.
 5. **The browser evidence cannot be checked from the repository.** The captures
@@ -470,7 +585,15 @@ directive; the task for them (T-025) is pending.
 12. **The end of a session and the pointer were not checked.** The session tool
     records that it disconnected after a click whose failure it swallows, and
     nothing on the device confirmed the pointer movement.
-13. **The upgrade and the backup were made once, on one installation.** One
-    `update` and one manual backup tested by its own tool: no second
+13. **The upgrades and the backup were made on one installation.** Five
+    updates by the night, one rollback and the update again (CHG-013 to
+    CHG-017), and one manual backup tested by its own tool: no second
     installation, no restore from that backup, and the first automatic run of
     the schedule has not been seen.
+14. **The reads of the night are those of the coordinator alone.** The smoke
+    tests of the images, the five upgrades, the rollback, the reads of the
+    public surface after the second upgrade and after the operations of
+    CHG-016, and the look at the pages in a browser were made by the
+    coordinator and written down in a fact sheet and in three result files;
+    this report repeats them. What the workflows of GitHub said was read for
+    this report.

@@ -18,7 +18,7 @@ measured here.
 | When | 2026-12-11, 12:38 UTC, with nobody using it |
 | How | read-only, by the main session (a self-measurement); the tool is in the private record |
 | From where | from inside the local network; every timed request opened a new connection |
-| Since then | the installation was upgraded in the evening (CHG-011) to an image built on the workstation from `ac2e144`. It is not the image the workflow published either. Nothing of sections 2 to 4 was measured again on it, and nothing of this report was measured on the image that is on Docker Hub |
+| Since then | the installation was upgraded in the evening (CHG-011) to an image built on the workstation from `ac2e144`, and in the night to the images of `4b4f963`, `215b06a`, `f1eb810` and `74e0ab1` (CHG-013 to CHG-015, CHG-017, and the rollback and the update again of CHG-016). None is the image the workflow published. Nothing of sections 2 to 4 was measured again on them but two single reads, marked where they stand; and nothing of this report was measured on the image that is on Docker Hub |
 
 The number of samples behind each range is not recorded.
 
@@ -34,8 +34,12 @@ The number of samples behind each range is not recorded.
 
 One figure was read again in the evening, after the tests of CHG-010: 6.1 GB
 of 29 GB used (23 percent), after three old images of the product and the
-archives of images were removed from the host. The other figures of this
-section were not read again.
+archives of images were removed from the host. It was read once more after the
+second upgrade of the installation (CHG-013): 24 percent used, with three
+images of the product on the host. After the fourth upgrade, the rollback and
+the update again (CHG-015, CHG-016) it was read once more: 24 percent used,
+with 24 backups on the server. The other figures of this section were not
+read again.
 
 The host has less memory than the reference target of 2 vCPU and 4 GB (DEF-002).
 
@@ -77,6 +81,11 @@ was not read.
   evening, checked the same answers and the six TCP ports, again without a time.
 - These are times of a server that is doing nothing else. They say what an
   idle request costs, not what a busy one costs.
+- One time was read after the second upgrade (CHG-013), over the public name,
+  from a workstation of the network of the installation: `/health/ready`
+  answered 200 in 0.15 s. One request, read by the coordinator: it is not a
+  range, it says nothing about the handshake on that path, and it is not a
+  request from a network outside.
 
 ## 5. What the browser loads
 
@@ -107,7 +116,16 @@ once (computed). **The weight of the new worker with gzip was not measured**,
 so the sum with gzip is unknown for the bundle that runs now; on the earlier
 bundle it was 415,570 B.
 
-Not weighed: everything else a page pulls in — the fonts (Vazirmatn, Estedad,
+**The Persian face of two pages (night).** Since `2945d98` the page of the
+browser client and the share page take, in Persian, the Persian face of the
+console (Vazirmatn). The face is loaded on these two pages only, and only
+when they are in Persian; the same pages in English load none of it. Its files
+weigh 50 to 51 KB each; the regular face is 50,684 bytes as the installation
+serves it (read after its second upgrade, CHG-013). The faces stylesheet and
+the regular face were asked for over the public name and served. Their weight
+with gzip, and how many files of the face a page loads, were not read.
+
+Not weighed: everything else a page pulls in — the other fonts (Estedad,
 Roboto), the stylesheets and scripts of the upstream console, the chart
 library, the catalogs of the other languages. The weight of a whole page was
 not measured.
@@ -171,6 +189,10 @@ Two rows moved on 2026-12-11, without a measurement of this report:
   a second that the browser client showed in one of them (1 at the start, on a
   still desktop) is a display figure read once, not a measurement of video
   quality.
+- **One time of an answer, after the second upgrade (CHG-013).** One request
+  to `/health/ready`, over the public name from the workstation, answered in
+  0.15 s (section 4). It is one reading, by the coordinator, and it closes
+  nothing.
 
 Requirement identifiers are those of `docs/ACCEPTANCE_MATRIX.md`. The rows
 above are `NOT_RUN` there, PUB-012 excepted; PUB-012 is passed on the probe

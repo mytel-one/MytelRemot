@@ -30,7 +30,11 @@ ask, for a script. It then:
    The ones they replace are kept in `/opt/mytel-remote/previous/`;
 4. records the image in use as the previous one, and writes the new image and
    version into `.env`;
-5. replaces the containers and waits until the console is healthy.
+5. replaces the containers and waits until the console is healthy. When the
+   proxy of the built-in TLS runs another `Caddyfile` than the installed one,
+   the proxy is made again;
+6. installs the `mytel-remote` command of the new image, for the next
+   operation (below).
 
 The console is not reachable while the containers are replaced and until
 the new one is healthy. The ID server and relay are replaced with it: plan
@@ -38,6 +42,15 @@ the update for a moment when nobody is being supported through this server.
 
 The database is migrated by the new version at its first start. There is no
 way back from a migration with the old image alone: see section 4.
+
+**An update runs with the command that was installed before it.** The new
+command is installed in step 6; the update itself does not use it. So a new
+version that changes what `update` or `rollback` does acts from the next
+operation on, never in the one that installs it. This was seen on one
+installation (DEF-027): an update that changed the `Caddyfile` left the proxy
+on the old file, because the running command did not yet make the proxy
+again. The documented rollback, run with the new command, made the proxy
+again, and the update that followed kept it there.
 
 Afterwards:
 
