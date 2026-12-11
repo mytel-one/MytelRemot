@@ -281,7 +281,7 @@ Development-only packages are the ones the lock file marks `dev`.
 | @types/deep-eql | 4.0.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz |
 | @types/estree | 1.0.11 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz |
 | @types/libsodium-wrappers | 0.7.14 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/libsodium-wrappers/-/libsodium-wrappers-0.7.14.tgz |
-| @types/node | 22.20.5 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/node/-/node-22.20.5.tgz |
+| @types/node | 26.6.11 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz |
 | @types/whatwg-mimetype | 3.0.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/whatwg-mimetype/-/whatwg-mimetype-3.0.2.tgz |
 | @types/ws | 8.18.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz |
 | @vitest/mocker | 5.1.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz |
@@ -337,7 +337,7 @@ Development-only packages are the ones the lock file marks `dev`.
 | tsx | 4.23.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/tsx/-/tsx-4.23.1.tgz |
 | tweetnacl | 1.0.3 | `Unlicense` | Unlicense | runtime | allowed | not stated | https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz |
 | typescript | 5.9.3 | `Apache-2.0` | Apache-2.0 | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz |
-| undici-types | 6.21.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz |
+| undici-types | 8.9.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz |
 | vite | 8.4.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/vite/-/vite-8.4.1.tgz |
 | vitest | 5.1.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz |
 | whatwg-mimetype | 3.0.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-3.0.0.tgz |

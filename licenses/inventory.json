@@ -3952,7 +3952,7 @@
    "component": "browser-client",
    "kind": "package",
    "name": "@types/node",
-   "version": "22.20.5",
+   "version": "26.6.11",
    "role": "development",
    "license": "MIT",
    "license_source": "package-lock.json (license)",
@@ -3963,7 +3963,7 @@
    "verdict": "not-distributed",
    "would_be": "allowed",
    "reasons": [],
-   "source": "https://registry.npmjs.org/@types/node/-/node-22.20.5.tgz",
+   "source": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
    "copyright_source": "not stated in the lock file nor by the npm registry"
   },
   {
@@ -5006,7 +5006,7 @@
    "component": "browser-client",
    "kind": "package",
    "name": "undici-types",
-   "version": "6.21.0",
+   "version": "8.9.0",
    "role": "development",
    "license": "MIT",
    "license_source": "package-lock.json (license)",
@@ -5017,7 +5017,7 @@
    "verdict": "not-distributed",
    "would_be": "allowed",
    "reasons": [],
-   "source": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
+   "source": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
    "copyright_source": "not stated in the lock file nor by the npm registry"
   },
   {
