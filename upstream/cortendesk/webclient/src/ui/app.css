@@ -17,9 +17,12 @@
   --rd-border: #2a3444;
   --rd-fg: #e7ebf3;
   --rd-muted: #8d97aa;
-  --rd-accent: #e2652e;
-  --rd-accent-2: #c9531f;
-  --rd-accent-fg: #ffffff;
+  /* The accent is the brand's orange, as the console's tokens set it. The
+     lighter end of the fills is the one the tokens keep for a hover. */
+  --rd-accent: #ff9f22;
+  --rd-accent-2: #ef8600;
+  --rd-accent-hi: #ffb03a;
+  --rd-accent-fg: #020914;
   --rd-danger: #ff5d5d;
   --rd-ok: #38c98e;
   --rd-warn: #f2b34e;
@@ -35,8 +38,12 @@
   --rd-border: #d8dee8;
   --rd-fg: #1d2430;
   --rd-muted: #66707f;
-  --rd-accent: #d35a24;
-  --rd-accent-2: #b74a1a;
+  /* On a light surface the brand's orange is a fill with dark ink on it; as
+     text and as a line it is the darker orange the tokens keep for that. Here
+     it has to carry white, so the fills are that darker orange too. */
+  --rd-accent: #b4530a;
+  --rd-accent-2: #9a4708;
+  --rd-accent-hi: #c4600e;
   --rd-accent-fg: #ffffff;
   --rd-danger: #d43a3a;
   --rd-ok: #1f9e6d;
@@ -1472,7 +1479,7 @@
   height: 60px;
   border-radius: 14px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 16px rgba(201, 83, 31, 0.4));
+  filter: drop-shadow(0 6px 16px rgba(255, 138, 0, 0.28));
 }
 .rd-wordmark {
   font-size: 40px;
@@ -1586,13 +1593,13 @@
   width: 76px;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(160deg, #e77e42 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
-  color: #fff;
+  background: linear-gradient(160deg, var(--rd-accent-hi) 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
+  color: var(--rd-accent-fg);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(201, 83, 31, 0.35);
+  box-shadow: 0 6px 16px rgba(255, 138, 0, 0.3);
   transition: filter 0.15s ease, transform 0.05s ease, opacity 0.15s ease;
 }
 .rd-go:hover:not(:disabled) {
@@ -1986,7 +1993,7 @@
   border: 0;
   border-radius: 9px;
   padding: 8px 13px;
-  color: #fff;
+  color: var(--rd-accent-fg);
   background: var(--rd-accent);
   cursor: pointer;
 }
@@ -2023,7 +2030,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .rd-terminal-key:active,
-.rd-terminal-key[aria-pressed='true'] { color: #fff; background: var(--rd-accent); border-color: var(--rd-accent); }
+.rd-terminal-key[aria-pressed='true'] { color: var(--rd-accent-fg); background: var(--rd-accent); border-color: var(--rd-accent); }
 .rd-terminal-key-wide { grid-column: span 2; }
 .rd-terminal-key i { font-size: 18px; }
 .rd-terminal-key svg { width: 18px; height: 18px; vertical-align: middle; }
@@ -2236,7 +2243,7 @@
   border: 0;
   border-radius: 8px;
   padding: 6px 9px;
-  color: #fff;
+  color: var(--rd-accent-fg);
   background: var(--rd-accent);
   cursor: pointer;
 }

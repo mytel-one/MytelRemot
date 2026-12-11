@@ -2,7 +2,7 @@
 // and error lines. Shared by the desktop client and the terminal page, so both
 // sign in the same way.
 import { htl, tl } from '../i18n';
-import { productNameOf, type RdGlobalConfig } from './common';
+import { productNameOf, wordmarkOf, type RdGlobalConfig } from './common';
 
 export type ConnectCardEls = {
   overlayPeer: HTMLElement;
@@ -48,13 +48,13 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
   // A forward arrow: it follows the reading direction and is flipped in a
   // right-to-left session (common.ts DIRECTIONAL_ICONS).
   const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24, 'rd-dir-icon');
+  // The mark is decoration beside the wordmark, which names the product.
   const product = productNameOf((globalThis as { __RD__?: RdGlobalConfig }).__RD__);
-  const safeProduct = product.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   overlay.innerHTML = `
     <div class="rd-card">
       <div class="rd-brand">
-        <img class="rd-logo" src="/rdclient/logo.png" alt="${safeProduct}" width="60" height="60">
-        <span class="rd-wordmark">${safeProduct}</span>
+        <img class="rd-logo" src="/rdclient/logo.png" alt="" width="60" height="60">
+        <span class="rd-wordmark">${wordmarkOf(product)}</span>
       </div>
       <div class="rd-tagline">${opts.tagline}</div>
       <div class="rd-divider" aria-hidden="true"></div>

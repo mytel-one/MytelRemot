@@ -1,28 +1,41 @@
 <?php
 
+use App\Livewire\TwoFactorSettings;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Backups\BackupService;
+use App\Support\TwoFactor;
+use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 
 /*
  * The console shows the product it is configured as, in the direction its
  * language reads, with no upstream brand left on the pages the MyTel theme
- * owns.
+ * owns — and, since DEF-020, on no other page, file or download either.
  */
 
-function mytelOwnedViews(): array
+/** Every view of the console, by its path from resources/views. */
+function mytelEveryView(): array
 {
-    $views = [
-        'overview.blade.php', 'webclient.blade.php', 'setup/index.blade.php',
-        'auth/email-challenge.blade.php', 'auth/invite.blade.php', 'auth/login.blade.php',
-        'auth/oidc-client-result.blade.php', 'auth/password-request.blade.php',
-        'auth/password-reset.blade.php', 'auth/two-factor-challenge.blade.php',
-    ];
+    $views = [];
+    $root = resource_path('views');
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
 
-    foreach (glob(resource_path('views/layouts').'/{,partials/}*.blade.php', GLOB_BRACE) ?: [] as $file) {
-        $views[] = substr($file, strlen(resource_path('views')) + 1);
+    foreach ($files as $file) {
+        if (str_ends_with($file->getFilename(), '.blade.php')) {
+            $views[] = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+        }
     }
 
     return $views;
+}
+
+/** What a customer may read: the product name, with its first word marked off. */
+function mytelProductName(string $name): string
+{
+    $first = strtok($name, ' ') ?: $name;
+
+    return $first.' <em>'.trim(substr($name, strlen($first))).'</em>';
 }
 
 it('carries the product name from the brand configuration', function () {
@@ -154,11 +167,16 @@ it('leaves no sponsor link and no upstream brand on the pages it renders', funct
         ->and($staff)->not->toContain('id="rd-about"');
 });
 
-it('keeps the upstream brand out of the view files it owns', function () {
-    $needles = ['CortenDesk', 'cortendesk.com', 'marcpope', 'cortendesk-sm', 'cortendesk-logo', 'login-bkg', 'sponsor', 'figtree'];
+it('keeps the upstream brand out of every view file', function () {
+    // "Corten" in any spelling: a name split over two tags (Corten<span>Desk</span>)
+    // is not the word "CortenDesk", and walked past a scan for that word.
+    $needles = ['Corten', 'cortendesk.com', 'marcpope', 'cortendesk-sm', 'cortendesk-logo', 'login-bkg', 'sponsor', 'figtree'];
     $offences = [];
 
-    foreach (mytelOwnedViews() as $view) {
+    $views = mytelEveryView();
+    expect($views)->toHaveCount(99)->toContain('downloads/index.blade.php');
+
+    foreach ($views as $view) {
         $source = file_get_contents(resource_path('views/'.$view));
 
         foreach ($needles as $needle) {
@@ -169,6 +187,65 @@ it('keeps the upstream brand out of the view files it owns', function () {
     }
 
     expect($offences)->toBe([]);
+});
+
+it('ships no mark of the upstream project beside the product mark', function () {
+    // The logos the tree imported are gone; the one path the browser client and
+    // the share page load holds the product mark, not the upstream icon.
+    $images = array_map('basename', glob(public_path('assets/images/*')));
+
+    expect(array_filter($images, fn (string $name) => str_starts_with($name, 'cortendesk')))->toBe([])
+        ->and($images)->toContain('login-bkg.jpg');
+
+    $logo = public_path('rdclient/logo.png');
+
+    expect(hash_file('sha256', $logo))->not->toBe('8679929615af438a9e3209de60b00df0c1a4bdaadefee3696947323796e2079b')
+        ->and(file_get_contents($logo, false, null, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
+
+    foreach (['app.ts', 'connect-card.ts'] as $file) {
+        expect(file_get_contents(base_path('webclient/src/ui/'.$file)))->toContain('src="/rdclient/logo.png"');
+    }
+});
+
+it('names the downloads page, the exported files and the restore line after the product', function () {
+    config(['brand.name' => 'Harbour Remote']);
+
+    // Signed out: the lock-up of the layout, and no second brand on the card.
+    $this->get('/downloads')
+        ->assertOk()
+        ->assertSee(mytelProductName('Harbour Remote'), false)
+        ->assertDontSee('Corten', false);
+
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/diagnostics/export')
+        ->assertOk()
+        ->assertHeader('Content-Disposition', 'attachment; filename=harbour-remote-diagnostics.json');
+
+    // The codes are issued once, by the component, after the password is asked for.
+    $staff = User::factory()->create([
+        'password' => Hash::make('secret-pass-1'),
+        'totp_secret' => TwoFactor::generateSecret(),
+        'totp_enabled' => true,
+    ]);
+
+    Livewire::actingAs($staff)->test(TwoFactorSettings::class)
+        ->set('disablePassword', 'secret-pass-1')
+        ->call('regenerateRecoveryCodes')
+        ->assertHasNoErrors()
+        ->assertSeeHtml("a.download='harbour-remote-recovery-codes.txt'");
+
+    // The restore command summarises the archive before it asks to go on.
+    $this->mock(BackupService::class, function ($mock) {
+        $mock->shouldReceive('path')->andReturn('/tmp/harbour-backup.tar');
+        $mock->shouldReceive('readManifest')->andReturn(['created_at' => '2026-12-11T00:00:00Z', 'app_version' => '1.0.0', 'tables' => ['users' => 1]]);
+        $mock->shouldReceive('restore')->andReturn(['rows' => 1, 'tables' => 1, 'rekeyed' => false, 'dropped_columns' => [], 'restart_needed' => false, 'files' => []]);
+    });
+
+    $this->artisan('cortendesk:restore', ['backup' => 'harbour-backup.tar', '--force' => true])
+        ->expectsOutputToContain('Harbour Remote 1.0.0, 1 rows')
+        ->doesntExpectOutputToContain('CortenDesk')
+        ->assertExitCode(0);
 });
 
 it('follows the release notes wherever the product publishes them', function () {
@@ -204,7 +281,7 @@ it('defines every string it uses, and nothing it does not', function () {
     $defined = array_keys(require lang_path('en/mytel_ui.php'));
     $used = [];
 
-    foreach (mytelOwnedViews() as $view) {
+    foreach (mytelEveryView() as $view) {
         preg_match_all("/__\('mytel_ui\.(\w+)'/", file_get_contents(resource_path('views/'.$view)), $matches);
         array_push($used, ...$matches[1]);
     }

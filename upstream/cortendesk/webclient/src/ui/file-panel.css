@@ -296,12 +296,12 @@ tr .rd-ft-ic:has(svg) {
   padding: 8px 18px;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(160deg, #e77e42 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
-  color: #fff;
+  background: linear-gradient(160deg, var(--rd-accent-hi) 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
+  color: var(--rd-accent-fg);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(201, 83, 31, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 138, 0, 0.28);
 }
 .rd-ft-cta-btn:hover {
   filter: brightness(1.08);
@@ -333,12 +333,12 @@ tr .rd-ft-ic:has(svg) {
   padding: 10px 8px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(160deg, #e77e42 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
-  color: #fff;
+  background: linear-gradient(160deg, var(--rd-accent-hi) 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
+  color: var(--rd-accent-fg);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 5px 14px rgba(201, 83, 31, 0.3);
+  box-shadow: 0 5px 14px rgba(255, 138, 0, 0.28);
   transition: filter 0.15s ease, opacity 0.15s ease, transform 0.05s ease;
 }
 .rd-ft-go:hover:not(:disabled) {
@@ -487,7 +487,7 @@ tr .rd-ft-ic:has(svg) {
 .rd-ft-bar-fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #e77e42, var(--rd-accent));
+  background: linear-gradient(90deg, var(--rd-accent-hi), var(--rd-accent));
   transition: width 0.3s ease;
 }
 .rd-ft-job-done .rd-ft-bar-fill {
@@ -595,9 +595,9 @@ tr .rd-ft-ic:has(svg) {
   border-color: var(--rd-muted);
 }
 .rd-ft-dlg-primary {
-  background: linear-gradient(160deg, #e77e42 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
+  background: linear-gradient(160deg, var(--rd-accent-hi) 0%, var(--rd-accent) 55%, var(--rd-accent-2) 100%);
   border: 0;
-  color: #fff;
+  color: var(--rd-accent-fg);
 }
 .rd-ft-dlg-primary:hover {
   filter: brightness(1.08);

@@ -372,4 +372,7 @@ isolated left-to-right run (`unicode-bidi: isolate` or `dir="ltr"` on the elemen
 - The console audit report and the log lines of the browser client carry English of their own
   (names of actions and of components): they are written for the person who reads a log, and
   were not translated.
-- The browser client's top bar still writes the name of the upstream project (see DEF-020).
+- The line under the product name in the browser client's top bar is a product text in all fifteen
+  catalogs (DEF-020). The parts of the imported program keep their names — the artisan commands, the
+  settings, the environment variables, the backup file names and the browser's storage keys — in
+  English and with the word of the upstream project; they are listed in the notices.

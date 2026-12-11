@@ -78,6 +78,17 @@ Two deliberate departures, both for legibility:
   and `--mytel-accent-ink` (text) are separate tokens; in light the ink is
   #b4530a.
 
+The browser client (`webclient/src/ui/app.css`) keeps a small set of variables
+of its own, because it loads on a page of its own and takes nothing from the
+console's sheets at run time. Its accent follows the same rule: in dark the
+brand orange #ff9f22 with the brand ink on it (`--rd-accent`,
+`--rd-accent-fg`), which is what a button of the console looks like; in light
+one variable serves fills and text, so it is the darker orange #b4530a with
+white on it. The mark beside the product name is the product mark
+(`public/rdclient/logo.png`, written there by the brand build), and the name
+comes from the console: the first word in the ink, the rest in the accent, as
+the lock-up of the console (DEF-020).
+
 ## Typography
 
 | Face | Used for | Loaded as |
@@ -323,12 +334,12 @@ The headline is the one Persian heading set in Estedad (`--mytel-font-persian-di
 
 ## Known gaps
 
-- The web client under `public/rdclient` has no right-to-left stylesheet; the
-  page that hosts it prints `dir`, but the client's own interface was not
-  verified in Persian.
+- The browser client places and aligns with logical properties (DEF-006) and
+  wears the product name, mark and accent (DEF-020); a live session in Persian,
+  with a remote device, is not verified from the design side.
 - The dashboard chart date axis is produced by upstream PHP and stays
   left-to-right.
-- The remaining upstream brand assets and the figtree font files stay until
-  the last pages that reference them (`downloads/index`, `share`, the web
-  client manifest) are converted; they are outside this package's files.
+- The figtree font files stay until the last style sheet that names them is
+  converted; they are outside this package's files. The upstream logos and
+  icon are no longer in the tree (DEF-020).
 - New strings exist in English only until the other catalogs are updated.

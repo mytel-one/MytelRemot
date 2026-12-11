@@ -5,7 +5,7 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## DEF-006 — Browser client chrome has no right-to-left rules
 
@@ -190,6 +190,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Proposed solution: applied — the ignore file keeps that one directory, and two tests follow the links of the sign-in page and require each to be served as a stylesheet or a script
 - Regression test: `installer/tests/e2e.sh` ("every stylesheet and script of the sign-in page is in the image and is served as what it is") and the same check in `scripts/dev/compose-smoke.sh` for every Compose variant. The check was run by hand against the broken installation before the fix: 12 linked, 3 not served
 - Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
+
+## DEF-020 — The name and the mark of the upstream project were shown to customers
+
+- Severity: P2
+- Priority: 2
+- Component: Web client and console / brand
+- Environment: browser — the top bar of a session, the connect card, the error box of a share link; the downloads page of the console; three files and lines a customer can read
+- Expected: the product shows its own name, mark and subtitle everywhere; the upstream project is named only where the licence requires it (the About box, the notices, the source)
+- Actual: found on 2026-12-11 while looking at the brand in a browser. (1) The top bar of a browser session wrote `CortenDesk` and the line under it read "RustDesk Remote Console" in every language. (2) The browser client and the share page loaded the application icon of the upstream product. (3) The downloads page showed the upstream logo and wordmark above its card, under the lock-up of the layout. (4) The diagnostics export, the file of the two-factor recovery codes and the summary line of the restore command carried the upstream name
+- Root cause: a name split over two tags (`Corten<span>Desk</span>`) is not one string, so two guards that looked for `CortenDesk` in the sources passed. The guard of the views covered a fixed list, and the downloads page was not on it. The asset ledger recorded the icon and the logos as "to be replaced before a release", and nothing carried the item to a defect
+- Proposed solution: applied — the top bar and the connect card take the name from the console configuration (first word in the ink, the rest in the accent colour, as the lock-up of the console), the line under the name is a product text in all fifteen catalogs, the brand build writes the product mark to the path the client loads, the downloads page leaves the brand to the layout, the three upstream logos are removed from the tree, and the two downloads and the restore line take the product name. With the name in place, two things of the browser client were finished in the same change: the two words of the name were printed without the space between them, and the accent of the client was the orange of the upstream project — it is the brand orange now, with the brand ink on it in dark, as a button of the console. The parts of the imported program keep their names (artisan commands, settings, environment variables, backup file names, the browser's storage keys): they are listed in the notices
+- Regression test: `product-name.test.ts` of the browser client (every source, comments aside, in any spelling; the three storage keys are the only exceptions and are listed; the mark shown is the product mark, byte for byte) and `ShellBrandingTest` (every view file; no image of the upstream project in the tree; the downloads page, the diagnostics export, the recovery-code file and the restore line carry the product name). Measured against the tree before the fix: both guards fail
+- Status: **Resolved** (2026-12-11; the tests are measured on the merged tree, the pages in a browser)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

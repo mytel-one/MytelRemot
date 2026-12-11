@@ -100,7 +100,7 @@ export const DEFAULT_PREFS: Readonly<SessionPrefs> = Object.freeze({
   hideSuggestions: true,
 });
 
-export const PREFS_KEY = 'cortendesk.rdprefs.v1';
+export const PREFS_KEY = 'cortendesk.rdprefs.v1'; // brand-ignore: a storage key of the imported client, shown to nobody; a new name would drop the preferences a reader of an earlier build chose
 
 type PrefsStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

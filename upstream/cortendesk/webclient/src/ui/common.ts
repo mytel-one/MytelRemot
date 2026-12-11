@@ -37,6 +37,18 @@ export function productNameOf(g: RdGlobalConfig | undefined): string {
   return g?.productName?.trim() || 'Remote Desktop';
 }
 
+/**
+ * The product name as the console draws its lock-up: the first word in the
+ * ink of the text, the rest in the accent colour (CSS colours `.rd-wordmark`
+ * and `.rd-tb-name` spans). A name of one word has no accent part. The name
+ * comes from the console's configuration, so it is escaped here.
+ */
+export function wordmarkOf(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const first = escapeHtml(words.shift() ?? '');
+  return words.length ? `${first} <span>${escapeHtml(words.join(' '))}</span>` : first;
+}
+
 export type ShareInfo = {
   token: string;
   session: string;
@@ -156,7 +168,7 @@ export function cursorCss(pngDataUrl: string, hotx: number, hoty: number): strin
 // "Save password" persists only h1 = SHA256(pw||salt) (hex), keyed by device —
 // never the plaintext. h1 is a per-device login credential (same thing the
 // native RustDesk client stores), so it is scoped per peerId.
-const SAVED_PW_PREFIX = 'cortendesk.rdpw.';
+const SAVED_PW_PREFIX = 'cortendesk.rdpw.'; // brand-ignore: a storage key of the imported client, shown to nobody; a new name would forget the passwords a reader of an earlier build saved
 /** The page's device has an address-book password the user may sign in with. */
 export function addressBookReady(g: RdGlobalConfig | undefined, peerId: string): boolean {
   return !!g?.addressBook?.available && !!peerId && normalizePeerId(g.peerId ?? '') === peerId;

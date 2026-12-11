@@ -28,13 +28,15 @@
                          alert offers ~266px at 390px, so the row wraps rather than squeezing
                          the labels. ms-auto on the last one still pushes it right, on
                          whichever line it lands. --}}
+                    {{-- The file is named after the product this console is configured as. --}}
+                    @php($recoveryFile = (\Illuminate\Support\Str::slug((string) config('brand.name')) ?: 'mytel-remote').'-recovery-codes.txt')
                     <div class="d-flex flex-wrap gap-2">
                         <button type="button" class="btn btn-sm btn-light"
                                 onclick="rdCopy(Array.from(document.querySelectorAll('#recovery-codes span')).map(e=>e.textContent.trim()).join('\n'), this)">
                             <i class="ri-file-copy-line me-1"></i>{{ __('account.copy') }}
                         </button>
                         <button type="button" class="btn btn-sm btn-light"
-                                onclick="(function(){var t=Array.from(document.querySelectorAll('#recovery-codes span')).map(e=>e.textContent.trim()).join('\n');var b=new Blob([t],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cortendesk-recovery-codes.txt';a.click();})()">
+                                onclick="(function(){var t=Array.from(document.querySelectorAll('#recovery-codes span')).map(e=>e.textContent.trim()).join('\n');var b=new Blob([t],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='{{ $recoveryFile }}';a.click();})()">
                             <i class="ri-download-2-line me-1"></i>{{ __('common.download') }}
                         </button>
                         <button type="button" class="btn btn-sm btn-primary ms-auto" wire:click="dismissRecoveryCodes">
