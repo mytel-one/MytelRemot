@@ -5,6 +5,13 @@ quick installer, what it needs, what it changes, and how an installation is
 removed. The day-to-day commands (`status`, `backup`, `update`, `doctor`, ...)
 are described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
+> **No release is published yet (state of 2026-12-11).** The addresses on this
+> page are the ones the first release will have. Until it exists they answer
+> 404, and nothing can be installed from them. The source on the default
+> branch builds, and its image and installer pass their tests, but it is not a
+> release: [releases](https://github.com/mytel-one/MytelRemot/releases) lists
+> what there is.
+
 ## 1. What the server needs
 
 | Requirement | Minimum | Notes |

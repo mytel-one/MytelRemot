@@ -217,6 +217,19 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
 - Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
 
+## DEF-023 — The installation guide gave the addresses of a release that does not exist
+
+- Severity: P2
+- Priority: 2
+- Component: Documentation / installation guide
+- Environment: `docs/INSTALLATION.md`, public on the default branch since 2026-12-10; the website package links to it as the installation guide
+- Expected: a reader is not sent to download what is not there
+- Actual: the quick installation and the by-hand variant gave the addresses of three files of a release that was never published, with no word about it. Found on 2026-12-11 by a check for nonexistent download links
+- Root cause: the guide was written for the day of the first release and published before that day
+- Proposed solution: applied — a notice at the top of the page says that no release is published, that the addresses answer 404 until one is, and where the list of releases is. The notice is removed on the day of the first release
+- Regression test: none (a document); the release checklist asks to read the page on that day
+- Status: **Resolved** (2026-12-11)
+
 ## DEF-022 — A setting exported to the installer reaches the containers once and is then lost
 
 - Severity: P2
