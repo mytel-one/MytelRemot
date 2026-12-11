@@ -1,0 +1,737 @@
+# Persian (فارسی) translation of MyTel Remote Pages.
+# Copyright (C) 2026 MyTel.one
+# This file is distributed under the same license as the MyTel Remote Pages plugin.
+#
+# The wording follows the glossary of the project (docs/LOCALIZATION.md):
+# کنسول، دستگاه، کلاینت، سرور شناسه، سرور رله، گذرواژه، تأیید دستگاه، نصب‌کننده، انتشار.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MyTel Remote Pages 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/mytel-one/MytelRemot\n"
+"PO-Revision-Date: 2026-12-10 20:30+0000\n"
+"Last-Translator: MyTel.one\n"
+"Language-Team: Persian\n"
+"Language: fa_IR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: hand-written\n"
+
+msgid "%s must be a complete http or https address. The previous value was kept."
+msgstr "%s باید یک نشانی کامل با http یا https باشد. مقدار قبلی حفظ شد."
+
+msgid "%s: how to report a vulnerability, and which versions are supported."
+msgstr "%s: گزارش آسیب‌پذیری و نسخه‌های تحت پشتیبانی."
+
+msgid "%s: what the product does not do yet."
+msgstr "%s: کارهایی که محصول هنوز انجام نمی‌دهد."
+
+msgid "%s: what the server needs and what the installer does, step by step."
+msgstr "%s: نیازهای سرور و کاری که نصب‌کننده گام‌به‌گام انجام می‌دهد."
+
+msgid "%s: where the documentation of the product starts."
+msgstr "%s: نقطهٔ شروع مستندات محصول."
+
+msgid "A domain name if you want a certificate. Without one, the console is reached by its address only."
+msgstr "یک نام دامنه، اگر گواهی می‌خواهید. بدون دامنه، کنسول فقط با نشانی در دسترس است."
+
+msgid "A landscape image of at least 1200 by 630 pixels, with a complete address. It is used for Open Graph and Twitter cards; without it the card has no picture."
+msgstr "تصویری افقی با دست‌کم ۱۲۰۰ در ۶۳۰ پیکسل، همراه با نشانی کامل. برای کارت‌های Open Graph و Twitter به کار می‌رود؛ بدون آن کارت تصویر ندارد."
+
+msgid "A newly registered device waits for approval before it can be used. There is no default administrator password."
+msgstr "دستگاهی که تازه ثبت شده، پیش از آن‌که به کار بیاید منتظر تأیید می‌ماند. گذرواژهٔ پیش‌فرضی برای مدیر وجود ندارد."
+
+msgid "A release gets %s, a software bill of materials and a description of the build attached to it."
+msgstr "به هر انتشار %s، فهرست اجزای نرم‌افزار (SBOM) و شرح ساخت پیوست می‌شود."
+
+msgid "A server with Ubuntu 22.04 or 24.04, or Debian 12 or 13, on x86-64 or arm64."
+msgstr "یک سرور با Ubuntu 22.04 یا 24.04، یا Debian 12 یا 13، روی پردازندهٔ x86-64 یا arm64."
+
+msgid "Administrators: check the repository name under Settings > MyTel Remote."
+msgstr "مدیران: نام مخزن را در «تنظیمات > MyTel Remote» بررسی کنند."
+
+msgid "All releases on GitHub"
+msgstr "همهٔ انتشارها در GitHub"
+
+msgid "An installation works with every optional setting left empty, and never needs vendor infrastructure."
+msgstr "نصب با همهٔ تنظیمات اختیاریِ خالی هم کار می‌کند و هرگز به زیرساخت فروشنده نیاز ندارد."
+
+msgid "Appearance and sharing"
+msgstr "ظاهر و اشتراک‌گذاری"
+
+msgid "Approval before use"
+msgstr "تأیید پیش از استفاده"
+
+msgid "Approve each new device in the console before it is used."
+msgstr "پیش از استفاده، هر دستگاه تازه را در کنسول تأیید کنید."
+
+msgid "Ask GitHub again now"
+msgstr "بررسی دوباره"
+
+msgid "Automated tests, formatting and static analysis run on every change."
+msgstr "آزمون‌های خودکار، قالب‌بندی و تحلیل ایستا روی هر تغییر اجرا می‌شوند."
+
+msgid "Can I use it with the public RustDesk servers?"
+msgstr "می‌توانم آن را با سرورهای عمومی RustDesk به کار ببرم؟"
+
+msgid "Check the download page"
+msgstr "صفحهٔ دانلود را بررسی کنید"
+
+msgid "Checked %1$s ago, HTTP status %2$s."
+msgstr "%1$s پیش بررسی شد؛ وضعیت HTTP: %2$s."
+
+msgid "Checksums: the file %s on the release page lists the SHA-256 digest of each file."
+msgstr "هش‌ها: فایل %s در صفحهٔ انتشار، مقدار هش SHA-256 هر فایل را می‌آورد."
+
+msgid "Compatibility"
+msgstr "سازگاری"
+
+msgid "Connect the client to your server"
+msgstr "اتصال کلاینت به سرور شما"
+
+msgid "Default language"
+msgstr "زبان پیش‌فرض"
+
+msgid "Device approval is on by default: a newly registered device waits for approval before it can be used."
+msgstr "تأیید دستگاه به‌طور پیش‌فرض روشن است: دستگاهی که تازه ثبت شده، پیش از آن‌که به کار بیاید منتظر تأیید می‌ماند."
+
+msgid "Do not open a public issue for an unpatched vulnerability, and do not test it against a deployment you do not own."
+msgstr "برای آسیب‌پذیری‌ای که هنوز رفع نشده issue عمومی باز نکنید و آن را روی استقراری که مالکش نیستید آزمایش نکنید."
+
+msgid "Documentation"
+msgstr "مستندات"
+
+msgid "Does the client send telemetry?"
+msgstr "کلاینت داده‌ای برای ردیابی می‌فرستد؟"
+
+msgid "Does the client update itself?"
+msgstr "کلاینت خودش را به‌روزرسانی می‌کند؟"
+
+msgid "Download MyTel Remote"
+msgstr "دانلود مای‌تل ریموت"
+
+msgid "Download page"
+msgstr "صفحهٔ دانلود"
+
+msgid "Downloads"
+msgstr "دانلودها"
+
+msgid "Downloads and release notes are on the download page."
+msgstr "دانلودها و یادداشت‌های انتشار در صفحهٔ دانلود هستند."
+
+msgid "Downloads | MyTel Remote"
+msgstr "دانلودها | مای‌تل ریموت"
+
+msgid "For a security problem, do not use a public channel. %s explains how to report it."
+msgstr "برای مشکل امنیتی از کانال عمومی استفاده نکنید. %s توضیح می‌دهد چطور آن را گزارش بدهید."
+
+msgid "For questions about installation, licensing or the official service, use %s."
+msgstr "برای پرسش دربارهٔ نصب، مجوز یا سرویس رسمی، به %s مراجعه کنید."
+
+msgid "For the repository that is set for this page, GitHub reports no public releases."
+msgstr "GitHub برای مخزنی که برای این صفحه تنظیم شده، انتشار عمومی گزارش نمی‌کند."
+
+msgid "Free network ports: TCP %1$s, %2$s, %3$s and from %4$s to %5$s, and UDP %6$s."
+msgstr "این پورت‌های شبکه باید باز باشند: %1$s، %2$s، %3$s و از %4$s تا %5$s روی TCP و %6$s روی UDP."
+
+msgid "Frequently asked questions"
+msgstr "پرسش‌های متداول"
+
+msgid "GB"
+msgstr "گیگابایت"
+
+msgid "GitHub is limiting the requests of this server."
+msgstr "GitHub درخواست‌های این سرور را محدود کرده است."
+
+msgid "GitHub is limiting the requests of this website right now"
+msgstr "GitHub فعلاً درخواست‌های این وب‌سایت را محدود کرده است"
+
+msgid "GitHub repository"
+msgstr "مخزن GitHub"
+
+msgid "Help"
+msgstr "راهنما"
+
+msgid "Help and documentation"
+msgstr "راهنما و مستندات"
+
+msgid "Help and documentation | MyTel Remote"
+msgstr "راهنما و مستندات | مای‌تل ریموت"
+
+msgid "IT teams and support providers who have to reach computers inside a company or a customer’s network, and who want the connection servers under their own control. Installing it takes basic Linux knowledge."
+msgstr "تیم‌های فناوری اطلاعات و ارائه‌دهندگان خدمات پشتیبانی که باید به رایانه‌های داخل یک سازمان یا شبکهٔ مشتری دسترسی داشته باشند و می‌خواهند سرورهای اتصال در کنترل خودشان بماند. نصب آن اندکی آشنایی با لینوکس می‌خواهد."
+
+msgid "Image for link previews"
+msgstr "تصویر پیش‌نمایش لینک"
+
+msgid "In a self-hosted installation the ID and relay servers, the API and the console run on infrastructure you operate. The installation never needs vendor infrastructure."
+msgstr "در نصب خودمیزبان، سرور شناسه و سرور رله، API و کنسول روی زیرساختی اجرا می‌شوند که خودتان اداره می‌کنید. این نصب هرگز به زیرساخت فروشنده نیاز ندارد."
+
+msgid "In the Universal edition, open the network settings of the client and enter the ID server, the relay server and the public key of your ID server. Nothing connects until these are set."
+msgstr "در ویرایش عمومی، تنظیمات شبکه را در کلاینت باز کنید و سرور شناسه، سرور رله و کلید عمومی سرور شناسهٔ خودتان را وارد کنید. تا این مقادیر وارد نشوند، هیچ اتصالی برقرار نمی‌شود."
+
+msgid "Include the affected version or image digest, the steps to reproduce, and what an attacker gains."
+msgstr "نسخهٔ آسیب‌دیده یا digest تصویر، مراحل بازتولید و آنچه مهاجم به دست می‌آورد را بنویسید."
+
+msgid "Install the client on the computers and phones you want to reach, and enter the ID server, the relay server and the public key of your installation."
+msgstr "کلاینت را روی رایانه‌ها و گوشی‌هایی نصب کنید که می‌خواهید به آن‌ها دسترسی داشته باشید و سرور شناسه، سرور رله و کلید عمومی نصب خودتان را وارد کنید."
+
+msgid "Installation guide"
+msgstr "راهنمای نصب"
+
+msgid "Installation: the five steps"
+msgstr "نصب در پنج گام"
+
+msgid "Installed on every computer or phone that has to be reached. It connects to the ID and relay servers you name."
+msgstr "روی هر رایانه یا گوشی‌ای نصب می‌شود که باید به آن دسترسی داشت. کلاینت به سرور شناسه و سرور رله‌ای وصل می‌شود که شما مشخص می‌کنید."
+
+msgid "Is MyTel Remote free?"
+msgstr "مای‌تل ریموت رایگان است؟"
+
+msgid "It never contacts a RustDesk server, and it sends no telemetry."
+msgstr "کلاینت هرگز به سرور RustDesk وصل نمی‌شود و داده‌ای برای ردیابی نمی‌فرستد."
+
+msgid "It runs at %s."
+msgstr "نشانی آن %s است."
+
+msgid "Its address is %s. A self-hosted installation does not depend on it."
+msgstr "نشانی آن %s است. نصب خودمیزبان به آن وابسته نیست."
+
+msgid "KB"
+msgstr "کیلوبایت"
+
+msgid "Known limitations"
+msgstr "محدودیت‌های شناخته‌شده"
+
+msgid "Languages"
+msgstr "زبان‌ها"
+
+msgid "Latest release"
+msgstr "آخرین انتشار"
+
+msgid "Latest release: %s"
+msgstr "آخرین انتشار: %s"
+
+msgid "License"
+msgstr "مجوز"
+
+msgid "Links shown on the pages"
+msgstr "لینک‌های صفحه‌ها"
+
+msgid "MB"
+msgstr "مگابایت"
+
+msgid "Made for the official MyTel service: MyTel provides the servers and the key, and nothing is entered by hand."
+msgstr "برای سرویس رسمی مای‌تل ساخته شده است؛ سرورها و کلید را مای‌تل فراهم می‌کند و چیزی را با دست وارد نمی‌کنید."
+
+msgid "MyTel Remote"
+msgstr "مای‌تل ریموت"
+
+msgid "MyTel Remote connects your support team to the computers they look after. The servers that arrange those connections run on your own infrastructure, or on the official MyTel service."
+msgstr "مای‌تل ریموت تیم پشتیبانی شما را به رایانه‌هایی وصل می‌کند که باید پشتیبانی‌شان کنید. سرورهایی که این اتصال‌ها را برقرار می‌کنند روی زیرساخت خودتان اجرا می‌شوند، یا روی سرویس رسمی مای‌تل."
+
+msgid "MyTel Remote is a self-hosted remote desktop and remote support platform under the MyTel.one brand: your own servers, Persian and English, open source."
+msgstr "مای‌تل ریموت یک سکوی خودمیزبان برای دسکتاپ از راه دور و پشتیبانی از راه دور با برند مای‌تل دات وان است؛ با سرور خودتان، به فارسی و انگلیسی، و متن‌باز."
+
+msgid "MyTel Remote is being prepared for its first stable release, so there is nothing to download yet. When a release appears on GitHub, its files are listed here by platform."
+msgstr "کار روی مای‌تل ریموت برای نخستین نسخهٔ پایدار ادامه دارد و فعلاً چیزی برای دانلود نیست. با منتشرشدن نخستین انتشار در GitHub، فایل‌هایش بر اساس پلتفرم اینجا فهرست می‌شوند."
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published there is nothing to install, and it should not be used in production."
+msgstr "کار روی مای‌تل ریموت تا نسخهٔ پایدار 1.0.0 ادامه دارد. تا انتشار نخستین نسخهٔ پایدار چیزی برای نصب وجود ندارد و نباید در محیط تولیدی از آن استفاده کرد."
+
+msgid "MyTel Remote is work in progress toward version 1.0.0. Until the first stable release is published, it should not be used in production."
+msgstr "کار روی مای‌تل ریموت تا نسخهٔ پایدار 1.0.0 ادامه دارد. تا انتشار نخستین نسخهٔ پایدار نباید در محیط تولیدی از آن استفاده کرد."
+
+msgid "MyTel Remote pages"
+msgstr "صفحه‌های مای‌تل ریموت"
+
+msgid "MyTel Remote: self-hosted remote desktop and remote support"
+msgstr "مای‌تل ریموت: دسکتاپ از راه دور و پشتیبانی از راه دور، خودمیزبان"
+
+msgid "Neither edition contacts the public servers of RustDesk."
+msgstr "هیچ‌کدام از دو ویرایش به سرورهای عمومی RustDesk وصل نمی‌شود."
+
+msgid "No MyTel infrastructure: a self-hosted installation never needs vendor infrastructure."
+msgstr "هیچ زیرساخت مای‌تل لازم نیست: نصب خودمیزبان هرگز به زیرساخت فروشنده نیاز ندارد."
+
+msgid "No built-in server. You enter the address of your own ID server, relay and key. No MyTel infrastructure is involved."
+msgstr "سرور از پیش تنظیم‌شده‌ای ندارد. نشانی سرور شناسه، سرور رله و کلید خودتان را وارد می‌کنید. هیچ زیرساخت مای‌تل در کار نیست."
+
+msgid "No client package has been published yet, so support for each platform is not confirmed."
+msgstr "هنوز هیچ بستهٔ کلاینت منتشر نشده است؛ بنابراین پشتیبانی از هر پلتفرم تأیید نشده است."
+
+msgid "No database server, web server or PHP of your own: the product brings everything in one container. SQLite is the default database; MariaDB or MySQL can be used instead."
+msgstr "سرور پایگاه‌داده، وب‌سرور یا PHP خودتان لازم نیست: همه‌چیز در یک کانتینر می‌آید. SQLite پایگاه‌دادهٔ پیش‌فرض است و در صورت نیاز می‌توان MariaDB یا MySQL را به کار برد."
+
+msgid "No public releases were found"
+msgstr "انتشار عمومی‌ای پیدا نشد"
+
+msgid "No public repository with this name was found."
+msgstr "مخزن عمومی‌ای با این نام پیدا نشد."
+
+msgid "No real-world acceptance scenario has been run against the product, and there are no performance test results."
+msgstr "هیچ سناریوی پذیرش واقعی روی محصول اجرا نشده و نتیجهٔ آزمون کارایی هم وجود ندارد."
+
+msgid "No release has been published yet"
+msgstr "هنوز هیچ نسخه‌ای منتشر نشده است"
+
+msgid "No release has been published yet."
+msgstr "هنوز هیچ نسخه‌ای منتشر نشده است."
+
+msgid "No telemetry, no silent updates"
+msgstr "بدون ردیابی، بدون به‌روزرسانی بی‌صدا"
+
+msgid "No version has been published yet."
+msgstr "هنوز هیچ نسخه‌ای منتشر نشده است."
+
+msgid "No version is published yet, so no version is supported. The support policy starts with the first stable release."
+msgstr "هنوز هیچ نسخه‌ای منتشر نشده است، بنابراین هیچ نسخه‌ای پشتیبانی نمی‌شود. خط‌مشی پشتیبانی با نخستین نسخهٔ پایدار آغاز می‌شود."
+
+msgid "No. The MyTel Remote client never contacts a RustDesk server, so it cannot fall back to them. Official RustDesk clients, on the other hand, can connect to a MyTel Remote server."
+msgstr "نه. کلاینت مای‌تل ریموت هرگز به سرور RustDesk وصل نمی‌شود و بنابراین نمی‌تواند به آن‌ها برگردد. در عوض، کلاینت‌های رسمی RustDesk می‌توانند به سرور مای‌تل ریموت وصل شوند."
+
+msgid "No. The client has no telemetry. It reaches the ID and relay servers, the API server and, when IPv6 hole punching is enabled, public STUN servers."
+msgstr "نه. کلاینت ردیابی ندارد. فقط به سرور شناسه و سرور رله، سرور API و، در صورت روشن‌بودن سوراخ‌کاری NAT روی IPv6، به سرورهای عمومی STUN وصل می‌شود."
+
+msgid "No. The client never checks for updates by itself. “Check for updates” in the About box opens the releases page in the browser and installs nothing."
+msgstr "نه. کلاینت هرگز خودش بررسی به‌روزرسانی نمی‌کند. گزینهٔ «بررسی به‌روزرسانی» در پنجرهٔ About فقط صفحهٔ انتشارها را در مرورگر باز می‌کند و چیزی نصب نمی‌کند."
+
+msgid "Not code-signed"
+msgstr "بدون امضای دیجیتال"
+
+msgid "Not in a public issue, and not on a deployment you do not own. The security page of this site says what to include and where the private reporting channel is named."
+msgstr "نه در یک issue عمومی و نه روی استقراری که مالکش نیستید. صفحهٔ امنیت همین سایت می‌گوید چه چیزی را باید بنویسید و کانال خصوصی گزارش کجا معرفی شده است."
+
+msgid "Nothing to install yet"
+msgstr "فعلاً چیزی برای نصب نیست"
+
+msgid "Official RustDesk clients can connect to a MyTel Remote server."
+msgstr "کلاینت‌های رسمی RustDesk می‌توانند به سرور مای‌تل ریموت وصل شوند."
+
+msgid "Official edition"
+msgstr "ویرایش رسمی"
+
+msgid "Official service"
+msgstr "سرویس رسمی"
+
+msgid "On"
+msgstr "روشن"
+
+msgid "On Windows, remote printing and the virtual display are not available."
+msgstr "در ویندوز، چاپ از راه دور و نمایشگر مجازی در دسترس نیستند."
+
+msgid "Only a pre-release has been published so far. Until the first stable release is published, MyTel Remote should not be used in production."
+msgstr "تا اینجا فقط یک پیش‌انتشار منتشر شده است. تا انتشار نخستین نسخهٔ پایدار نباید از مای‌تل ریموت در محیط تولیدی استفاده کرد."
+
+msgid "Only a pre-release has been published, so support for each platform is not confirmed."
+msgstr "فقط یک پیش‌انتشار منتشر شده است؛ بنابراین پشتیبانی از هر پلتفرم تأیید نشده است."
+
+msgid "Only a pre-release is published so far. The support policy starts with the first stable release."
+msgstr "تا اینجا فقط یک پیش‌انتشار منتشر شده است. خط‌مشی پشتیبانی با نخستین نسخهٔ پایدار آغاز می‌شود."
+
+msgid "Open source"
+msgstr "متن‌باز"
+
+msgid "Open the web console and sign in as that administrator."
+msgstr "کنسول وب را باز کنید و با همان مدیر وارد شوید."
+
+msgid "Other files"
+msgstr "سایر فایل‌ها"
+
+msgid "Overview"
+msgstr "معرفی"
+
+msgid "Owner and name of a public repository, for example %s. The download page reads its releases through the public GitHub API and keeps the answer for fifteen minutes. No token is used."
+msgstr "مالک و نام یک مخزن عمومی، برای مثال %s. صفحهٔ دانلود انتشارهای آن را از API عمومی GitHub می‌خواند و پاسخ را پانزده دقیقه نگه می‌دارد. هیچ توکنی به کار نمی‌رود."
+
+msgid "Passwords have at least 12 characters, with upper-case and lower-case letters and a number."
+msgstr "گذرواژه دست‌کم ۱۲ نویسه است و باید حروف بزرگ، حروف کوچک و عدد داشته باشد."
+
+msgid "Persian and English"
+msgstr "فارسی و انگلیسی"
+
+msgid "Pre-release"
+msgstr "پیش‌انتشار"
+
+msgid "Pre-release only"
+msgstr "فقط پیش‌انتشار"
+
+msgid "Prepare the server: a Linux host with Docker, and a domain name if you want a certificate."
+msgstr "سرور را آماده کنید: یک میزبان لینوکس با Docker و، در صورت نیاز به گواهی، یک نام دامنه."
+
+msgid "Pretty permalinks are off, so the addresses above do not work. Choose any structure but “Plain” under Settings > Permalinks."
+msgstr "پیوندهای یکتای زیبا خاموش است و نشانی‌های بالا کار نمی‌کنند. در «تنظیمات > پیوندهای یکتا» هر ساختاری جز «ساده» را انتخاب کنید."
+
+msgid "Product pages"
+msgstr "صفحات محصول"
+
+msgid "Project links"
+msgstr "لینک‌های پروژه"
+
+msgid "Public STUN servers, but only when IPv6 hole punching is enabled and a connection is attempted, to find the device’s own IPv6 address."
+msgstr "سرورهای عمومی STUN، اما فقط وقتی سوراخ‌کاری NAT روی IPv6 روشن باشد و اتصالی برقرار شود، برای پیدا کردن نشانی IPv6 خودِ دستگاه."
+
+msgid "Published on %s"
+msgstr "تاریخ انتشار: %s"
+
+msgid "Read %s for the private reporting channel."
+msgstr "برای یافتن کانال خصوصی گزارش %s را بخوانید."
+
+msgid "Release notes on GitHub"
+msgstr "یادداشت‌های انتشار در GitHub"
+
+msgid "Releases"
+msgstr "انتشارها"
+
+msgid "Releases found."
+msgstr "انتشار پیدا شد."
+
+msgid "Releases on GitHub"
+msgstr "انتشارها در GitHub"
+
+msgid "Remote desktop and remote support, on servers you control"
+msgstr "دسکتاپ از راه دور و پشتیبانی از راه دور، روی سرورهایی که خودتان کنترل می‌کنید"
+
+msgid "Reporting a vulnerability"
+msgstr "گزارش آسیب‌پذیری"
+
+msgid "Root access. Docker is installed by the installer when it is missing."
+msgstr "دسترسی root. اگر Docker نصب نباشد، نصب‌کننده آن را نصب می‌کند."
+
+msgid "Run the installer. It writes the settings to %s and creates the first administrator. The generated password is shown once."
+msgstr "نصب‌کننده را اجرا کنید. تنظیمات را در %s می‌نویسد و نخستین مدیر را می‌سازد. گذرواژهٔ ساخته‌شده فقط یک بار نشان داده می‌شود."
+
+msgid "Secrets are scanned over the history of the branch, dependencies are audited and the container image is scanned. A HIGH or CRITICAL finding with a fix fails the run."
+msgstr "رازها در تاریخچهٔ برنچ جست‌وجو می‌شوند، وابستگی‌ها بررسی می‌شوند و تصویر کانتینر پویش می‌شود؛ یک یافتهٔ HIGH یا CRITICAL که راه‌حل دارد، اجرا را شکست می‌دهد."
+
+msgid "Security"
+msgstr "امنیت"
+
+msgid "Security defaults of the console"
+msgstr "پیش‌فرض‌های امنیتی کنسول"
+
+msgid "Security headers are sent on every console response, and the console makes no outbound update check unless it is enabled."
+msgstr "در هر پاسخ کنسول، سرآیندهای امنیتی فرستاده می‌شود و کنسول هیچ بررسی به‌روزرسانیِ بیرونی انجام نمی‌دهد، مگر اینکه این گزینه روشن شده باشد."
+
+msgid "Security policy"
+msgstr "خط‌مشی امنیت"
+
+msgid "Security | MyTel Remote"
+msgstr "امنیت | مای‌تل ریموت"
+
+msgid "Self-hosted by design"
+msgstr "خودمیزبان از پایه"
+
+msgid "Self-hosted means your servers"
+msgstr "خودمیزبان یعنی سرورهای خودتان"
+
+msgid "Self-hosting: what you need"
+msgstr "خودمیزبانی: چه چیزهایی لازم است؟"
+
+msgid "Sessions are stored in the database, so they can be revoked. Tokens issued to clients are stored hashed."
+msgstr "نشست‌ها در پایگاه‌داده نگهداری می‌شوند تا بتوان آن‌ها را باطل کرد. توکن‌هایی که به کلاینت داده می‌شود به‌صورت هش‌شده نگهداری می‌شوند."
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Skip to content"
+msgstr "رفتن به محتوای اصلی"
+
+msgid "Sorry, you are not allowed to do that."
+msgstr "متأسفانه اجازهٔ این کار را ندارید."
+
+msgid "Source code"
+msgstr "متن منبع"
+
+msgid "Support"
+msgstr "پشتیبانی"
+
+msgid "The API server, to sign in and to read the address book and the device list."
+msgstr "سرور API، برای ورود و خواندن دفترچهٔ آدرس و فهرست دستگاه‌ها."
+
+msgid "The Content-Security-Policy is sent as report-only by default and is not enforced, apart from the directives against framing, form targets and embedded content."
+msgstr "خط‌مشی Content-Security-Policy به‌طور پیش‌فرض فقط برای گزارش فرستاده می‌شود و الزام نمی‌شود، به‌جز دستورهایی که نمایش صفحه درون قاب سایت‌های دیگر، مقصد فرم‌ها و محتوای جاسازی‌شده را محدود می‌کنند."
+
+msgid "The ID and relay servers"
+msgstr "سرور شناسه و سرور رله"
+
+msgid "The ID and relay servers: those entered in the settings (Universal edition) or those of the official service (Official edition)."
+msgstr "سرور شناسه و سرور رله: آن‌هایی که در تنظیمات وارد شده‌اند (ویرایش عمومی) یا آن‌هایی که سرویس رسمی در اختیار می‌گذارد (ویرایش رسمی)."
+
+msgid "The MyTel Remote client does not connect to the public servers of RustDesk."
+msgstr "کلاینت مای‌تل ریموت به سرورهای عمومی RustDesk وصل نمی‌شود."
+
+msgid "The MyTel service"
+msgstr "سرویس مای‌تل"
+
+msgid "The Official edition connects to the official MyTel service instead."
+msgstr "ویرایش رسمی به‌جای آن به سرویس رسمی مای‌تل وصل می‌شود."
+
+msgid "The Persian interface of the client is translated, but it has not been checked on devices yet."
+msgstr "رابط فارسی کلاینت ترجمه شده، اما هنوز روی دستگاه بررسی نشده است."
+
+msgid "The Universal edition has no built-in server: you enter your own ID server, relay and key, and no MyTel infrastructure is involved. The Official edition is made for the official MyTel service: MyTel provides its servers and key, and nothing is entered by hand."
+msgstr "ویرایش عمومی سرور از پیش تنظیم‌شده ندارد؛ خودتان سرور شناسه، سرور رله و کلید خودتان را وارد می‌کنید و هیچ زیرساخت مای‌تل در کار نیست. ویرایش رسمی برای سرویس رسمی مای‌تل ساخته شده است؛ سرورها و کلید آن را مای‌تل فراهم می‌کند و چیزی را با دست وارد نمی‌کنید."
+
+msgid "The address of the official MyTel Remote service."
+msgstr "نشانی سرویس رسمی مای‌تل ریموت."
+
+msgid "The client"
+msgstr "کلاینت"
+
+msgid "The client does not update itself"
+msgstr "کلاینت خودش را به‌روزرسانی نمی‌کند"
+
+msgid "The client has no automatic update. “Check for updates” in the About box opens the releases page in the browser; it downloads and runs nothing."
+msgstr "کلاینت به‌روزرسانی خودکار ندارد. گزینهٔ «بررسی به‌روزرسانی» در پنجرهٔ About صفحهٔ انتشارها را در مرورگر باز می‌کند و چیزی دانلود یا اجرا نمی‌کند."
+
+msgid "The client sends no telemetry and does not update itself. “Check for updates” only opens the releases page in the browser."
+msgstr "کلاینت داده‌ای برای ردیابی نمی‌فرستد و خودش را به‌روزرسانی نمی‌کند. گزینهٔ «بررسی به‌روزرسانی» فقط صفحهٔ انتشارها را در مرورگر باز می‌کند."
+
+msgid "The client targets Windows, macOS, Linux, Android and iOS."
+msgstr "کلاینت برای ویندوز، macOS، لینوکس، اندروید و iOS در نظر گرفته شده است."
+
+msgid "The complete list of known limitations, with its date, is in the repository: %s."
+msgstr "فهرست کامل محدودیت‌های شناخته‌شده، همراه با تاریخ، در مخزن آمده است: %s."
+
+msgid "The computers it connects to."
+msgstr "رایانه‌هایی که به آن‌ها وصل می‌شود."
+
+msgid "The console, the protocol servers and the client come from the upstream projects and keep their security properties."
+msgstr "کنسول، سرورهای پروتکل و کلاینت از پروژه‌های بالادستی می‌آیند و ویژگی‌های امنیتی همان پروژه‌ها را دارند."
+
+msgid "The download center of MyTel Remote: the latest published release and its files, read from the releases of the public repository on GitHub."
+msgstr "مرکز دانلود مای‌تل ریموت؛ آخرین انتشار منتشرشده و فایل‌هایش، خوانده‌شده از انتشارهای مخزن عمومی در GitHub."
+
+msgid "The installer and the server image have not been published. These steps only show what the installation involves."
+msgstr "نصب‌کننده و تصویر سرور هنوز منتشر نشده‌اند. این گام‌ها فقط نشان می‌دهند نصب چه مراحلی دارد."
+
+msgid "The installers are not code-signed"
+msgstr "نصب‌کننده‌ها امضای دیجیتال ندارند"
+
+msgid "The known limitations are listed, with their date, in the repository: %s."
+msgstr "محدودیت‌های شناخته‌شده، همراه با تاریخ، در مخزن فهرست شده‌اند: %s."
+
+msgid "The license requires the source of every build to be published. It is %s at the tagged commit, together with the pinned revisions of the upstream projects."
+msgstr "مجوز منتشرکردن متن منبع هر بیلد را الزامی می‌کند. متن منبع %s است، در کامیت برچسب‌خورده، همراه با نسخه‌های ثابت‌شدهٔ پروژه‌های بالادستی."
+
+msgid "The list of releases could not be loaded"
+msgstr "فهرست انتشارها بارگیری نشد"
+
+msgid "The list of releases could not be loaded for that reason. It is refreshed automatically; the releases page on GitHub is always current."
+msgstr "فهرست انتشارها به همین دلیل بارگیری نشد. فهرست به‌طور خودکار تازه می‌شود و صفحهٔ انتشارها در GitHub همیشه به‌روز است."
+
+msgid "The list of what the product does not do yet."
+msgstr "فهرست کارهایی که محصول هنوز انجام نمی‌دهد."
+
+msgid "The management console in the browser: devices, users, address books, logs and settings."
+msgstr "کنسول مدیریت در مرورگر: دستگاه‌ها، کاربران، دفترچه‌های آدرس، گزارش‌ها و تنظیمات."
+
+msgid "The official service is not open yet"
+msgstr "سرویس رسمی هنوز آغاز به کار نکرده است"
+
+msgid "The official service is open"
+msgstr "سرویس رسمی آغاز به کار کرده است"
+
+msgid "The official service is open to customers."
+msgstr "سرویس رسمی برای مشتریان باز است."
+
+msgid "The page that describes the installation step by step."
+msgstr "صفحه‌ای که نصب را گام‌به‌گام شرح می‌دهد."
+
+msgid "The pages live under %s. They are created by rewrite rules; no page is added under Pages."
+msgstr "صفحه‌ها زیر %s قرار دارند. با قواعد بازنویسی نشانی ساخته می‌شوند و هیچ صفحه‌ای به بخش «صفحه‌ها» اضافه نمی‌شود."
+
+msgid "The release artifacts are not signed: no Authenticode signature, no Apple notarization, no Play Store signing. Windows, macOS and Android show a warning."
+msgstr "فایل‌های انتشار امضا ندارند: نه امضای Authenticode، نه تأیید notarization اپل و نه امضای Play Store. ویندوز، macOS و اندروید هشدار می‌دهند."
+
+msgid "The release list could not be loaded."
+msgstr "فهرست انتشارها بارگیری نشد."
+
+msgid "The release packages are code-signed."
+msgstr "بسته‌های انتشار امضای دیجیتال دارند."
+
+msgid "The repository must have the form owner/name, for example mytel-one/MytelRemot. The previous value was kept."
+msgstr "مخزن باید به شکل owner/name باشد، برای مثال mytel-one/MytelRemot. مقدار قبلی حفظ شد."
+
+msgid "The security page"
+msgstr "صفحهٔ امنیت"
+
+msgid "The server side stays compatible with the official RustDesk clients."
+msgstr "سمت سرور با کلاینت‌های رسمی RustDesk سازگار می‌ماند."
+
+msgid "The servers and the console run from one container image on your server."
+msgstr "سرورها و کنسول هر دو از یک تصویر کانتینر روی سرور شما اجرا می‌شوند."
+
+msgid "The source is published under the GNU Affero General Public License v3. MyTel Remote is a commercial product; pricing has not been announced yet."
+msgstr "متن منبع تحت مجوز GNU Affero General Public License نسخهٔ ۳ منتشر می‌شود. مای‌تل ریموت یک محصول تجاری است و قیمت‌ها هنوز اعلام نشده‌اند."
+
+msgid "The source is published under the GNU Affero General Public License v3. The source of every build is the public repository."
+msgstr "متن منبع تحت مجوز GNU Affero General Public License نسخهٔ ۳ منتشر می‌شود. متن منبع هر بیلد همین مخزن عمومی است."
+
+msgid "The step-by-step guide is part of the documentation: %s."
+msgstr "راهنمای گام‌به‌گام بخشی از مستندات است: %s."
+
+msgid "The structured security review has not been carried out yet."
+msgstr "بازبینی ساخت‌یافتهٔ امنیت هنوز انجام نشده است."
+
+msgid "The stylesheet that declares the Vazirmatn font, as the site already serves it. It is linked only on the pages of this plugin. Leave it empty to use the fonts of the system."
+msgstr "شیوه‌نامه‌ای که قلم Vazirmatn را تعریف می‌کند؛ همان که سایت همین حالا ارائه می‌دهد. فقط به صفحه‌های همین افزونه می‌آید. برای به‌کاربردن قلم‌های سیستم آن را خالی بگذارید."
+
+msgid "The supported versions are listed in the security policy."
+msgstr "نسخه‌های تحت پشتیبانی در خط‌مشی امنیت فهرست شده‌اند."
+
+msgid "The text of the license."
+msgstr "متن مجوز."
+
+msgid "The web console"
+msgstr "کنسول وب"
+
+msgid "The web console is complete in Persian and in English. The two catalogs are checked against each other, and Persian is written right-to-left."
+msgstr "کنسول وب به‌طور کامل به فارسی و انگلیسی است. هر دو فهرست ترجمه در برابر هم بررسی می‌شوند و فارسی از راست به چپ نوشته می‌شود."
+
+msgid "There is no default administrator password. The first administrator is created only from credentials given to the installer."
+msgstr "گذرواژهٔ پیش‌فرضی برای مدیر وجود ندارد. نخستین مدیر فقط با اطلاعاتی ساخته می‌شود که به نصب‌کننده داده می‌شود."
+
+msgid "They bring two clients together, and they carry the session when a direct connection is not possible."
+msgstr "دو کلاینت را به هم می‌رسانند و وقتی اتصال مستقیم ممکن نیست، نشست را از خود عبور می‌دهند."
+
+msgid "This is usually temporary. Try again in a few minutes, or open the releases page on GitHub."
+msgstr "این حالت معمولاً موقتی است. چند دقیقه بعد دوباره امتحان کنید یا صفحهٔ انتشارها را در GitHub باز کنید."
+
+msgid "This language sits directly under the base address; the other one is added to the address."
+msgstr "این زبان مستقیم زیر نشانی پایه قرار می‌گیرد و زبان دیگر به نشانی اضافه می‌شود."
+
+msgid "This page reads the releases of the public repository. When a version is published, its files appear here automatically."
+msgstr "این صفحه انتشارهای مخزن عمومی را می‌خواند. وقتی نسخه‌ای منتشر شود، فایل‌هایش به‌طور خودکار اینجا می‌آیند."
+
+msgid "This page states what MyTel Remote does, what it does not do yet, and where its limits are. It describes the product; it is not a certification."
+msgstr "این صفحه می‌گوید مای‌تل ریموت چه می‌کند، چه کاری هنوز نمی‌کند و محدودیت‌هایش کجاست. توصیف محصول است، نه گواهی امنیت."
+
+msgid "This release has no downloadable files yet."
+msgstr "این انتشار هنوز فایلی برای دانلود ندارد."
+
+msgid "Three parts"
+msgstr "سه بخش"
+
+msgid "To get a new version, come back to this page or open the %s. “Check for updates” in the About box opens that page in the browser and installs nothing."
+msgstr "برای پیدا کردن نسخهٔ تازه به همین صفحه یا %s سر بزنید. گزینهٔ «بررسی به‌روزرسانی» در پنجرهٔ About همان صفحه را در مرورگر باز می‌کند و چیزی نصب نمی‌کند."
+
+msgid "Two editions of the client"
+msgstr "دو ویرایش از کلاینت"
+
+msgid "Two processors, 1 GiB of memory (2 GiB with MariaDB or many simultaneous sessions) and 10 GB of free disk."
+msgstr "دو پردازنده، ۱ گیگابایت حافظه (۲ گیگابایت برای MariaDB یا نشست‌های هم‌زمانِ بیشتر) و ۱۰ گیگابایت فضای خالی دیسک."
+
+msgid "Universal edition"
+msgstr "ویرایش عمومی"
+
+msgid "Updates and signatures"
+msgstr "به‌روزرسانی و امضا"
+
+msgid "Vazirmatn stylesheet"
+msgstr "شیوه‌نامهٔ Vazirmatn"
+
+msgid "What MyTel Remote does for security, what the client connects to, what is open, and how to report a vulnerability."
+msgstr "مای‌تل ریموت برای امنیت چه می‌کند، کلاینت به چه چیزی وصل می‌شود، چه کاری باز مانده و آسیب‌پذیری را چطور گزارش بدهیم."
+
+msgid "What every change goes through"
+msgstr "هر تغییر از چه مسیری می‌گذرد؟"
+
+msgid "What is built in"
+msgstr "آنچه در آن تعبیه شده است"
+
+msgid "What is open"
+msgstr "آنچه هنوز انجام نشده است"
+
+msgid "What is the difference between the Universal and the Official edition?"
+msgstr "تفاوت ویرایش عمومی و ویرایش رسمی چیست؟"
+
+msgid "What is true today"
+msgstr "واقعیت‌های امروز"
+
+msgid "What it is not yet"
+msgstr "آنچه هنوز آماده نیست"
+
+msgid "What self-hosting MyTel Remote needs, the installation in five steps, compatibility, frequently asked questions and where to get support."
+msgstr "نیازهای خودمیزبانی مای‌تل ریموت، نصب در پنج گام، سازگاری، پرسش‌های متداول و راه‌های دریافت پشتیبانی"
+
+msgid "What the client connects to"
+msgstr "کلاینت به چه چیزی وصل می‌شود؟"
+
+msgid "What you need to run MyTel Remote yourself, what the installation involves, which platforms are targeted, and the frequently asked questions."
+msgstr "آنچه برای اجرای مای‌تل ریموت روی سرور خودتان لازم است، نصب چه مراحلی دارد، کدام پلتفرم‌ها هدف هستند و پرسش‌های متداول."
+
+msgid "When a computer is in another office, city or country, someone still has to fix it. Remote desktop software lets a technician see that computer’s screen and work on it over the network."
+msgstr "وقتی رایانه‌ای در دفتر، شهر یا کشور دیگری است، باز هم کسی باید درستش کند. نرم‌افزار دسکتاپ از راه دور به کارشناس اجازه می‌دهد صفحهٔ آن رایانه را ببیند و از راه شبکه روی آن کار کند."
+
+msgid "Where customers ask for help. Before the site goes live, point this at the real contact page; the default is the home page."
+msgstr "جایی که مشتریان برای کمک به آن مراجعه می‌کنند. پیش از راه‌اندازی سایت، آن را به صفحهٔ تماس واقعی ببرید؛ مقدار پیش‌فرض صفحهٔ اصلی است."
+
+msgid "Where do I report a security problem?"
+msgstr "مشکل امنیتی را کجا گزارش بدهم؟"
+
+msgid "Where the documentation of the product starts."
+msgstr "جایی که مستندات محصول از آنجا شروع می‌شود."
+
+msgid "Where the product says how vulnerabilities are reported."
+msgstr "جایی که محصول می‌گوید آسیب‌پذیری‌ها چطور گزارش می‌شوند."
+
+msgid "Where to continue"
+msgstr "از کجا ادامه بدهیم؟"
+
+msgid "Where to start"
+msgstr "از کجا شروع کنم؟"
+
+msgid "Whether an installer has been published is shown on the download page. These steps only show what the installation involves."
+msgstr "اینکه نصب‌کننده‌ای منتشر شده یا نه را صفحهٔ دانلود نشان می‌دهد. این گام‌ها فقط نشان می‌دهند نصب چه مراحلی دارد."
+
+msgid "Which edition do you need?"
+msgstr "کدام ویرایش مناسب شماست؟"
+
+msgid "Which versions are supported is laid down in the security policy; it starts with the first stable release."
+msgstr "اینکه کدام نسخه‌ها پشتیبانی می‌شوند در خط‌مشی امنیت آمده است؛ این خط‌مشی با نخستین نسخهٔ پایدار آغاز می‌شود."
+
+msgid "While this is off, the download page warns that the packages are not signed. The list of releases itself always follows GitHub."
+msgstr "تا وقتی این گزینه خاموش است، صفحهٔ دانلود هشدار می‌دهد که بسته‌ها امضا ندارند. فهرست انتشارها همیشه از GitHub خوانده می‌شود."
+
+msgid "While this is off, the pages say that the official service is not open yet."
+msgstr "تا وقتی این گزینه خاموش است، صفحه‌ها می‌گویند سرویس رسمی هنوز آغاز به کار نکرده است."
+
+msgid "Who it is for"
+msgstr "برای چه کسانی است؟"
+
+msgid "Why run the servers yourself"
+msgstr "چرا سرورها را خودتان اجرا کنید؟"
+
+msgid "Windows SmartScreen and macOS Gatekeeper show a warning when you run them. Compare the file name with the release page before you continue."
+msgstr "ویندوز (SmartScreen) و macOS (Gatekeeper) هنگام اجرا هشدار می‌دهند. پیش از ادامه، نام فایل را با صفحهٔ انتشار مقایسه کنید."
+
+msgid "With a hosted support tool, the servers that arrange those connections belong to the provider. MyTel Remote is self-hosted: the servers belong to the organization that uses them."
+msgstr "در ابزارهای پشتیبانی ابری، سرورهایی که اتصال‌ها را برقرار می‌کنند متعلق به ارائه‌دهنده است. مای‌تل ریموت خودمیزبان است؛ سرورها در اختیار همان سازمانی می‌مانند که از آن‌ها استفاده می‌کند."
+
+msgid "Works with official RustDesk clients"
+msgstr "سازگار با کلاینت‌های رسمی RustDesk"
+
+msgid "Your own servers"
+msgstr "سرورهای خودتان"
+
+msgid "bytes"
+msgstr "بایت"
+
+msgid "releases page on GitHub"
+msgstr "صفحهٔ انتشارها در GitHub"
+
+msgid "the security policy of the repository"
+msgstr "خط‌مشی امنیت مخزن"
+
+msgid "the support page"
+msgstr "صفحهٔ پشتیبانی"
+
+msgid "this repository"
+msgstr "همین مخزن"
+
+msgid "© %s MyTel.one"
+msgstr "© %s مای‌تل دات وان"

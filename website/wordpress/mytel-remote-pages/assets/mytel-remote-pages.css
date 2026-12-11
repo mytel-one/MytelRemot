@@ -1,0 +1,825 @@
+/* =========================================================================
+   MyTel Remote — website pages
+   -------------------------------------------------------------------------
+   One stylesheet for the four product pages, served two ways:
+     - standalone (the plugin prints the whole document, <body class="mr">)
+     - embedded   ([mytel_remote] prints <div class="mr mr-embed">)
+   Every rule lives under .mr, so nothing leaks into the rest of the site and
+   nothing of the site needs to reach into these pages.
+
+   Colours, type scale, spacing, radii and motion are the MyTel Remote design
+   tokens (design-system/tokens.css), dark theme only: the brand publishes a
+   dark site. Components read tokens, never a raw colour. The measured
+   contrast of every pair used here is in website/CONTRAST.md.
+
+   Direction: logical properties only, so one rule serves RTL and LTR.
+   ========================================================================= */
+
+.mr {
+    /* Brand: the MyTel.one palette, verbatim */
+    --mytel-background: #020914;
+    --mytel-surface: #0b1d31;
+    --mytel-surface-alt: #10253c;
+    --mytel-ink: #edf5ff;
+    --mytel-copy: #c0d1e4;
+
+    /* Semantic, dark theme */
+    --mytel-page: var(--mytel-background);
+    --mytel-card: var(--mytel-surface);
+    --mytel-card-raised: var(--mytel-surface-alt);
+    --mytel-card-border: #223a53;
+    --mytel-rule-soft: #1b3350;
+    --mytel-rule-strong: #5c7fa3;
+    --mytel-text: var(--mytel-ink);
+    --mytel-text-2: var(--mytel-copy);
+    --mytel-text-3: #8fa6bf;
+    --mytel-link: #83c7ff;
+    --mytel-link-hover: #bfe3ff;
+    --mytel-info: #83c7ff;
+    --mytel-info-bg: rgba(131, 199, 255, 0.10);
+    --mytel-success: #00c2b8;
+    --mytel-success-bg: rgba(0, 194, 184, 0.10);
+    --mytel-warning: #ffb020;
+    --mytel-warning-bg: rgba(255, 176, 32, 0.10);
+    --mytel-danger: #ff5c5c;
+    --mytel-danger-bg: rgba(255, 92, 92, 0.10);
+    --mytel-neutral: #8fa6bf;
+    --mytel-neutral-soft: rgba(143, 166, 191, 0.15);
+    --mytel-on-accent: #020914;
+    --mytel-gradient-orange-a: #ff8a00;
+    --mytel-gradient-orange-b: #ff9f22;
+    --mytel-accent-hover-a: #ff9a1f;
+    --mytel-accent-hover-b: #ffb03a;
+    --mytel-accent-active: #ef8600;
+    --mytel-accent-ink: #ff9f22;
+    --mytel-accent-soft: rgba(255, 159, 34, 0.14);
+    --mytel-focus: #ff9f22;
+
+    /* Primitives */
+    --mytel-font-site: "Vazirmatn", system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+    --mytel-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --mytel-leading-tight: 1.25;
+    --mytel-leading-snug: 1.5;
+    --mytel-leading-normal: 1.5;
+    --mytel-leading-relaxed: 1.8;
+    --mytel-space-1: 0.25rem;
+    --mytel-space-2: 0.5rem;
+    --mytel-space-3: 0.75rem;
+    --mytel-space-4: 1rem;
+    --mytel-space-5: 1.25rem;
+    --mytel-space-6: 1.5rem;
+    --mytel-space-7: 2rem;
+    --mytel-space-8: 2.5rem;
+    --mytel-space-9: 3rem;
+    --mytel-radius-sm: 10px;
+    --mytel-radius-md: 12px;
+    --mytel-radius-lg: 16px;
+    --mytel-radius-xl: 20px;
+    --mytel-radius-pill: 999px;
+    --mytel-control-h-lg: 44px;
+    --mytel-duration: 180ms;
+    --mytel-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --mytel-shadow-accent: 0 8px 20px rgba(255, 138, 0, 0.22);
+
+    color-scheme: dark;
+    margin: 0;
+    background: var(--mytel-page);
+    color: var(--mytel-text);
+    font-family: var(--mytel-font-site);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: var(--mytel-leading-normal);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Persian: its own line heights, and never any letter-spacing */
+.mr:lang(fa) {
+    line-height: var(--mytel-leading-relaxed);
+}
+
+.mr:lang(fa) * {
+    letter-spacing: normal;
+}
+
+.mr *,
+.mr *::before,
+.mr *::after {
+    box-sizing: border-box;
+}
+
+/* The standalone page: header, main, footer in one column */
+body.mr {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+}
+
+.mr-embed {
+    border-radius: var(--mytel-radius-xl);
+    padding-block: var(--mytel-space-6);
+}
+
+.mr-main {
+    flex: 1 0 auto;
+}
+
+.mr-container {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-inline: clamp(var(--mytel-space-4), 4vw, var(--mytel-space-6));
+}
+
+/* -------------------------------------------------------------------------
+   Type
+   ------------------------------------------------------------------------- */
+.mr :is(h1, h2, h3, h4) {
+    margin: 0;
+    color: var(--mytel-text);
+    font-weight: 700;
+    line-height: var(--mytel-leading-tight);
+    overflow-wrap: break-word;
+}
+
+.mr:lang(fa) :is(h1, h2, h3, h4) {
+    line-height: var(--mytel-leading-snug);
+}
+
+.mr h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.25rem);
+}
+
+.mr h2 {
+    margin-block-end: var(--mytel-space-4);
+    font-size: 1.375rem;
+}
+
+.mr h3 {
+    font-size: 1.125rem;
+}
+
+.mr :is(p, ul, ol, dl) {
+    margin: 0 0 var(--mytel-space-4);
+}
+
+.mr :is(p, li, dd, dt):last-child {
+    margin-block-end: 0;
+}
+
+.mr a {
+    color: var(--mytel-link);
+    text-decoration-thickness: from-font;
+    text-decoration-color: var(--mytel-rule-strong);
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+}
+
+.mr a:hover {
+    color: var(--mytel-link-hover);
+    text-decoration-color: currentColor;
+}
+
+/* A control that is a link (a button, a file row, the skip link) names the
+   link in its selector, ".mr a.mr-x": its colour stands above the two rules
+   above, hovered or not, whatever the order of the rules. */
+
+.mr strong {
+    color: var(--mytel-text);
+    font-weight: 600;
+}
+
+.mr code,
+.mr bdi {
+    unicode-bidi: isolate;
+}
+
+.mr code {
+    padding: 0.08em 0.4em;
+    border-radius: 6px;
+    background: var(--mytel-card-raised);
+    font-family: var(--mytel-font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.mr .mr-meta {
+    color: var(--mytel-text-3);
+    font-size: 0.875rem;
+}
+
+.mr .mr-lede {
+    color: var(--mytel-text-2);
+    font-size: 1.125rem;
+}
+
+/* -------------------------------------------------------------------------
+   Focus: a 2 px orange ring, 3 px away, never removed
+   ------------------------------------------------------------------------- */
+.mr :is(a, button, [tabindex]):focus {
+    outline: var(--mytel-focus) solid 2px;
+    outline-offset: 3px;
+}
+
+.mr :is(a, button, [tabindex]):focus:not(:focus-visible) {
+    outline-color: transparent;
+}
+
+.mr a.mr-skip,
+.mr a.mr-skip:hover {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: var(--mytel-space-3);
+    inset-inline-start: var(--mytel-space-3);
+    padding: var(--mytel-space-3) var(--mytel-space-5);
+    border-radius: var(--mytel-radius-md);
+    background: var(--mytel-accent-ink);
+    color: var(--mytel-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(calc(-100% - 2rem));
+}
+
+.mr a.mr-skip:focus {
+    transform: none;
+}
+
+/* -------------------------------------------------------------------------
+   Header
+   ------------------------------------------------------------------------- */
+.mr-header {
+    border-block-end: 1px solid var(--mytel-rule-soft);
+}
+
+.mr-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mytel-space-2) var(--mytel-space-4);
+    padding-block: var(--mytel-space-4);
+}
+
+.mr-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--mytel-control-h-lg);
+    border-radius: var(--mytel-radius-sm);
+}
+
+.mr-brand svg {
+    display: block;
+    width: auto;
+    height: 1.625rem;
+}
+
+.mr a.mr-brand:focus-visible {
+    outline-color: transparent;
+}
+
+.mr-brand:focus-visible svg {
+    outline: var(--mytel-focus) solid 2px;
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.mr-header__lang {
+    margin-inline-start: auto;
+}
+
+.mr-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mytel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mr :where(.mr-nav, .mr-header__lang) a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--mytel-control-h-lg);
+    padding-inline: var(--mytel-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--mytel-radius-pill);
+    color: var(--mytel-text-2);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mr :is(.mr-nav, .mr-header__lang) a:hover {
+    background: var(--mytel-info-bg);
+    color: var(--mytel-text);
+}
+
+.mr-nav a[aria-current="page"] {
+    background: var(--mytel-accent-soft);
+    color: var(--mytel-accent-ink);
+    font-weight: 600;
+}
+
+.mr .mr-header__lang a {
+    border-color: var(--mytel-rule-strong);
+    color: var(--mytel-text);
+}
+
+/* -------------------------------------------------------------------------
+   Hero and sections
+   ------------------------------------------------------------------------- */
+.mr-hero {
+    padding-block: var(--mytel-space-8) var(--mytel-space-7);
+}
+
+.mr-hero__mark {
+    display: block;
+    width: clamp(10rem, 40vw, 15rem);
+    margin-block-end: var(--mytel-space-6);
+}
+
+.mr-hero__mark svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mr .mr-hero__title {
+    max-inline-size: 34rem;
+    margin-block-end: var(--mytel-space-4);
+}
+
+.mr-hero .mr-lede {
+    max-inline-size: 44rem;
+}
+
+.mr .mr-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--mytel-space-1) var(--mytel-space-2);
+    margin-block-start: var(--mytel-space-5);
+    color: var(--mytel-text-2);
+    font-size: 0.9375rem;
+}
+
+.mr-status::before {
+    content: "";
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--mytel-neutral);
+}
+
+.mr-status--ok::before {
+    background: var(--mytel-success);
+}
+
+.mr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mytel-space-3);
+    margin-block-start: var(--mytel-space-6);
+}
+
+.mr-section {
+    padding-block: var(--mytel-space-7);
+    border-block-start: 1px solid var(--mytel-rule-soft);
+}
+
+/* -------------------------------------------------------------------------
+   Buttons: orange is the one primary action
+   ------------------------------------------------------------------------- */
+.mr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--mytel-control-h-lg);
+    padding-inline: var(--mytel-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--mytel-radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--mytel-duration) var(--mytel-ease),
+        border-color var(--mytel-duration) var(--mytel-ease),
+        color var(--mytel-duration) var(--mytel-ease);
+}
+
+.mr a.mr-btn--primary {
+    background: linear-gradient(135deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
+    box-shadow: var(--mytel-shadow-accent);
+    color: var(--mytel-on-accent);
+}
+
+.mr a.mr-btn--primary:hover {
+    background: linear-gradient(135deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
+    color: var(--mytel-on-accent);
+}
+
+.mr a.mr-btn--primary:active {
+    background: var(--mytel-accent-active);
+    color: var(--mytel-on-accent);
+}
+
+/* An orange ring would vanish on the orange fill: the ring is navy, inside */
+.mr a.mr-btn--primary:focus-visible {
+    outline-color: var(--mytel-on-accent);
+    outline-offset: -5px;
+}
+
+.mr a.mr-btn--secondary {
+    border-color: var(--mytel-rule-strong);
+    color: var(--mytel-text);
+}
+
+.mr a.mr-btn--secondary:hover {
+    border-color: var(--mytel-link);
+    background: var(--mytel-card);
+    color: var(--mytel-text);
+}
+
+/* -------------------------------------------------------------------------
+   Cards and grids
+   ------------------------------------------------------------------------- */
+.mr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--mytel-space-4);
+}
+
+.mr-card {
+    padding: var(--mytel-space-5);
+    border: 1px solid var(--mytel-card-border);
+    border-radius: var(--mytel-radius-xl);
+    background: var(--mytel-card);
+}
+
+.mr-card :is(h2, h3, h4) {
+    margin-block-end: var(--mytel-space-3);
+}
+
+.mr .mr-card__label {
+    margin-block-end: var(--mytel-space-3);
+    color: var(--mytel-text-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+   Lists and steps
+   ------------------------------------------------------------------------- */
+.mr-list {
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+.mr-list li {
+    position: relative;
+    padding-inline-start: 1.25rem;
+    margin-block-end: var(--mytel-space-2);
+}
+
+.mr-list li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.78em;
+    inset-inline-start: 0;
+    inline-size: 0.42em;
+    block-size: 0.42em;
+    border-radius: 50%;
+    background: var(--mytel-link);
+}
+
+.mr-steps {
+    padding-inline-start: 0;
+    counter-reset: mr-step;
+    list-style: none;
+}
+
+.mr-steps li {
+    position: relative;
+    padding-inline-start: 2.75rem;
+    margin-block-end: var(--mytel-space-4);
+}
+
+.mr-steps li::before {
+    content: counter(mr-step, decimal);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    background: var(--mytel-info-bg);
+    color: var(--mytel-info);
+    font-size: 0.875rem;
+    font-weight: 600;
+    counter-increment: mr-step;
+}
+
+.mr:lang(fa) .mr-steps li::before {
+    content: counter(mr-step, persian);
+}
+
+/* -------------------------------------------------------------------------
+   Notices: a soft surface and the status ink for the title
+   ------------------------------------------------------------------------- */
+.mr-notice {
+    margin-block-end: var(--mytel-space-4);
+    padding: var(--mytel-space-5);
+    border-radius: var(--mytel-radius-lg);
+    background: var(--mytel-neutral-soft);
+}
+
+.mr .mr-notice__title {
+    display: block;
+    margin-block-end: var(--mytel-space-1);
+    color: var(--mytel-neutral);
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.mr-notice--info {
+    background: var(--mytel-info-bg);
+}
+
+.mr .mr-notice--info .mr-notice__title {
+    color: var(--mytel-info);
+}
+
+.mr-notice--success {
+    background: var(--mytel-success-bg);
+}
+
+.mr .mr-notice--success .mr-notice__title {
+    color: var(--mytel-success);
+}
+
+.mr-notice--warning {
+    background: var(--mytel-warning-bg);
+}
+
+.mr .mr-notice--warning .mr-notice__title {
+    color: var(--mytel-warning);
+}
+
+.mr-notice--danger {
+    background: var(--mytel-danger-bg);
+}
+
+.mr .mr-notice--danger .mr-notice__title {
+    color: var(--mytel-danger);
+}
+
+/* -------------------------------------------------------------------------
+   Download center
+   ------------------------------------------------------------------------- */
+.mr-release {
+    padding: var(--mytel-space-5);
+    border: 1px solid var(--mytel-card-border);
+    border-radius: var(--mytel-radius-xl);
+    background: var(--mytel-card-raised);
+}
+
+.mr-release__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--mytel-space-2) var(--mytel-space-4);
+    margin-block-end: var(--mytel-space-3);
+}
+
+.mr-release__head :is(h2, h3) {
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.mr-release__tag {
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.mr-tag {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    border-radius: var(--mytel-radius-pill);
+    background: var(--mytel-neutral-soft);
+    color: var(--mytel-neutral);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.mr-tag--warning {
+    background: var(--mytel-warning-bg);
+    color: var(--mytel-warning);
+}
+
+.mr-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--mytel-space-4);
+    margin-block-start: var(--mytel-space-5);
+}
+
+.mr-files h3 {
+    margin-block-end: var(--mytel-space-2);
+    font-size: 1rem;
+}
+
+.mr-files ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mr a.mr-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--mytel-space-1) var(--mytel-space-4);
+    margin-block-end: var(--mytel-space-2);
+    padding: var(--mytel-space-3) var(--mytel-space-4);
+    border: 1px solid var(--mytel-card-border);
+    border-radius: var(--mytel-radius-sm);
+    color: var(--mytel-text);
+    text-decoration: none;
+    transition: border-color var(--mytel-duration) var(--mytel-ease);
+}
+
+.mr a.mr-file:hover {
+    border-color: var(--mytel-link);
+    color: var(--mytel-text);
+}
+
+.mr-file__name {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--mytel-font-mono);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.mr-file__size {
+    color: var(--mytel-text-3);
+    font-size: 0.8125rem;
+}
+
+/* -------------------------------------------------------------------------
+   External-link mark: an arrow that points "forward", so it mirrors
+   ------------------------------------------------------------------------- */
+.mr-ext {
+    display: inline-block;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    margin-inline-start: 0.2em;
+    vertical-align: 0.02em;
+}
+
+.mr-ext svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+/* The markup holds the arrow twice, once per direction of writing; one of the
+   two is shown. Nothing inside a link is transformed (the external-link mark
+   included), so the painting of a link never depends on a stacking context. */
+.mr-ext path:last-child {
+    display: none;
+}
+
+[dir="rtl"] .mr-ext path:first-child {
+    display: none;
+}
+
+[dir="rtl"] .mr-ext path:last-child {
+    display: inline;
+}
+
+/* -------------------------------------------------------------------------
+   Footer
+   ------------------------------------------------------------------------- */
+.mr-footer {
+    padding-block: var(--mytel-space-7);
+    border-block-start: 1px solid var(--mytel-rule-soft);
+    color: var(--mytel-text-2);
+    font-size: 0.875rem;
+}
+
+.mr-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mytel-space-2) var(--mytel-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mr-footer li {
+    margin: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Screens from 56.25rem: the hero gets the mark beside the text
+   ------------------------------------------------------------------------- */
+.mr-hero__inner {
+    display: grid;
+    gap: var(--mytel-space-6);
+}
+
+@media (min-width: 56.25rem) {
+    .mr-hero {
+        padding-block: var(--mytel-space-9) var(--mytel-space-8);
+    }
+
+    .mr-hero__inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+        align-items: center;
+        gap: var(--mytel-space-7);
+    }
+
+    .mr-hero__mark {
+        order: 2;
+        width: 100%;
+        margin: 0;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Motion, forced colours, print
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .mr {
+        --mytel-duration: 0ms;
+    }
+
+    .mr *,
+    .mr *::before,
+    .mr *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .mr :is(.mr-btn, .mr-card, .mr-notice, .mr-release, .mr-file, .mr-skip) {
+        border: 1px solid ButtonText;
+        forced-color-adjust: none;
+        background: Canvas;
+        color: ButtonText;
+    }
+
+    .mr :is(.mr-list li::before, .mr-steps li::before, .mr-status::before) {
+        forced-color-adjust: none;
+        background: ButtonText;
+    }
+
+    .mr-steps li::before {
+        color: Canvas;
+    }
+}
+
+@media print {
+    body.mr {
+        display: block;
+        min-block-size: 0;
+    }
+
+    .mr,
+    .mr :is(.mr-card, .mr-release, .mr-notice, code, .mr-embed) {
+        background: #fff;
+        color: #000;
+    }
+
+    .mr :is(.mr-skip, .mr-header, .mr-actions, .mr-footer, .mr-ext) {
+        display: none;
+    }
+
+    .mr :is(h1, h2, h3, h4, strong, a, .mr-lede, .mr-status, .mr-meta, .mr-file__size, .mr-tag, .mr-notice__title) {
+        color: #000;
+    }
+
+    .mr a[href^="http"]::after {
+        content: " <" attr(href) ">";
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .mr :is(.mr-card, .mr-release, .mr-notice, .mr-file, .mr-section) {
+        border-color: #767676;
+    }
+
+    .mr-section {
+        padding-block: var(--mytel-space-5);
+    }
+}
