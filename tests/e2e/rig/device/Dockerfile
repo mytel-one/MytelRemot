@@ -37,8 +37,16 @@ RUN apt-get update \
 RUN mkdir -p /root/.fluxbox \
     && printf 'session.screen0.rootCommand: xsetroot -solid "#10253c"\n' > /root/.fluxbox/init
 
+# The dialog came up after all on 2026-12-11, on a real installation: it took the keyboard
+# focus and swallowed the keystrokes of the test. A helper that does nothing cannot ask for
+# a setter it does not find.
+RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/fbsetbg && chmod 0755 /usr/local/bin/fbsetbg
+
 COPY entrypoint.sh /usr/local/bin/rig-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/rig-entrypoint.sh
+
+# up.sh rebuilds the image when this number is behind the one it holds.
+LABEL mytel.rig.entrypoint="3"
 
 HEALTHCHECK --interval=20s --timeout=5s --start-period=40s \
     CMD pgrep -f "rustdesk --server" >/dev/null || exit 1

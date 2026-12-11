@@ -12,13 +12,17 @@ set -eu
 HERE="${RIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 NAME="${1:-rig-device}"
 IMAGE="mytel-rig-device:local"
+# The revision of the entrypoint the image has to carry (the label mytel.rig.entrypoint in
+# device/Dockerfile; raise both together). An image behind it is built again.
+ENTRYPOINT_REVISION=3
 
 : "${RIG_ID_SERVER:?RIG_ID_SERVER is required}"
 : "${RIG_KEY:?RIG_KEY is required}"
 : "${RIG_API_SERVER:?RIG_API_SERVER is required}"
 : "${RIG_PASSWORD:?RIG_PASSWORD is required}"
 
-docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -q -t "$IMAGE" "$HERE/device"
+[ "$(docker image inspect "$IMAGE" --format "{{index .Config.Labels \"mytel.rig.entrypoint\"}}" 2>/dev/null)" = "$ENTRYPOINT_REVISION" ] \
+    || docker build -q -t "$IMAGE" "$HERE/device"
 
 ARGS=(--network "${RIG_NETWORK:-bridge}")
 if [ -n "${RIG_RELAY_SERVER:-}" ]; then ARGS+=(-e "RIG_RELAY_SERVER=$RIG_RELAY_SERVER"); fi
