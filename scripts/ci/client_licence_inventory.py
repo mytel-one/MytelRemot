@@ -167,12 +167,13 @@ CACHE_FILES = {"crates": "crates-io.json", "pub": "pub-dev.json", "sources": "gi
 NOT_COVERED = [
     "The Flutter engine binaries, and the custom engine of the Windows x64 build (rustdesk/engine, "
     "windows-x64-release.zip): prebuilt binaries whose licence and source were not read (docs/CLIENTS.md, section 5.5).",
-    "The Flutter SDK and the Dart SDK: the six packages the lock names with the source sdk ship with them, and "
-    "their licence is not read here.",
+    "The Flutter SDK and the Dart SDK the workflows pin: the packages the lock names with the source sdk ship "
+    "with them, and their licence is not read here.",
     "The platform SDKs, and the Gradle and CocoaPods dependencies of the Android, iOS and macOS builds: no lock "
     "file of them is in this inventory.",
-    "The C and C++ libraries the client links and builds from the vcpkg manifest at the commit the workflows pin "
-    "(FFmpeg, libvpx, libaom, libopus and the rest). FFmpeg's licence depends on its build flags.",
+    "The C and C++ libraries the client links and builds from vcpkg.json at vcpkg commit "
+    "9e593bb18ea69cc5095e012465dcd675a822ed0d (VCPKG_COMMIT_ID in .github/workflows/clients-*.yml): FFmpeg, libvpx, "
+    "libaom, libopus and the rest. FFmpeg's licence depends on its build flags.",
     "The prebuilt libraries some crates link or download: they carry licences of their own, which the licence "
     "field of the crate does not state.",
     "Which crate ends up in the package of which platform: Cargo.lock is the union of every platform and target.",
@@ -496,7 +497,8 @@ def git_pending(crates: list, packages: list, cache: dict) -> tuple:
         cache["sources"].get("git", {}).get(crate["key"], {}).get("commit") == crate["commit"]
         and cache["sources"]["git"][crate["key"]].get("repository") == f"{GITHUB}/{crate['owner']}/{crate['repository']}")]
     dart = [package for package in packages if package["kind"] == "git" and not (
-        cache["sources"].get("dart", {}).get(package["key"], {}).get("commit") == package["commit"])]
+        cache["sources"].get("dart", {}).get(package["key"], {}).get("commit") == package["commit"]
+        and cache["sources"]["dart"][package["key"]].get("repository") == f"{GITHUB}/{package['owner']}/{package['repository']}")]
     return rust, dart
 
 
@@ -588,6 +590,7 @@ def import_file(cache: dict, owner: str, repository: str, path: str, commit: str
 
 
 def entry(owner: str, repository: str, commit: str, tree: dict, manifest: str, fields: dict) -> dict:
+    """One git dependency in git-sources.json, bound to the commit the lock pins."""
     folder = manifest.rpartition("/")[0]
     return {
         "repository": f"{GITHUB}/{owner}/{repository}",
@@ -817,12 +820,13 @@ def fetch_pub(needed: dict, cache: dict) -> None:
 # "not classified": the script does not guess a family.
 FAMILY = (
     ("AGPL-", "strong copyleft"), ("GPL-", "strong copyleft"),
-    ("LGPL-", "weak copyleft"), ("MPL-", "weak copyleft"), ("EPL-", "weak copyleft"),
+    ("LGPL-", "weak copyleft"), ("MPL-", "weak copyleft"), ("EPL-", "weak copyleft"), ("EUPL-", "weak copyleft"),
     ("CDDL-", "weak copyleft"), ("CDDL", "weak copyleft"), ("CPL-", "weak copyleft"), ("CEPL-", "weak copyleft"),
     ("MIT", "permissive"), ("BSD-", "permissive"), ("Apache-", "permissive"), ("ISC", "permissive"),
     ("Zlib", "permissive"), ("BlueOak-", "permissive"), ("Unicode-", "permissive"), ("CDLA-", "permissive"),
     ("PHP-", "permissive"), ("Python-", "permissive"), ("PostgreSQL", "permissive"), ("Unlicense", "permissive"),
     ("CC0-", "permissive"), ("BSL-", "permissive"), ("0BSD", "permissive"), ("NCSA", "permissive"),
+    ("IJG", "permissive"), ("WTFPL", "permissive"),
 )
 COPYLEFT = ("strong copyleft", "weak copyleft")
 
@@ -867,8 +871,13 @@ def judge(record: dict) -> None:
     record["relied_on"] = outcome["relied"]
     record["reasons"] = outcome["reasons"]
     record["verdict"] = POLICY.VERDICTS[outcome["status"]]
-    record["family"] = family_of(outcome["relied_on"] or identifiers(node)) if node else (
+    # The family of what the product relies on; of every operand when nothing is admitted.
+    names = identifiers(node) if outcome["status"] == "fail" else outcome["relied"]
+    record["family"] = family_of(names) if node else (
         "none stated" if not record["license"] else "not an SPDX expression")
+    if record["license"] == "non-standard":
+        # What crates.io states when a crate names a licence file instead of an SPDX identifier.
+        record["family"] = "a licence file of its own, not an SPDX identifier"
 
 
 def rust_records(crates: list, cache: dict, acknowledged: dict, findings: list) -> list:
@@ -895,8 +904,8 @@ def rust_records(crates: list, cache: dict, acknowledged: dict, findings: list) 
                 record["note"] = "yanked on crates.io"
         else:
             answer = cache["sources"]["git"][crate["key"]]
-            record.update(license=answer.get("license"), repository=answer.get("upstream"), commit=answer["commit"],
-                          manifest=answer["manifest"], license_files=answer.get("license_files"),
+            record.update(license=answer.get("license"), source_url=answer["repository"], upstream=answer.get("upstream"),
+                          commit=answer["commit"], manifest=answer["manifest"], license_files=answer.get("license_files"),
                           manifest_license_files=answer.get("manifest_license_files"),
                           license_source=f"Cargo.toml (license) at commit {answer['commit'][:12]}, "
                                           "cached in licenses/cache/native-client/git-sources.json")
@@ -943,7 +952,7 @@ def dart_records(packages: list, cache: dict, findings: list) -> list:
         elif package["kind"] == "git":
             answer = cache["sources"]["dart"][package["key"]]
             record.update(license=answer.get("license"), commit=answer["commit"], manifest=answer["manifest"],
-                          repository=answer["repository"], license_files=answer.get("license_files"),
+                          source_url=answer["repository"], license_files=answer.get("license_files"),
                           manifest_license_files=answer.get("manifest_license_files"),
                           license_source=f"pubspec.yaml at commit {answer['commit'][:12]}, cached in "
                                           "licenses/cache/native-client/git-sources.json")
@@ -951,20 +960,27 @@ def dart_records(packages: list, cache: dict, findings: list) -> list:
             record.update(license=None, license_source="ships with the Flutter SDK: not read here")
         judge(record)
         # What pub.dev and the manifests state is reported, not verified: none of it was read by hand.
-        record.update(would_be=record["verdict"], verdict="unverified", reasons=[DART_UNVERIFIED[package["kind"]]])
+        stated = list(record["reasons"])
+        record.update(would_be=record["verdict"], would_be_reasons=stated, verdict="unverified",
+                      reasons=[DART_UNVERIFIED[package["kind"]]])
         if record["would_be"] == "not-allowed":
             finding("dart-outside-allow-list", "dart", record, f"`{record['license']}`: {record['family']}. "
-                   + "; ".join(record["reasons"]), findings)
+                   + "; ".join(stated), findings)
+        elif not record["license"]:
+            stated = (f"pub.dev shows \"{record['stated']}\" for this version" if package["kind"] == "pub.dev"
+                      else "no license field in the pubspec.yaml at the pinned commit" if package["kind"] == "git"
+                      else "the licence of the SDK is not in the lock")
+            finding("dart-no-licence-statement", "dart", record, "no licence stated: " + stated, findings)
         elif record["would_be"] == "unverified":
-            finding("dart-no-licence-statement", "dart", record, "pub.dev states none for this version" if package["kind"] == "pub.dev"
-                   else record["license_source"], findings)
+            finding("dart-not-spdx", "dart", record, f"`{record['license']}` is not an SPDX expression", findings)
         elif record["family"] in COPYLEFT:
             finding("dart-copyleft", "dart", record, f"`{record['license']}`: {record['family']}", findings)
         records.append(record)
     return records
 
 
-def counted(values: list, order=None) -> dict:
+def counted(values: list) -> dict:
+    """How often each value occurs, the most frequent first and by name among equals."""
     counts = {}
     for value in values:
         counts[value] = counts.get(value, 0) + 1
@@ -977,9 +993,12 @@ def summary(rust: list, dart: list, findings: list) -> dict:
             "packages": len(rust),
             "by_source": counted([record["source"] for record in rust]),
             "by_verdict": dict(sorted(counted([record["verdict"] for record in rust]).items())),
-            "by_family": counted([record["family"] for record in rust]),
+            # The crates of the tree itself are the product's own code under the AGPL: counted apart.
+            "by_family": counted([record["family"] for record in rust if record["source"] != "tree"]),
             "licences": counted([record["license"] or "(none)" for record in rust]),
-            "relied_on": counted([name for record in rust for name in record["relied_on"]]),
+            # What the product relies on: the licence of an admitted crate only.
+            "relied_on": counted([name for record in rust if record["verdict"] in ("allowed", "allowed-with-note")
+                                 for name in record["relied_on"]]),
             "distinct_licences": len({record["license"] for record in rust if record["license"]}),
             "distinct_relied_on": len({name for record in rust for name in record["relied_on"]}),
         },
@@ -1001,7 +1020,8 @@ def build_inventory(identity: dict, crates: list, packages: list, sdks: dict, ca
     rust = rust_records(crates, cache, acknowledged, findings)
     dart = dart_records(packages, cache, findings)
     order = {"outside-allow-list": 0, "dart-outside-allow-list": 1, "no-licence-statement": 2,
-             "dart-no-licence-statement": 3, "not-spdx": 4, "copyleft-admitted": 5, "dart-copyleft": 6, "acknowledged": 7}
+             "dart-no-licence-statement": 3, "not-spdx": 4, "dart-not-spdx": 5, "copyleft-admitted": 6,
+             "dart-copyleft": 7, "acknowledged": 8}
     findings.sort(key=lambda item: (order[item["kind"]], item["name"], item["version"]))
     return {
         "schema": 1,
@@ -1021,8 +1041,8 @@ def build_inventory(identity: dict, crates: list, packages: list, sdks: dict, ca
         "summary": summary(rust, dart, findings),
         "findings": findings,
         "not_covered": NOT_COVERED,
-        "rust": [{key: value for key, value in record.items() if value is not None and value != []} for record in rust],
-        "dart": [{key: value for key, value in record.items() if value is not None and value != []} for record in dart],
+        "rust": [{key: value for key, value in record.items() if value is not None} for record in rust],
+        "dart": [{key: value for key, value in record.items() if value is not None} for record in dart],
     }
 
 
@@ -1034,6 +1054,7 @@ TITLES = {
     "no-licence-statement": "Rust crates that state no licence",
     "dart-no-licence-statement": "Dart packages for which no licence is stated",
     "not-spdx": "Rust crates whose licence statement is not an SPDX expression",
+    "dart-not-spdx": "Dart packages whose stated licence is not an SPDX expression",
     "copyleft-admitted": "Rust crates under a copyleft licence the list admits with a note",
     "dart-copyleft": "Dart packages under a copyleft licence, as stated",
     "acknowledged": "Rust crates whose unverified licence the owner acknowledged",
@@ -1041,12 +1062,13 @@ TITLES = {
 
 
 def source_cell(record: dict) -> str:
+    """The Source column: where the licence statement was read."""
     if record["source"] == "git":
         where = record.get("manifest") or ""
-        return f"git: {record['repository'].removeprefix(GITHUB + '/')}@{record['commit'][:12]}" + (
-            f" (`{where}`)" if where not in ("", "Cargo.toml") else "")
+        return f"git: {record['source_url'].removeprefix(GITHUB + '/')}@{record['commit'][:12]}" + (
+            f" (`{where}`)" if where not in ("", "Cargo.toml", "pubspec.yaml") else "")
     if record["source"] == "tree":
-        return "tree: `" + record["manifest"].rpartition("/")[0] + "`"
+        return "tree: `" + (record["manifest"].rpartition("/")[0] or "the root crate") + "`"
     return record["source"]
 
 
@@ -1098,20 +1120,23 @@ def render_markdown(inventory: dict) -> str:
         f"{inventory['summary']['rust']['by_source'].get('git', 0)} git dependencies, "
         f"{inventory['summary']['rust']['by_source'].get('tree', 0)} crates of the tree itself).",
         "",
-        f"**{len(dart)} Flutter and Dart packages**: all unverified until read by hand. pub.dev states a licence for "
-        f"{inventory['summary']['dart']['stated']} of them and none for {inventory['summary']['dart']['not_stated']}.",
+        f"**{len(dart)} Flutter and Dart packages**: all unverified until read by hand. pub.dev or the manifest states "
+        f"a licence for {inventory['summary']['dart']['stated']} of them and none for {inventory['summary']['dart']['not_stated']}.",
         "",
         "The check of the `ci` workflow fails only when this file or `native-client.json` is missing or stale. A finding",
-        "below does not fail it: each is a decision of the owner (`docs/LICENSING.md`, section 6). A client release needs",
+        "below does not fail it: each is a decision of the owner (`docs/LICENSING.md`, section 8). A client release needs",
         "them settled; `--gate` exits 1 while one is open.",
         "",
-        "Findings: " + (", ".join(f"{count} {TITLES[name].lower()}" for name, count in counted_findings.items())
-                        if counted_findings else "none") + ".",
+        "Findings by kind, each named in its section below: "
+        + (", ".join(f"`{name}` {count}" for name, count in counted_findings.items()) if counted_findings else "none") + ".",
         "",
         "### Licences by family",
         "",
-        "Of the " + str(len(rust)) + " Rust crates, by the licence the product relies on: "
-        + ", ".join(f"{name} {count}" for name, count in inventory["summary"]["rust"]["by_family"].items()) + ".",
+        f"Of the {len(rust) - inventory['summary']['rust']['by_source'].get('tree', 0)} third-party Rust crates, by the "
+        "licence the product relies on: "
+        + ", ".join(f"{name} {count}" for name, count in inventory["summary"]["rust"]["by_family"].items()) + ". The "
+        f"{inventory['summary']['rust']['by_source'].get('tree', 0)} crates of the tree itself are the product's own code "
+        "under the AGPL.",
         "",
     ]
     for kind, title in TITLES.items():
@@ -1149,8 +1174,8 @@ def render_markdown(inventory: dict) -> str:
     for record in rust:
         files = record.get("license_files") or record.get("own_license_files") or []
         rows.append([record["name"], record["version"], source_cell(record),
-                     f"`{record['license']}`" if record["license"] else "none stated",
-                     " | ".join(record["relied_on"]) or "—", record["family"], record["verdict"],
+                     f"`{record['license']}`" if record.get("license") else "none stated",
+                     " | ".join(record.get("relied_on") or []) or "—", record["family"], record["verdict"],
                      POLICY.cell(files) if record["source"] != "crates.io" else "—",
                      POLICY.cell(record.get("note"))])
     out.append(POLICY.table(["Name", "Version", "Source", "Licence as stated", "Relied on", "Family", "Verdict",
@@ -1163,7 +1188,7 @@ def render_markdown(inventory: dict) -> str:
     rows = []
     for record in dart:
         rows.append([record["name"], record["version"], source_cell(record) if record["source"] == "git" else record["source"],
-                     record["dependency"], f"`{record['license']}`" if record["license"] else (
+                     record["dependency"], f"`{record['license']}`" if record.get("license") else (
                          "none stated" + (f" (pub.dev: {record['stated']})" if record.get("stated") else "")),
                      record["family"], record["would_be"], POLICY.cell(record.get("license_files"))])
     out.append(POLICY.table(["Name", "Version", "Source", "Dependency", "Licence as stated", "Family", "Would be",
@@ -1185,6 +1210,13 @@ def compare_tree(committed: bytes, tree: bytes, what: str, tree_at: Path) -> lis
             + ": take the copies again (--tree DIR --write) after checking what moved"]
 
 
+def same_facts(read: dict, kept: dict) -> bool:
+    """Whether two readings of the manifests of the tree state the same, the day of reading apart."""
+    strip = lambda facts: {key: value for key, value in facts.items() if key != "read"}  # noqa: E731
+    return (strip(read.get("crates", {})) == strip(kept.get("crates", {}))
+            and read.get("root_license_files") == kept.get("root_license_files"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="the licence inventory of the native client of MyTel Remote",
@@ -1200,7 +1232,7 @@ def main() -> int:
     parser.add_argument("--git-answers", action="store_true", help="read the answers from standard input and keep them")
     args = parser.parse_args()
 
-    problems, notices = [], []
+    problems = []
     try:
         cache = caches()
         identity = read_identity()
@@ -1227,7 +1259,7 @@ def main() -> int:
         if args.tree and not args.write:
             problems += compare_tree(committed[CARGO_LOCK], taken[CARGO_LOCK], CARGO_LOCK, tree)
             problems += compare_tree(committed[PUBSPEC_LOCK], taken[PUBSPEC_LOCK], PUBSPEC_LOCK, tree)
-            if read_tree_crates(tree, crates) != cache["path"]:
+            if not same_facts(read_tree_crates(tree, crates), cache["path"]):
                 problems.append(f"the manifests of the crates of {tree} differ from licenses/cache/native-client/path-crates.json")
         if args.git_requests:
             print(json.dumps(github_requests(crates, packages, cache), indent=1))
@@ -1245,7 +1277,8 @@ def main() -> int:
         if args.fetch_pub:
             fetch_pub(missing_pub, cache)
         if args.fetch_crates or args.fetch_pub:
-            print("The cache was written. Run again without the fetch options.")
+            print("The cache was written. Run again without the fetch options." if missing_crates or missing_pub
+                  else "Nothing to read: the cache already holds every answer this lock needs.")
             return 0
         open_items = []
         if missing_crates:
@@ -1254,9 +1287,18 @@ def main() -> int:
         if missing_pub:
             open_items.append(f"{len(missing_pub)} package(s) are not in licenses/cache/native-client/pub-dev.json: run with --fetch-pub")
         if pending_rust or pending_dart:
-            open_items.append(f"{len(pending_rust) + len(pending_dart)} git dependenc{'y' if len(pending_rust) + len(pending_dart) == 1 else 'ies'} "
-                              "have no entry in licenses/cache/native-client/git-sources.json: run with --git-requests, "
-                              "answer them with gh api, run with --git-answers")
+            where = ", ".join(sorted(item["key"] for item in pending_rust + pending_dart)[:8])
+            if github_requests(crates, packages, cache):
+                open_items.append(f"{len(pending_rust) + len(pending_dart)} git dependenc"
+                                  f"{'y' if len(pending_rust) + len(pending_dart) == 1 else 'ies'} have no entry in "
+                                  "licenses/cache/native-client/git-sources.json: run with --git-requests, answer them "
+                                  "with gh api, run with --git-answers")
+            else:  # every manifest of their repositories was read, and none names them
+                open_items.append(f"{len(pending_rust) + len(pending_dart)} git dependenc"
+                                  f"{'y' if len(pending_rust) + len(pending_dart) == 1 else 'ies'} have no entry in "
+                                  "licenses/cache/native-client/git-sources.json and no request is left to make: no "
+                                  f"manifest of their repositories at the pinned commits names them ({where}); "
+                                  "read them by hand")
         tree_keys = {crate["key"] for crate in crates if crate["kind"] == "tree"}
         if not tree_keys <= set(cache["path"].get("crates", {})):
             open_items.append("the manifests of the crates of the tree were not read: run with --tree DIR --write")
@@ -1282,7 +1324,7 @@ def main() -> int:
                 path = LICENCES / name
                 if not path.is_file():
                     problems.append(f"licenses/{name} is missing: run with --write and commit it")
-                elif path.read_text(encoding="utf-8") != text:
+                elif path.read_bytes() != text.encode("utf-8"):
                     problems.append(f"licenses/{name} is stale: it differs from what this tree produces. "
                                     "Run with --write, review the difference and commit it")
     except Fail as exc:
@@ -1300,10 +1342,9 @@ def main() -> int:
     print("  Rust verdicts: " + ", ".join(f"{name} {count}" for name, count in inventory["summary"]["rust"]["by_verdict"].items())
           + f". Dart: unverified {len(inventory['dart'])}, a licence stated for {inventory['summary']['dart']['stated']}.")
     print("  findings: " + (", ".join(f"{name} {count}" for name, count in counted_findings.items()) or "none"))
-    for notice in notices:
-        print(f"note: {notice}")
     if args.gate:
-        blocking = [item for item in inventory["findings"] if item["kind"] not in ("copyleft-admitted", "dart-copyleft", "acknowledged")]
+        blocking = [item for item in inventory["findings"]
+                    if item["kind"] not in ("copyleft-admitted", "dart-copyleft", "acknowledged")]
         if blocking:
             print(f"GATE: {len(blocking)} finding(s) a client release must not ship with.", file=sys.stderr)
             for item in blocking:
@@ -1314,6 +1355,8 @@ def main() -> int:
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         return 1
+    if args.write:
+        return 0
     print("OK: the committed files equal what the tree produces.")
     return 0
 
