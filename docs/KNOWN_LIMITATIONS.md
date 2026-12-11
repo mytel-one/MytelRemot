@@ -5,19 +5,26 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-10 (nothing released, nothing deployed).
+Last updated: 2026-12-11 (no release; one private installation is live on the
+public name of the product). Until 2026-12-10 this line read "nothing
+released, nothing deployed".
 
 ## Release state
 
-- **No release exists.** There is no tag, no published image on Docker Hub or
-  GitHub Container Registry, no signed package. The version is `1.0.0` in
-  preparation only. The release progression is alpha, beta, release
-  candidate, stable.
-- **Nothing is deployed.** The service at its official address does not run
-  yet; no customer data exists.
+- **No release exists.** There is no tag, no published release, no signed
+  package. The version is `1.0.0` in preparation only. The release progression
+  is alpha, beta, release candidate, stable. The `image` workflow publishes an
+  image of every push to the default branch to GitHub Container Registry, but
+  that package is private: the public cannot pull it. (On 2026-12-10 this said
+  there was no published image on either registry.)
+- **One installation runs, and it is the owner's.** Nothing was deployed until
+  2026-12-10. Since 2026-12-11 a private installation is live on the public
+  name of the product, made with the product's installer from a locally built
+  image of commit `076c162`. It is not the image the workflow published, and
+  the published image was installed nowhere. No customer installation exists.
 - Of 353 requirements, 10 are verified with recorded evidence
-  (`docs/acceptance/status.txt`). Code that exists is not a verified
-  requirement.
+  (`docs/acceptance/status.txt`; the matrix was generated on 2026-12-09). Code
+  that exists is not a verified requirement.
 
 ## Infrastructure
 
@@ -26,22 +33,37 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
   Container Registry; the copy to Docker Hub is a manual step until the
   credential exists.
 - **The production router is shared** with live voice, VPN and website
-  services (DEF-003). Its change is prepared as a controlled change with an
-  automatic rollback and has not been made. Until it is, the product is
-  reachable from the private network only.
+  services (DEF-003). The controlled change for the public exposure was made
+  on 2026-12-11, one rule at a time with an armed rollback, and the health
+  checks of the other services were identical before and after
+  (`CHANGE_MANAGEMENT.md`, CHG-004). Still open: the device ports (21115 to
+  21119, UDP 21116) are not verified from outside, and the workflow for a real
+  device from an external network (`e2e-wan`) needs repository variables and a
+  secret that are not set.
 - The deployment host has less memory than the reference target (DEF-002):
-  capacity for large installations is not measured.
+  1362 MB. The stack needs about 120 MiB at rest on it
+  (`PERFORMANCE_REPORT.md`); capacity for large installations is not measured.
+- **The token of the engineering machine** can push to the repository, but it
+  cannot read the alerts of the dependency updater, write the secrets the
+  `e2e-wan` workflow needs, or pull the package of the image. The owner should
+  rotate it after the project (`SECURITY_AUDIT.md`).
 
 ## Native clients
 
-- **No native package has been built to the end yet.** The pipelines run on
-  GitHub; their state is in `clients/mytel-remote/compatibility-checklist.md`
-  and `docs/CLIENTS.md`. Bridge files and the patch series apply on every
-  platform.
+- **No native package has a known build result.** The five build pipelines are
+  on the default branch since `4199e70`. Five builds were started by hand on
+  `aba61ee` (Universal edition) on 2026-12-11; their result was not known when
+  this was written. (Until 2026-12-10 this said no package had been built to
+  the end.) Bridge files and the patch series apply on every platform.
 - Every package of the current workflows is **unsigned**: no Authenticode
   signature, no Apple notarization, no Play Store signing. SmartScreen,
-  Gatekeeper and Android will warn. Code signing needs certificates the
-  project does not have.
+  Gatekeeper and Android will warn. Android is signed with the throwaway debug
+  key of the build runner. Code signing needs certificates the project does
+  not have.
+- **No client was verified on a device**, and the Persian interface of the
+  client is unchecked on every platform.
+- The dependency lists of the native clients do not exist yet
+  (`LICENSING.md`, section 6).
 - The Official edition has no server values yet: they are written into the
   build only after the official server exists with its final key.
 - The upstream Windows package ships third-party binaries whose licences were
@@ -58,45 +80,86 @@ Last updated: 2026-12-10 (nothing released, nothing deployed).
   (DEF-014): four views and the Livewire script injection still need inline
   scripts. `frame-ancestors`, `base-uri`, `form-action` and `object-src` are
   enforced.
-- The browser client's in-session toolbar, menus and file-transfer panel are
-  written for left-to-right layouts (DEF-006): a Persian session shows Persian
-  text in a left-to-right frame.
-- The action and area names of the audit filter are English only (DEF-008).
-- Single sign-on keeps the identity provider's access token in clear in the
-  database until the client fetches it (DEF-012).
-- A device added by hand on the Devices screen can be claimed by the first
-  client that sends a hardware identifier, for fifteen minutes (DEF-013).
+- A setting exported to the installer **reaches the containers once and is
+  then lost** (DEF-022, open): the installer writes a fixed set of keys into
+  the settings file and says nothing about a variable of its own prefix that
+  is not among them. Its documented place is the settings file.
+- The browser client's in-session toolbar, menus and file-transfer panel
+  follow the document direction in their stylesheets since 2026-12-10 (DEF-006,
+  resolved; checked in a browser engine with the built bundle). Until then
+  this file said they were written for left-to-right layouts. Not verified: a
+  live Persian session with a remote device, fullscreen, and the light theme
+  in a session.
+- The action and area names of the audit filter were English only until
+  2026-12-10 (DEF-008). They are in the English and Persian catalogs since;
+  the thirteen optional languages fall back to English.
+- The access token of a single sign-on request was stored in clear until
+  2026-12-10 (DEF-012). It is stored encrypted since; a migration encrypts the
+  rows written before.
+- A device added by hand on the Devices screen was claimable for fifteen
+  minutes until 2026-12-10 (DEF-013). It is created pending since; an operator
+  who approves it before its client has reported leaves it claimable for the
+  rest of the window.
 - Persian and English are complete and mirror each other. The thirteen other
   languages of the upstream console are kept as they were: newer keys and
   pages appear in English there.
 - The remaining console pages (devices, users, strategies, logs, settings,
   organizations…) still use the upstream layout inside the new shell; only the
   shell, the sign-in pages and the dashboard are redesigned so far.
+- The files of the browser client are sent **without a `Cache-Control`
+  header**, and its session worker weighs 1,088,887 B (314,009 B with gzip).
+  Both are observations, not defects that were fixed (`PERFORMANCE_REPORT.md`).
 
 ## Tests and evidence
 
-- No real-world acceptance scenario has been executed against the product
-  (`REAL_ACCEPTANCE_SCENARIOS_PASSED: 0`). The browser client was verified
-  against a reference instance and over an external network path, not yet
-  against the product image.
-- Performance, load, stress and soak tests are not run. There are no
-  benchmark numbers for the product.
-- The structured security review and the design review are not started.
-- One console test (the comparison of the shipped design tokens with
-  `design-system/`) is skipped by the local runner, which mounts the console
-  directory only; continuous integration runs it.
+- **No acceptance scenario of `ACCEPTANCE_MATRIX.md` is recorded as passed.**
+  The browser client was verified against a reference instance and over an
+  external network path before a product image existed. On 2026-12-11 its
+  pages were loaded from the installed product in a browser, in both languages
+  and at two widths; a real session with a remote device against the product
+  is not recorded.
+- **No load, stress or soak test was run**, and no session was measured. The
+  numbers of 2026-12-11 are those of one installation at rest with nobody
+  using it (`PERFORMANCE_REPORT.md`); stress tests on the shared production
+  infrastructure are forbidden.
+- **Everything checked was checked by whoever built it.** A first test
+  report, a first security audit and a first design review exist since
+  2026-12-11, written by the engineering team on its own work. The owner ended
+  the independent review on 2026-11-13; no independent review of the
+  integrated product has taken place, and the review cycles 1 to 6 of the
+  directive are open.
+- **The `security` workflow is red on every revision** until the owner settles
+  a crate of the servers that states no licence (below).
+- Skipped tests: on 2026-12-10 the local runner skipped the comparison of the
+  shipped design tokens with `design-system/`, which continuous integration
+  runs. On 2026-12-11 the recorded runs skipped six console tests and one
+  browser client test; which they are is not itemised (`TEST_REPORT.md`).
+- Browser checks ran in headless Chromium only.
 
 ## Documentation
 
-- The installation, user, MikroTik, enterprise and developer guides are not
-  written yet; `README.md` and `README.fa.md` describe the project.
+- On 2026-12-10 this said the installation, user, MikroTik, enterprise and
+  developer guides were not written. On 2026-12-11 `docs/` holds guides for
+  the installation, the deployment, the networking, the MikroTik equipment,
+  backup and restore, upgrade and rollback, the API, the configuration, the
+  clients, the localization, the organizations and the upstream sync. Not in
+  `docs/`: a user guide, an administrator guide, a troubleshooting guide of
+  its own, a developer guide.
 - The third-party notices cover every component (`THIRD_PARTY_NOTICES.md`,
   `licenses/INVENTORY.md`, `docs/LICENSING.md`), and the `Licence inventory` job of the
   `security` workflow checks them (LIC-001). **That job fails on every revision** until the
   owner settles one crate of the servers that states no licence (`hbb_common`); the second,
   `default_net`, was removed on 2026-12-10 from the servers and on 2026-12-11 from the native
-  clients (`clients/mytel-remote/patches/hbb_common/0002`). Still open: the copyright lines of
-  the crates of the servers, the source offer for console users without settings access, the
-  dependency lists of the native clients (`docs/LICENSING.md`, section 6).
+  clients (`clients/mytel-remote/patches/hbb_common/0002`). Since `aba61ee` the console tree
+  carries its statement of modifications (`upstream/cortendesk/CHANGES.md`) and the image
+  copies it. Still open: the copyright lines of the crates of the servers, the source offer
+  for console users without settings access, the dependency lists of the native clients
+  (`docs/LICENSING.md`, section 6).
 - The website integration package is on the default branch (`website/`); nothing was installed
-  on the live website.
+  on the live website. Its pages state facts with a date, which have to be read again before
+  it goes live.
+- On the default branch at `aba61ee` these documents still described the state before the
+  go-live of 2026-12-11: `README.md` ("the official service is not live yet"),
+  `PROJECT_STATUS.md`, `TASK_REGISTER.md`, the register entry of DEF-003,
+  `DEPLOYMENT.md` (section 10), the open points of `SECURITY_HARDENING.md`, and the header
+  line of `LICENSING.md`.
