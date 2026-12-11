@@ -706,6 +706,25 @@ html[lang="fa"] *::after {
     content: "\ea64";
 }
 
+/* A field and its add-on, and the buttons of a group, make one rounded outline:
+   the control at each end keeps its rounded outer corners, and one in the middle
+   is square on all four. Bootstrap's left-to-right build squares the corners that
+   face the previous control; block 1 above squares the other pair and resets the
+   first to nothing, with the weight of Bootstrap's own rules, so in right-to-left
+   every control of a group would be square. Only the theme knows the radius of
+   each control (--mytel-corner, mytel.css), which is why the corners are given
+   back here, with weight. The buttons of a group follow their hidden check
+   inputs, so the first and the last of them are found by type. */
+:where([dir="rtl"]) :is(.input-group, .btn-group) > :is(.form-control, .form-select, .input-group-text, .btn):is(:first-child, .btn:first-of-type) {
+    border-start-start-radius: var(--mytel-corner, 0) !important;
+    border-end-start-radius: var(--mytel-corner, 0) !important;
+}
+
+:where([dir="rtl"]) :is(.input-group, .btn-group) > :is(.form-control, .form-select, .input-group-text, .btn):is(:last-child, .btn:last-of-type) {
+    border-start-end-radius: var(--mytel-corner, 0) !important;
+    border-end-end-radius: var(--mytel-corner, 0) !important;
+}
+
 /* Identifiers, addresses and code stay left-to-right; reset in the hand-written
    theme so that a Persian string in a code chip cannot reorder its digits. */
 :where([dir="rtl"]) :is(.mytel-code, .rd-codechip, .mytel-quick-field .form-control) {

@@ -63,6 +63,22 @@ it('gives Persian its own line height and never letter-spaces it', function () {
         ->toContain('letter-spacing: normal !important');
 });
 
+it('gives the control at each end of a group its corner back in right-to-left', function () {
+    // Bootstrap's left-to-right build squares the corners of a control that face
+    // its neighbour, and block 1 of the overlay squares the other pair: in
+    // right-to-left every field with an add-on and every button of a group were
+    // square on all four. The theme names the corner of each control; the
+    // hand-written part of the overlay gives it back at the two ends.
+    expect(mytelStylesheet('mytel.css'))
+        ->toContain('--mytel-corner: var(--mytel-radius-sm)')
+        ->toContain('--mytel-corner: var(--bs-btn-border-radius)')
+        ->and(mytelStylesheet('mytel-rtl.css'))
+        ->toContain(':is(.input-group, .btn-group) > :is(.form-control, .form-select, .input-group-text, .btn):is(:first-child, .btn:first-of-type)')
+        ->toContain('border-start-start-radius: var(--mytel-corner, 0) !important')
+        ->toContain(':is(.input-group, .btn-group) > :is(.form-control, .form-select, .input-group-text, .btn):is(:last-child, .btn:last-of-type)')
+        ->toContain('border-end-end-radius: var(--mytel-corner, 0) !important');
+});
+
 it('ships the brand images and the favicon the layouts point at', function () {
     foreach (['favicon.ico', 'assets/images/brand/icon-192.png', 'assets/images/brand/apple-touch-icon.png'] as $path) {
         expect(is_file(public_path($path)))->toBeTrue($path);

@@ -277,6 +277,7 @@ hr {
     --bs-btn-font-size: var(--mytel-text-md);
     --bs-btn-font-weight: var(--mytel-weight-semibold);
     --bs-btn-border-radius: var(--mytel-radius-md);
+    --mytel-corner: var(--bs-btn-border-radius);
     --bs-btn-focus-box-shadow: 0 0 0 3px var(--mytel-card), 0 0 0 5px var(--mytel-focus);
     --bs-btn-active-shadow: var(--mytel-shadow-1);
     transition: color var(--mytel-duration) var(--mytel-ease), background-color var(--mytel-duration) var(--mytel-ease),
@@ -470,7 +471,12 @@ hr {
 }
 
 /* --- forms -------------------------------------------------------------- */
+/* The corner of a control where no neighbour joins it. A field and its add-on
+   and the buttons of a group are square only where they meet; in right-to-left
+   the hand-written part of mytel-rtl.css reads this to give the control at each
+   end of a group its outer corners back. */
 .form-control, .form-select {
+    --mytel-corner: var(--mytel-radius-sm);
     min-height: var(--mytel-control-h);
     padding: 0.5625rem 0.875rem;
     font-size: var(--mytel-text-md);
@@ -539,6 +545,7 @@ html[data-bs-theme="light"] .form-select {
 }
 
 .input-group-text {
+    --mytel-corner: var(--mytel-radius-sm);
     color: var(--mytel-text-2);
     background-color: var(--mytel-card-raised);
     border-color: var(--mytel-field-border);
