@@ -176,7 +176,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the proxy honoured the switch; the application read the unset variable as on
 - Proposed solution: applied — the application sends the header only for exactly `on`, the one value the proxy honours too, so both layers follow one switch
 - Regression test: `SecurityHeadersTest` (none until it is switched on; only `on` switches it on; behind a trusted proxy only then)
-- Status: **Resolved** (2026-12-10; the unit tests are measured, the end-to-end check on the runner is measured with the next run)
+- Status: **Resolved** (2026-12-10; the unit tests are measured, and the end-to-end check ran on the runner: `ops-e2e` green at 076c162)
 
 ## DEF-019 — The image lacked the front-end libraries, and no test asked for them
 
@@ -189,7 +189,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the ignore file of the build context left out every directory named `vendor`, for Composer's — and with it `upstream/cortendesk/public/assets/vendor`, nine tracked files. The end-to-end tests asked the pages and the health endpoints, never the files a page links
 - Proposed solution: applied — the ignore file keeps that one directory, and two tests follow the links of the sign-in page and require each to be served as a stylesheet or a script
 - Regression test: `installer/tests/e2e.sh` ("every stylesheet and script of the sign-in page is in the image and is served as what it is") and the same check in `scripts/dev/compose-smoke.sh` for every Compose variant. The check was run by hand against the broken installation before the fix: 12 linked, 3 not served
-- Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
+- Status: **Resolved** (2026-12-11; measured on the private installation after the fix and on the runner, `ops-e2e` green at 076c162; see the test report)
 
 ## DEF-020 — The name and the mark of the upstream project were shown to customers
 
@@ -215,7 +215,33 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: the build context leaves out the committed directory of the browser client, because the image builds the code again, and the image replaces that directory with the build. The build writes code only; the image file lived in the committed directory and reached neither the context nor the image
 - Proposed solution: applied — the context keeps the one file that is not code, and the image copies it in beside the built code
 - Regression test: `installer/tests/e2e.sh` and `scripts/dev/compose-smoke.sh` ask for the code of the browser client and for the mark, and require each to be served as what it is. Measured against the installation before the fix: 404
-- Status: **Resolved** (2026-12-11; measured on the private installation after the fix, see the test report; the two tests are measured on the runner with the next run)
+- Status: **Resolved** (2026-12-11; measured on the private installation after the fix and on the runner, `ops-e2e` green at 076c162; see the test report)
+
+## DEF-024 — The daily backup schedule could not be switched on as documented
+
+- Severity: P2
+- Priority: 2
+- Component: Command line tool / backup
+- Environment: every installation with systemd. Found on 2026-12-11 on the private installation, while the daily schedule of the guide was switched on before the service went into use
+- Expected: `mytel-remote backup --schedule --daily 02:30 --keep 7`, the command of `docs/BACKUP_RESTORE.md` and of the help, installs the timer
+- Actual: the command stopped with `unknown option '02:30'`. The option `--schedule` always took the next word as its argument, so `--daily` was swallowed and the time became an unknown option. A second fault sat behind it: `--keep` was read by the manual backup only, so a timer would never have removed an old backup
+- Root cause: the parser and the documentation were written for two different shapes of the command, and no test ran the documented one: the end-to-end test runs in a container without systemd and the unit tests never called the schedule
+- Proposed solution: applied — `--schedule` takes `on` or `off`, or nothing, which means `on`; `--keep` reaches the timer and must be a number; where systemd is absent the message names the whole command another scheduler has to run
+- Regression test: 17 checks in `installer/tests/30-install.sh`: the parser of the tool with a stand-in for what installs the timer, and the timer installed with a stand-in for systemctl, its unit files read. Measured red on the tree before the fix (5 of the new checks fail on Debian 12 and on Ubuntu 24.04), green after (773 checks, none failed)
+- Status: **Resolved** (2026-12-11). Not measured on a real systemd at the time of the fix: the end-to-end test has no systemd. The private installation enables the schedule with this build; the change record of the deployment says what came out
+
+## DEF-023 — The installation guide gave the addresses of a release that does not exist
+
+- Severity: P2
+- Priority: 2
+- Component: Documentation / installation guide
+- Environment: `docs/INSTALLATION.md`, public on the default branch since 2026-12-10; the website package links to it as the installation guide
+- Expected: a reader is not sent to download what is not there
+- Actual: the quick installation and the by-hand variant gave the addresses of three files of a release that was never published, with no word about it. Found on 2026-12-11 by a check for nonexistent download links
+- Root cause: the guide was written for the day of the first release and published before that day
+- Proposed solution: applied — a notice at the top of the page says that no release is published, that the addresses answer 404 until one is, and where the list of releases is. The notice is removed on the day of the first release
+- Regression test: none (a document); the release checklist asks to read the page on that day
+- Status: **Resolved** (2026-12-11)
 
 ## DEF-022 — A setting exported to the installer reaches the containers once and is then lost
 
@@ -266,7 +292,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Actual: the approved public address already serves another production service, and generic port-forwarding rules would catch the web ports before product-specific rules
 - Root cause: shared addressing on a multi-service router
 - Proposed solution: product-specific destination-NAT rules placed above the generic ones, unique comments, exact rollback commands, health checks of existing services before and after each change
-- Status: **In progress** (no change made yet)
+- Status: **Resolved** (2026-12-11: eight destination-NAT rules scoped to the public address, the WAN interface, the protocol and the port, each with the comment prefix of the project, placed above the generic rules, and one name entry for the local network. Applied one rule at a time with a rollback armed first; the health of the other services was identical before and after. Not verified: the device ports from a network outside that one)
 
 ## DEF-004 — No local container, Rust or Flutter toolchain on the development machine
 

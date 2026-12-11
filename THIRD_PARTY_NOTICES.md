@@ -9,7 +9,8 @@ counsel review it before the first distribution.
 - Every component with its version, licence and copyright line: `licenses/INVENTORY.md`
   (machine-readable: `licenses/inventory.json`), checked by `scripts/ci/license-inventory.sh`.
 - Full licence texts to bundle with a release: `licenses/texts/`.
-- The native clients have their own section below; their dependency lists do not exist yet.
+- The native clients have a list of their own since 2026-12-11: `licenses/NATIVE_CLIENT.md`
+  (machine-readable: `licenses/native-client.json`). Section 9 says what is still open for them.
 
 ## 1. MyTel Remote
 
@@ -150,6 +151,15 @@ The product image is built from this repository (`docker/Dockerfile`) and carrie
 this repository. Its labels state the licence (`org.opencontainers.image.licenses = AGPL-3.0-only`),
 the source repository and the revision it was built from.
 
+Beside the licence text (`/app/LICENSE`), the image carries this file and the statement of
+modifications of the console (`/app/THIRD_PARTY_NOTICES.md`, `/app/CONSOLE-CHANGES.md`) and the
+folder `licenses/` (`/app/licenses/`), without two parts of it: the cache of registry answers,
+and the dependency lists and the lock evidence of the native clients (`licenses/native-client.json`,
+`licenses/NATIVE_CLIENT.md`, `licenses/native-client/`). No native client is in the image. With
+the lock evidence inside it, the image scan of 2026-12-11 reported six advisories of the client's
+dependencies as findings of the image; they are findings of the native client and are followed
+there (`docs/LICENSING.md`, section 8, and `docs/SECURITY_AUDIT.md`).
+
 | Image | Role | Version read on 2026-12-10 | Licence | Copyright notice |
 | --- | --- | --- | --- | --- |
 | `php:8.5-fpm-alpine` | base of the product image | PHP 8.5.13, Alpine 3.25.0 | PHP-3.01 | Copyright (c) 1999 - 2024 The PHP Group. All rights reserved. (`LICENSE` of php/php-src) |
@@ -265,15 +275,18 @@ SOFTWARE.
 
 ### Not yet listed
 
-The dependency lists of the native client do not exist yet. They are made at release time from
-the tree the `clients-*` workflows build: the `Cargo.lock`, `flutter/pubspec.lock` and `vcpkg.json`
-of the applied RustDesk tree (vcpkg at commit `9e593bb18ea69cc5095e012465dcd675a822ed0d`,
-`VCPKG_COMMIT_ID` of the workflows). No workflow writes them today.
+The Rust crates and the Flutter and Dart packages of the native client are listed since
+2026-12-11: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, made from copies of
+the `Cargo.lock` and `flutter/pubspec.lock` of the applied RustDesk tree
+(`licenses/native-client/locks/`) by `scripts/ci/client-licence-inventory.sh`, which a job of the
+`ci` workflow runs and which fails when the committed lists differ from what the tree produces.
+The list gives the licence of each package as its registry states it; what it found for the
+owner (crates outside the allow-list, packages that state no licence) is in `docs/LICENSING.md`,
+section 8. Still open for a client release:
 
 | Component | Where it comes from | What has to be done |
 | --- | --- | --- |
-| Rust dependencies | `Cargo.lock` of the applied tree | Generate the list of licences from the lock file at release time and add it here and to the packages |
-| Flutter and Dart packages | `pubspec.lock` | Same |
+| Copyright lines of the Rust crates and of the Dart packages | Neither the lock files nor the registries state one | Collect them from the source of each package before a client release |
 | Libraries built by vcpkg (FFmpeg, libvpx, libaom, libopus and the rest) | `vcpkg.json` at the vcpkg commit the workflows pin | List them with their licences; FFmpeg's licence depends on the build flags |
 | Flutter SDK and Dart SDK | Flutter 3.24.5 and 3.44.9, pinned in the workflows | BSD-3-Clause; add the notice |
 | Custom Flutter engine for Windows x64 | `rustdesk/engine`, release `windows-x64-release.zip` | Verify the licence of the patches and publish their source, or build without it |

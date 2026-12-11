@@ -1,15 +1,43 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/svg/mytel-remote-lockup-dark.svg">
+    <img src="branding/svg/mytel-remote-lockup-light.svg" alt="MyTel Remote" width="360">
+  </picture>
+</div>
+
 # MyTel Remote
+
+**Remote desktop and remote support on your own servers, in Persian and English.**
 
 MyTel Remote is a self-hosted remote desktop and remote support platform under the **MyTel.one** brand.
 It is built on the open-source [CortenDesk](https://github.com/marcpope/cortendesk) and
 [RustDesk](https://github.com/rustdesk/rustdesk) ecosystems and stays compatible with official RustDesk clients.
 
 > **Status: work in progress toward v1.0.0 Stable.** Nothing has been released yet. There is no published
-> installer, container image or client package, and the official service is not live. Do not use in production.
+> installer, container image or client package, and the official service runs a pre-release build.
+> Do not use in production.
 
 - Website: <https://mytel.one>
-- Official service: <https://remot.mytel.one> (not live yet)
+- Official service: <https://remot.mytel.one> (a pre-release build)
 - Languages: Persian (fa-IR) and English (en-US)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-en-1440x758.webp">
+  <img src="docs/images/dashboard-light-en-1440x758.webp" alt="The Overview page of the console in English">
+</picture>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-fa-1176x688.webp">
+    <img src="docs/images/dashboard-light-fa-1176x688.webp" alt="The Overview page of the console in Persian" width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark-fa-1440x844.webp">
+    <img src="docs/images/login-light-fa-1440x844.webp" alt="The sign-in page in Persian" width="49%">
+  </picture>
+</p>
+
+*The pictures were taken from a console installed for development on a local machine; what they show is its demo data. Each of them exists in a dark and in a light theme.*
 
 ## Project tracking
 

@@ -1,0 +1,121 @@
+{
+ "root_license_files": [
+  "LICENCE"
+ ],
+ "crates": {
+  "base@0.1.0": {
+   "manifest": "libs/base/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "0efe0bf01a1b5eff3824c7fa0ed9ed4130ac2535c93ebae790f9cef0a47b1d44",
+   "read": "2026-12-11"
+  },
+  "clipboard@0.1.0": {
+   "manifest": "libs/clipboard/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "a18508173e24624716eb5bdff4f0a3feb75d8123fad6195faa28ecc80e707f44",
+   "read": "2026-12-11"
+  },
+  "dylib_virtual_display@0.1.0": {
+   "manifest": "libs/virtual_display/dylib/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "e0b97e29b7420f3d464902dbfb42b1af32ce1971d578ca4a629fd5d880490576",
+   "read": "2026-12-11"
+  },
+  "enigo@0.0.14": {
+   "manifest": "libs/enigo/Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "repository": "https://github.com/enigo-rs/enigo",
+   "license_files": [
+    "LICENSE"
+   ],
+   "own_repository": false,
+   "manifest_sha256": "05b8524d3480b09f5fd941ed1fc5820fa6436cca7e0317fe6beb4b7deb83cd19",
+   "read": "2026-12-11"
+  },
+  "hbb_common@0.1.0": {
+   "manifest": "libs/hbb_common/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": true,
+   "manifest_sha256": "acece1fb5b1349d4092b5f64b88ad87cdf2a54906a73caac73fe322c90a37932",
+   "read": "2026-12-11"
+  },
+  "libxdo-sys@0.11.0": {
+   "manifest": "libs/libxdo-sys-stub/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "ade32fc22d57e0993729951ea5389d95f410823a27e0e040ca58a725626f4734",
+   "read": "2026-12-11"
+  },
+  "remote_printer@0.1.0": {
+   "manifest": "libs/remote_printer/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "ceab6759bac6295443b874def87c2dc634438dc32eb7e6215a1fffdf7401b6fe",
+   "read": "2026-12-11"
+  },
+  "rustdesk-portable-packer@1.5.5": {
+   "manifest": "libs/portable/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "4480f78be745aa90315ed7f37ca12a7c75558a3c4a8a93faded11ba462f7a0ae",
+   "read": "2026-12-11"
+  },
+  "rustdesk@1.5.5": {
+   "manifest": "Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [
+    "LICENCE"
+   ],
+   "own_repository": false,
+   "manifest_sha256": "33835e19db4d7907df690eb44289037b946efef218d48b7b084167369e8fe332",
+   "read": "2026-12-11"
+  },
+  "scrap@0.5.0": {
+   "manifest": "libs/scrap/Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "repository": "https://github.com/quadrupleslap/scrap",
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "eb3957b14ebfe3b0c92c15bb3cc28fa65576a364ea50297a2cb7f20de177ec64",
+   "read": "2026-12-11"
+  },
+  "virtual_display@0.1.0": {
+   "manifest": "libs/virtual_display/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "repository": null,
+   "license_files": [],
+   "own_repository": false,
+   "manifest_sha256": "3c241ec655632a6e6f60a767b8418b6590dd08b851d5a77e58bede2a0fe1beb6",
+   "read": "2026-12-11"
+  }
+ }
+}

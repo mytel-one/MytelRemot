@@ -155,7 +155,10 @@ COPY --from=server /build/out/hbbs /build/out/hbbr /build/out/cortendesk-utils /
 
 # The notices of everything this image is built from, beside the licence text
 # of the console (/app/LICENSE): AGPL-3.0, section 4. The statement of
-# modifications of the console goes beside them: section 5(a).
+# modifications of the console goes beside them: section 5(a). The cache of
+# registry answers and the dependency lists and lock evidence of the native
+# clients stay out of the build context (Dockerfile.dockerignore): no native
+# client is in this image.
 COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
 COPY upstream/cortendesk/CHANGES.md /app/CONSOLE-CHANGES.md
 COPY licenses/ /app/licenses/

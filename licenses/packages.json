@@ -48,24 +48,24 @@
       "package": {
         "ecosystem": "npm",
         "name": "jmuxer",
-        "version": "2.1.1",
-        "identity": "sha512-3UoON/ghRpXS0xA8mQcXn0aN0Sb1JD3kWfaag4V8P118O1iZOkcLd559QnByyuRPtsP0zn6G+L4H0hZueGbP/g=="
+        "version": "2.1.4",
+        "identity": "sha512-4BfC1K8rVU1m2MgNhks4GvhAk4HYSdmc/XJB4m58tcSRgPNydwgYnPNlWiEpYjzJVGuiUQKvNbovCUejcC/8Jw=="
       },
       "license": "MIT",
       "unverified": false,
-      "basis": "the LICENSE file inside the npm tarball, and the same file in the source repository at the commit the npm record names as its source (gitHead 382a8d2302a81d12fed79483e1fa965245c61e74); neither the manifest nor the registry states a licence",
-      "finding": "A runtime dependency of the browser client, bundled into the committed build in public/rdclient; the bundle carries no notice of it. The LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" because of the heading above the licence text.",
+      "basis": "the LICENSE file inside the npm tarball, and the same file in the source repository at the commit the npm record names as its source (gitHead f401b4c08e1324261151aa18cc3d7d2ea760615f); neither the manifest nor the registry states a licence. Read again on 2026-12-11 for 2.1.4, after the update: the file is the one read for 2.1.1, word for word",
+      "finding": "A runtime dependency of the browser client, bundled into the committed build in public/rdclient; the bundle carries no notice of it. The LICENSE file is the MIT License with its copyright line. GitHub's own licence detection reports the repository as \"Other\" (NOASSERTION, read on 2026-12-11) because of the heading above the licence text.",
       "copyright": [
         "Copyright (c) 2018 Samir Das <cse.samir@gmail.com>"
       ],
-      "copyright_source": "LICENSE in jmuxer-2.1.1.tgz",
+      "copyright_source": "LICENSE in jmuxer-2.1.4.tgz",
       "evidence": [
-        "https://registry.npmjs.org/jmuxer/2.1.1",
-        "https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.1.tgz",
-        "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/LICENSE",
-        "https://github.com/samirkumardas/jmuxer/blob/382a8d2302a81d12fed79483e1fa965245c61e74/package.json"
+        "https://registry.npmjs.org/jmuxer/2.1.4",
+        "https://registry.npmjs.org/jmuxer/-/jmuxer-2.1.4.tgz",
+        "https://github.com/samirkumardas/jmuxer/blob/f401b4c08e1324261151aa18cc3d7d2ea760615f/LICENSE",
+        "https://github.com/samirkumardas/jmuxer/blob/f401b4c08e1324261151aa18cc3d7d2ea760615f/package.json"
       ],
-      "read": "2026-12-10"
+      "read": "2026-12-11"
     },
     {
       "package": {
@@ -136,22 +136,24 @@
       "package": {
         "ecosystem": "npm",
         "name": "zstddec",
-        "version": "0.1.0",
-        "identity": "sha512-w2NTI8+3l3eeltKAdK8QpiLo/flRAr2p8AGeakfMZOXBxOg9HIu4LVDxBi81sYgVhFhdJjv1OrB5ssI8uFPoLg=="
+        "version": "0.3.4",
+        "identity": "sha512-3Y/NMP6MNdp9b0fWhjCUGiybog7RC3EbUSIJLWnfjylOvnbuGykeu4zYUuH4IRLy5xI7NytXTHN3CWQKIN3cSg=="
       },
       "license": "MIT AND BSD-3-Clause",
       "unverified": false,
-      "basis": "LICENSE and the header of zstddec.ts and of the files in dist/ inside the npm tarball (the registry states MIT AND BSD-3-Clause)",
+      "basis": "LICENSE inside the npm tarball, and the same file in the source repository at the commit the npm record names as its source (gitHead ff24d680cc36af645d1e06d027f861e16ff79bf0); the manifest and the registry state MIT AND BSD-3-Clause. Read again on 2026-12-11 for 0.3.4, after the update: the file holds the two notices as before; the source files carry no header of their own in this version",
       "finding": "Bundled into the browser client's session worker; the bundle carries no notice of it. Two notices apply: the MIT licence of the package and the BSD licence of the Zstandard decoder it contains.",
       "copyright": [
         "Copyright (c) 2020 Don McCurdy",
         "Copyright (c) 2016-present, Yann Collet, Facebook, Inc. All rights reserved."
       ],
-      "copyright_source": "LICENSE and the header of zstddec.ts in zstddec-0.1.0.tgz",
+      "copyright_source": "LICENSE in zstddec-0.3.4.tgz",
       "evidence": [
-        "https://registry.npmjs.org/zstddec/-/zstddec-0.1.0.tgz"
+        "https://registry.npmjs.org/zstddec/0.3.4",
+        "https://registry.npmjs.org/zstddec/-/zstddec-0.3.4.tgz",
+        "https://github.com/donmccurdy/zstddec/blob/ff24d680cc36af645d1e06d027f861e16ff79bf0/LICENSE"
       ],
-      "read": "2026-12-10"
+      "read": "2026-12-11"
     },
     {
       "package": {

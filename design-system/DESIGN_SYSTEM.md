@@ -311,26 +311,38 @@ The headline is the one Persian heading set in Estedad (`--mytel-font-persian-di
   Persian reset cancels. The views have 1 warning: the SMTP test field carries
   no `dir` attribute; the stylesheet gives every e-mail field left-to-right
   entry (`[type="email"]` in `mytel-rtl.css`), so nothing changes for the user.
-- **Screenshots** in `screenshots/` — dashboard in the full matrix
-  (dark/light × en/fa × 1440×900 and 390×844), sign-in in the same matrix,
-  plus the devices table, the About box and the phone drawer. They were
-  captured in the in-app browser (Chromium) from the demo server, waiting for
-  fonts and charts.
+- **Screenshots** in `screenshots/` — sign-in in the full matrix (dark/light ×
+  en/fa × 1440×900 and 390×844), the dashboard in the same matrix in English,
+  the About box and the phone drawer. Fifteen of them were taken again on
+  2026-12-11, with Playwright (Chromium) from the demo server of
+  `scripts/dev/serve.sh`, waiting for fonts, charts and the live statistics.
+  They show the console after the typography pass, with Persian digits and
+  Jalali dates, and with the focus ring taken off the first field of the
+  sign-in form.
 
-  They show the console before the typography pass (2026-12-10: the larger
-  scale above and the Persian headings in Vazirmatn), and are taken again for
-  it. The pass itself was reviewed on captures of the dashboard, the devices
-  list, users, the account page and sign-in, in Persian and English, in the
-  dark and the light theme, at 1440×900 and 390×844; they are not in the
-  repository.
+  Three honest notes on how they were taken and what they show. Outbound
+  email was switched on in that demo server (Settings → Email, with the
+  example values the form suggests), so the dashboard carries no "Email is
+  not configured" notice; a fresh demo server shows it until email is set
+  up. The version in the sidebar foot and in the About box (`v1.24.0`,
+  released December 6, 2026) is the version of the upstream tree: the demo
+  server names no product version, as the entry point of the image does
+  (`MYTEL_REMOTE_VERSION`; see `docs/LICENSING.md`). And the sign-in footer in
+  Persian keeps the order of a left-to-right line, so the year and the © sit
+  at its left end.
 
-  Two honest notes on the `fa` files: the Persian catalog is not in this
-  branch yet, so for the captures only the catalog, its fonts and the locale
-  line were copied into the *running container*, never into a checkout. The
-  upstream strings are therefore Persian, while the new strings (the sign-in
-  hero copy, quick-connect, About) still read English in the pictures until
-  they are translated. The "Email is not configured" notice on the dashboard
-  is the demo server's real state.
+  Eight files are still from 2026-12-10, from before the typography pass, and
+  were not taken again because the page is not ready to be shown: the
+  dashboard in Persian (four files) and the devices table (four). Two
+  defects stand in the way, on every capture of those pages. The placeholder
+  of the quick-connect field ("شناسهٔ دستگاه") takes the monospace stack, which
+  has no Persian face, so the browser falls back to a face that tears the
+  joined word; it is in the top bar of every signed-in Persian page. And at
+  1280, 1366 and 1440 px in English (1280 px in Persian) the devices table is
+  wider than its card: the last action button and the header of the last
+  column start outside it. The eight old files show the console as it was:
+  Latin digits in the Persian pages, and English for the strings that were
+  not translated yet.
 
 ## Known gaps
 
@@ -343,3 +355,12 @@ The headline is the one Persian heading set in Estedad (`--mytel-font-persian-di
   converted; they are outside this package's files. The upstream logos and
   icon are no longer in the tree (DEF-020).
 - New strings exist in English only until the other catalogs are updated.
+- The Persian placeholder of the quick-connect field ("شناسهٔ دستگاه") is set
+  in the monospace stack. The stack has no Persian face, so the browser
+  picks a fallback that tears the joined word, and the text sits at the end
+  of the field, away from its icon. Typed device IDs can stay monospace; the
+  placeholder needs the Persian face.
+- The devices table is wider than its card at 1280, 1366 and 1440 px in
+  English and at 1280 px in Persian. The wrapper scrolls sideways, but the
+  last action button and the header of the last column start outside the
+  card.

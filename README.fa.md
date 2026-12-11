@@ -1,15 +1,43 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/svg/mytel-remote-lockup-fa-dark.svg">
+    <img src="branding/svg/mytel-remote-lockup-fa-light.svg" alt="مای‌تل ریموت" width="360">
+  </picture>
+</div>
+
 # مای‌تل ریموت
+
+**دسکتاپ از راه دور و پشتیبانی از راه دور روی سرورهای خودتان، به فارسی و به انگلیسی.**
 
 مای‌تل ریموت یک سکوی خودمیزبان برای دسکتاپ از راه دور و پشتیبانی از راه دور، با برند **MyTel.one** است.
 این محصول روی مجموعهٔ متن‌باز [CortenDesk](https://github.com/marcpope/cortendesk)
 و [RustDesk](https://github.com/rustdesk/rustdesk) ساخته شده و با کلاینت‌های رسمی RustDesk سازگار می‌ماند.
 
 > **وضعیت: کار در حال انجام تا نسخهٔ پایدار ۱٫۰٫۰.** هنوز هیچ چیزی منتشر نشده است؛ نصاب، تصویر کانتینر و
-> بستهٔ کلاینت منتشرشده‌ای وجود ندارد و سرویس رسمی هم راه‌اندازی نشده است. در محیط تولیدی استفاده نکنید.
+> بستهٔ کلاینت منتشرشده‌ای وجود ندارد و سرویس رسمی روی یک نسخهٔ پیش از انتشار اجرا می‌شود. در محیط
+> تولیدی استفاده نکنید.
 
 - وب‌سایت: <https://mytel.one>
-- سرویس رسمی: <https://remot.mytel.one> (هنوز فعال نیست)
+- سرویس رسمی: <https://remot.mytel.one> (نسخهٔ پیش از انتشار)
 - زبان‌ها: فارسی و انگلیسی
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-en-1440x758.webp">
+  <img src="docs/images/dashboard-light-en-1440x758.webp" alt="صفحهٔ نمای کلیِ کنسول، به انگلیسی">
+</picture>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark-fa-1440x844.webp">
+    <img src="docs/images/login-light-fa-1440x844.webp" alt="صفحهٔ ورود، به فارسی" width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-fa-1176x688.webp">
+    <img src="docs/images/dashboard-light-fa-1176x688.webp" alt="صفحهٔ نمای کلیِ کنسول، به فارسی" width="49%">
+  </picture>
+</p>
+
+*تصویرها از کنسولی گرفته شده‌اند که برای توسعه روی یک سیستم محلی نصب شده است؛ هر چه در آن‌ها می‌بینید داده‌های نمایشی آن است. هر تصویر در دو حالت تاریک و روشن هست.*
 
 ## پیگیری پروژه
 

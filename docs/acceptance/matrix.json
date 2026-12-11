@@ -8,8 +8,13 @@
    "method": "doc",
    "platform": "repo",
    "title": "Upstream commit tracking: exact upstream versions, commits and dependency versions recorded",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "docs/UPSTREAM_SYNC.md and docs/ARCHITECTURE_DECISIONS.md pin every upstream: console CortenDesk v1.24.0 (af723feb), ID and relay servers through CortenDesk Server (rustdesk-server 1.1.17), client RustDesk 1.5.5 (c8fcee5) with hbb_common at 4aa4ed2",
+    "the lock files of the console, the browser client and the servers are in the tree",
+    "subtree tags and a registered submodule",
+    "read on 2026-12-11"
+   ]
   },
   {
    "id": "ARC-002",
@@ -17,8 +22,11 @@
    "method": "doc",
    "platform": "repo",
    "title": "Upstream synchronization documentation and patch inventory",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "docs/UPSTREAM_SYNC.md inventories every patch of the two server trees and of the client series (2 for hbb_common and 11 for the repository on 2026-12-11), states how each is made and applied, and lists the deviations from upstream",
+    "the servers and the console each carry a statement of modifications (CHANGES.md)"
+   ]
   },
   {
    "id": "ARC-003",
@@ -26,8 +34,12 @@
    "method": "doc",
    "platform": "repo",
    "title": "Architecture decision records maintained",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "docs/ARCHITECTURE_DECISIONS.md holds the decision records of the project (ADR-001 pins the audited upstream revisions",
+    "cited by task T-009)",
+    "on the default branch, read on 2026-12-11"
+   ]
   },
   {
    "id": "ARC-004",
@@ -62,8 +74,11 @@
    "method": "doc",
    "platform": "repo",
    "title": "Central defect register with severity, root cause, fix, regression test and verification evidence",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "docs/DEFECT_REGISTER.md: every entry has severity, component, expected and actual behaviour, root cause, solution, regression test and status with its verification evidence",
+    "DEF-001 to DEF-023 on 2026-12-11"
+   ]
   },
   {
    "id": "ARC-008",
@@ -703,7 +718,8 @@
    "title": "Complete English translations",
    "status": "PASS",
    "evidence": [
-    "English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2361 keys, 15 languages, no drift, on MariaDB 10.6 and on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269, success)"
+    "English and Persian catalogs complete and guarded against drift: php artisan lang:check reports 2415 keys, 15 languages, no drift (measured locally on 2026-12-11)",
+    "the ci workflow, which runs the same check, is green on f6588ae (run 48779498688)"
    ]
   },
   {
@@ -778,7 +794,7 @@
    "status": "PASS",
    "evidence": [
     "The ci workflow runs php artisan lang:check after the console suite and fails on drift",
-    "commit c55074e, run 48587613269, success"
+    "green on f6588ae (run 48779498688) on 2026-12-11"
    ]
   },
   {
@@ -1621,8 +1637,11 @@
    "method": "manual",
    "platform": "infra",
    "title": "Health of pre-existing services checked before and after deployment",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Health of the neighbouring production services (telephony, VPN, websites) measured before and after the router change of 2026-12-11 and identical",
+    "private change record"
+   ]
   },
   {
    "id": "INF-005",
@@ -1653,8 +1672,12 @@
    "method": "manual",
    "platform": "infra",
    "title": "NAT rules scoped to public address, WAN interface, protocol, port and destination, with unique comments; existing forwards untouched",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Eight destination-NAT rules scoped to the public address, the WAN interface, the protocol and the port, each with the comment prefix of the project, added one at a time on 2026-12-11 with a rollback armed first",
+    "no existing rule edited or removed (rule count 274 before, 282 after)",
+    "private change record"
+   ]
   },
   {
    "id": "INF-008",
@@ -1671,8 +1694,11 @@
    "method": "e2e",
    "platform": "infra",
    "title": "Internal access to the official hostname works from LAN clients, the server and workstations via the least disruptive method",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "One static name entry on the router resolves the official hostname to the internal address for LAN clients (split horizon, no hairpin rule)",
+    "the sign-in page and the console were opened over HTTPS with the official hostname from a workstation of the LAN on 2026-12-11"
+   ]
   },
   {
    "id": "INF-010",
@@ -1680,8 +1706,12 @@
    "method": "manual",
    "platform": "infra",
    "title": "Valid trusted TLS certificate with automated renewal, correct hostname and chain",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Certificate of Let's Encrypt for the official hostname, obtained by the built-in proxy of the product on 2026-12-11, valid to 2027-03-11, chain of four",
+    "accepted by a client of a network outside this one",
+    "renewal is the automatic behaviour of that proxy and has not been due yet"
+   ]
   },
   {
    "id": "INF-011",
@@ -1707,8 +1737,12 @@
    "method": "manual",
    "platform": "server",
    "title": "Secure administrator initialization completed before public exposure",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "The administrator was created by the installer of the product with a generated password before the public change",
+    "the two temporary accounts of the checks were removed before it",
+    "one administrator account remains (2026-12-11)"
+   ]
   },
   {
    "id": "INF-014",
@@ -1716,8 +1750,11 @@
    "method": "manual",
    "platform": "infra",
    "title": "Existing infrastructure remains healthy; no unresolved disruption",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "No disruption of the existing infrastructure during the four changes of 2026-12-11: router reachable, internet access from the LAN, the public services of the neighbouring systems answering as before, router load in the range of the baseline",
+    "private change record"
+   ]
   },
   {
    "id": "INF-015",
@@ -1761,8 +1798,12 @@
    "method": "doc",
    "platform": "web",
    "title": "Website integration package prepared without modifying the live main website",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "website/ on the default branch (f6588ae): a WordPress plugin, a static preview, a guide in English and Persian and its checks",
+    "the package check passed with 1481 checks and none failed on the merged tree",
+    "nothing was installed on the live website"
+   ]
   },
   {
    "id": "ADM-001",
@@ -2407,9 +2448,10 @@
    "title": "Unit tests",
    "status": "PASS",
    "evidence": [
-    "Unit and feature suite of the console: 1694 passed, 0 skipped, 7506 assertions on MariaDB 10.6 and the same on MySQL 8.4 in the ci workflow on commit c55074e (run 48587613269)",
-    "browser client: 738 passed, 1 skipped in the same workflow",
-    "ID and relay servers: 105 passed (cargo test, local)"
+    "Unit and feature suite of the console: 1964 passed, 6 skipped, 12573 assertions, measured on 2026-12-11 on MySQL 8.4 (commit ecf3a44) and on MariaDB 10.6",
+    "browser client: 777 passed, 1 skipped with a clean type check",
+    "ID and relay servers: 105 passed (cargo test --locked, 2026-12-10)",
+    "the ci workflow is green on f6588ae (run 48779498688)"
    ]
   },
   {
@@ -2420,8 +2462,8 @@
    "title": "Integration tests",
    "status": "PASS",
    "evidence": [
-    "Integration tests with real databases in the ci workflow on commit c55074e (run 48587613269): the whole suite passes on MariaDB 10.6 and on MySQL 8.4 (1694 passed each)",
-    "the same suite with the updated dependency locks also passed locally on both (1693 passed, 1 skipped, 7505 assertions: the local runner does not mount the design-system folder)"
+    "Integration tests with real databases: the whole console suite passes on MariaDB 10.6 and on MySQL 8.4 (1964 passed each, measured on 2026-12-11)",
+    "the ci workflow, which runs it on both databases, is green on f6588ae (run 48779498688)"
    ]
   },
   {
@@ -2466,8 +2508,12 @@
    "method": "auto",
    "platform": "repo",
    "title": "Protocol interoperability, device registration, session establishment and termination tests",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "Real session on the product's own installation (2026-12-11): a device with the unmodified official client registered at the ID server through the official name and its key",
+    "a session from the browser opened in 1.7 s over WebRTC direct, was controlled (a command typed in the browser created a file on the device) and was ended cleanly",
+    "tests/e2e/rig/README.md. Not covered: the path from an external network, the relay transport, file transfer, several monitors"
+   ]
   },
   {
    "id": "TST-008",
@@ -2997,8 +3043,12 @@
    "method": "doc",
    "platform": "docs",
    "title": "No fabricated badges or nonexistent download links; no private deployment details",
-   "status": "NOT_RUN",
-   "evidence": []
+   "status": "PASS",
+   "evidence": [
+    "No badge in the two README files",
+    "the one download address that pointed at a release that does not exist is under a notice since DEF-023 (2026-12-11)",
+    "a scan of every text file the project wrote itself (the imported upstream trees excluded) for the addresses and names of the owner's network found nothing (2026-12-11)"
+   ]
   },
   {
    "id": "DOC-005",
@@ -3026,7 +3076,8 @@
    "title": "CI: formatting, linting and static analysis",
    "status": "PASS",
    "evidence": [
-    "ci workflow on commit c55074e (run 48587613269, all eight jobs green on GitHub): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2"
+    "ci workflow on commit f6588ae (run 48779498688, green on GitHub on 2026-12-11): ShellCheck, actionlint with commit-pinned actions, Pint on changed files, PHPStan level 1 with Larastan, and the native client build kit under bash 3.2",
+    "the same checks ran clean locally on aba61ee"
    ]
   },
   {

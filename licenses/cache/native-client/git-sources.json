@@ -1,0 +1,1068 @@
+{
+ "git": {
+  "android-wakelock@0.1.0": {
+   "repository": "https://github.com/rustdesk-org/android-wakelock",
+   "commit": "d0292e5a367e627c4fa6f1ca6bdfad005dca7d90",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/sagebind/android-wakelock",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "arboard@3.4.0": {
+   "repository": "https://github.com/rustdesk-org/arboard",
+   "commit": "c7d5781f563176df9efd8df6287e823fb1b9bed5",
+   "manifest": "Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/1Password/arboard",
+   "license_files": [
+    "LICENSE-APACHE.txt",
+    "LICENSE-MIT.txt"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE.txt",
+    "LICENSE-MIT.txt"
+   ],
+   "read": "2026-12-11"
+  },
+  "cacao@0.4.0-beta2": {
+   "repository": "https://github.com/clslaid/cacao",
+   "commit": "05e1536b0b43aaae308ec72c0eed703e875b7b95",
+   "manifest": "Cargo.toml",
+   "license": "MIT OR MPL-2.0+",
+   "license-file": null,
+   "upstream": "https://github.com/ryanmcgrath/cacao",
+   "license_files": [
+    "LICENSE-MIT.md",
+    "LICENSE-MPL.md"
+   ],
+   "manifest_license_files": [
+    "LICENSE-MIT.md",
+    "LICENSE-MPL.md"
+   ],
+   "read": "2026-12-11"
+  },
+  "cidre-macros@0.1.0": {
+   "repository": "https://github.com/yury/cidre",
+   "commit": "f05c4288f9870c9fab53272ddafd6ec01c7b2dbf",
+   "manifest": "cidre-macros/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "cidre@0.4.0": {
+   "repository": "https://github.com/yury/cidre",
+   "commit": "f05c4288f9870c9fab53272ddafd6ec01c7b2dbf",
+   "manifest": "cidre/Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "clipboard-master@4.0.0-beta.6": {
+   "repository": "https://github.com/rustdesk-org/clipboard-master",
+   "commit": "522fafb65edfe7939cf63fa797f916569ecab595",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/DoumanAsh/clipboard-master",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "confy@0.4.0-2": {
+   "repository": "https://github.com/rustdesk-org/confy",
+   "commit": "83db9ec19a2f97e9718aef69e4fc5611bb382479",
+   "manifest": "Cargo.toml",
+   "license": "MIT/X11 OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/rust-cli/confy",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "core-foundation-sys@0.8.6": {
+   "repository": "https://github.com/madsmtm/core-foundation-rs",
+   "commit": "7d593d016175755e492a92ef89edca68ac3bd5cd",
+   "manifest": "core-foundation-sys/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/servo/core-foundation-rs",
+   "license_files": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "core-foundation-sys/LICENSE-APACHE",
+    "core-foundation-sys/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "core-foundation@0.9.3": {
+   "repository": "https://github.com/madsmtm/core-foundation-rs",
+   "commit": "7d593d016175755e492a92ef89edca68ac3bd5cd",
+   "manifest": "core-foundation/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/servo/core-foundation-rs",
+   "license_files": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "core-foundation/LICENSE-APACHE",
+    "core-foundation/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "core-graphics-types@0.1.2": {
+   "repository": "https://github.com/madsmtm/core-foundation-rs",
+   "commit": "7d593d016175755e492a92ef89edca68ac3bd5cd",
+   "manifest": "core-graphics-types/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/servo/core-foundation-rs",
+   "license_files": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "core-graphics@0.23.1": {
+   "repository": "https://github.com/madsmtm/core-foundation-rs",
+   "commit": "7d593d016175755e492a92ef89edca68ac3bd5cd",
+   "manifest": "core-graphics/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/servo/core-foundation-rs",
+   "license_files": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "core-graphics/COPYRIGHT",
+    "core-graphics/LICENSE-APACHE",
+    "core-graphics/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "cpal@0.15.3": {
+   "repository": "https://github.com/rustdesk-org/cpal",
+   "commit": "3361bd6aa877e110f6df6cd98dc7c7f6427cb79b",
+   "manifest": "Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/rustaudio/cpal",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "default-net@0.22.0": {
+   "repository": "https://github.com/rustdesk-org/netdev",
+   "commit": "cda9ab9d65b7c9e5d455d4300187d3fb96a542ab",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/shellrow/default-net",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "evdev@0.11.5": {
+   "repository": "https://github.com/rustdesk-org/evdev",
+   "commit": "cec616e37790293d2cd2aa54a96601ed6b1b35a9",
+   "manifest": "Cargo.toml",
+   "license": "Apache-2.0 OR MIT",
+   "license-file": null,
+   "upstream": "https://github.com/cmr/evdev",
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "filedescriptor@0.8.2": {
+   "repository": "https://github.com/rustdesk-org/wezterm",
+   "commit": "a181db18cbd59fc797ad5f34a06569de3dfab927",
+   "manifest": "filedescriptor/Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/wez/wezterm",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "manifest_license_files": [
+    "filedescriptor/LICENSE.md"
+   ],
+   "read": "2026-12-11"
+  },
+  "fuser@0.16.0": {
+   "repository": "https://github.com/rustdesk-org/fuser",
+   "commit": "a3c0babe4a533f8dbcff5bce59ae7f2424b8d877",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/cberner/fuser",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "manifest_license_files": [
+    "LICENSE.md"
+   ],
+   "read": "2026-12-11"
+  },
+  "hwcodec@0.8.0": {
+   "repository": "https://github.com/rustdesk-org/hwcodec",
+   "commit": "ec38ebaf2454269d4c5668a57e3813c6e5541be7",
+   "manifest": "Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "impersonate_system@0.1.0": {
+   "repository": "https://github.com/rustdesk-org/impersonate-system",
+   "commit": "2f429010a5a10b1fe5eceb553c6672fd53d20167",
+   "manifest": "Cargo.toml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "interceptor@0.14.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "interceptor/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/interceptor",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "interceptor/LICENSE-APACHE",
+    "interceptor/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "kcp-sys@0.1.0": {
+   "repository": "https://github.com/rustdesk-org/kcp-sys",
+   "commit": "938eda3e5e9757a612385503af7a6cb1189b2cdd",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/EasyTier/kcp-sys",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "keepawake@0.4.3": {
+   "repository": "https://github.com/rustdesk-org/keepawake-rs",
+   "commit": "64d568586dd16551d02120e19668d2b0fec8e3c9",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/segevfiner/keepawake-rs/",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "machine-uid@0.3.0": {
+   "repository": "https://github.com/rustdesk-org/machine-uid",
+   "commit": "381ff579c1dc3a6c54db9dfec47c44bcb0246542",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/Hanaasagi/machine-uid",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "magnum-opus@0.4.0": {
+   "repository": "https://github.com/rustdesk-org/magnum-opus",
+   "commit": "588c6e1f9ed50c3a01fa64f3bd3e7cdb0378a114",
+   "manifest": "Cargo.toml",
+   "license": "MIT/Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/DuckerMan/magnum-opus",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "nokhwa-bindings-linux@0.1.1": {
+   "repository": "https://github.com/rustdesk-org/nokhwa",
+   "commit": "f149b074d081004920495f04444503a2379ca795",
+   "manifest": "nokhwa-bindings-linux/Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/l1npengtul/nokhwa",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "nokhwa-bindings-macos@0.2.2": {
+   "repository": "https://github.com/rustdesk-org/nokhwa",
+   "commit": "f149b074d081004920495f04444503a2379ca795",
+   "manifest": "nokhwa-bindings-macos/Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/l1npengtul/nokhwa",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "nokhwa-bindings-windows@0.4.2": {
+   "repository": "https://github.com/rustdesk-org/nokhwa",
+   "commit": "f149b074d081004920495f04444503a2379ca795",
+   "manifest": "nokhwa-bindings-windows/Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/l1npengtul/nokhwa",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "nokhwa-core@0.1.5": {
+   "repository": "https://github.com/rustdesk-org/nokhwa",
+   "commit": "f149b074d081004920495f04444503a2379ca795",
+   "manifest": "nokhwa-core/Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/l1npengtul/nokhwa",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "nokhwa@0.10.7": {
+   "repository": "https://github.com/rustdesk-org/nokhwa",
+   "commit": "f149b074d081004920495f04444503a2379ca795",
+   "manifest": "Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/l1npengtul/nokhwa",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "parity-tokio-ipc@0.7.3-6": {
+   "repository": "https://github.com/rustdesk-org/parity-tokio-ipc",
+   "commit": "d0ae39bffe5d5a3e8d82a1b6bcb1ca5a9b2f1c01",
+   "manifest": "Cargo.toml",
+   "license": "MIT/Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/nikvolf/parity-tokio-ipc",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "portable-pty@0.8.1": {
+   "repository": "https://github.com/rustdesk-org/wezterm",
+   "commit": "a181db18cbd59fc797ad5f34a06569de3dfab927",
+   "manifest": "pty/Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/wez/wezterm",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "manifest_license_files": [
+    "pty/LICENSE.md"
+   ],
+   "read": "2026-12-11"
+  },
+  "rdev@0.5.0-2": {
+   "repository": "https://github.com/rustdesk-org/rdev",
+   "commit": "bfb285414f04be94a98063e645c334a9966758ea",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/Narsil/rdev",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "rtcp@0.13.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "rtcp/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/rtcp",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "rtcp/LICENSE-APACHE",
+    "rtcp/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "rtp@0.13.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "rtp/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/rtp",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "rtp/LICENSE-APACHE",
+    "rtp/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "rust-pulsectl@0.2.12": {
+   "repository": "https://github.com/rustdesk-org/pulsectl",
+   "commit": "d2ec086b5770dce934a66956364d09df8cc9484c",
+   "manifest": "Cargo.toml",
+   "license": "GPL-3.0+",
+   "license-file": null,
+   "upstream": "https://github.com/krruzic/pulsectl",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "manifest_license_files": [
+    "LICENSE.md"
+   ],
+   "read": "2026-12-11"
+  },
+  "sciter-rs@0.5.57": {
+   "repository": "https://github.com/rustdesk-org/rust-sciter",
+   "commit": "5322f3a755a0e6bf999fbc60d1efc35246c0f821",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/sciter-sdk/rust-sciter",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "sdp@0.8.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "sdp/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/sdp",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "sdp/LICENSE-APACHE",
+    "sdp/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "stun@0.8.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "stun/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/stun",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "stun/LICENSE-APACHE",
+    "stun/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "sysinfo@0.29.10": {
+   "repository": "https://github.com/rustdesk-org/sysinfo",
+   "commit": "90b1705d909a4902dbbbdea37ee64db17841077d",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/GuillaumeGomez/sysinfo",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "tao-macros@0.1.2": {
+   "repository": "https://github.com/rustdesk-org/tao",
+   "commit": "74684bd8b7f565a0edf9412f7403f6433f0d5efb",
+   "manifest": "tao-macros/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/tauri-apps/tao",
+   "license_files": [
+    "LICENSE",
+    "LICENSE.spdx"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "tao@0.25.0": {
+   "repository": "https://github.com/rustdesk-org/tao",
+   "commit": "74684bd8b7f565a0edf9412f7403f6433f0d5efb",
+   "manifest": "Cargo.toml",
+   "license": "Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/tauri-apps/tao",
+   "license_files": [
+    "LICENSE",
+    "LICENSE.spdx"
+   ],
+   "manifest_license_files": [
+    "LICENSE",
+    "LICENSE.spdx"
+   ],
+   "read": "2026-12-11"
+  },
+  "tfc@0.7.0": {
+   "repository": "https://github.com/rustdesk-org/The-Fat-Controller",
+   "commit": "78bb80a8e596e4c14ae57c8448f5fca75f91f2b0",
+   "manifest": "Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/indianakernick/The-Fat-Controller",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "tokio-socks@0.5.2-3": {
+   "repository": "https://github.com/rustdesk-org/tokio-socks",
+   "commit": "bdb9aa3de5bac41602d0742b8ef6bbc6bfebd127",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/sticnarf/tokio-socks",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "tokio-tungstenite@0.29.0": {
+   "repository": "https://github.com/rustdesk-org/tokio-tungstenite",
+   "commit": "c241b11b03de4881faf1ecd2fe6e867c92f3013b",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/snapview/tokio-tungstenite",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "tray-icon@0.21.3": {
+   "repository": "https://github.com/tauri-apps/tray-icon",
+   "commit": "0a5835b0e6828e37a1f781de9c2d671ae7a939e6",
+   "manifest": "Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/tauri-apps/tray-icon",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "LICENSE.spdx"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "LICENSE.spdx"
+   ],
+   "read": "2026-12-11"
+  },
+  "tungstenite@0.29.0": {
+   "repository": "https://github.com/rustdesk-org/tungstenite-rs",
+   "commit": "efce47e5364f00a63302cf07ab1fb13ded478914",
+   "manifest": "Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/snapview/tungstenite-rs",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "turn@0.10.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "turn/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/turn",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "turn/LICENSE-APACHE",
+    "turn/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "wallpaper@3.2.0": {
+   "repository": "https://github.com/rustdesk-org/wallpaper.rs",
+   "commit": "ce4a0cd3f58327c7cc44d15a63706fb0c022bacf",
+   "manifest": "Cargo.toml",
+   "license": "Unlicense",
+   "license-file": null,
+   "upstream": "https://github.com/reujab/wallpaper.rs",
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "webm-sys@1.0.4": {
+   "repository": "https://github.com/rustdesk-org/rust-webm",
+   "commit": "d2c4d3ac133c7b0e4c0f656da710b48391981e64",
+   "manifest": "src/sys/Cargo.toml",
+   "license": "MPL-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/DiamondLovesYou/rust-webm.git",
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "webm@1.1.0": {
+   "repository": "https://github.com/rustdesk-org/rust-webm",
+   "commit": "d2c4d3ac133c7b0e4c0f656da710b48391981e64",
+   "manifest": "Cargo.toml",
+   "license": "MPL-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/DiamondLovesYou/rust-webm.git",
+   "license_files": [],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "webrtc-data@0.11.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "data/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/data",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "data/LICENSE-APACHE",
+    "data/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-dtls@0.12.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "dtls/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/dtls",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "dtls/LICENSE-APACHE",
+    "dtls/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-ice@0.13.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "ice/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/ice",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "ice/LICENSE-APACHE",
+    "ice/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-mdns@0.9.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "mdns/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/mdns",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "mdns/LICENSE-APACHE",
+    "mdns/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-media@0.10.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "media/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/media",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "media/LICENSE-APACHE",
+    "media/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-sctp@0.12.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "sctp/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/sctp",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "sctp/LICENSE-APACHE",
+    "sctp/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-srtp@0.15.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "srtp/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/srtp",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "srtp/LICENSE-APACHE",
+    "srtp/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc-util@0.11.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "util/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc/tree/master/util",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "util/LICENSE-APACHE",
+    "util/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  },
+  "webrtc@0.13.0": {
+   "repository": "https://github.com/rustdesk-org/webrtc",
+   "commit": "49c89bd8d30e6e62e4c1a96cee38fdc11f79ef63",
+   "manifest": "webrtc/Cargo.toml",
+   "license": "MIT OR Apache-2.0",
+   "license-file": null,
+   "upstream": "https://github.com/webrtc-rs/webrtc",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [],
+   "read": "2026-12-11"
+  },
+  "x11-clipboard@0.8.1": {
+   "repository": "https://github.com/clslaid/x11-clipboard",
+   "commit": "5fc2e73bc01ada3681159b34cf3ea8f0d14cd904",
+   "manifest": "Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/quininer/x11-clipboard",
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11"
+  },
+  "x11@2.19.0": {
+   "repository": "https://github.com/bjornsnoen/x11-rs",
+   "commit": "c2e9bfaa7b196938f8700245564d8ac5d447786a",
+   "manifest": "x11/Cargo.toml",
+   "license": "MIT",
+   "license-file": null,
+   "upstream": "https://github.com/AltF02/x11-rs.git",
+   "license_files": [
+    "LICENSE-MIT"
+   ],
+   "manifest_license_files": [
+    "x11/LICENSE-MIT"
+   ],
+   "read": "2026-12-11"
+  }
+ },
+ "dart": {
+  "dash_chat_2@0.0.18": {
+   "repository": "https://github.com/rustdesk-org/Dash-Chat-2",
+   "commit": "bd6b5b41254e57c5bcece202ebfb234de63e6487",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "desktop_multi_window@0.1.0": {
+   "repository": "https://github.com/rustdesk-org/rustdesk_desktop_multi_window",
+   "commit": "27d0a46fcff13153b46e0777fe92ff03a5834286",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "dynamic_layouts@0.0.1+1": {
+   "repository": "https://github.com/rustdesk-org/dynamic_layouts",
+   "commit": "24cb88413fa5181d949ddacbb30a65d5c459e7d9",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "flutter_custom_cursor@0.0.3": {
+   "repository": "https://github.com/rustdesk-org/flutter_custom_cursor",
+   "commit": "db63b785c38153603e9fb84b50d3ec46f0d7e05e",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "flutter_gpu_texture_renderer@0.0.1": {
+   "repository": "https://github.com/rustdesk-org/flutter_gpu_texture_renderer",
+   "commit": "08a471bb8ceccdd50483c81cdfa8b81b07b14b87",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "texture_rgba_renderer@0.0.16": {
+   "repository": "https://github.com/rustdesk-org/flutter_texture_rgba_renderer",
+   "commit": "42797e0f03141dc2b585f76c64a13974508058b4",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "uni_links@0.5.1": {
+   "repository": "https://github.com/rustdesk-org/uni_links",
+   "commit": "f416118d843a7e9ed117c7bb7bdc2deda5a9e86f",
+   "manifest": "uni_links/pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "uni_links/LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "uni_links"
+  },
+  "window_manager@0.3.6": {
+   "repository": "https://github.com/rustdesk-org/window_manager",
+   "commit": "cf4aef0512092fad9344a27ffe1c47ad83269dfc",
+   "manifest": "pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "."
+  },
+  "window_size@0.1.0": {
+   "repository": "https://github.com/21pages/flutter-desktop-embedding",
+   "commit": "51e67ce047c72b26810b99e8473ddb44612fe356",
+   "manifest": "plugins/window_size/pubspec.yaml",
+   "license": null,
+   "license-file": null,
+   "upstream": null,
+   "license_files": [
+    "LICENSE"
+   ],
+   "manifest_license_files": [
+    "plugins/window_size/LICENSE"
+   ],
+   "read": "2026-12-11",
+   "path": "plugins/window_size"
+  }
+ }
+}
