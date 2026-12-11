@@ -731,6 +731,19 @@ html[lang="fa"] *::after {
     text-align: start;
 }
 
+/* The field of the quick-connect bar is one of those, and the start of its line
+   is the far end of the page, away from its icon: there its hint, a sentence in
+   the language of the page, sat with the room kept for the icon left at the
+   other end. In right-to-left the hint and the digits go to the end next to
+   the icon, the digits in their order and only placed there. The room is the
+   theme's own: the padding of a field, then the space kept for the icon. This
+   stands after the rule above and wins by order. */
+:where([dir="rtl"]) .mytel-quick-field .form-control {
+    padding-inline: 0.875rem 2.5rem;
+    text-align: end;
+}
+
+
 /* Action gradients run from the leading corner. */
 :where([dir="rtl"]) .btn-primary {
     background-image: linear-gradient(225deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
