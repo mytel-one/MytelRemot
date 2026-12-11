@@ -5,7 +5,9 @@ inventory is kept true. The notices themselves are in `THIRD_PARTY_NOTICES.md`; 
 component is in `licenses/INVENTORY.md`. This is an engineering reading of the licences, not legal
 advice.
 
-Last updated: 2026-12-11 (nothing released, nothing deployed).
+Last updated: 2026-12-11 (no release is published; since 2026-12-11 the official service runs a
+pre-release build on the public name of the product, on the owner's own installation). Until
+2026-12-11 this line read "nothing released, nothing deployed".
 
 ## 1. What is distributed under which licence
 
@@ -24,7 +26,9 @@ Last updated: 2026-12-11 (nothing released, nothing deployed).
 | MyTel marks (`branding/` and its copies) | Not under the AGPL: brand assets of MyTel.one | `branding/LICENSES.md` |
 | Native clients: 1025 Rust crates, 213 Flutter and Dart packages | RustDesk 1.5.5, AGPL-3.0, with the patch series. The third-party crates rely on 11 licences: MIT 798, Apache-2.0 121, Apache-2.0 with the LLVM exception 13, BSD-3-Clause 21, Zlib 11, Unlicense 10, BSD-2-Clause 9, ISC 9, MPL-2.0 4, CDLA-Permissive-2.0 3, CC0-1.0 2. One crate is under GPL-3.0-or-later, outside the list | `licenses/NATIVE_CLIENT.md`. Findings for the owner: 21 crates and every Dart package (section 8) |
 
-Development-only packages (53 Composer, 114 npm) are not distributed.
+Development-only packages are not distributed. At `d214a04` (2026-12-11, after the dependency
+updates of that day, PR #3 and PR #6) the inventory holds 52 Composer and 116 npm packages of this
+kind (`licenses/inventory.json`); until `8db58dd` it held 53 and 114.
 
 ## 2. Obligations, and their state
 
@@ -39,7 +43,7 @@ and what is open. In short:
 - **Met for administrators of the console.** The About box states the licence, credits the upstream
   project and author, and links the release of the running version (its corresponding source), the
   repository, the releases and the licence text.
-- **Open.** Section 6.
+- **Open.** Section 6, for the servers and the product image; section 8.5, for the native clients.
 
 ## 3. The check: a release gate
 
@@ -79,6 +83,13 @@ Rules of the policy, all in `license_inventory.py`:
 finding. The `security` workflow stays red on every revision that contains it. (`default_net`,
 the second crate, no longer belongs to the tree: the patch `docker/patches/hbb_common/0001`
 removes it, and `Cargo.lock` is regenerated with that patch applied.)
+
+**State on 2026-12-11 at `d214a04`: the same finding, and nothing else.** The inventory holds 813
+components: 598 allowed, 39 allowed with a note, 175 not distributed, 1 unverified (`hbb_common`)
+(`licenses/inventory.json`). In the `security` run of that revision (48805619052) the
+`Licence inventory` job failed on it, and the image scan failed as well: it read the lock evidence
+of the native clients inside the image (section 8, and ADR-009 in
+`docs/ARCHITECTURE_DECISIONS.md`).
 
 The native clients have an inventory of their own (section 8). `scripts/ci/client-licence-inventory.sh`
 runs `scripts/ci/client_licence_inventory.py` in the same image, and the `Licence inventory of the
@@ -149,7 +160,7 @@ changed entry is read again, the others are kept.
 | `hbb_common` (submodule of the server tree, commit `229b9045`) states no licence: no licence file, no `license` field, none detected by GitHub | `licenses/packages.json`; read 2026-12-10 | Owner: confirm with the RustDesk project or counsel, acknowledge in `licenses/acknowledgements.json`, or replace the crate |
 | `default_net` (git dependency at `78f8f70c`) stated no licence. **Closed 2026-12-10:** the patch `docker/patches/hbb_common/0001` removes it from the servers; `mac_address` (MIT) reads the hardware address instead. **Closed for the native clients on 2026-12-11:** `clients/mytel-remote/patches/hbb_common/0002` makes the same change in the client, and `patches/rustdesk/0011` takes the package out of the client's lock file (every client build is `--locked`). The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT in its manifest and carries its licence file. The dependency lists of the clients exist since 2026-12-11: `licenses/NATIVE_CLIENT.md` (section 8) | `THIRD_PARTY_NOTICES.md`, "Packages (Cargo)" | Native client workstream |
 | Copyright lines of the 528 crates of the servers are not collected | the lock file and the registries state none | Release: generate them from the crate sources at release time (for example with `cargo about`) and ship them |
-| The product image contains the AGPL text (`/app/LICENSE` of the console, the same bytes as the `LICENSE` of the repository) but not `THIRD_PARTY_NOTICES.md`, `licenses/` or the notices of the crates | `docker/Dockerfile` on the operations branch copies the console tree only; read in an image built locally on 2026-12-10 | Operations package: copy them into the image |
+| The product image contained the AGPL text (`/app/LICENSE` of the console, the same bytes as the `LICENSE` of the repository) but not `THIRD_PARTY_NOTICES.md`, `licenses/` or the notices of the crates. **Closed in part on 2026-12-10 (`a47a8ee`):** the image file copies `THIRD_PARTY_NOTICES.md` and `licenses/` beside the licence text; `/app/licenses/` was read in an image by the scanner at `d214a04` (the findings of the image scan stood under that path), the notices file itself was not read in an image for this record. Since `825bda8` the dependency lists and the lock evidence of the native clients stay out of the build context. Still open: the copyright lines of the crates (two rows below) | `docker/Dockerfile:162` and `:164`; `docker/Dockerfile.dockerignore`; `docs/CONTINUOUS_INTEGRATION.md` | The copyright lines: release |
 | Users of the console without settings access, and the guest pages, show no licence notice and no source link (AGPL section 13 says all users) | The About box is rendered for `consoleAllows('setting')` only | Owner and design: decide where the offer appears for them |
 | The CortenDesk logos and application icon were shipped and shown. **Closed 2026-12-11:** the downloads page was the last to show one; the three logos are removed from the tree, and the path the browser client and the share page load holds the MyTel Remote mark, listed with the brand marks (DEF-020) | `THIRD_PARTY_NOTICES.md`, section 8; `licenses/assets.json` | — |
 | Font binaries were not compared with an upstream release by hash; their licence is stated by the OFL.txt beside them and by their own name tables | `branding/LICENSES.md`, `licenses/assets.json` | None needed unless the files are regenerated |
