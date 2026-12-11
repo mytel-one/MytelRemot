@@ -215,7 +215,15 @@ cmd_backup() {
             --daily) [ $# -ge 2 ] || usage_error "--daily needs a time such as 02:30"; BACKUP_TIME="$2"; shift ;;
             --verify) verify=1 ;;
             --scheduled) SCHEDULED=1 ;;
-            --schedule) [ -n "${2:-}" ] || usage_error "--schedule needs on or off"; schedule="$2"; shift ;;
+            --schedule)
+                # "on" may be left out, as the help and the guide write it (`--schedule --daily
+                # 02:30`). Without a word of its own the next one belongs to the next option
+                # (DEF-024).
+                case "${2:-}" in
+                    on | off) schedule="$2"; shift ;;
+                    '' | --*) schedule=on ;;
+                    *) usage_error "--schedule takes on or off, or nothing for on" ;;
+                esac ;;
             --list) list=1 ;;
             -h | --help) usage; return 0 ;;
             *) usage_error "unknown option '$1' for backup" ;;
@@ -227,6 +235,10 @@ cmd_backup() {
         return 0
     fi
     if [ -n "$schedule" ]; then
+        # The retention of the schedule is the one given with --keep; it used to be read by
+        # the manual backup only, so a timer never removed an old backup (DEF-024).
+        [ -z "$keep" ] || printf '%s' "$keep" | grep -Eq '^[1-9][0-9]*$' || usage_error "--keep needs a number such as 7"
+        BACKUP_KEEP="$keep"
         [ "$schedule" = on ] || [ "$schedule" = off ] || usage_error "--schedule needs on or off"
         backup_schedule "$schedule"
         return 0

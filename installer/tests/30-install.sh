@@ -542,4 +542,58 @@ t_eq "in every function that starts the whole stack, the note comes first" "$out
 t_eq "the whole stack is started in four places: the installer, update and rollback, restore, start" \
     "$(cat "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote | grep -c -E '^[^#]*dc up -d --remove-orphans')" 4
 
+t_group "the daily backup schedule is written the way the guide writes it"
+# (DEF-024) `backup --schedule --daily 02:30 --keep 7` is the command of the guide and of the
+# help. The parser took the next word as the argument of --schedule, so the command stopped
+# with "unknown option", and --keep never reached the timer. The parser of the tool is run
+# here with a stand-in for what installs the timer, so that no systemd is needed.
+schedule_probe() (
+    set +e
+    load_libs common preflight deploy doctor backup
+    eval "$(sed '$d' "$TESTS_DIR/../mytel-remote")"
+    # shellcheck disable=SC2329  # called by the parser of the tool, not from here
+    backup_schedule() { printf 'schedule %s time=%s keep=%s recipient=%s\n' "$1" "${BACKUP_TIME:-02:30}" "${BACKUP_KEEP:-}" "${BACKUP_RECIPIENT:-}"; }
+    cmd_backup "$@"
+)
+out="$(schedule_probe --schedule --daily 02:30 --keep 7 2>&1)"
+t_eq "the command of the guide installs the timer with its time and its retention" "$out" "schedule on time=02:30 keep=7 recipient="
+out="$(schedule_probe --schedule on --daily 03:10 2>&1)"
+t_eq "on may be written" "$out" "schedule on time=03:10 keep= recipient="
+out="$(schedule_probe --schedule off 2>&1)"
+t_eq "off removes the timer" "$out" "schedule off time=02:30 keep= recipient="
+out="$(schedule_probe --schedule 2>&1)"
+t_eq "alone, it means on at the default time" "$out" "schedule on time=02:30 keep= recipient="
+out="$(schedule_probe --schedule --keep 4 --daily 05:00 2>&1)"
+t_eq "the order of the options is free" "$out" "schedule on time=05:00 keep=4 recipient="
+t_rc "another word after --schedule is refused" "$EXIT_USAGE" schedule_probe --schedule maybe
+t_has "and says what it takes" "$T_OUT" "--schedule takes on or off"
+t_rc "a retention that is not a number is refused" "$EXIT_USAGE" schedule_probe --schedule --daily 02:30 --keep seven
+# Without systemd the timer cannot be installed; the command printed for another scheduler
+# carries the retention, which the manual backup alone used to read.
+# shellcheck disable=SC2329  # the stand-ins are called by backup_schedule, not from here
+out="$(load_libs common backup; systemd_running() { return 1; }; BACKUP_KEEP=7; backup_schedule on 2>&1)"
+t_has "the command for another scheduler carries the retention" "$out" "backup --scheduled --keep 7"
+# The timer itself, where systemd is absent: a stand-in for systemctl takes the calls, and
+# the unit files are written the same way.
+mkdir -p "$T_WORK/bin"
+printf '%s\n' '#!/bin/sh' "echo \"call: \$*\" >> '$T_WORK/systemctl.log'" > "$T_WORK/bin/systemctl"
+chmod +x "$T_WORK/bin/systemctl"
+PATH="$T_WORK/bin:$PATH"
+rm -f /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
+: > "$T_WORK/systemctl.log"
+# shellcheck disable=SC2329
+out="$(load_libs common backup; systemd_running() { return 0; }; BACKUP_TIME=02:30; BACKUP_KEEP=7; backup_schedule on 2>&1)"
+t_has "and says when" "$out" "A backup is made every day around 02:30."
+t_eq "the service runs the tool with the retention" "$(sed -n 's/^ExecStart=//p' /etc/systemd/system/mytel-remote-backup.service)" "$T_WORK/bin/mytel-remote backup --scheduled --keep 7"
+t_eq "the timer fires every day at that time" "$(sed -n 's/^OnCalendar=//p' /etc/systemd/system/mytel-remote-backup.timer)" "*-*-* 02:30:00"
+t_has "and catches up a run the machine was off for" "$(cat /etc/systemd/system/mytel-remote-backup.timer)" "Persistent=true"
+t_eq "the timer is enabled" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: daemon-reload\ncall: enable --now mytel-remote-backup.timer\ncall: list-timers mytel-remote-backup.timer --no-pager')"
+: > "$T_WORK/systemctl.log"
+# shellcheck disable=SC2329
+out="$(load_libs common backup; systemd_running() { return 0; }; backup_schedule off 2>&1)"
+t_has "off says what it did" "$out" "The scheduled backup was removed."
+t_eq "the files are gone" "$(find /etc/systemd/system -maxdepth 1 -name 'mytel-remote-backup.*' | wc -l)" 0
+t_eq "and the timer was stopped" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: disable --now mytel-remote-backup.timer\ncall: daemon-reload')"
+rm -f "$T_WORK/bin/systemctl" /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
+
 t_done

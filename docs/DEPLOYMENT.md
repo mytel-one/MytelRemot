@@ -275,7 +275,7 @@ memory the system needs. What a remote session adds on top was not measured
 
 | Test | What it does | Result |
 |---|---|---|
-| `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 756 checks on Debian 12 and 756 on Ubuntu 24.04, 0 failed |
+| `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 773 checks on Debian 12 and 773 on Ubuntu 24.04, 0 failed; among them the daily backup schedule as the guide writes it, with a stand-in for systemctl (DEFECT_REGISTER.md, DEF-024) |
 | `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.0` | installs for real in a container that is the host, against the engine of the machine or the one named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS (a setting exported to `start` is named and lasts one start), servers of one's own, a port that is taken; the installer names a setting exported to it, without its value; nothing of another project touched; no password in the output | 249 checks, 0 failed, with an image that carries the kit of this tree (DEFECT_REGISTER.md, DEF-022, says how it was made) |
 | `scripts/dev/compose-smoke.sh` | every variant started with the Compose files, checked from the container, from the engine host and through the published ports: readiness, pages, the WebSocket bridge, the key of an ID server of one's own, the user of the processes, file modes, log rotation, restart policy, memory, stop | 100 checks, 0 failed |
 
