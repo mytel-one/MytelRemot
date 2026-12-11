@@ -30,9 +30,13 @@ chmod 1775 /tmp/.X11-unix
 Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
 sleep 1
 fluxbox >/tmp/fluxbox.log 2>&1 &
-xterm -geometry 100x30+40+40 -title "MyTel Remote test app" >/tmp/xterm.log 2>&1 &
-sleep 1
-xdotool search --name "MyTel Remote test app" windowactivate --sync >/dev/null 2>&1 || true
+# The test terminal sits in the middle of the screen: a test that clicks the centre of the
+# remote picture to give it the focus lands inside it, whatever the letterboxing.
+xterm -geometry 100x30+340+190 -title "MyTel Remote test app" >/tmp/xterm.log 2>&1 &
+sleep 3
+# The shell in the terminal replaces the title it was started with, so the window is found
+# by its class, not by a name that is gone a moment later.
+xdotool search --onlyvisible --class xterm windowactivate --sync >/dev/null 2>&1 || true
 
 export DISPLAY=:99
 rustdesk --server >/tmp/rustdesk-server.log 2>&1 </dev/null &
