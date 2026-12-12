@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'nav_section' => 'سازمان',
+    'nav_section' => 'سازمان و دسترسی',
 
     // Navigation and page titles ------------------------------------------------
     'organizations' => 'سازمان‌ها',

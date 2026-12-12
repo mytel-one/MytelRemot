@@ -8,7 +8,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}{{ \App\Support\ProductName::for() }} {{ __('common.web_client') }}</title>
+    {{-- The name of the page, the separator, the product: the order of every other
+         title of the console ("Customers | MyTel Remote"). --}}
+    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}{{ __('common.web_client') }} | {{ \App\Support\ProductName::for() }}</title>
     {{-- Add to Home Screen: a full-screen app on iPhone (which has no fullscreen API) and Android.
          No start_url in the manifest: the app opens the page it was added from (device id included). --}}
     <link rel="manifest" href="{{ route('webclient.manifest') }}">

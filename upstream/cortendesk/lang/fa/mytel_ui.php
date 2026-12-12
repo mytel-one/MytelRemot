@@ -16,8 +16,8 @@ return [
 
     'nav_home' => 'خانه',
     'nav_quick_connect' => 'اتصال به یک دستگاه',
-    'nav_quick_connect_placeholder' => 'شناسهٔ دستگاه',
-    'nav_quick_connect_help' => 'کلاینت وب را برای این شناسهٔ دستگاه در زبانه‌ی جدید باز می‌کند.',
+    'nav_quick_connect_placeholder' => 'شناسه‌ی دستگاه',
+    'nav_quick_connect_help' => 'کلاینت وب را برای این شناسه‌ی دستگاه در زبانه‌ی جدید باز می‌کند.',
     'nav_connect' => 'اتصال',
     'nav_about' => 'درباره‌ی :product',
     'nav_release_status' => 'وضعیت انتشار',

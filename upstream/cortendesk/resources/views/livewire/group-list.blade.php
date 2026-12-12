@@ -7,14 +7,20 @@
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'devices' ? 'active' : '' }}"
                        wire:click="setTab('devices')">
                         <i class="ri-computer-line me-1"></i>{{ __('groups.device_groups') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($deviceGroups->count()) }}</span>
+                        {{-- A tab with nothing in it carries no count: a lone zero is a
+                             dot in Persian, and says nothing a tab without it does not. --}}
+                        @if ($deviceGroups->count() > 0)
+                            <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($deviceGroups->count()) }}</span>
+                        @endif
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="javascript:void(0);" class="nav-link {{ $tab === 'users' ? 'active' : '' }}"
                        wire:click="setTab('users')">
                         <i class="ri-group-line me-1"></i>{{ __('groups.user_groups') }}
-                        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($userGroups->count()) }}</span>
+                        @if ($userGroups->count() > 0)
+                            <span class="badge bg-secondary-subtle text-secondary ms-1">{{ \App\Support\Locale::number($userGroups->count()) }}</span>
+                        @endif
                     </a>
                 </li>
             </ul>

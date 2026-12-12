@@ -53,8 +53,10 @@
                                 <div class="rd-page-crumbs">
                                     <ol class="breadcrumb m-0">
                                         <li class="breadcrumb-item"><a href="{{ route('overview') }}">{{ __('mytel_ui.nav_home', ['product' => \App\Support\ProductName::for()]) }}</a></li>
+                                        {{-- The section is a name, not a place: it is written as
+                                             text, where it used to be a link that led nowhere. --}}
                                         @hasSection('subtitle')
-                                            <li class="breadcrumb-item"><a href="javascript:void(0);">@yield('subtitle')</a></li>
+                                            <li class="breadcrumb-item">@yield('subtitle')</li>
                                         @endif
                                         <li class="breadcrumb-item active">@yield('title')</li>
                                     </ol>

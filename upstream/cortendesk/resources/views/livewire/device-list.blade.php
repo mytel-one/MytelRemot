@@ -135,10 +135,12 @@
                    wire:click="$toggle('columnsOpen')">
                     <i class="ri-layout-column-line me-1"></i>{{ __('devices.columns') }}
                 </a>
-                <a href="javascript:void(0);" class="fs-13 text-muted" wire:click="exportCsv"
-                   title="{{ __('devices.download_current_view_as_csv') }}">
-                    <i class="ri-download-2-line me-1"></i>{{ __('common.export_csv') }}
-                </a>
+                {{-- The same button as on the log screens: an outline button with its mark,
+                     where a quiet link of the colour of secondary text used to be. --}}
+                <button type="button" class="btn btn-sm btn-outline-light" wire:click="exportCsv"
+                        title="{{ __('devices.download_current_view_as_csv') }}">
+                    <i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ __('common.export_csv') }}
+                </button>
                 @if ($pendingCount > 0)
                     <a href="javascript:void(0);" class="fs-13 text-warning fw-semibold" wire:click="$set('pendingTab', true)">
                         <i class="ri-time-line me-1"></i>{{ __('devices.pending_approval') }}

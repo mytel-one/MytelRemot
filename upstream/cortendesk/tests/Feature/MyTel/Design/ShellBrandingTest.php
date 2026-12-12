@@ -57,7 +57,7 @@ it('carries the product name from the brand configuration', function () {
 it('names the client page after the product and points it the way the locale reads', function () {
     $this->actingAs(User::factory()->create())->get('/webclient')
         ->assertOk()
-        ->assertSee('<title>'.config('brand.name').' '.__('common.web_client').'</title>', false);
+        ->assertSee('<title>'.__('common.web_client').' | '.config('brand.name').'</title>', false);
 });
 
 it('prints the direction from the locale on every layout it owns', function () {

@@ -9,7 +9,7 @@ return [
     'edit_role' => 'Edit role',
     'helpdesk' => 'Helpdesk',
     'holders_of_this_role_must' => 'Holders of this role must enrol an authenticator before they can use the console. Accounts that sign in through the identity provider are exempt, as everywhere else.',
-    'new_role' => 'New role',
+    'new_role' => 'Add role',
     'no_permissions' => 'No permissions',
     'no_roles_yet_every_non' => 'No roles yet. Every non-administrator has standard user access.',
     'require_two_factor_authentication' => 'Require two-factor authentication',

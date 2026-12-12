@@ -214,6 +214,13 @@
             } else {
                 box.append(sheet);
             }
+            // The menu of the sidebar is the one box whose end is out of sight on a
+            // laptop screen, and not every browser draws its scrollbar: its sheet
+            // carries a mark, so that the menu is known to go on.
+            if (box.classList.contains('rd-sidebar-scroll')) {
+                sheet.classList.add('rd-scrollcue-mark');
+                sheet.innerHTML = '<i class="ri-arrow-down-s-line" aria-hidden="true"></i>';
+            }
         }
 
         box.classList.toggle('rd-scrolls', more);
@@ -238,7 +245,7 @@
     }
 
     function watchScrollCues(scope) {
-        scope.querySelectorAll('.modal-body, .rd-scrollbox').forEach(watchScrollCue);
+        scope.querySelectorAll('.modal-body, .rd-scrollbox, .rd-sidebar-scroll').forEach(watchScrollCue);
     }
 
     // --- Confirmation ---------------------------------------------------------

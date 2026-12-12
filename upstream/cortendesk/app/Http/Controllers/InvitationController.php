@@ -8,6 +8,7 @@ use App\Models\Invitation;
 use App\Models\LoginLog;
 use App\Models\User;
 use App\Models\UserGroup;
+use App\Support\ExplainedAbort;
 use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,7 +69,7 @@ class InvitationController extends Controller
                 ->update(['accepted_at' => now()]);
 
             if ($claimed === 0) {
-                abort(410, __('messages.invite_used'));
+                throw new ExplainedAbort(410, __('messages.invite_used'));
             }
 
             // The account joins the organization of the account that invited it (ADR-006).
@@ -138,7 +139,12 @@ class InvitationController extends Controller
     {
         $invitation = Invitation::findValid($token);
 
-        abort_if($invitation === null, 404);
+        // The status is the same for a link that was never issued, one that
+        // grew old and one that was used: the page says which of these it was
+        // not. Its sentence is one for the three, so the answer tells nothing.
+        if ($invitation === null) {
+            throw new ExplainedAbort(404, __('messages.invite_invalid'));
+        }
 
         $inviter = $invitation->inviter;
 
@@ -148,7 +154,7 @@ class InvitationController extends Controller
             && (! $invitation->is_admin || $inviter->is_admin);
 
         if (! $stillAuthorised) {
-            abort(403, __('messages.invite_invalid'));
+            throw new ExplainedAbort(403, __('messages.invite_invalid'));
         }
 
         return $invitation;

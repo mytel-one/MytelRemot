@@ -22,7 +22,7 @@ it('hands the browser client page the product name and the document direction', 
 
     expect($page->getContent())
         ->toContain('productName: "Example Remote",')
-        ->toContain('<title>Example Remote '.__('common.web_client').'</title>')
+        ->toContain('<title>'.__('common.web_client').' | Example Remote</title>')
         ->toContain('dir="ltr"')
         ->toContain(route('webclient.manifest'))
         ->not->toContain('CortenDesk');

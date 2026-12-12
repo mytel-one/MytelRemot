@@ -6,7 +6,9 @@
      The lines are named one by one and not built from the number, so that the
      check of the translations sees every key.
 
-     @var int $status   the status code --}}
+     @var int $status         the status code
+     @var string|null $reason the sentence of a refusal that says why (an invitation
+                              that is no longer valid), in place of the line of the status --}}
 @php
     $lines = [
         403 => [__('errors.head_403'), __('errors.text_403')],
@@ -19,6 +21,7 @@
         503 => [__('errors.head_503'), __('errors.text_503')],
     ];
     [$head, $text] = $lines[$status];
+    $text = $reason ?? $text;
     $wayBack = [__('errors.to_overview'), __('errors.go_back'), __('errors.previous')];
 @endphp
 @extends('layouts.guest')

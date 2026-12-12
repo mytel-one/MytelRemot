@@ -1,7 +1,7 @@
 <?php
 
 return [
-    '2fa' => '2FA',
+    '2fa' => 'دومرحله‌ای',
     'action' => 'عملیات',
     'active' => 'فعال',
     'activity_history_needs_audit_permission' => 'برای دیدن تاریخچه‌ی فعالیت، مجوز بازرسی لازم است.',

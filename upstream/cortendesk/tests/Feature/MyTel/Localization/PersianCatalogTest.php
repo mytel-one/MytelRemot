@@ -71,9 +71,9 @@ it('leaves nothing in English besides the identifiers that are the same in both'
 
     // Acronyms and product names only. The platforms are named in Persian
     // (labels.platform_windows and the others); iOS and macOS are spelled the same
-    // way in both.
+    // way in both. The second step is named in words in Persian (common.2fa).
     expect($same)->toBe([
-        'common.2fa', 'common.cortendesk', 'common.ip', 'common.rustdesk_network_path',
+        'common.cortendesk', 'common.ip', 'common.rustdesk_network_path',
         'devices.col_cpu', 'devices.col_ip', 'devices.col_uuid', 'devices.cpu', 'devices.rustdesk', 'devices.uuid',
         'diagnostics.app_version', 'diagnostics.smtp', 'labels.backup_target_ftp',
         'labels.platform_ios', 'labels.platform_macos',
@@ -104,7 +104,7 @@ it('writes numbers in Persian digits except for technical values', function () {
     // Version numbers, ports, HTTP status codes, key and algorithm names and example addresses.
     expect($latin)->toBe([
         'account.scan_this_qr_code_with', 'backups.leave_empty_for_aws_minio', 'backups.plain_ftp_sends_password_in',
-        'common.2fa', 'devices.release_id_unavailable', 'downloads.e_g_1_4_0', 'downloads.e_g_windows_64_bit',
+        'devices.release_id_unavailable', 'downloads.e_g_1_4_0', 'downloads.e_g_windows_64_bit',
         'labels.alarm_type_6', 'labels.backup_target_s3', 'labels.strategy_help_ice_servers', 'labels.strategy_help_id_whitelist',
         'logs.path_unknown_hint', 'mytel.webhooks_hint', 'mytel_ui.about_license_note', 'nav.about_license', 'settings.approved_devices_only_lets_signed',
         'settings.contents_of_id_ed25519_pub', 'settings.e_g_hbbs_example_com', 'settings.e_g_hbbs_example_com_2',

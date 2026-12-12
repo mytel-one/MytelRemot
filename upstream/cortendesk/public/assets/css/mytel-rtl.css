@@ -732,6 +732,16 @@ html[lang="fa"] *::after {
     border-end-end-radius: var(--mytel-corner, 0) !important;
 }
 
+/* The field of a Jalali date reads from the left (it carries dir="ltr"), so the
+   two rules above turn with it: they rounded the side that faces the calendar
+   and left the outer side square. Its corners are named by their side. */
+:where([dir="rtl"]) .form-control.rd-jalali-date {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: var(--mytel-corner, var(--bs-border-radius)) !important;
+    border-bottom-left-radius: var(--mytel-corner, var(--bs-border-radius)) !important;
+}
+
 /* The start side of a field, and the inner side of the first and the last cell
    of a table. Block 3 mirrors a rule of the upstream sheets that sets one
    physical side by releasing that side to nothing and by placing the value at
