@@ -30,6 +30,35 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the seventh design pass, and the tree it ends on
+
+Written on 2026-12-13 (in the night of the time of the workstation; the evening
+of 2026-12-12 in UTC), by the coordinator, from runs it made or read itself. A
+self-check, like the rest of this report. The tree is `8ea4d09`, the merge of
+the seventh design pass (`docs/DESIGN_REVIEW.md`, section 10). Between it and
+the tree of the update below stands `06d325a`, the merge of the sixth fix (the
+card of a strategy on a phone). A result that stands from an earlier update
+keeps its revision below; this part names its own.
+
+| What was run | Where | Result |
+|---|---|---|
+| Console (PHP, Pest), the local runner | workstation, MariaDB 10.6, the tree of `8ea4d09` (the same as the tree of the branch, `5c400c4`); before it, the tree of `06d325a` (that of `5813ad0`) | **2298 passed, 19944 assertions, none skipped** (twice: on the branch, 135 s; on the merged tree, 277 s); on `06d325a`: 2287 passed, 19893 assertions |
+| Console (PHP, Pest), the `ci` workflow | GitHub, run 49034213777, read in its log | 2298 passed, 19944 assertions (the line of MariaDB 10.6; the job on MySQL 8.4 green) |
+| Browser client; ID and relay servers; static analysis; translation check | the same run, and the local runner | 78 files passed; 105 passed; no errors; 2519 keys, 15 languages, no drift |
+| `ci`, `image`, `security` | GitHub, at `06d325a` (runs 49024093336, 49024093307, 49024093330) and at `8ea4d09` (49034213777, 49034213784, 49034213869) | `ci` and `image` green at both; `security` red on the licence inventory alone at both (`hbb_common 0.1.0` unverified); at `8ea4d09` its other jobs are green (five, among them the scan of the history for secrets) or skipped by design (two) |
+| Secret scan | before the push | the tree: 0 lines; the history (gitleaks): 275 commits scanned, no leak. The first scan of the pass found one line: the start of a token written as the fixture of the new test. It is no credential, and it was changed before the push, so that the job of the workflow stays green |
+| Image | workstation, a clone with Linux line endings, `docker/Dockerfile`, target `runtime` | of `8ea4d09`: 390,879,360 bytes, id `sha256:9199fc71746357f41453f85fe9d2dbef9d18996b46d8400d15ec6490bcfbd043`, revision `8ea4d09130c7352ba77e27d5b5b5f08e2e0dbbb1`, built in 102 s; before it, of `06d325a`: 390,865,419 bytes, id `sha256:8b989a2c27ecd53f106b41477eecc92e7be60b9d15b69f15417a6e0dd3431d3c` |
+| Image: Compose smoke test | workstation, four variants (sqlite, mariadb, external, tls) | **113 checks, 0 failed**, exit 0 (on the image of `06d325a` and on that of `8ea4d09`; 319 s on the latter) |
+| The installer's commands on the installation | `618321c` to `06d325a` (20:57 UTC), then `06d325a` to `8ea4d09` (22:36 UTC) | two updates, each exit 0 with a backup made first; after the last: doctor all checks passed (0 warnings), readiness true for the database, the ID server and the relay server, the 12 linked files served, the style sheet and the script of the shell served with the rules and the names of the pass, one Strict-Transport-Security header, 12 archives of backup with 12 checksum files |
+| Capture of the places the pass changed | development sample of the branch, `5c400c4` | 66 shots in six variants (two languages, light and dark, laptop and phone) and the open menu of a phone in the two languages: no page wider than its window, no text under 12 px, no action failed; measured besides: the list of the devices 1032 in 1032 at 1366, the list of the API tokens the same, in the two languages; the menu at rest on the edge of an entry after three turns of the wheel (138, 225 and 181) and at the heights 768, 1100 and 1200 |
+| Capture of the installation | a temporary account, removed at once | 80 shots on `8ea4d09`, the same places in eight variants: no page wider than its window, no text under 12 px, no line cut with an ellipsis; the 8 actions that failed are the dialog that edits a device, which has no row to press on an installation without devices |
+
+Not run on `8ea4d09`: the installer's unit tests and its end-to-end test (not
+started by hand, and `ops-e2e` did not run for these pushes); the test from an
+external network; a session with a device; the clients on a device; the rest of
+a scroll made by hand in Firefox and in Safari (only Chromium is installed on
+the workstation). The copy of the image to Docker Hub was not made (DEF-043).
+
 ## Update of 2026-12-12 — the audit of every page, and the tree it ends on
 
 Written on 2026-12-12, in the evening, by the coordinator, from runs it made

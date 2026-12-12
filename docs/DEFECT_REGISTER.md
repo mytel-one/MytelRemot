@@ -510,6 +510,123 @@ replaced.
 - Regression test: the manual job runs and its copy reads without a credential on Docker Hub
 - Status: **Open** (2026-12-12: for the owner; the installation of the owner runs the image of `618321c` from the archive made on the workstation, so the service is not held back)
 
+## DEF-044 — Three fields of the single sign-on tab shared one name
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the settings, the tab of the single sign-on)
+- Environment: the shots of the sixth pass on the development sample with demonstration rows, 2026-12-12: the settings tabs in the three variants that were read (Persian light and dark, English light)
+- Expected: each field has the name of its own above it and its help under it
+- Actual: the three fields of the block "Advanced" stood under that one name; the help of a field ("Scopes requested from the provider.") read as the name of the field under it, and the field of the button label carried the sentence "Label for the login-page button." as the description of the address below it
+- Root cause: `settings-page.blade.php` drew the block as one group: a name, then three inputs each followed by its help
+- Proposed solution: applied in `5c400c4` (merged as `8ea4d09`): the group keeps its name as a heading, and each field has a name tied to it by `for` and `id`. The two sentences that became names lost their full stop; one key was added (`browser_facing_provider_url`) and the long sentence of the address is its help now
+- Regression test: `tests/Feature/MyTel/Design/SeventhReadingTest.php` (the names in English and in Persian)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages, light and dark, at 1366 and at 390; and on the official installation after its update to the image of `8ea4d09`)
+
+## DEF-045 — The button of a presence maintenance window came out on two lines
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the settings, the tab of the notifications)
+- Environment: the same shots, both languages and both themes at 1366
+- Expected: "Snooze alerts" on one line, in a button as tall as the fields beside it
+- Actual: the name on two lines, in a button about 60 px tall against 44 px for the fields
+- Root cause: the row was a grid of twelfths and the button had two of them, about 81 px inside the card; its name needs about 95
+- Proposed solution: applied in `5c400c4`: the row is a flex row (`.rd-fitrow`); the fields share the line, the button keeps one line, and on a narrow card it goes under the fields as one piece
+- Regression test: `SeventhReadingTest` (the row and the button in the markup; the rule of the button in the theme)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages, light and dark, at 1366 and at 390; and on the official installation)
+
+## DEF-046 — The list of the API tokens was squeezed and its values broke inside themselves
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the settings, the tab of the security)
+- Environment: the same shots, both languages and both themes at 1366
+- Expected: the start of a token, the name of its creator and its date each on one line
+- Actual: the list had 593 px for six columns: the start of a token broke between its letters (an ellipsis alone on a line in English, a line that began with the ellipsis in Persian), "demo-admin" broke at its hyphen and the date at its own
+- Root cause: the list stood in the column of seven twelfths that holds the form above it; and the second line of a list cell may wrap by design
+- Proposed solution: applied in `5c400c4`: the list takes the whole width of the page (1032 px at 1366 with the sidebar open, measured); the start of a token is one line cut short as a whole (`.rd-one-line`), and the cells of the creator and of the date keep one line
+- Regression test: `SeventhReadingTest` (the place of the list on the page; the markup of the three cells)
+- Status: **Resolved** (2026-12-13: measured on the development sample with demonstration rows in both languages: the list equals its box, each head on one line; seen in both themes; and seen in its empty state on the official installation)
+
+## DEF-047 — The list of the devices was wider than its box on a laptop screen
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the list of the devices)
+- Environment: the same shots, English at 1366 with the sidebar open
+- Expected: the last head of the list stands as far from the edge of the card as in the other lists (20 px)
+- Actual: the list was 20 px wider than its box, and the head "Action" stood 8 px from the edge, the amount changing with the values of the rows
+- Root cause: ten columns at the least room each needs came to 1052 px in a box of 1032 px; below 1160 px of the box the cells of every list take 8 px of air on each side
+- Proposed solution: applied in `5c400c4`: below 1160 px of its box, this one list takes 6 px on each side (the list with a column of check boxes is the devices list alone). Measured after: 1032 in 1032, in English and in Persian. With values longer than those of the demonstration rows the list still scrolls inside its box, as before
+- Regression test: `SeventhReadingTest` (the rule of the theme)
+- Status: **Resolved** (2026-12-13: measured and seen on the development sample with demonstration rows, in both languages; and in its empty state on the official installation)
+
+## DEF-048 — "Accessed from" stood against the note of a group
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the dialogs of the device groups)
+- Environment: the shots of the sixth pass, English light at 1366: the dialogs of a device group, add and edit
+- Expected: the room between two fields is the same everywhere in the dialog (31 px under the name)
+- Actual: 7 px between the note and the label under it
+- Root cause: the note was the last field of a group of devices (a bottom margin of none) and of "Accessed from" followed it for both kinds of group
+- Proposed solution: applied in `5c400c4`: the note keeps the margin of every field
+- Regression test: `SeventhReadingTest` (the room under the note, for a device group and for a user group)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages, light and dark; and on the official installation)
+
+## DEF-049 — The code of the two-factor setup began inside the card
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the page of the two factors, the setup)
+- Environment: the shots of the sixth pass, English light at 1366
+- Expected: the code stands on the padding of the card, as the sentence above it and the box of the key beside it
+- Actual: centred in its column, it began 30 px to the right of both
+- Root cause: the column of the code was centred (`text-center`) in a row whose other column is flush with the card
+- Proposed solution: applied in `5c400c4`: the column starts at the padding of the card
+- Regression test: `SeventhReadingTest` (the column of the code)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages, light and dark, at 1366 and at 390)
+
+## DEF-050 — The control of a restore from a file spoke the language of the browser
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the settings, the tab of the backups)
+- Environment: the shots of the sixth pass, Persian light and dark at 1366
+- Expected: the control reads in the language of the page
+- Actual: "Choose File" and "No file chosen", in English, among Persian labels: it was the file control of the browser
+- Root cause: a plain input of a file (`backup-manager.blade.php`); the picker of the theme (`rd-filepick`) existed for the dialog of the client downloads alone
+- Proposed solution: applied in `5c400c4`: the picker of the theme, with its button and the name of the file the component holds; the control itself stays behind it and is still what Livewire listens to
+- Regression test: `SeventhReadingTest` (the picker and its words in English and in Persian)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages, light and dark, at 1366 and at 390; and on the official installation)
+
+## DEF-051 — The ID of a device was drawn like a placeholder in the dialog that edits it
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the dialog of a device, add and edit)
+- Environment: the shots of the sixth pass, English light at 1366
+- Expected: the ID reads as text: it is the one line of the dialog that says which device is edited
+- Actual: drawn like a placeholder, at 2.35:1 (text `rgb(143,161,181)` on `rgb(238,242,247)`)
+- Root cause: the field is switched off while a device is edited, and the theme draws a field that is switched off in the colour of what cannot be used
+- Proposed solution: applied in `5c400c4`: read-only instead of switched off, in the face of a code; the value is the one the component holds, and it does not change an existing device
+- Regression test: `SeventhReadingTest` (read-only and not switched off while a device is edited; neither while one is added)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages at 1366 and at 390)
+
+## DEF-052 — The menu of the sidebar rested through the middle of an entry
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the menu of the sidebar)
+- Environment: the shots of the sixth pass, English light at 1366 by 768: every page of the settings
+- Expected: where the menu comes to rest, the entry at its top is whole
+- Actual: the menu (22 lines, 993 px, in a box of 614 px) was scrolled to its end or to its current entry, and "Support cases" stood sliced in half under the brand, half faded. The same state in Persian, on every window lower than about 1050 px
+- Root cause: the scroll of the shell puts the current entry 300 px from the top and the browser stops the scroll where the content ends; neither is the edge of an entry. Measured: Chromium does not snap a scroll made by a script, and its end of the scroll is wherever the content stops
+- Proposed solution: applied in `5c400c4`: each line is a place to rest (`scroll-snap-type: y proximity`, measured in Chromium: 138, 225 and 181 after three turns of the wheel, each on an edge); the script of the shell puts the scroll it makes itself on the edge below, and gives the list the room under its last line that puts the end of the scroll on an edge. The shade at the top of a scrolled menu is shorter, so that it ends above the label of a whole entry
+- Regression test: `SeventhReadingTest` (the rules of the theme and the two functions of the shell)
+- Status: **Resolved** (2026-12-13: measured and seen on a development sample in both languages, at 768, at 1100 and at 1200 of height, and in the drawer of a phone; seen on the official installation. Not verified: the snap of a scroll made by hand in Firefox and in Safari, where only the script's part is known to run)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
