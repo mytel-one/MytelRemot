@@ -1,9 +1,10 @@
 # MyTel Remote — Design review (record of 2026-12-11)
 
-The first design review of the product. It records the design system as it
-stands, the two rounds in which the owner's judgement changed the work, what
-each round changed, what was verified in a browser and what was not, and the
-gaps that remain.
+The first design review of the product, with the audit of every page of
+2026-12-12 (sections 9 and 10). It records the design system as it stands, the
+two rounds in which the owner's judgement changed the work, what each round
+changed, what was verified in a browser and what was not, and the gaps that
+remain.
 
 **Status:** self-review. The rounds were judged by the owner; the checks were
 made by the engineering agents and by the main session, each on its own work.
@@ -502,7 +503,261 @@ sample, unless marked otherwise.
 - **The right-to-left detector** on the two theme files: 0 errors and six
   warnings, the same six as on the default branch.
 
-## 9. Sources
+## 9. The audit of 2026-12-12 — how every page was read
+
+**The order.** On 2026-12-12 the owner asked for every page to be tested one by
+one, in Persian and in English, with the mark of MyTel, in the light theme and
+in the dark one, and for what is found to be fixed. This section and the next
+record how it was read, pass by pass. The status of the record does not change:
+it is a self-review, and every commit of it is provisional.
+
+**What was captured.** Thirty-four pages: the overview; devices, the page of a
+device, users, the page of a user, groups, address books, strategies, roles;
+organizations, departments, teams, customers, support cases; the five logs
+(connections, alarms, console, file transfers, sign-ins); settings, the
+account, the second step; the browser client, webhooks, client downloads,
+downloads; and the pages that need no account or answer the server (sign-in,
+forgotten password, share, an invitation no longer valid, a reset link no
+longer valid, a guest refused, a page not found, diagnostics). With them the
+states that follow an action: 48 on the desktop and 50 on the phone (dialogs,
+menus, empty lists, a form with its errors, the drawer of the sidebar), the
+eight tabs of the settings page, and the five pages of a mail. Each in eight
+variants: Persian and English, the light theme and the dark one, at 1366×768
+and at 390×844. Seven hundred and sixty-eight shots.
+
+**How.** A private tool signs in to a development sample that holds
+demonstration rows, opens each page and each state of a manifest, takes a shot
+of the whole page and measures it: whether the page is wider than its window,
+the smallest text, a line cut with an ellipsis, the language and the direction
+of the page against its title, the mark of the brand and its checks, the runs
+of Latin letters on a Persian page, and a count of low-contrast flags. The
+shots were then read on contact sheets at both widths, and wherever a sheet
+left a doubt, enlarged to the size of the page or measured in the page itself
+before anything was changed. The tool and the shots are private and are not in
+the repository.
+
+**What the measurement said of the shots of the third pass.** Over the 768:
+no page wider than its window, no text under 12 px, no line cut with an
+ellipsis, the language, the direction and the title of a page in agreement on
+every page, and the mark of the brand on every page. The low-contrast flags of
+the light theme are the text of the sidebar measured against white; the
+sidebar has a ground of its own. The runs of Latin letters on the Persian
+pages are the data of the customer (identifiers, addresses, the names of
+systems and of peers), the names of products and the examples of placeholders.
+
+**A lesson of the sheets.** A sheet at half the size shows where a thing stands
+and not what it says. Four lines of the drafts of the last readers were a word
+read small: a column that reads "note" was called "immediately", an action that
+reads "assign" was called "guarantee", a heading was called letter-spaced that
+is not, and the mark of a platform was taken for a version in Persian digits.
+Each was read again at its size before it was set aside, and nothing was
+changed for them.
+
+**The passes.**
+
+| Pass | Read by | Found | Fixed in | Suite |
+|---|---|---|---|---|
+| 1 | thirteen reviews | 305 findings | six trees in parallel, merged in `b5fd796` | 2124 passed, 6 skipped |
+| 2 | seven readers, against the tree of the first pass | 258 answered, 41 open or answered in part, 4 the owner's call | `8df6f8c`, then `c3ee658` | 2137 passed, 6 skipped |
+| 3 | fourteen readers, page by page, and a scan for Latin words on the Persian pages | words of English on Persian pages, and lines that broke in right-to-left | `c6b0f5e` | 2267 passed, none skipped |
+| 4 | the coordinator, on the shots of the third pass | the edge of a row, the marks of a sheet, the words that can be pressed, and what a phone holds | `010bfb1` | 2283 passed, none skipped |
+| 5 | the coordinator, on the capture of the official installation and on the confirmation capture of the fourth pass | the first banner of an installation that is still empty, and the tile of the share page | `618321c` | 2286 passed, none skipped |
+
+The fourteen readers of a last round closed on the usage limit of their
+session before one report was finished. The drafts they had written were kept,
+and the coordinator read every line of them again, at its size, before acting
+on it: this is the fourth pass.
+
+**What the first two passes changed.** The shell on a phone (two rows in the
+top bar, the quick-connect field on a row of its own, targets of 44 px, the
+drawer with the lock-up and the signed-in person). Dialogs (one scrim for every
+dialog in both themes, a body that scrolls under a footer that stays). Fields
+(a free-text field takes its direction from its content; an address, a key or a
+version reads from the left). Lists (an empty list says whether nothing was
+added yet or nothing matches, and offers the one action that helps). The
+pending list, client downloads, address books, the account, the headings (one
+heading of the first level on a page), and the words (sentence case, "Add …"
+where a dialog adds something, the Persian sentences written again). In the
+second reading: the page of an invitation that is no longer valid says why it
+does not; the menu of languages lists the language of the page first; the mark
+under the sidebar's menu; the trail of a section; the line under the active
+tab; the Jalali date filter; the second line of a device; the accent as text a
+step darker in the light theme (4.9:1 on the peach tint of a badge). The list
+of each finding and of each change is in the message of its commit.
+
+## 10. The audit of 2026-12-12 — the last three passes, and what is left to the owner
+
+**The third pass (`9bf7485`).** A word of English on a Persian page that was
+not the customer's own data: a personal address book nobody has named, an owner
+who is gone, the name of a built-in role (top bar, drawer, organizations,
+teams), seven of the thirteen areas a token can reach. Lines that broke in
+right-to-left: what the client reported of a device ("4 vCPU, 2.4 GHz" came
+out with its number at the end), the foot line of a card on a phone, the line
+of an entry of an address book, a version under its label, the identifier and
+the platform of an entry on one line, the palette of a tag beside its field.
+The signed-out pages: the tools of the corner never under the card, every form
+checked by the server in the language of the page, the banners with their icon.
+The register: DEF-039 and DEF-040 recorded and resolved; DEF-035 and DEF-037
+resolved.
+
+**The fourth pass (`b053ff5`, `649366b`; merged in `010bfb1`).** Two commits.
+
+The edge of a row and the marks that say a box goes on:
+
+- The Jalali date filter at the end of a group of fields keeps the rounded
+  outer corners of the group; the rule of the group had squared them.
+- The sheet that says the menu of the sidebar goes on runs to the edge of the
+  menu, on solid ground under its mark; a bare chevron under an entry of the
+  menu read as the caret of that entry, so the mark sits in a small pill, and
+  a menu scrolled away from its start fades at its top edge too.
+- The actions of a strategy in its row carry no rule that could stand for
+  nothing at the start of a row that wraps.
+- The name of an address book sits in an island of its own: the glyph of the
+  icon before it gave the title a left-to-right direction.
+- The body of a dialog that scrolls has the same sheet and the same mark as the
+  menu.
+- A dialog of the devices page dims the page as every other dialog does, in
+  both themes (its scrim did not match the others).
+- The line of the action of a tile on the page of a device gives before the tile
+  runs over its edge. The fourth pass made it give with an ellipsis; the fifth
+  made it wrap (below).
+
+The words that can be pressed, and the rows:
+
+- Every word of an action in the row of a table carries a thin rule of its own
+  colour under itself; read in a line ("Edit Devices Disable") the words ran
+  into one sentence.
+- The editor of a built-in role shows the name and the description of the
+  catalog in the language of the page, and keeps what is stored when the two
+  fields come back as they were shown. It was the last place that printed them
+  as they are stored (DEF-037 covers the list).
+- A count of none is left out of the table of the strategies, and a dash
+  stands where nothing is assigned.
+- The dot that parts the values of a device cell holds on to the value before
+  it, so that a line which wraps never begins with a dot.
+- The CSV of every log page is a secondary action, as the connection log has
+  it.
+- A sentence of the roles page reads as one.
+
+What a phone holds:
+
+- Six actions of a card share one row; the sixth fell to a row of its own.
+- The lock-up and the tools of a guest page stand at the two ends of the row;
+  the tools stood glued to the word of the mark.
+- The share page carries the mark of the tab in every form the other pages
+  have it.
+
+**Checks of the fourth pass, by its author.** The whole suite on the merged
+tree (2283 passed, 19881 assertions, none skipped; the tree of the merge is the
+tree of the branch, with no difference); the static analysis as the workflow
+runs it (no errors); the language check (2518 keys, 15 languages, no drift);
+the formatting of the changed PHP files; the right-to-left sheet built again
+from its source (no difference); the scan of the history for leaks (none found)
+and the scan of the tree for the details of the private network (0 lines). A
+test of the fourth reading for most of the changes (`FourthReadingTest`,
+16 tests). Seen in a browser on a development sample, in Persian and in
+English, in both themes, at both widths.
+
+**The fifth pass (`d4603b6`; merged in `618321c`).** Two things that no
+development sample could show.
+
+- **The first banner of an installation that is still empty.** The capture of
+  the official installation after the fourth pass, made with a temporary
+  account, shows on the overview the banner that offers the setup guide. Its
+  orange button stood in the blue of a link, underlined, in both themes and in
+  both languages: the rule that colours a link inside a banner (`.alert a`)
+  took an anchor drawn as a button for a link. The rule now leaves `.btn` out.
+  Measured after, on a page of a sample, in both themes: the text of the button
+  `rgb(2, 9, 20)` on `rgb(255, 138, 0)`, with no line under it; a plain link in
+  the same banner keeps its colour and its line.
+- **The tile of the share page, on the page of a device.** The fourth pass had
+  made the line of its action give with an ellipsis; in Persian the last word
+  of "لینک اشتراک‌گذاری جدید" was lost at both widths (16 shots of the
+  confirmation capture). It gives by wrapping now, and the tiles of one row
+  keep one height. Seen at 1366 and at 390 in Persian.
+
+Checks of the fifth pass, by its author: the whole suite (2286 passed, 19888
+assertions, none skipped); the static analysis (no errors); the language check
+(2518 keys, no drift); a test of the fifth reading (`FifthReadingTest`,
+3 tests).
+
+**The confirmation capture (`010bfb1`).** The same 768 shots as before, on the
+merged tree of the fourth pass, with the full demonstration rows. The
+measurement says of them: no page wider than its window, no text under 12 px,
+no action of the capture failed. It says also: 16 lines cut with an ellipsis,
+all on the page of a device in Persian (the tile above, answered in the fifth
+pass); the page of the share link is dark in the run of the light theme (it is
+a stage, set dark on purpose, and its sheet says so); and the pages that answer
+404 are the two that are asked for an address that does not exist.
+
+**The capture of the official installation (private; 264 shots: 33 pages in
+the same eight variants, on `010bfb1`, with an account made for it and removed
+at once).** The installation is empty of devices, so its lists are read in
+their empty state. No page wider than its window, no text under 12 px, no line
+cut with an ellipsis, no action failed. Read on sheets (Persian, light,
+desktop) and in crops enlarged: the overview with its two banners, the account
+page, the empty lists, the page of a user, the browser client. The banner's
+button is the finding of the fifth pass.
+
+**What was read in the last round, and by whom.** The coordinator alone: the
+measurement of all 768 shots; the Persian pages scanned for Latin letters; the
+desktop sheets of the five logs; the sheets of the dialogs in Persian, light,
+on the desktop; the phone sheets of all 34 pages in Persian, light; the sheets
+of every state on the phone in Persian, light, and in English, dark; and crops
+enlarged where a sheet left a doubt. In the confirmation capture: the pages of
+the strategies, of the users, of the address books and of a device in Persian,
+light, at 1366; the editor of a role in Persian, light; the history of a
+strategy in Persian, dark; the pages of the devices, of the sign-in and the
+tiles of a device at 390; the measurement of all 768. **Not read in the last
+round:** the dialogs of the other variants beyond spot checks, the mail pages
+beyond their first sheets, and the settings tabs in depth.
+
+**Left as it is, for the owner.** None is entered in the register; each is for
+the owner to accept, change or enter.
+
+1. **The word of the mark is a step smaller in Persian than in English**: 24 px
+   against 26 px in the large lock-up, and 14 px against 15 px in the small one
+   (`mytel.css`). It is set so on purpose, and the sheet says why: the letters
+   of Vazirmatn are taller at the same size.
+2. **The order of Cancel in the footers of the dialogs**, the **option checked
+   in the confirmation of a delete**, the **lock-up of the share page and the
+   place of its mark in Persian** (from the second reading).
+3. **The spelling of the ezafe in the catalog**: "he, a zero-width
+   non-joiner, yeh" in 386 places of 26 files, and "he with a hamza above" in
+   10 places of 5 files. The first is the form the owner chose (M3-24); the
+   ten others were not rewritten.
+4. **The long page of the settings on a phone**: the eight tabs are a strip
+   that scrolls.
+5. **A value and a placeholder read from the start of their field** in the
+   fields that take their direction from their content, where the fields that
+   read from the left put their value at the left end.
+6. **"4 vCPU" keeps a Latin digit**: it is what the client reported, shown as
+   it came.
+7. **A menu that is taller than a window of 768 px** keeps its mark under it;
+   it is not made shorter.
+8. **A card stretched to the height of its neighbour shows a blank band**
+   under its content on the overview.
+9. **A banner can leave one word alone on its last line.**
+10. **The digit of a page not found ("404") and the mark of a platform in a
+    tooltip ("macOS")** stay as they are written.
+11. **The summaries of the console and of the alarms are stored in English**
+    and are shown as they are stored.
+12. **The acknowledgement of `hbb_common`** in `licenses/acknowledgements.json`
+    is the owner's to enter; until then the job "Licence inventory" of the
+    `security` workflow is red on every commit, for that component alone.
+13. **"Rendezvous server" is bound to "سرور ملاقات"** by the glossary of
+    `docs/LOCALIZATION.md`; whether that is the word the owner wants is the
+    owner's call.
+14. **The page of a share link is dark in both themes**: it is the stage of a
+    session (`share.blade.php` sets the theme dark and the ground black), as is
+    the stage of the browser client. The box of a link that is not valid stands
+    on that stage.
+15. **The two low-contrast flags that the measurement raises in the dark theme
+    are not defects**: the selected segment of the appearance switch (navy on
+    orange, measured against the dark of the group) and the initials of the
+    account in the top bar (kept for readers of the page, out of sight).
+
+## 11. Sources
 
 - The fact sheet of the main session of 2026-12-11 (the two judgements of the
   owner, the browser checks, the facts of the mark).
@@ -521,3 +776,11 @@ sample, unless marked otherwise.
 - The fact sheet of the coordinator for the night of 2026-12-11: what was
   seen on the private installation after its second upgrade (section 4; the
   paragraph on the lists in section 8).
+- The private shots of the audit of 2026-12-12 (sections 9 and 10): the four
+  manifests in eight variants, taken on development samples of the trees named
+  there; the measurement file of each run; the contact sheets made from the
+  shots and the crops enlarged from them.
+- The thirteen reviews of the first pass, the fourteen reports that the seven
+  readers of the second reading went through, and the drafts of the fourteen
+  readers of the last round (all private).
+- The messages of the commits named in sections 9 and 10.
