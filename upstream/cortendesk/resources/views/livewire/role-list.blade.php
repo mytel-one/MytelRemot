@@ -1,13 +1,15 @@
 <div>
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        {{-- The same bar as the Groups and Strategies lists, so the add button is the same
+             object on all three pages: on a phone it takes the whole width. --}}
+        <div class="rd-toolbar">
             <div>
-                <h4 class="header-title">{{ __('common.roles') }}</h4>
+                <h2 class="header-title">{{ __('common.roles') }}</h2>
                 <p class="rd-card-sub mb-0">
                     {{ __('roles.role_opens_console_sections_for') }}
                 </p>
             </div>
-            <div class="rd-card-actions">
+            <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-primary" wire:click="create">
                     <i class="ri-add-line"></i>{{ __('roles.new_role') }}
                 </button>
@@ -19,26 +21,39 @@
                 <table class="table table-hover table-centered mb-0">
                     <thead>
                     <tr>
-                        <th>{{ __('common.role') }}</th>
+                        {{-- Room for a description in three lines. Left to the automatic layout this column had
+                             215 px here, and the longest of the seven still lost its last words. --}}
+                        <th style="min-width: 17rem;">{{ __('common.role') }}</th>
                         <th>{{ __('common.permissions') }}</th>
-                        <th>{{ __('common.2fa') }}</th>
+                        <th>{{ __('roles.two_factor') }}</th>
                         <th>{{ __('common.users') }}</th>
                         <th class="text-end">{{ __('common.action') }}</th>
                     </tr>
                     </thead>
                     <tbody>
                     @forelse ($roles as $role)
+                        @php $description = $role->displayDescription(); @endphp
                         <tr wire:key="r{{ $role->id }}">
                             <td>
                                 <div class="rd-cell rd-tone-teal">
                                     <span class="rd-avatar"><i class="ri-shield-user-line"></i></span>
                                     <div class="min-width-0">
-                                        <span class="rd-cell-title">{{ $role->name }}</span>
-                                        <span class="rd-cell-sub">{{ $role->description ?: '—' }}</span>
+                                        {{-- dir="auto": a custom role written in Latin keeps its own direction
+                                             inside a right-to-left table, and with it the place of its full stops.
+                                             text-start keeps it flush with the start edge of the page, beside its
+                                             avatar and in line with the translated roles, where its own direction
+                                             would push it to the far end of the cell. --}}
+                                        <span class="rd-cell-title text-start" dir="auto">{{ $role->displayName() }}</span>
+                                        {{-- Three lines, not the two of a list: a description ends with the limit
+                                             of the role, which is the part an administrator reads it for. --}}
+                                        <span class="rd-cell-sub text-start" dir="auto" style="-webkit-line-clamp: 3;"@if ($description) title="{{ $description }}"@endif>{{ $description ?: '—' }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td>
+                                {{-- A flex row, not inline badges: it starts at the inline start edge in both
+                                     directions and keeps one gap between two pills. --}}
+                                <div class="d-flex flex-wrap gap-2">
                                 @php $granted = collect($resources)->filter(fn ($r) => $role->levelFor($r) !== 'none'); @endphp
                                 @forelse ($granted as $res)
                                     <span class="badge {{ $role->levelFor($res) === 'rw' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary' }}">
@@ -47,6 +62,7 @@
                                 @empty
                                     <span class="text-muted">{{ __('roles.no_permissions') }}</span>
                                 @endforelse
+                                </div>
                             </td>
                             <td>
                                 @if ($role->require_two_factor)
@@ -55,7 +71,8 @@
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
-                            <td>{{ \App\Support\Locale::number($role->users_count) }}</td>
+                            {{-- A lone Persian zero is a dot: none is the dash the other empty cells use. --}}
+                            <td>@if ($role->users_count){{ \App\Support\Locale::number($role->users_count) }}@else<span class="text-muted">—</span>@endif</td>
                             <td class="text-end rd-rowact">
                                 <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $role->id }})">{{ __('common.edit') }}</a>
                                 <a href="javascript:void(0);" class="text-danger"
@@ -85,34 +102,35 @@
             <div class="d-md-none rd-cardlist">
                 @forelse ($roles as $role)
                     <div class="rd-mini" wire:key="mr{{ $role->id }}">
-                            <div class="rd-mini-head">
-                                <div class="min-width-0">
-                                    <span class="rd-mini-title text-truncate">{{ $role->name }}</span>
-                                    <span class="rd-mini-sub text-truncate">{{ $role->description ?: '—' }}</span>
-                                </div>
-                                <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">
-                                    {{ trans_choice('common.count_users', $role->users_count) }}
+                        <div class="rd-mini-head align-items-center">
+                            {{-- The name is a single truncated line; the description is a sentence and wraps
+                                 under it (below), because one line cut it to about forty characters. --}}
+                            <span class="rd-mini-title text-truncate min-width-0 text-start" dir="auto">{{ $role->displayName() }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">
+                                {{ trans_choice('common.count_users', $role->users_count) }}
+                            </span>
+                        </div>
+                        {{-- Same two attributes as in the table: own direction, aligned with the page. --}}
+                        <span class="rd-mini-sub mt-1 text-start" dir="auto">{{ $role->displayDescription() ?: '—' }}</span>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            @php $granted = collect($resources)->filter(fn ($r) => $role->levelFor($r) !== 'none'); @endphp
+                            @forelse ($granted as $res)
+                                <span class="badge {{ $role->levelFor($res) === 'rw' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary' }}">
+                                    {{ $resourceLabels[$res] ?? $res }}: {{ $levelLabels[$role->levelFor($res)] }}
                                 </span>
-                            </div>
-                            <div class="mt-2">
-                                @php $granted = collect($resources)->filter(fn ($r) => $role->levelFor($r) !== 'none'); @endphp
-                                @forelse ($granted as $res)
-                                    <span class="badge {{ $role->levelFor($res) === 'rw' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary' }}">
-                                        {{ $resourceLabels[$res] ?? $res }}: {{ $levelLabels[$role->levelFor($res)] }}
-                                    </span>
-                                @empty
-                                    <small class="text-muted">{{ __('roles.no_permissions') }}</small>
-                                @endforelse
-                                @if ($role->require_two_factor)
-                                    <span class="badge bg-info-subtle text-info"><i class="ri-shield-keyhole-line"></i> {{ __('common.2fa') }}</span>
-                                @endif
-                            </div>
-                            <div class="rd-mini-acts justify-content-end mt-2">
-                                <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" wire:click="edit({{ $role->id }})"><i class="ri-pencil-line"></i></a>
-                                <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}"
-                                   wire:click="deleteRole({{ $role->id }})"
-                                   wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}"><i class="ri-delete-bin-line"></i></a>
-                            </div>
+                            @empty
+                                <small class="text-muted">{{ __('roles.no_permissions') }}</small>
+                            @endforelse
+                            @if ($role->require_two_factor)
+                                <span class="badge bg-info-subtle text-info"><i class="ri-shield-keyhole-line"></i> {{ __('roles.two_factor') }}</span>
+                            @endif
+                        </div>
+                        <div class="rd-mini-acts justify-content-end mt-2">
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" wire:click="edit({{ $role->id }})"><i class="ri-pencil-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}"
+                               wire:click="deleteRole({{ $role->id }})"
+                               wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}"><i class="ri-delete-bin-line"></i></a>
+                        </div>
                     </div>
                 @empty
                     <div class="rd-empty">
@@ -129,11 +147,12 @@
     {{-- Create / Edit modal --}}
     @if ($showModal)
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            {{-- lg up to xl, where the areas stand in one column; xl from 1200 px, where they stand in two. --}}
+            <div class="modal-dialog modal-lg modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('roles.edit_role') : __('roles.new_role') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('roles.edit_role') : __('roles.new_role') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -154,35 +173,51 @@
                             <label class="form-label">{{ __('common.permissions') }}</label>
                             @error('permissions.*') <div class="text-danger fs-13 mb-1">{{ $message }}</div> @enderror
 
-                            {{-- Desktop: radio grid --}}
+                            {{-- Desktop: radio grid. One table up to lg; from xl the dialog widens
+                                 and the areas stand in two columns (7 + 6): under each other, thirteen
+                                 rows hid nine of them below the fold of the dialog. --}}
+                            @php
+                                $matrixAreas = is_array($resources) ? array_values($resources) : $resources->values()->all();
+                                $matrixParts = [
+                                    ['one', $matrixAreas, 'col-12 d-xl-none'],
+                                    ['first', array_slice($matrixAreas, 0, 7), 'col-6 d-none d-xl-block'],
+                                    ['second', array_slice($matrixAreas, 7), 'col-6 d-none d-xl-block'],
+                                ];
+                            @endphp
                             <div class="table-responsive d-none d-md-block">
-                                <table class="table table-sm table-centered mb-0">
-                                    <thead>
-                                    <tr>
-                                        <th>{{ __('roles.area') }}</th>
-                                        @foreach ($levels as $lvl)
-                                            <th class="text-center">{{ $levelLabels[$lvl] }}</th>
-                                        @endforeach
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach ($resources as $res)
-                                        <tr wire:key="perm-{{ $res }}">
-                                            <td>
-                                                {{ $resourceLabels[$res] ?? $res }}
-                                                <small class="text-muted d-block">{{ $resourceHints[$res] ?? '' }}</small>
-                                            </td>
-                                            @foreach ($levels as $lvl)
-                                                <td class="text-center">
-                                                    <input class="form-check-input" type="radio"
-                                                           aria-label="{{ ($resourceLabels[$res] ?? $res).' '.$levelLabels[$lvl] }}"
-                                                           wire:model="permissions.{{ $res }}" value="{{ $lvl }}">
-                                                </td>
-                                            @endforeach
-                                        </tr>
+                                <div class="row gx-3">
+                                    @foreach ($matrixParts as [$matrixPart, $matrixResources, $matrixWidth])
+                                        <div class="{{ $matrixWidth }}">
+                                            <table class="table table-sm table-centered mb-0">
+                                                <thead>
+                                                <tr>
+                                                    <th>{{ __('roles.area') }}</th>
+                                                    @foreach ($levels as $lvl)
+                                                        <th class="text-center">{{ $levelLabels[$lvl] }}</th>
+                                                    @endforeach
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                @foreach ($matrixResources as $res)
+                                                    <tr wire:key="perm-{{ $matrixPart }}-{{ $res }}">
+                                                        <td>
+                                                            {{ $resourceLabels[$res] ?? $res }}
+                                                            <small class="text-muted d-block">{{ $resourceHints[$res] ?? '' }}</small>
+                                                        </td>
+                                                        @foreach ($levels as $lvl)
+                                                            <td class="text-center">
+                                                                <input class="form-check-input" type="radio"
+                                                                       aria-label="{{ ($resourceLabels[$res] ?? $res).' '.$levelLabels[$lvl] }}"
+                                                                       wire:model="permissions.{{ $res }}" value="{{ $lvl }}">
+                                                            </td>
+                                                        @endforeach
+                                                    </tr>
+                                                @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     @endforeach
-                                    </tbody>
-                                </table>
+                                </div>
                             </div>
 
                             {{-- Mobile: one select per area (a 3-column radio grid does not fit 390px) --}}

@@ -1,3 +1,21 @@
+@php
+    // What the Details column and the card show of a record, as [key, value] pairs.
+    // AlarmLog::infoPairs() is the client's record as key/value pairs; the client
+    // wraps what it has to say in one "message" pair, and alone that is shown as
+    // the sentence, without its key. Text that is no JSON object is shown as it
+    // is, with no key either (null).
+    $alarmInfo = function ($alarm): array {
+        $pairs = $alarm->infoPairs();
+
+        if ($pairs === []) {
+            return $alarm->info ? [[null, $alarm->info]] : [];
+        }
+
+        return array_keys($pairs) === ['message']
+            ? [[null, $pairs['message']]]
+            : array_map(fn ($value, $key) => [$key, $value], array_values($pairs), array_keys($pairs));
+    };
+@endphp
 <div>
     <div class="card">
 
@@ -18,10 +36,12 @@
             </select>
             <x-jalali-date-filter property="dateFromJalali" label="logs.from_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}"></x-jalali-date-filter>
             <x-jalali-date-filter property="dateToJalali" label="logs.to_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}"></x-jalali-date-filter>
-            <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
-                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
-                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
+            {{-- The options say what the number counts, and on a phone the select keeps
+                 the width of its text instead of stretching over a whole row. --}}
+            <select class="form-select rd-toolbar-narrow rd-toolbar-rows" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
+                <option value="20">{{ trans_choice('common.count_rows', 20) }}</option>
+                <option value="50">{{ trans_choice('common.count_rows', 50) }}</option>
+                <option value="100">{{ trans_choice('common.count_rows', 100) }}</option>
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
@@ -63,12 +83,15 @@
                                 <i class="ri-alarm-warning-line me-1"></i>{{ $alarm->typeLabel() }}
                             </span>
                         </td>
+                        {{-- One pair that is "message" is the sentence alone: with its key in
+                             front, "message: More than thirty failed attempts", the text
+                             read as a field and its name. --}}
                         <td>
                             @if ($alarm->infoPairs() !== [])
                                 <small class="d-inline-block text-truncate align-middle" style="max-width: 320px;"
                                        title="{{ $alarm->info }}">
-                                    @foreach ($alarm->infoPairs() as $key => $value)
-                                        <span class="me-2"><span class="text-muted">{{ $key }}:</span> {{ $value }}</span>
+                                    @foreach ($alarmInfo($alarm) as [$key, $value])
+                                        <span class="me-2">@if ($key !== null)<span class="text-muted">{{ $key }}:</span> @endif{{ $value }}</span>
                                     @endforeach
                                 </small>
                             @else
@@ -105,14 +128,28 @@
                         </span>
                     </div>
                     <div class="mt-2">
+                        {{-- The same text as the Details column, wrapped in full rather than
+                             cut with an ellipsis: the card showed the raw JSON record. The
+                             icon is an item of its own in a row with a gap, so it keeps
+                             its distance from the text in either direction. --}}
                         @if ($alarm->info)
-                            <small class="d-block text-truncate" title="{{ $alarm->info }}">
-                                <i class="ri-information-line me-1"></i>{{ $alarm->info }}
-                            </small>
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="ri-information-line flex-shrink-0"></i>
+                                <small class="min-width-0 text-break">
+                                    @foreach ($alarmInfo($alarm) as [$key, $value])
+                                        <span class="d-inline-block me-2">@if ($key !== null)<span class="text-muted">{{ $key }}:</span> @endif{{ $value }}</span>
+                                    @endforeach
+                                </small>
+                            </div>
                         @endif
                         <span class="rd-mini-sub">
                             @if ($alarm->conn_id){{ strtolower(__('logs.conn')) }} {{ \App\Support\Locale::identifier($alarm->conn_id) }} · @endif{{ $alarm->created_at?->diffForHumans(short: true) }}
                         </span>
+                        {{-- The exact moment under the relative one: a phone has no hover for
+                             the title the table gives its time cells. --}}
+                        @if ($alarm->created_at)
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::title($alarm->created_at) }}</span>
+                        @endif
                     </div>
                 </div>
             @empty

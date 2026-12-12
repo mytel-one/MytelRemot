@@ -37,7 +37,9 @@
   --rd-surface-3: #e2e8f1;
   --rd-border: #d8dee8;
   --rd-fg: #1d2430;
-  --rd-muted: #66707f;
+  /* Muted text also sits on the grey of a field and of the card's foot, not
+     only on white, so it is the grey that keeps 4.5:1 there as well. */
+  --rd-muted: #5b6779;
   /* On a light surface the brand's orange is a fill with dark ink on it; as
      text and as a line it is the darker orange the tokens keep for that. Here
      it has to carry white, so the fills are that darker orange too. */
@@ -77,6 +79,20 @@
   display: none !important;
 }
 
+/* --- product name -------------------------------------------------------------
+   The mark is set in the face of the brand at the weight the console sets it
+   (.mytel-brand-word: --mytel-font-head, --mytel-weight-bold), so it does not
+   change shape between the console and this page, between the top bar and the
+   card, or from one operating system to the next. The page does not load the
+   tokens of the console, so the stack is written out; a test keeps it the one
+   the tokens name. The face is declared by mytel-fonts.css, which the page
+   loads ahead of this stylesheet. */
+.rd-wordmark,
+.rd-tb-name {
+  font-family: 'Estedad', 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  font-weight: 700;
+}
+
 /* --- top bar ----------------------------------------------------------------- */
 
 #rd-toolbar {
@@ -89,8 +105,16 @@
   background: color-mix(in srgb, var(--rd-bg) 88%, black 12%);
   border-bottom: 1px solid var(--rd-border);
 }
+/* In light the bar is the white surface, as the console's top bar is. Darkened
+   with the mix it came out grey (209,212,216), and the tagline and the accent
+   word of the name fell to 3.4:1 on it. */
+[data-bs-theme='light'] #rd-toolbar {
+  background: var(--rd-surface);
+}
 
 .rd-tb-brand {
+  /* The island is absent until a device is chosen; its column stays empty. */
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -106,20 +130,19 @@
   min-width: 0;
 }
 .rd-tb-name {
-  font-weight: 700;
   font-size: 15px;
-  letter-spacing: 0.01em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
 }
 .rd-tb-name span {
   color: var(--rd-accent);
 }
 .rd-tb-sub {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--rd-muted);
   letter-spacing: 0.02em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
 }
 
 .rd-tb-user {
+  grid-column: 3;
   display: flex;
   justify-content: flex-end;
 }
@@ -137,8 +160,11 @@
   user-select: none;
 }
 
-/* Control island — the pill in the middle of the top bar. */
+/* Control island — the pill in the middle of the top bar. It names the device
+   of the session and carries its controls; app.ts keeps it hidden until a
+   device is chosen, as an empty pill reads as a window control. */
 .rd-tb-island {
+  grid-column: 2;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -173,7 +199,7 @@
   max-width: 220px;
 }
 .rd-peer-sub {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--rd-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1483,8 +1509,6 @@
 }
 .rd-wordmark {
   font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.02em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
   color: var(--rd-fg);
 }
 .rd-wordmark span {
@@ -1527,7 +1551,7 @@
   color: var(--rd-accent);
 }
 .rd-target-cap {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em; /* rtl-ignore: Latin tracking, dropped by the direction rules at the end of this file */
@@ -1539,9 +1563,20 @@
   color: var(--rd-fg);
 }
 
+/* The name of a field stands above it. A placeholder is a hint, and it goes
+   as soon as something is typed, so it cannot be the only name a field has. */
 .rd-field {
   display: block;
   margin-bottom: 12px;
+}
+.rd-field-cap {
+  display: block;
+  margin-bottom: 6px;
+  padding-inline-start: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rd-fg);
+  cursor: pointer;
 }
 .rd-connect-row {
   display: flex;
@@ -1584,8 +1619,11 @@
   font-size: 17px;
   outline: none;
 }
+/* The full muted ink, not a share of it: a placeholder is the hint of an
+   empty field and has to read as well as any other secondary text (4.5:1). */
 .rd-input input::placeholder {
-  color: color-mix(in srgb, var(--rd-muted) 85%, transparent);
+  color: var(--rd-muted);
+  opacity: 1;
 }
 
 .rd-go {
@@ -2267,12 +2305,10 @@
    the side panel's parking distance, next to #rd-side above. */
 
 /* Persian letters join, and tracking opens the joins. The tracking values in
-   this file are for Latin text; a right-to-left session drops them. The
-   product name is included because a deployment may name it in Persian. */
-[dir='rtl'] .rd-tb-name,
+   this file are for Latin text; a right-to-left session drops them. (The
+   product name carries no tracking, so it needs nothing here.) */
 [dir='rtl'] .rd-tb-sub,
 [dir='rtl'] .rd-pop-title,
-[dir='rtl'] .rd-wordmark,
 [dir='rtl'] .rd-target-cap,
 [dir='rtl'] .rd-recording-indicator {
   letter-spacing: normal;

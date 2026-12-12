@@ -129,7 +129,8 @@
                 <li class="nav-item">
                     <a href="#" wire:click.prevent="setTab('{{ $key }}')"
                        class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif>
-                        <i class="{{ $icon }} me-1"></i><span>{{ $label }}</span>
+                        {{-- The icons step aside on a phone, where the four labels only fit without them. --}}
+                        <i class="{{ $icon }} me-1 d-none d-sm-inline"></i><span>{{ $label }}</span>
                     </a>
                 </li>
             @endforeach
@@ -148,10 +149,13 @@
 
     {{-- ============================== OVERVIEW ============================== --}}
     <div @class(['rd-dd-pane', 'd-none' => $tab !== 'overview'])>
+        {{-- Equal halves up to 1399 px: in a narrower card the name of an
+             operating system does not fit its tile. From 1400 px the row is
+             wide enough for the map to get the larger share again. --}}
         <div class="row rd-row-equal">
-            <div class="col-xl-5">
+            <div class="col-xl-6 col-xxl-5">
                 <div class="card">
-                    <div class="card-header"><h5 class="card-title mb-0">{{ __('devices.hardware_snapshot') }}</h5></div>
+                    <div class="card-header"><h2 class="card-title mb-0">{{ __('devices.hardware_snapshot') }}</h2></div>
                     <div class="card-body">
                         <div class="rd-hw">
                             {{-- The platform glyph on a lit stage, in place of a product photo. --}}
@@ -171,7 +175,11 @@
                                 </div>
                                 <div class="rd-hw-tile">
                                     <i class="ri-macbook-line"></i>
-                                    <span class="rd-hw-value" title="{{ $device->os }}">{{ $hardware['os'] ?: '—' }}</span>
+                                    {{-- d-block lifts the two-line clamp of the other tiles: a
+                                         long name ("Windows 10 IoT Enterprise LTSC") takes a
+                                         third line rather than losing its end, and is never
+                                         broken in the middle of a word. --}}
+                                    <span class="rd-hw-value d-block" title="{{ $device->os }}">{{ $hardware['os'] ?: '—' }}</span>
                                     <span class="rd-hw-label">{{ $hardware['os_detail'] ?: __('devices.hw_os') }}</span>
                                 </div>
                                 <div class="rd-hw-tile">
@@ -185,10 +193,12 @@
                 </div>
             </div>
 
-            <div class="col-xl-7">
+            <div class="col-xl-6 col-xxl-7">
                 <div class="card">
-                    <div class="card-header"><h5 class="card-title mb-0">{{ __('devices.recent_connections') }}</h5></div>
-                    <div class="card-body">
+                    <div class="card-header"><h2 class="card-title mb-0">{{ __('devices.recent_connections') }}</h2></div>
+                    {{-- A column, so that the summary below the map can stand at the foot of
+                         the card, which is as tall as the hardware card beside it. --}}
+                    <div class="card-body d-flex flex-column">
                         @if (! $canAudit)
                             <p class="text-muted mb-0">{{ __('common.activity_history_needs_audit_permission') }}</p>
                         @elseif ($flow['in'] === [] && $flow['out'] === [])
@@ -219,10 +229,13 @@
                                         <i class="ri-arrow-down-line"></i>
                                     </div>
                                 @endif
+                                @php $selfName = $device->alias ?: $device->hostname ?: $device->rustdesk_id; @endphp
                                 <div class="rd-flow-center">
-                                    <div class="rd-flow-self">
+                                    {{-- Beside a column of nodes on either side this box is narrow on a
+                                         laptop screen; the title keeps a cut name readable. --}}
+                                    <div class="rd-flow-self" title="{{ $selfName }}">
                                         <x-platform-icon :platform="$device->platform()" size="fs-24"/>
-                                        <span class="text-truncate">{{ $device->alias ?: $device->hostname ?: $device->rustdesk_id }}</span>
+                                        <span class="text-truncate">{{ $selfName }}</span>
                                     </div>
                                 </div>
                                 @if ($flow['out'] !== [])
@@ -248,16 +261,20 @@
                             </div>
 
                             @php $flowTotal = $flow['in_count'] + $flow['out_count']; @endphp
-                            <div class="rd-flow-foot">
-                                <span class="rd-card-sub">{{ trans_choice('devices.last_count_sessions', $flowTotal) }}</span>
-                                <div class="rd-flow-split">
-                                    @if ($flow['in_count'])<span class="rd-flow-split-in" style="width: {{ round($flow['in_count'] / $flowTotal * 100, 1) }}%"></span>@endif
-                                    @if ($flow['out_count'])<span class="rd-flow-split-out" style="width: {{ round($flow['out_count'] / $flowTotal * 100, 1) }}%"></span>@endif
-                                </div>
-                                <div class="rd-flow-legend">
-                                    <span class="rd-flow-key rd-flow-key-in">{{ __('devices.count_incoming', ['count' => $flow['in_count']]) }}</span>
-                                    <span class="rd-flow-key rd-flow-key-out">{{ __('devices.count_outgoing', ['count' => $flow['out_count']]) }}</span>
-                                    <a href="#" wire:click.prevent="setTab('connections')" class="fs-13 ms-auto">{{ __('overview.view_log') }}<i class="ri-arrow-right-s-line"></i></a>
+                            {{-- The wrapper takes the spare height (mt-auto); the foot keeps
+                                 its own margin when there is none to take, on a phone. --}}
+                            <div class="mt-auto">
+                                <div class="rd-flow-foot">
+                                    <span class="rd-card-sub">{{ trans_choice('devices.last_count_sessions', $flowTotal) }}</span>
+                                    <div class="rd-flow-split">
+                                        @if ($flow['in_count'])<span class="rd-flow-split-in" style="width: {{ round($flow['in_count'] / $flowTotal * 100, 1) }}%"></span>@endif
+                                        @if ($flow['out_count'])<span class="rd-flow-split-out" style="width: {{ round($flow['out_count'] / $flowTotal * 100, 1) }}%"></span>@endif
+                                    </div>
+                                    <div class="rd-flow-legend">
+                                        <span class="rd-flow-key rd-flow-key-in">{{ __('devices.count_incoming', ['count' => $flow['in_count']]) }}</span>
+                                        <span class="rd-flow-key rd-flow-key-out">{{ __('devices.count_outgoing', ['count' => $flow['out_count']]) }}</span>
+                                        <a href="#" wire:click.prevent="setTab('connections')" class="fs-13 ms-auto">{{ __('overview.view_log') }}<i class="ri-arrow-right-s-line"></i></a>
+                                    </div>
                                 </div>
                             </div>
                         @endif
@@ -272,11 +289,12 @@
                 $activitySummary = [
                     ['ri-download-2-line', __('devices.file_transfers'), $transfers->first()?->created_at],
                     ['ri-alarm-warning-line', __('common.alarms'), $alarms->first()?->created_at],
-                    ['ri-notification-3-line', __('devices.notifications'), $notifications->first()?->created_at],
+                    // Not a bell: the alarm tile beside it has one.
+                    ['ri-megaphone-line', __('devices.notifications'), $notifications->first()?->created_at],
                 ];
             @endphp
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('devices.tab_activity') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('devices.tab_activity') }}</h2></div>
                 <div class="rd-dd-strip">
                     @foreach ($activitySummary as [$icon, $label, $latest])
                         <a href="#" wire:click.prevent="setTab('activity')" class="rd-dd-strip-item">
@@ -332,7 +350,7 @@
         @if ($canAudit)
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">{{ __('devices.recent_connections') }}</h5>
+                    <h2 class="card-title mb-0">{{ __('devices.recent_connections') }}</h2>
                     <a href="{{ route('logs.connections') }}?search={{ $device->rustdesk_id }}" class="fs-13">{{ __('common.all') }}</a>
                 </div>
                 <div class="card-body">
@@ -359,7 +377,7 @@
                             <dd class="text-end text-muted mb-0">
                                 <x-conn-path :conn="$c" hide-unknown class="me-1"/>
                                 {{ $c->created_at->diffForHumans() }}
-                                @if ($c->closed_at) · {{ $c->created_at->diffAsCarbonInterval($c->closed_at)->cascade()->forHumans(short: true) }} @endif
+                                @if ($c->closed_at) · {{ $c->created_at->diffAsCarbonInterval($c->closed_at)->cascade()->forHumans(parts: 2) }} @endif
                             </dd>
                         </div>
                     @empty
@@ -383,7 +401,7 @@
                 <div class="col-xl-6">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="card-title mb-0">{{ __('devices.recent_file_transfers') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('devices.recent_file_transfers') }}</h2>
                             <a href="{{ route('logs.file-transfers') }}?search={{ $device->rustdesk_id }}" class="fs-13">{{ __('common.all') }}</a>
                         </div>
                         <div class="card-body">
@@ -422,7 +440,7 @@
                 <div class="col-xl-6">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="card-title mb-0">{{ __('common.alarms') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('common.alarms') }}</h2>
                             <a href="{{ route('logs.alarms') }}?search={{ $device->rustdesk_id }}" class="fs-13">{{ __('common.all') }}</a>
                         </div>
                         <div class="card-body">
@@ -441,7 +459,7 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('devices.notifications') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('devices.notifications') }}</h2></div>
                 <div class="card-body">
                     @forelse ($notifications as $n)
                         <div class="rd-def">
@@ -475,7 +493,7 @@
             <div class="col-lg-6">
                 {{-- Facts. Everything the client reports, plus console assignment. --}}
                 <div class="card">
-                    <div class="card-header"><h5 class="card-title mb-0">{{ __('common.device') }}</h5></div>
+                    <div class="card-header"><h2 class="card-title mb-0">{{ __('common.device') }}</h2></div>
                     <div class="card-body">
                         <dl class="rd-deflist">
                             <div class="rd-def"><dt>{{ __('common.os') }}</dt><dd class="text-end" title="{{ $device->os }}">{{ $device->osDescription() ?: '—' }}</dd></div>
@@ -517,7 +535,7 @@
                      client-reported or has its own screen. --}}
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('common.note') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('common.note') }}</h2>
                         @if ($canEdit && ! $editingNote)
                             <a href="javascript:void(0);" class="fs-13" wire:click="editNote">
                                 <i class="ri-pencil-line me-1"></i>{{ __('common.edit') }}</a>
@@ -542,7 +560,7 @@
                      follow the same per-book rule as the list's bulk add. --}}
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('common.address_books_2') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('common.address_books_2') }}</h2>
                         @if ($canWriteBooks && ! $device->trashed() && ! $abPickerOpen)
                             <a href="javascript:void(0);" class="fs-13" wire:click="openAbPicker">
                                 <i class="ri-add-line me-1"></i>{{ __('common.add') }}</a>
@@ -556,7 +574,7 @@
                                     <select id="dd-ab-book" class="form-select @error('abBookId') is-invalid @enderror" wire:model="abBookId">
                                         <option value="0">{{ __('devices.choose') }}</option>
                                         @foreach ($addableBooks as $book)
-                                            <option value="{{ $book->id }}">{{ $book->name }}{{ $book->is_personal ? ' (personal)' : '' }}</option>
+                                            <option value="{{ $book->id }}">{{ $book->name }}@if ($book->is_personal) ({{ __('users.book_kind_personal') }})@endif</option>
                                         @endforeach
                                     </select>
                                     <button type="submit" class="btn btn-sm btn-primary">{{ __('common.add') }}</button>

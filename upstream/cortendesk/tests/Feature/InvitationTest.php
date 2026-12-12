@@ -446,5 +446,5 @@ it('shows the invitations card on the Users screen', function () {
     test()->get(route('users'))
         ->assertOk()
         ->assertSeeLivewire(InvitationManager::class)
-        ->assertSee('Invite User');
+        ->assertSee('Invite user');
 });

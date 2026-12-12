@@ -14,7 +14,7 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
             <div>
-                <h4 class="header-title">{{ __('api_tokens.api_tokens') }}</h4>
+                <h2 class="header-title">{{ __('api_tokens.api_tokens') }}</h2>
                 <p class="rd-card-sub mb-0">{{ __('api_tokens.scoped_bearer_tokens_for_automation') }}<code>/api/v1/…</code>{{ __('api_tokens.grant_each_token_only_resources') }} <code>docs/admin-api.md</code>.</p>
             </div>
             @if (auth()->user()?->consoleAllows('token', 'rw'))
@@ -39,9 +39,9 @@
                     </div>
                     <div class="input-group input-group-sm mt-2">
                         <input type="text" class="form-control font-monospace" readonly value="{{ $plaintext }}">
-                        <button class="btn btn-light" type="button"
+                        <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}"
                                 onclick="rdCopyPrevious(this)">
-                            <i class="ri-file-copy-line"></i>
+                            <i class="ri-file-copy-line" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('api_tokens.new_api_token') }}</h5>
+                            <h2 class="modal-title">{{ __('api_tokens.new_api_token') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

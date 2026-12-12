@@ -5,7 +5,7 @@ return [
     'anyone' => 'любой',
     'build_installer_with' => 'Соберите установщик в разделе',
     'console_sign_in' => 'Вход в консоль',
-    'count_downloads' => 'Скачиваний: :count',
+    'count_downloads' => ':count скачивание|:count скачивания|:count скачиваний',
     'delete_this_build_uploaded_file' => 'Удалить эту сборку? Загруженный файл тоже будет удалён, и все ссылки на него перестанут работать.',
     'downloads' => 'Загрузки',
     'e_g_1_4_0' => 'напр. 1.4.0',

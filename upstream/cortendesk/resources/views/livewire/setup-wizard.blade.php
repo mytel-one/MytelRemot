@@ -12,7 +12,7 @@
     <div class="row g-3">
         <div class="col-xl-8">
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('setup.1_point_client_at_this') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('setup.1_point_client_at_this') }}</h2></div>
                 <div class="card-body">
                     {{-- Settings → Client Setup already lists these four values
                          with copy buttons. Repeating them here would mean two
@@ -31,7 +31,7 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('setup.2_confirm_first_heartbeat') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('setup.2_confirm_first_heartbeat') }}</h2></div>
                 <div class="card-body">
                     @if ($deviceConnected)
                         <div class="alert alert-success mb-3"><i class="ri-check-line me-1"></i>{{ __('setup.device_has_checked_in') }}</div>
@@ -50,7 +50,7 @@
 
         <div class="col-xl-4">
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('setup.3_recommended_security') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('setup.3_recommended_security') }}</h2></div>
                 <div class="card-body">
                     <ul class="list-unstyled mb-0">
                         <li class="mb-3"><i class="{{ $approvalEnabled ? 'ri-checkbox-circle-line text-success' : 'ri-error-warning-line text-warning' }} me-1"></i><strong>{{ __('setup.device_approval') }}</strong><br><span class="text-muted fs-13">{{ __('setup.hold_new_devices_for_review') }}</span></li>

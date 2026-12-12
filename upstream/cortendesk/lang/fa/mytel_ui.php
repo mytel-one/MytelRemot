@@ -31,11 +31,17 @@ return [
     'about_license_note' => ':product نرم‌افزار آزاد با مجوز GNU AGPL-3.0 است.',
     'about_credit' => 'بر پایهٔ :upstream، © :year :author و مشارکت‌کنندگان.',
 
-    'auth_headline' => 'همهٔ دستگاه‌هایی که پشتیبانی می‌کنید، در یک کنسول',
-    'auth_subline' => 'از مرورگر متصل شوید، دستگاه‌ها و دفترچه‌های آدرس را سامان دهید و از هر نشست گزارشی داشته باشید؛ همه روی سرورهای خودتان.',
+    // A verb and its auxiliary word stay on one line (\u{00A0} is a no-break space): a line
+    // ending in «پشتیبانی» and the next opening with «می‌کنید،» cut the sentence in two.
+    'auth_headline' => "همهٔ دستگاه‌هایی که پشتیبانی\u{00A0}می‌کنید، در یک کنسول",
+    'auth_subline' => "از مرورگر متصل\u{00A0}شوید، دستگاه‌ها و دفترچه‌های آدرس را سامان\u{00A0}دهید و از هر نشست گزارشی داشته\u{00A0}باشید؛ همه روی سرورهای خودتان.",
     'auth_point_connect' => 'اتصال به دستگاه از کلاینت وب یا برنامهٔ بومی',
     'auth_point_organise' => 'دستگاه‌ها، گروه‌ها و دفترچه‌های آدرس در یکجا',
     'auth_point_audit' => 'اتصال‌ها، انتقال فایل‌ها و هشدارها در گزارش بازرسی',
-    'auth_footer' => '© :year :vendor؛ همه‌ی حقوق محفوظ است.',
+    'auth_footer' => '© :year :vendor. همهٔ حقوق محفوظ است.',
+
+    // The one confirmation of the console (layouts/partials/confirm-modal.blade.php).
+    'confirm_title' => 'لطفاً تأیید کنید',
+    'confirm_yes' => 'تأیید',
 
 ];

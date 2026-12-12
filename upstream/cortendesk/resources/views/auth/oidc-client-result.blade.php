@@ -10,9 +10,9 @@
                 <i class="{{ $ok ? 'ri-checkbox-circle-line' : 'ri-error-warning-line' }}"></i>
             </span>
 
-            <h4 class="rd-auth-title">
+            <h1 class="rd-auth-title">
                 {{ $ok ? __('auth.signed_in_to_rustdesk') : __('auth.sign_in_failed_2') }}
-            </h4>
+            </h1>
 
             <p class="rd-auth-sub mb-0">{{ $message }}</p>
 

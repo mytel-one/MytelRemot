@@ -20,7 +20,7 @@ return [
     'query_failed' => 'Query failed.',
     'relay_server' => 'Relay server',
     'route_registered' => 'Local version route :route is registered.',
-    'sanitized_json' => 'Sanitized JSON',
+    'sanitized_json' => 'Export sanitized JSON',
     'scheduler' => 'Scheduler',
     'server_access_approved_only' => 'Server access: approved devices only.',
     'silent_24h' => 'Silent 24h+',

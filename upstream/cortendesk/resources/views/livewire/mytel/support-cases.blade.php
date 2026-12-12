@@ -1,30 +1,65 @@
 <div>
     @include('livewire.mytel.partials.notice')
 
+    {{-- Every list is built the same way: the page title already names it, so the card opens
+         with the one sentence that says what it holds, and the "New …" button sits in the
+         toolbar, where the house makes a toolbar action a full-width row on a phone. --}}
     <div class="card">
+        <div class="card-header">
+            <p class="rd-card-sub mb-0">{{ __('mytel.cases_hint') }}</p>
+        </div>
+
         <div class="rd-toolbar">
             @include('livewire.mytel.partials.search', ['property' => 'search', 'placeholder' => __('mytel.search_cases')])
-            <select class="form-select rd-toolbar-filter" wire:model.live="status" aria-label="{{ __('common.status') }}">
-                <option value="open">{{ __('mytel.filter_open') }}</option>
-                <option value="done">{{ __('mytel.filter_done') }}</option>
-                <option value="all">{{ __('common.all_statuses') }}</option>
-                @foreach ($statuses as $value)
-                    @if (in_array($value, \App\MyTel\Models\SupportCase::FILTERABLE_STATUSES, true))
-                        <option value="{{ $value }}">{{ \App\MyTel\Models\SupportCase::labelFor($value) }}</option>
-                    @endif
-                @endforeach
-            </select>
+            {{-- The status filter is named in the row: closed, "To do" on its own reads as a task
+                 rather than as the filter that is on. The label and its select travel together,
+                 so the one is never left at the end of a row without the other; the select keeps
+                 the width of every toolbar filter, which holds the longest of its options. --}}
+            <div class="d-flex align-items-center gap-1 flex-grow-1 flex-sm-grow-0">
+                <label class="form-label mb-0 text-nowrap" for="mt-case-status-filter">{{ __('common.status') }}</label>
+                <select id="mt-case-status-filter" class="form-select rd-toolbar-filter" wire:model.live="status">
+                    <option value="open">{{ __('mytel.filter_open') }}</option>
+                    <option value="done">{{ __('mytel.filter_done') }}</option>
+                    <option value="all">{{ __('common.all_statuses') }}</option>
+                    @foreach ($statuses as $value)
+                        @if (in_array($value, \App\MyTel\Models\SupportCase::FILTERABLE_STATUSES, true))
+                            <option value="{{ $value }}">{{ \App\MyTel\Models\SupportCase::labelFor($value) }}</option>
+                        @endif
+                    @endforeach
+                </select>
+            </div>
             @include('livewire.mytel.partials.organization-picker', ['organizations' => $organizations])
-            <div class="rd-toolbar-actions">
-                @if ($canManage)
+            @if ($canManage)
+                <div class="rd-toolbar-actions">
                     <button type="button" class="btn btn-primary" wire:click="create">
                         <i class="ri-add-line"></i>{{ __('mytel.new_case') }}
                     </button>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
 
-        <div class="table-responsive">
+        @php
+            // An empty list says which of three things it is: nothing added yet, a queue with
+            // nothing left to do while finished cases exist, or nothing that the search and the
+            // status filter find.
+            $empty = [
+                'icon' => 'ri-customer-service-2-line',
+                'title' => __('mytel.no_cases_yet'),
+                'text' => __('mytel.cases_you_add_appear_here'),
+                'action' => $canManage ? __('mytel.new_case') : null,
+            ];
+            if ($listState === 'queue') {
+                $empty['title'] = __('mytel.no_cases_to_do');
+                $empty['text'] = __('mytel.finished_cases_are_under_finished');
+            } elseif ($listState === 'filtered') {
+                $empty['title'] = __('mytel.no_cases_match');
+                $empty['text'] = __('mytel.try_another_word_or_status');
+                $empty['action'] = null;
+            }
+        @endphp
+
+        {{-- Desktop table (md and up) --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover table-centered mb-0">
                 <thead>
                 <tr>
@@ -39,20 +74,24 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($cases as $case)
+                {{-- Row actions: one flex row with a gap, so the last link ends flush with the
+                     "Action" header whichever link is the last one for this row. --}}
+                @foreach ($cases as $case)
                     <tr wire:key="c{{ $case->id }}">
                         <td>
                             <div class="min-width-0">
                                 <span class="fw-medium text-break">{{ $case->subject }}</span>
+                                {{-- A reference is read left to right, but its line belongs to the
+                                     cell: the isolate is inside the line, not the line itself. --}}
                                 @if ($case->ticket_ref)
-                                    <span class="rd-cell-sub" dir="ltr">{{ $case->ticket_ref }}</span>
+                                    <span class="rd-cell-sub">{{ \App\Support\Locale::identifier($case->ticket_ref) }}</span>
                                 @endif
                             </div>
                         </td>
                         <td>{{ $case->customer?->displayName() }}</td>
                         <td>
                             @if ($case->device)
-                                <span dir="ltr" class="text-nowrap">{{ $case->device->rustdesk_id }}</span>
+                                <span class="text-nowrap">{{ \App\Support\Locale::identifier($case->device->rustdesk_id) }}</span>
                                 <span class="rd-cell-sub">{{ $case->device->hostname }}</span>
                             @else
                                 —
@@ -66,26 +105,76 @@
                         <td>{{ $case->assignee?->displayName() ?? '—' }}</td>
                         @if ($canManage)
                             <td class="text-end rd-rowact">
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $case->id }})">{{ __('common.edit') }}</a>
-                                @if ($case->isOpen())
-                                    <a href="javascript:void(0);" class="rd-act me-2" wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::RESOLVED }}')">{{ __('mytel.case_status_resolved') }}</a>
-                                @else
-                                    <a href="javascript:void(0);" class="rd-act me-2" wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::OPEN }}')">{{ __('mytel.reopen') }}</a>
-                                @endif
-                                <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $case->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                <span class="d-inline-flex gap-2">
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $case->id }})">{{ __('common.edit') }}</a>
+                                    @if ($case->isOpen())
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::RESOLVED }}')">{{ __('mytel.case_status_resolved') }}</a>
+                                    @else
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::OPEN }}')">{{ __('mytel.reopen') }}</a>
+                                    @endif
+                                    <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $case->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                </span>
                             </td>
                         @endif
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="{{ $canManage ? 6 : 5 }}" class="rd-empty-cell">
-                            @include('livewire.mytel.partials.empty', ['icon' => 'ri-customer-service-2-line', 'title' => __('mytel.no_cases')])
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- The empty state sits under the table, never in a cell of it: a cell spans the full
+             width of the table, which can be wider than the card, and centres on that width. --}}
+        @if ($cases->isEmpty())
+            <div class="d-none d-md-block">
+                @include('livewire.mytel.partials.empty', $empty)
+            </div>
+        @endif
+
+        {{-- Phone card list (below md) --}}
+        <div class="d-md-none rd-cardlist">
+            @forelse ($cases as $case)
+                <div class="rd-mini" wire:key="mc{{ $case->id }}">
+                    <div class="rd-mini-head">
+                        <div class="min-width-0">
+                            <span class="rd-mini-title">{{ $case->subject }}</span>
+                            @if ($case->ticket_ref)
+                                <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($case->ticket_ref) }}</span>
+                            @endif
+                        </div>
+                        <span class="badge {{ $case->isOpen() ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success' }} flex-shrink-0">
+                            {{ $case->statusLabel() }}
+                        </span>
+                    </div>
+                    {{-- The table has a header for every column; a card has not, so each value
+                         that is not its own label (a name under another name) is named here. --}}
+                    <div class="mt-2">
+                        <span class="rd-mini-sub">{{ __('mytel.customer') }}: {{ $case->customer?->displayName() }}</span>
+                        @if ($case->device)
+                            <span class="rd-mini-sub">{{ __('common.device') }}: {{ \App\Support\Locale::identifier($case->device->rustdesk_id) }}@if ($case->device->hostname) &middot; {{ $case->device->hostname }}@endif</span>
+                        @endif
+                        <span class="rd-mini-sub">{{ __('mytel.assignee') }}: {{ $case->assignee?->displayName() ?? '—' }}</span>
+                    </div>
+                    @if ($canManage)
+                        <div class="rd-mini-acts justify-content-end mt-2">
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"
+                               wire:click="edit({{ $case->id }})"><i class="ri-pencil-line"></i></a>
+                            @if ($case->isOpen())
+                                <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.case_status_resolved') }}" aria-label="{{ __('mytel.case_status_resolved') }}"
+                                   wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::RESOLVED }}')"><i class="ri-check-double-line"></i></a>
+                            @else
+                                <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.reopen') }}" aria-label="{{ __('mytel.reopen') }}"
+                                   wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::OPEN }}')"><i class="ri-restart-line"></i></a>
+                            @endif
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
+                               wire:click="delete({{ $case->id }})"
+                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                @include('livewire.mytel.partials.empty', $empty)
+            @endforelse
         </div>
     </div>
 
@@ -95,7 +184,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('mytel.edit_case') : __('mytel.new_case') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('mytel.edit_case') : __('mytel.new_case') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

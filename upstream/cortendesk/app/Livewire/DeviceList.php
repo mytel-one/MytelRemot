@@ -141,6 +141,13 @@ class DeviceList extends Component
     #[Url(except: false)]
     public bool $pendingTab = false;
 
+    /**
+     * Whether the filter selects stand open on a phone, where they wait
+     * behind a toggle in the toolbar so the list is not pushed below the
+     * fold. A state of the screen only, so it stays out of the address.
+     */
+    public bool $filtersOpen = false;
+
     public int $perPage = 20;
 
     /** Per-request memo of the viewer's duplicate pairs; never sent to the browser. */

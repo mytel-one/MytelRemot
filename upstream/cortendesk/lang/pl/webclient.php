@@ -225,7 +225,7 @@ return [
     'opening_relay' => 'Otwieranie połączenia przez serwer pośredniczący',
     'opening_terminal' => 'Otwieranie terminala…',
     'opus_microphone_encoder_failed' => 'Błąd kodera Opus dla mikrofonu.',
-    'overlay_title' => 'Klient przeglądarkowy',
+    'overlay_title' => 'Klient webowy',
     'overwrite' => 'Nadpisz',
     'panels' => 'Panele',
     'peer_toggled' => 'Zdalne urządzenie: :what — :state',

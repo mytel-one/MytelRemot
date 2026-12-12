@@ -1,20 +1,21 @@
 {{-- Add / Edit device modal. Driven by App\Livewire\Concerns\EditsDevices;
      the host passes editorViewData(). --}}
 @if ($editingId !== null)
-    {{-- Scrollable: with the strategy inspector open this form is taller than a
-         390px screen, and an unbounded body puts "Save Changes" out of reach. --}}
-    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,.6);" wire:keydown.escape="closeModal">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    {{-- rd-scrim: this dialog paints its own backdrop (the theme's scrim for every
+         dialog). Wide: two columns, so that the strategy section starts in view
+         on a laptop screen instead of hiding whole below the footer. --}}
+    <div class="modal fade show d-block rd-scrim" tabindex="-1" role="dialog" aria-modal="true" wire:keydown.escape="closeModal">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <form wire:submit="save">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $editingId === 0 ? __('devices.add_device') : __('devices.edit_device') }}</h5>
-                        <button type="button" class="btn-close" wire:click="closeModal"></button>
+                        <h2 class="modal-title">{{ $editingId === 0 ? __('devices.add_device') : __('devices.edit_device') }}</h2>
+                        <button type="button" class="btn-close" aria-label="{{ __('common.close') }}" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">{{ __('common.rustdesk_id') }}</label>
-                            <input type="text" class="form-control @error('formRustdeskId') is-invalid @enderror"
+                            <label class="form-label" for="dl-rustdesk-id">{{ __('common.rustdesk_id') }}</label>
+                            <input type="text" id="dl-rustdesk-id" class="form-control @error('formRustdeskId') is-invalid @enderror"
                                    wire:model="formRustdeskId" @disabled($editingId !== 0)>
                             @error('formRustdeskId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             @if ($editingId === 0)
@@ -25,14 +26,14 @@
                                 @endif
                             @endif
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('common.alias') }}</label>
-                            <input type="text" class="form-control" wire:model="formAlias" placeholder="{{ __('devices.friendly_name') }}">
-                        </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">{{ __('common.group') }}</label>
-                                <select class="form-select @error('formGroupId') is-invalid @enderror" wire:model="formGroupId">
+                                <label class="form-label" for="dl-alias">{{ __('common.alias') }}</label>
+                                <input type="text" id="dl-alias" class="form-control" wire:model="formAlias" placeholder="{{ __('devices.friendly_name') }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="dl-group">{{ __('common.group') }}</label>
+                                <select id="dl-group" class="form-select @error('formGroupId') is-invalid @enderror" wire:model="formGroupId">
                                     <option value="0">{{ __('devices.no_group') }}</option>
                                     @foreach ($editorGroups as $g)
                                         <option value="{{ $g->id }}">{{ $g->name }}</option>
@@ -41,18 +42,18 @@
                                 @error('formGroupId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">{{ __('devices.owner') }}</label>
-                                <select class="form-select" wire:model="formUserId">
+                                <label class="form-label" for="dl-owner">{{ __('devices.owner') }}</label>
+                                <select id="dl-owner" class="form-select" wire:model="formUserId">
                                     <option value="0">{{ __('devices.unassigned') }}</option>
                                     @foreach ($editorUsers as $u)
                                         <option value="{{ $u->id }}">{{ $u->username }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('common.note') }}</label>
-                            <textarea class="form-control" rows="2" wire:model="formNote" maxlength="500"></textarea>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="dl-note">{{ __('common.note') }}</label>
+                                <textarea id="dl-note" class="form-control" rows="3" wire:model="formNote" maxlength="500"></textarea>
+                            </div>
                         </div>
                         <div class="mb-1">
                             <div class="form-check form-switch">

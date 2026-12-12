@@ -5,19 +5,20 @@
         $delCount = $deleteState['devices']->count();
         $delEntries = $deleteState['entries'];
     @endphp
-    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="delete-device-title"
-         style="background: rgba(0,0,0,.6);" wire:keydown.escape="cancelDelete">
+    {{-- rd-scrim: this dialog paints its own backdrop (the theme's scrim for every dialog). --}}
+    <div class="modal fade show d-block rd-scrim" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="delete-device-title"
+         wire:keydown.escape="cancelDelete">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <form wire:submit="performDelete">
                     <div class="modal-header">
-                        <h5 id="delete-device-title" class="modal-title">
+                        <h2 id="delete-device-title" class="modal-title">
                             @if ($delCount === 1)
                                 {{ __('devices.delete_device_id', ['id' => $deleteState['devices']->first()->rustdesk_id]) }}
                             @else
                                 {{ __('devices.delete_count_devices', ['count' => $delCount]) }}
                             @endif
-                        </h5>
+                        </h2>
                         <button type="button" class="btn-close" aria-label="{{ __('common.close') }}" wire:click="cancelDelete"></button>
                     </div>
                     <div class="modal-body">

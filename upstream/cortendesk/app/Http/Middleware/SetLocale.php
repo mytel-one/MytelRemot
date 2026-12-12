@@ -16,15 +16,30 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The text direction of that language is shared with every view as $direction,
  * for the layouts' <html dir> attribute.
+ *
+ * The two steps are separate because an error page needs them without the
+ * middleware: a request that found no route runs none of them (App\Support\ErrorPage).
  */
 class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
+        self::apply(self::resolve($request));
+
+        return $next($request);
+    }
+
+    /** The language of a request: signed-in choice, menu choice, browser, then the application's. */
+    public static function resolve(Request $request): string
+    {
         $supported = array_keys(User::LOCALES);
         // Signed-in choice, then the one picked in the language menu before
-        // signing in, then the browser, then APP_LOCALE.
-        $candidates = [$request->user()?->locale, $request->hasSession() ? $request->session()->get('locale') : null];
+        // signing in, then the browser, then APP_LOCALE. Without a session there
+        // is neither of the first two.
+        $candidates = [
+            $request->hasSession() ? $request->user()?->locale : null,
+            $request->hasSession() ? $request->session()->get('locale') : null,
+        ];
 
         // getPreferredLanguage() answers with the first entry when nothing in
         // Accept-Language matches (or there is no header), so APP_LOCALE goes
@@ -32,13 +47,15 @@ class SetLocale
         $default = in_array(config('app.locale'), $supported, true) ? config('app.locale') : 'en';
         $ordered = array_values(array_unique([$default, ...$supported]));
 
-        $locale = collect($candidates)->first(fn ($code) => in_array($code, $supported, true))
+        return collect($candidates)->first(fn ($code) => in_array($code, $supported, true))
             ?? ($request->getPreferredLanguage($ordered) ?: $default);
+    }
 
+    /** Makes the application, the dates and the views speak that language. */
+    public static function apply(string $locale): void
+    {
         app()->setLocale($locale);
         Carbon::setLocale($locale);
         view()->share('direction', Locale::direction($locale));
-
-        return $next($request);
     }
 }

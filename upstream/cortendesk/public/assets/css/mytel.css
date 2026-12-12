@@ -312,6 +312,13 @@ hr {
     --bs-btn-border-radius: var(--mytel-radius-md);
 }
 
+/* The mark of a button keeps a step from its label. Most buttons carry the step
+   on the mark itself (me-1); this is for the ones that do not. A button is a
+   flex box here, so without a step the glyph stood against its first letter. */
+:where(.btn) > i[class*="ri-"]:first-child:not(:only-child) {
+    margin-inline-end: 0.375rem;
+}
+
 /* Primary: the MyTel.one call to action — orange, navy text. */
 .btn-primary {
     --bs-btn-color: var(--mytel-on-accent);
@@ -369,6 +376,17 @@ hr {
 .btn-outline-primary:hover,
 .btn-outline-primary:focus {
     background-image: linear-gradient(135deg, var(--mytel-accent-hover-a), var(--mytel-accent-hover-b));
+}
+
+/* The segment of a group that is chosen (a row of radio buttons) wears the
+   fill of the primary button: in the darker shade of "pressed" it was a second
+   orange beside the primary one. */
+.btn-check:checked + .btn-outline-primary {
+    color: var(--mytel-on-accent);
+    background-color: transparent;
+    background-image: linear-gradient(135deg, var(--mytel-gradient-orange-a), var(--mytel-gradient-orange-b));
+    border-color: transparent;
+    box-shadow: var(--mytel-shadow-accent);
 }
 
 /* Neutral: the quiet action next to the primary one. */
@@ -501,6 +519,13 @@ hr {
     transition: border-color var(--mytel-duration) var(--mytel-ease), box-shadow var(--mytel-duration) var(--mytel-ease);
 }
 
+/* A select keeps the room for its arrow at its end: the padding above is one
+   for every field and, coming later than Bootstrap's, took that room away, so a
+   long choice ran under the arrow. */
+.form-select {
+    padding-inline-end: 2.25rem;
+}
+
 /* The arrow and the check mark are drawn in a colour that fits each theme:
    a data URL cannot read a variable, so the light theme restates it. */
 .form-select {
@@ -556,6 +581,122 @@ html[data-bs-theme="light"] .form-select {
 
 .form-text {
     color: var(--mytel-text-3);
+}
+
+/* The file picker (the build dialog). The browser's own file control speaks the
+   browser's language and wears its paint; this is a field of the theme's own
+   with a button in it that opens that control, and the name of what it chose.
+   The control itself is hidden behind the button and is still the one Livewire
+   listens to. */
+.rd-filepick {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: var(--mytel-control-h);
+    padding: 0.3125rem 0.5rem;
+    background-color: var(--mytel-field-bg);
+    border: 1px solid var(--mytel-field-border);
+    border-radius: var(--mytel-radius-sm);
+    transition: border-color var(--mytel-duration) var(--mytel-ease), box-shadow var(--mytel-duration) var(--mytel-ease);
+}
+
+.rd-filepick:hover {
+    border-color: var(--mytel-field-border-hover);
+}
+
+.rd-filepick:focus-within {
+    border-color: var(--mytel-focus);
+    box-shadow: 0 0 0 2px var(--mytel-field-bg), 0 0 0 4px var(--mytel-focus);
+}
+
+.rd-filepick.is-invalid {
+    border-color: var(--mytel-field-invalid);
+}
+
+.rd-filepick-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.rd-filepick-name {
+    flex: 1 1 10rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--mytel-text);
+}
+
+.rd-filepick-empty {
+    color: var(--mytel-field-placeholder);
+}
+
+/* A secret meant to be typed by hand (the two-step key): a block that wraps in
+   the field's own frame, in groups of four, and its copy button beside it. It
+   takes the direction of nothing: a run of Latin letters reads left to right
+   inside a right-to-left page, from the edge its label is on. */
+.rd-secret {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5625rem 0.75rem;
+    background-color: var(--mytel-field-bg);
+    border: 1px solid var(--mytel-field-border);
+    border-radius: var(--mytel-radius-sm);
+}
+
+.rd-secret-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--mytel-text-md);
+    line-height: 1.6;
+    color: var(--mytel-text);
+}
+
+.rd-secret-copy {
+    flex: none;
+}
+
+/* The swatches under the colour field of a new tag: the product's own colours.
+   The one in the field is marked by a ring; the field above still takes any
+   other colour. */
+.rd-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-block: 0.125rem 0.25rem;
+}
+
+.rd-swatch {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--rd-swatch);
+    box-shadow: inset 0 0 0 1px rgba(2, 9, 20, 0.14);
+    transition: box-shadow var(--mytel-duration) var(--mytel-ease), transform var(--mytel-duration) var(--mytel-ease);
+}
+
+.rd-swatch:hover {
+    transform: scale(1.1);
+}
+
+.rd-swatch[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px rgba(2, 9, 20, 0.14), 0 0 0 2px var(--bs-modal-bg), 0 0 0 4px var(--mytel-text);
+}
+
+.rd-swatch:focus-visible {
+    outline: 2px solid var(--mytel-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+    .rd-swatch {
+        width: 2rem;
+        height: 2rem;
+    }
 }
 
 .input-group-text {
@@ -689,6 +830,36 @@ html[lang="fa"] .rd-stat-value {
     line-height: 1.4;
 }
 
+/* Text in the colour of its kind on the tint of the same kind (a badge, a line
+   of a status). Bootstrap takes the fill colour: the orange a button is painted
+   with, which on the peach of the light theme is 2:1; and the blue of a link,
+   which on the navy tint of the dark theme is 4:1. Each theme names the ink
+   that passes on its tint. */
+html[data-bs-theme="light"] .text-primary {
+    color: var(--mytel-accent-ink) !important;
+}
+
+html[data-bs-theme="dark"] .text-info {
+    color: var(--mytel-info) !important;
+}
+
+/* In the head of a phone card a badge keeps one line and may take most of the
+   row (upstream); a Persian alarm type is longer than its English one and ran
+   out of its pill. On a phone the badge wraps inside its pill instead. */
+@media (max-width: 575.98px) {
+    .rd-mini-head > .badge {
+        height: auto;
+        line-height: 1.4;
+        white-space: normal;
+    }
+}
+
+/* Persian has no italic: the browser slants the face, which has no tradition
+   in the script and blurs its dots. The muted colour carries the meaning. */
+html[lang="fa"] :is(.fst-italic, em, i[lang], cite, dfn) {
+    font-style: normal;
+}
+
 .rd-dot {
     margin-inline: 0 6px;
     width: 7px;
@@ -782,6 +953,28 @@ html[lang="fa"] .table > thead > tr > th {
     .table:has(td.rd-rowact) > :not(caption) > * > * {
         padding-inline: 0.5rem;
     }
+
+    /* On a laptop screen the table has no room for every column on one line and for
+       the two lines of a device's second line. The name stays whole on one line, and
+       the second line is cut short after one line instead: the other columns keep
+       their width, and no row grows a second line for a short word.
+
+       The second line takes its direction from its own first character: a line of a
+       system name is read from its start, and in a right-to-left cell the start of
+       such a line is the part that went missing («…roid 13 · Warehouse»). */
+    .table:has(td.rd-rowact) td:has(> .rd-cell-title) > .rd-cell-title {
+        white-space: nowrap;
+    }
+
+    .table:has(td.rd-rowact) td:has(> .rd-cell-title) > .rd-cell-sub {
+        display: block;
+        width: 0;
+        min-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        unicode-bidi: plaintext;
+    }
 }
 
 @container (width >= 1160px) {
@@ -795,6 +988,37 @@ html[lang="fa"] .table > thead > tr > th {
     html[lang="fa"] .table:has(td.rd-rowact) th {
         white-space: nowrap;
     }
+}
+
+/* Two decisions on one row — approve and reject in the pending list. A half-inch
+   of air between them, so their two glyphs never read as one cluster; on a phone
+   the pair may wrap rather than squeeze. */
+.rd-decide {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    vertical-align: middle;
+}
+
+/* A column of short values — a size, a version, a state — keeps each value on
+   one line and takes only the room it needs. The rest goes to the long column
+   beside it, where a size used to be split into its number and its unit. The
+   class sits on the header and on every cell of the column. */
+.rd-col-compact {
+    white-space: nowrap;
+}
+
+th.rd-col-compact {
+    width: 1%;
+}
+
+/* A cell that keeps one line does not widen its table without end: a value that is
+   too long is cut short, where a narrow column used to break every row into two
+   short lines on a laptop screen. */
+td.rd-nowrap {
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .rd-cell-title {
@@ -870,11 +1094,22 @@ code {
     color: var(--mytel-text);
 }
 
+/* The sentence breaks into lines of even length: a limit alone left the last
+   word of an English sentence on a line of its own. */
 .rd-empty-text {
-    max-width: 44ch;
+    max-width: 52ch;
     margin-inline: auto;
     color: var(--mytel-text-3);
     line-height: 1.6;
+    text-wrap: balance;
+}
+
+/* Two actions under the sentence keep a step between them. */
+.rd-empty > .btn + .btn,
+.rd-empty > .btn + .btn-group,
+.rd-empty > .btn-group + .btn,
+.rd-empty > .btn-group + .btn-group {
+    margin-top: 0.625rem;
 }
 
 /* --- overlays ----------------------------------------------------------- */
@@ -886,10 +1121,14 @@ code {
     --bs-dropdown-link-color: var(--mytel-text-2);
     --bs-dropdown-link-hover-color: var(--mytel-text);
     --bs-dropdown-link-hover-bg: var(--mytel-neutral-soft);
-    --bs-dropdown-link-active-color: var(--mytel-accent-ink);
+    /* The chosen entry keeps the ink of the page on the tint of the accent: the
+       accent as text on its own tint did not pass in the light theme. */
+    --bs-dropdown-link-active-color: var(--mytel-text);
     --bs-dropdown-link-active-bg: var(--mytel-accent-soft);
     --bs-dropdown-header-color: var(--mytel-text-3);
     --bs-dropdown-divider-bg: var(--mytel-rule-soft);
+    /* A step of air between a menu of the top bar and the button that opens it. */
+    --bs-dropdown-spacer: 0.375rem;
     padding: 0.375rem;
     border: 1px solid var(--bs-dropdown-border-color);
     box-shadow: var(--bs-dropdown-box-shadow);
@@ -931,9 +1170,97 @@ html[lang="fa"] .dropdown-item {
     font-weight: var(--mytel-weight-bold);
 }
 
+/* A dialog's title is a second-level heading (the page has one of the first level
+   and its sections are of the second), and keeps the size it had as an h5. */
+.modal-title {
+    font-size: var(--mytel-text-md);
+}
+
+/* One scrim for every dialog and both themes: the navy of the shell. In the
+   light theme the page colour is nearly white, and a veil of it left the page
+   at full brightness behind a dialog and only washed out the navy sidebar;
+   there the scrim is a little lighter, so the page stays readable as context. */
 .modal-backdrop {
-    --bs-backdrop-bg: var(--mytel-page);
-    --bs-backdrop-opacity: 0.78;
+    --bs-backdrop-bg: #020914;
+    --bs-backdrop-opacity: 0.62;
+}
+
+html[data-bs-theme="light"] .modal-backdrop {
+    --bs-backdrop-opacity: 0.5;
+}
+
+/* Every dialog: the title and the buttons stay, the body scrolls. The base
+   sheet gives this to the dialogs marked scrollable only; the others slide
+   under the edge of the window as a whole, the title goes out of view and a
+   centred dialog loses its top, where the close button is. The about box has
+   no body of its own and is short. */
+:where(.modal-dialog:not(.rd-about-dialog)) {
+    height: calc(100% - var(--bs-modal-margin) * 2);
+}
+
+:where(.modal-dialog:not(.rd-about-dialog)) .modal-content {
+    max-height: 100%;
+    overflow: hidden;
+}
+
+:where(.modal-dialog:not(.rd-about-dialog)) .modal-body {
+    overflow-y: auto;
+}
+
+/* A box with more below shows it: its scrollbar is drawn, and while it is
+   not at its end a sheet over its lower edge fades into the ground (the
+   script of the shell adds the sheet and hides it at the end). After a
+   dialog body the sheet is a row of the dialog whose margin takes back its
+   height; inside a list of the class rd-scrollbox it sticks to the lower
+   edge. */
+.rd-scrolls {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mytel-rule-strong) transparent;
+}
+
+.rd-scrollcue {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: none;
+    height: 1.5rem;
+    margin-top: -1.5rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--rd-scrollcue-to, var(--bs-modal-bg, var(--mytel-card))) 92%);
+}
+
+.rd-scrollbox {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.rd-scrollbox > .rd-scrollcue {
+    position: sticky;
+    bottom: 0;
+}
+
+/* The question of the confirmation keeps the line breaks of its message. */
+.rd-confirm-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* A dialog that paints its own backdrop (rd-scrim): the dialogs of the devices
+   page, which render no backdrop of their own, and the impact preview, which
+   opens over the editor of a strategy. It is the scrim of every dialog — the
+   views used to paint each one inline, each a shade of its own. The sheet
+   stands behind the box of the dialog: the modal is a stacking context. */
+.modal.rd-scrim {
+    z-index: 1080;
+}
+
+.modal.rd-scrim::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #020914;
+    opacity: 0.62;
 }
 
 .btn-close {
@@ -965,6 +1292,23 @@ html[lang="fa"] .dropdown-item {
     --bs-nav-tabs-border-color: var(--mytel-rule-soft);
     --bs-nav-tabs-link-active-border-color: var(--mytel-text);
     gap: 0.25rem;
+}
+
+/* A strip of tabs scrolls sideways on a phone and hides its scrollbar (upstream).
+   A tab cut at the end of the strip looked broken: the last stretch of the strip
+   fades out there, so the cut says that the strip goes on. The room keeps the
+   last tab whole when the strip is scrolled to its end. */
+@media (max-width: 767.98px) {
+    .rd-tabbar {
+        padding-inline-end: 1.5rem;
+        -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+        mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+    }
+
+    html[dir="rtl"] .rd-tabbar {
+        -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+        mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+    }
 }
 
 .nav-tabs > li > a, .nav-pills > li > a {
@@ -1026,6 +1370,37 @@ html[lang="fa"] .dropdown-item {
     --bs-list-group-active-border-color: var(--mytel-accent);
 }
 
+/* The list of address books beside its entries keeps the tint of the base sheet for its
+   selection, with the title in the accent ink and a bar of the accent on the start side. The
+   solid fill of the group above would put that ink on the accent itself. */
+.list-group.rd-masterlist {
+    --bs-list-group-active-color: var(--mytel-text);
+    --bs-list-group-active-bg: var(--mytel-accent-soft);
+    --bs-list-group-active-border-color: var(--mytel-rule-soft);
+}
+
+.rd-masterlist .list-group-item.active {
+    position: relative;
+}
+
+.rd-masterlist .list-group-item.active::before {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--mytel-accent);
+}
+
+.rd-masterlist .list-group-item.active .rd-cell-title {
+    color: var(--mytel-accent-ink);
+}
+
+.rd-masterlist .list-group-item.active .rd-cell-sub {
+    color: var(--mytel-text-2);
+}
+
 .accordion-button {
     font-weight: var(--mytel-weight-medium);
     color: var(--mytel-text);
@@ -1038,16 +1413,11 @@ html[lang="fa"] .dropdown-item {
     --rd-topbar-height: 64px;
     --rd-sidebar-width: 264px;
     --rd-sidebar-width-sm: 72px;
-    --rd-sidebar-foot-height: 116px;
     --rd-nav-font-size: var(--mytel-text-md);
     --rd-nav-icon-size: 1.125rem;
     --rd-nav-icon-width: 34px;
     --rd-nav-pad-x: 10px;
     --rd-nav-pad-y: 8px;
-}
-
-html[data-rd-sidebar="condensed"] {
-    --rd-sidebar-foot-height: 62px;
 }
 
 /* --- brand lock-up: the app icon and the product name from configuration -- */
@@ -1088,17 +1458,40 @@ html[lang="fa"] .mytel-brand-word {
 }
 
 /* --- sidebar ------------------------------------------------------------ */
+/* A column: the head keeps its height, the menu takes what is left and
+   scrolls, the foot is as tall as its own content (version line, support
+   links, an upgrade badge). The base sheet reserves one fixed height for
+   the foot, which left an empty band under the menu when the foot was
+   shorter, so the menu looked complete while entries went on below. */
 :root .rd-sidebar {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
     border: 0;
     border-inline-end: 1px solid var(--mytel-shell-line);
     background: linear-gradient(180deg, var(--mytel-shell-a) 0%, var(--mytel-shell-b) 100%);
     box-shadow: none;
 }
 
+/* The box is a row the height of the top bar and the lock-up is centred in it. The base
+   sheet centres an inline image with a line-height of the bar; the lock-up of the brand is
+   an inline-flex box, which that line-height sets on the top edge instead, and the icon
+   of the brand touched the top of the window. */
 :root .rd-sidebar-logo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--rd-topbar-height);
     padding: 0 1.25rem;
     background-color: var(--mytel-shell-a);
     text-align: start;
+    line-height: 1.25;
+}
+
+/* The condensed rail shows the small icon alone: centred both ways. */
+html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
+    justify-content: center;
+    padding-block: 0;
 }
 
 .rd-sidebar-logo .rd-logo-lg {
@@ -1133,9 +1526,20 @@ html[lang="fa"] .mytel-brand-word {
     color: var(--mytel-accent-ink);
 }
 
+/* The menu is longer than the window on a laptop screen (twenty-seven rows for
+   half that room). Its scrollbar is drawn clearly, and the last stretch of the
+   area fades out, so that an entry cut at the lower edge says that the menu
+   goes on instead of looking broken. The room at the bottom keeps the last
+   entry whole when the menu is scrolled to its end. */
 .rd-sidebar-scroll {
-    padding-block: 0 0.75rem;
-    scrollbar-color: rgba(237, 245, 255, 0.16) transparent;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    padding-block: 0 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(237, 245, 255, 0.42) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
 }
 
 .rd-sidebar-close {
@@ -1188,6 +1592,13 @@ html[lang="fa"] .rd-nav-title {
     color: var(--mytel-shell-active-text);
 }
 
+/* A line of the menu is one line in Persian too: the leading of Persian body
+   text made every row of the menu a fifth taller than the English one, and the
+   menu, which is longer than the window on a laptop, lost that much more. */
+html[lang="fa"] .rd-nav .rd-nav-link {
+    line-height: 1.5;
+}
+
 :root .rd-nav .rd-current > .rd-nav-link i,
 :root .rd-nav .rd-current > .rd-nav-link:hover i {
     color: var(--mytel-shell-active-text);
@@ -1203,8 +1614,12 @@ html[lang="fa"] .rd-nav-title {
     background-image: var(--mytel-shell-indicator);
 }
 
-/* Disclosure arrow: points with the flow when closed, down when open. */
+/* Disclosure arrow: points with the flow when closed, down when open.
+   Both insets are written: upstream places it with a physical `right`, and in
+   right-to-left that stayed beside the logical one, so the arrow box stretched
+   across the row and its turn put the glyph a half row lower. */
 :root .rd-nav-arrow {
+    inset-inline-start: auto;
     inset-inline-end: 10px;
     color: var(--mytel-shell-text-3);
     transform: translate(0, -50%);
@@ -1271,8 +1686,13 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
     box-shadow: var(--mytel-shadow-2);
 }
 
-/* Sidebar foot: product version and release status. */
+/* Sidebar foot: product version and release status. It is the last box of the
+   column, so it needs neither the fixed reserve nor the pinned position of
+   the base sheet. */
 :root .rd-sidebar-foot {
+    position: static;
+    flex: none;
+    margin-top: auto;
     padding: 0.875rem 1rem 1rem;
     background: transparent;
     border-top: 1px solid var(--mytel-shell-line);
@@ -1381,7 +1801,7 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
 
 .rd-topbar-role {
     color: var(--mytel-text-3);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.4;
 }
 
@@ -1422,9 +1842,26 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
     letter-spacing: 0.02em;
 }
 
+/* What is typed is an identifier, in the typewriter face; the hint is a
+   sentence in the language of the page, in the face every other hint has. */
+.mytel-quick-field .form-control::placeholder {
+    font-family: var(--mytel-font-body);
+    letter-spacing: 0;
+}
+
+html[lang="fa"] .mytel-quick-field .form-control::placeholder {
+    font-family: var(--mytel-font-persian);
+}
+
 .mytel-quick .btn {
     flex: none;
+    align-self: stretch;
     min-height: 40px;
+}
+
+/* The mark of the button keeps a step from its label, as on every other button. */
+.mytel-quick .btn > i {
+    margin-inline-end: 0.5rem;
 }
 
 /* --- page head ---------------------------------------------------------- */
@@ -1507,6 +1944,82 @@ html[data-rd-sidebar="condensed"] .mytel-sidebar-links {
     display: none;
 }
 
+/* The user in the drawer of a phone. There the chip of the top bar shows the
+   initial alone and sits under the backdrop while the menu is open: here the
+   account has its name, and the account page and the way out are two links
+   with words — a phone has no hover title for an icon. */
+.mytel-drawer-user {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--mytel-shell-line);
+}
+
+.mytel-drawer-user .rd-avatar {
+    --rd-tone: #83c7ff;
+    --rd-tone-rgb: 131, 199, 255;
+}
+
+.mytel-drawer-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.mytel-drawer-id {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+.mytel-drawer-name,
+.mytel-drawer-role {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mytel-drawer-name {
+    color: var(--mytel-shell-active-text);
+    font-size: var(--mytel-text-md);
+    font-weight: var(--mytel-weight-medium);
+}
+
+.mytel-drawer-role {
+    color: var(--mytel-shell-text-3);
+    font-size: var(--mytel-text-xs);
+}
+
+.mytel-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+}
+
+.mytel-drawer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mytel-shell-text-2);
+    font-size: var(--mytel-text-sm);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.mytel-drawer-link:hover,
+.mytel-drawer-link:focus-visible {
+    color: var(--mytel-shell-active-text);
+}
+
 /* Lock-up sizes: the condensed rail and the phone bar show the icon alone. */
 .mytel-brand-icon-sm {
     width: 28px;
@@ -1524,6 +2037,18 @@ html[data-rd-sidebar="condensed"] .mytel-sidebar-links {
 
 .mytel-brand-icon-lg + .mytel-brand-word {
     font-size: 1.625rem;
+}
+
+/* The Persian name follows the sizes above, a step under the Latin one: its
+   letters are taller at the same size. A size written once for every Persian
+   lock-up used to override these and left the large one the size of a caption. */
+html[lang="fa"] .mytel-brand-icon-lg + .mytel-brand-word {
+    font-size: 1.5rem;
+    line-height: 1.4;
+}
+
+html[lang="fa"] .mytel-brand-icon-sm + .mytel-brand-word {
+    font-size: 0.875rem;
 }
 
 /* Icon only: the name stays in the link for screen readers and tooltips. */
@@ -1606,6 +2131,58 @@ body.rd-auth-bg::before {
     color: var(--mytel-shell-text);
 }
 
+/* The tools of the corner (the theme and the language) share the line of the
+   lock-up on a desktop screen: their centre is the centre of the mark, not the
+   top corner of the page. */
+@media (min-width: 992px) {
+    .mytel-auth-body > .position-absolute.top-0 {
+        top: 2.8125rem !important;
+    }
+}
+
+/* And each is a button of the height of its row that centres its content: in
+   the 40×42 box of the language menu, with its caret hidden, the icon sat
+   five pixels above the middle. The menu widens for the name of the page's
+   language. */
+.mytel-auth-body .rd-auth-tools .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2.625rem;
+    height: 2.625rem;
+    padding: 0 0.75rem;
+}
+
+.mytel-auth-body .rd-lang-name {
+    font-size: var(--mytel-text-sm);
+    line-height: 1;
+}
+
+/* The mark of the language in use in its menu: a slot of one character wide on
+   every row, so the names line up whether or not they carry the mark. */
+.rd-lang-check {
+    display: inline-flex;
+    justify-content: center;
+    width: 1em;
+    color: var(--mytel-accent-ink);
+}
+
+/* A quiet link stays a caption, but a finger needs a strip to hit: the room
+   is added with a padding and taken back with a margin, so nothing moves. */
+.rd-auth-quiet {
+    display: inline-block;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+}
+
+/* The accent word keeps the orange of the mark on the panels that stay navy in
+   both themes; the orange of the theme would drift from it in the light one. */
+.mytel-auth-hero .mytel-brand-word em,
+.rd-sidebar .mytel-brand-word em {
+    color: var(--mytel-orange);
+}
+
 /* Two soft pools of the brand's light, no more. */
 .mytel-auth-hero::before,
 .mytel-auth-hero::after {
@@ -1636,19 +2213,22 @@ body.rd-auth-bg::before {
     z-index: 1;
 }
 
-.mytel-auth-copy h1 {
+/* The slogan of the hero: a paragraph with the type of a heading — the heading of
+   the first level of each page is the title in its card. */
+.mytel-auth-copy .mytel-auth-hero-title {
     max-width: 15ch;
     margin: 0;
     font-family: var(--mytel-font-head);
     font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
     font-weight: var(--mytel-weight-bold);
     line-height: var(--mytel-leading-tight);
+    text-wrap: balance;
     color: var(--mytel-ink);
 }
 
 /* The one heading of the product that keeps Estedad in Persian: a display
    size, as on mytel.one, with the air Persian needs between its lines. */
-html[lang="fa"] .mytel-auth-copy h1 {
+html[lang="fa"] .mytel-auth-copy .mytel-auth-hero-title {
     max-width: 22ch;
     font-family: var(--mytel-font-persian-display);
     font-size: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem);
@@ -1661,6 +2241,7 @@ html[lang="fa"] .mytel-auth-copy h1 {
     margin: 1rem 0 0;
     font-size: var(--mytel-text-md);
     line-height: 1.7;
+    text-wrap: pretty;
     color: var(--mytel-copy);
 }
 
@@ -1750,13 +2331,33 @@ html[lang="fa"] .rd-auth-title {
     margin-bottom: 1.5rem;
     font-size: var(--mytel-text-sm);
     line-height: 1.65;
+    text-wrap: pretty;
     color: var(--mytel-text-2);
 }
 
+/* The warning under the downloads of the client. The base sheet paints it in a
+   light ink for a dark card, and on the light card of the light theme it could
+   not be read at all. */
+.rd-auth-note {
+    text-wrap: pretty;
+    color: var(--mytel-text-3);
+}
+
+/* A quiet link is a link: the colour of links, and the weight of a caption. */
 .rd-auth-quiet {
     font-size: var(--mytel-text-xs);
-    color: var(--mytel-text-3);
+    color: var(--mytel-link);
     text-decoration: none;
+}
+
+/* Without a mail relay the sign-in card says so under its button, as a quiet line. */
+.rd-auth-quiet-reset {
+    margin: 0.875rem 0 0;
+    font-size: var(--mytel-text-xs);
+    line-height: 1.6;
+    text-align: center;
+    text-wrap: pretty;
+    color: var(--mytel-text-3);
 }
 
 .rd-auth-quiet:hover,
@@ -1795,6 +2396,26 @@ html[lang="fa"] .rd-auth-title {
     border-radius: var(--mytel-radius-md);
 }
 
+/* The error page: the number is the mark, the name of the error is its title. */
+.mytel-error-code {
+    margin-bottom: 0.25rem;
+    font-family: var(--mytel-font-head);
+    font-size: 3.5rem;
+    font-weight: var(--mytel-weight-bold);
+    line-height: 1;
+    color: var(--mytel-accent-ink);
+}
+
+.mytel-error .rd-auth-sub {
+    max-width: 26rem;
+    margin-inline: auto;
+    margin-bottom: 0;
+}
+
+.mytel-error-actions {
+    margin-top: 1.75rem;
+}
+
 /* -------------------------------------------------------------------------
    5. Phones and small tablets
    ------------------------------------------------------------------------- */
@@ -1807,13 +2428,19 @@ html[lang="fa"] .rd-auth-title {
         display: none;
     }
 
+    /* One row: the lock-up at the start, the tools at the end. */
     .mytel-auth-mobile-brand {
         display: flex;
+        justify-content: space-between;
     }
 
+    /* The column of the card starts right under that row on every page: the
+       leftover height stays under the card instead of being shared out above
+       it, which put the card at a different height on each page. */
     .mytel-auth-stage {
         align-items: start;
-        padding: 4.5rem 1rem 2rem;
+        align-content: start;
+        padding: 1rem 1rem 2rem;
     }
 }
 
@@ -1847,15 +2474,72 @@ html[lang="fa"] .rd-auth-title {
     }
 
     .rd-menu-toggle {
-        width: 2.25rem;
+        width: 2.75rem;
     }
 
     .rd-topbar-inner > .d-flex {
         gap: 0;
     }
 
+    /* The drawer opens over the bar and shows the lock-up where the bar
+       shows it, at the size of the bar: the mark does not grow or jump
+       when the menu slides in. */
+    :root .rd-sidebar-logo {
+        padding-inline: 1.5rem;
+    }
+
+    .rd-sidebar-logo .rd-logo-lg img {
+        height: 28px;
+    }
+
+    /* A finger needs about 44 px; the pointer of a desktop can do with 38. */
+    .rd-topbar-menu .nav-link.rd-topbar-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .rd-topbar-menu .nav-link.rd-user-chip {
+        height: 44px;
+    }
+
+    /* The quick-connect button follows the height of the field beside it.
+       The phone rule above does not reach it: the rule of the base sheet
+       for every button (three classes deep) is the stronger one. */
+    .mytel-quick .btn:not(.btn-close):not(.btn-link) {
+        min-height: var(--mytel-control-h-lg);
+    }
+
+    /* A 2em × 1em track is 30 × 15 px beside the text: too small for a
+       finger. The track grows and takes its pull into the gutter with it,
+       so the label keeps its half-em distance. */
+    :root .form-switch {
+        padding-inline-start: 3.5em;
+    }
+
+    :root .form-switch .form-check-input {
+        width: 3em;
+        height: 1.5em;
+        margin-top: 0;
+        margin-inline-start: -3.5em;
+    }
+
+    /* A label of a check or a switch that runs to two lines breaks evenly. */
+    .form-check-label {
+        display: inline-block;
+        vertical-align: top;
+        text-wrap: balance;
+    }
+
+    /* On a phone the lock-up stands in the top bar. Upstream gives its box the
+       height of the bar as a line height, and the lock-up sat at the top of
+       that box: about ten pixels above the centre of the menu, theme, language
+       and user controls beside it. And it stood a step deeper than the content
+       below, which starts at the padding of the bar. */
     .rd-topbar-logo {
-        padding-inline-end: 0;
+        padding-inline: 0;
+        padding-block: 1rem;
+        margin-inline-end: 0.5rem;
+        line-height: 1;
     }
 
     /* Lines are filled in order value, then document order: brand and menu
@@ -1879,11 +2563,45 @@ html[lang="fa"] .rd-auth-title {
     .mytel-quick .btn {
         min-height: var(--mytel-control-h-lg);
     }
+
+    /* The action strip of a card. A thumb asks for 44 px; the drawn button stays
+       at the 40 px six of them need to fit a small phone, and its hit area grows
+       two pixels above and below instead. Strips of up to three actions have the
+       room for more air, and the destructive one always keeps a further step
+       from the action beside it. */
+    .rd-iconbtn {
+        position: relative;
+    }
+
+    .rd-iconbtn::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: -2px;
+    }
+
+    .rd-mini-acts:has(> :nth-child(-n+3):last-child) {
+        gap: 0.5rem;
+    }
+
+    .rd-mini-acts > .text-danger:not(:first-child) {
+        margin-inline-start: 0.25rem;
+    }
 }
 
 @media (max-width: 575.98px) {
     .mytel-quick .btn-start-label {
         display: none;
+    }
+
+    /* Without its label the button is a square the size of the field's height. */
+    .mytel-quick .btn {
+        width: var(--mytel-control-h-lg);
+        padding-inline: 0;
+    }
+
+    .mytel-quick .btn > i {
+        margin-inline-end: 0;
     }
 
     /* Two tiles on a line: a phone shows the numbers of the whole row without
@@ -1928,5 +2646,45 @@ html[lang="fa"] .rd-auth-title {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         scroll-behavior: auto !important;
+    }
+}
+
+/* --- logs and diagnostics (design audit 2026-12-12) --- */
+
+/* A filter that carries its name over it (x-jalali-date-filter, on the log screens) is
+   taller than the other controls of the toolbar. Aligned with the bottom edge of the row,
+   the fields stay on one line in either direction; centred, every other control hung
+   half a name above them. */
+.rd-toolbar:has(> .rd-toolbar-labelled) {
+    align-items: flex-end;
+}
+
+/* The row-count select of a log screen says what its number counts ("100 rows"). It is as
+   wide as its own text, with room for the arrow the theme draws inside the end padding of
+   a field; and on a phone, where the filters stretch to share a line, it keeps that width
+   instead of taking a whole row for two words. */
+.rd-toolbar-narrow.rd-toolbar-rows {
+    flex: 0 0 auto;
+    min-width: 7rem;
+}
+
+/* The entries of an address book end in a cell of row actions. In right-to-left the first
+   link sat a few pixels from the time in the cell before it, closer than the two links sit
+   to each other, so the time read as one of the actions: the start side of the cell takes
+   the room the end side has at the edge of the card. (The rule of the right-to-left overlay
+   that zeroes the physical right padding of a last cell outranks the table's own; this one
+   stands above it.) */
+:root:where([dir="rtl"]) .card .table-responsive .table td.rd-rowact-clear {
+    padding-inline-start: 1.25rem;
+}
+
+/* The version table of the diagnostics page on a phone: three columns in 300 px. The theme
+   gives every cell 16 px of padding on a side, more than a compact table (table-sm) is
+   meant to carry. With the two short columns kept to their text, that left the status
+   column hardly any room for its own. The cells get the padding of a compact table on the
+   sides, and the status column the room. */
+@media (max-width: 575.98px) {
+    .rd-version-table > :not(caption) > * > * {
+        padding-inline: 0.5rem;
     }
 }

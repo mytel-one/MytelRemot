@@ -8,7 +8,7 @@
         <div class="card-body p-4">
 
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('auth.two_step_verification') }}</h4>
+                <h1 class="rd-auth-title">{{ __('auth.two_step_verification') }}</h1>
                 <p class="rd-auth-sub">{{ __('auth.enter_6_digit_code_from') }}</p>
             </div>
 

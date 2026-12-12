@@ -11,7 +11,7 @@
             <div class="card">
                 <div class="rd-toolbar">
                     <div>
-                        <h4 class="header-title">{{ __('backups.backups') }}</h4>
+                        <h2 class="header-title">{{ __('backups.backups') }}</h2>
                         <p class="rd-card-sub mb-0">
                             {{ __('backups.each_archive_holds_whole_database') }}
                             @if ($includesServerFiles) {{ __('backups.and_id_servers_key_pair') }} @endif
@@ -119,7 +119,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">{{ __('backups.restore_from_file') }}</h5>
+                    <h2 class="card-title mb-0">{{ __('backups.restore_from_file') }}</h2>
                 </div>
                 <div class="card-body">
                     <p class="text-muted fs-13">{{ __('backups.upload_archive_from_another_install') }}</p>
@@ -146,7 +146,7 @@
             <form wire:submit="save">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">{{ __('backups.schedule') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('backups.schedule') }}</h2>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
@@ -171,7 +171,7 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">{{ __('backups.off_site_copy') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('backups.off_site_copy') }}</h2>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">

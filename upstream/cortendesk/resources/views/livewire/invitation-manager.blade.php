@@ -2,8 +2,11 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
             <div>
-                <h4 class="header-title">{{ __('invitations.invitations') }}</h4>
-                <p class="rd-card-sub mb-0">
+                <h2 class="header-title">{{ __('invitations.invitations') }}</h2>
+                {{-- The theme caps a subtitle at 78ch, and a Persian character is a third wider than a
+                     Latin one: in Persian the cap left half the header empty and broke this sentence into
+                     three lines with one word on the last. The same room in both languages. --}}
+                <p class="rd-card-sub mb-0" style="max-width: 60rem;">
                     {{ __('invitations.invite_someone_by_email_they') }}
                     @unless ($mailEnabled)
                         <span class="text-warning">{{ __('invitations.email_is_not_configured_so') }}<a href="{{ route('settings') }}?tab=email">{{ __('invitations.settings_email_link') }}</a>).</span>
@@ -33,9 +36,9 @@
                     </div>
                     <div class="input-group input-group-sm mt-2">
                         <input type="text" class="form-control font-monospace" readonly value="{{ $inviteUrl }}">
-                        <button class="btn btn-light" type="button"
+                        <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}"
                                 onclick="rdCopyPrevious(this)">
-                            <i class="ri-file-copy-line"></i>
+                            <i class="ri-file-copy-line" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -52,6 +55,7 @@
                         <th>{{ __('common.role') }}</th>
                         <th>{{ __('invitations.invited_by') }}</th>
                         <th>{{ __('common.expires') }}</th>
+                        {{-- The one word the other tables of these pages use for this column. --}}
                         <th class="text-end">{{ __('invitations.actions') }}</th>
                     </tr>
                     </thead>
@@ -62,7 +66,7 @@
                             <td class="font-monospace">{{ $invite->username }}</td>
                             <td>
                                 @if ($invite->is_admin)
-                                    <span class="badge bg-danger-subtle text-danger">{{ __('common.administrator') }}</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ __('common.administrator') }}</span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary">{{ __('common.user') }}</span>
                                 @endif
@@ -121,7 +125,7 @@
                             </div>
                             <div class="mt-2">
                                 @if ($invite->is_admin)
-                                    <span class="badge bg-danger-subtle text-danger">{{ __('common.administrator') }}</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ __('common.administrator') }}</span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary">{{ __('common.user') }}</span>
                                 @endif
@@ -159,7 +163,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('invitations.invite_user') }}</h5>
+                            <h2 class="modal-title">{{ __('invitations.invite_user') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

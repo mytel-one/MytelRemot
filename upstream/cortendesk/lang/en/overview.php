@@ -4,7 +4,9 @@ return [
     'active_sessions' => 'Active Sessions',
     'alarm_log' => 'Alarm log',
     'alarms_24h' => 'Alarms (24h)',
-    'alerts' => 'Alerts',
+    // The list holds AlarmLog rows: the same noun as the tile above it and the
+    // log it opens.
+    'alerts' => 'Alarms',
     'all_clear' => 'All clear',
     'all_devices' => 'All devices',
     'chart_range' => 'Chart range',
@@ -32,7 +34,7 @@ return [
     'no_client_versions_reported' => 'No client versions reported',
     'no_devices_enrolled_yet' => 'No devices enrolled yet',
     'no_devices_yet' => 'No devices yet',
-    'none_in_progress' => 'None in progress',
+    'none_in_progress' => 'No session in progress',
     'nothing_to_report' => 'Nothing to report',
     'online_now' => 'Online now',
     'open_alarm_log' => 'Open the alarm log',

@@ -47,7 +47,9 @@ it('is not offered when email is unconfigured', function () {
     Setting::put('smtp_enabled', '0');
 
     $this->get(route('login'))->assertDontSee('Forgot password?');
-    $this->get(route('password.request'))->assertRedirect(route('login'));
+
+    // The sign-in card then says why, instead of a silent bounce.
+    $this->get(route('password.request'))->assertRedirect(route('login'))->assertSessionHas('notice');
 });
 
 it('is offered once email is configured', function () {

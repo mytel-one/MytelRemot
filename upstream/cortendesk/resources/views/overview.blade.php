@@ -46,7 +46,7 @@
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center gap-2">
                     <div class="min-width-0">
-                        <h5 class="card-title">{{ __('common.connections') }}</h5>
+                        <h2 class="card-title">{{ __('common.connections') }}</h2>
                         <div class="rd-card-sub">{{ __('overview.sessions_per_day_by_type', ['days' => $range]) }}</div>
                     </div>
                     <div class="rd-card-actions">
@@ -75,7 +75,7 @@
             @endphp
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title">{{ __('overview.device_platforms') }}</h5>
+                    <h2 class="card-title">{{ __('overview.device_platforms') }}</h2>
                     <div class="rd-card-sub">{{ trans_choice('overview.share_of_count_device', $platformTotal) }}</div>
                 </div>
                 <div class="card-body">
@@ -114,11 +114,11 @@
                 <div class="card">
                     <div class="card-header d-flex flex-wrap align-items-center gap-2">
                         <div class="min-width-0">
-                            <h5 class="card-title">{{ __('overview.how_sessions_connected') }}</h5>
+                            <h2 class="card-title">{{ __('overview.how_sessions_connected') }}</h2>
                             <div class="rd-card-sub">{{ __('overview.sessions_last_days', ['days' => $range]) }}</div>
                         </div>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         {{-- One row per path, bar = share of all sessions; each row
                              opens the connection log filtered to that path. --}}
                         <ul class="rd-pathlist">
@@ -133,12 +133,21 @@
                                                 <span class="rd-barlist-pct">{{ \App\Support\Locale::percent(round($count / $pathTotal * 100)) }}</span>
                                             </span>
                                             <span class="rd-pathlist-hint">{{ $pathHints[$key] }}</span>
-                                            <span class="rd-barlist-track"><span class="rd-barlist-fill" style="width: {{ round($count / $pathTotal * 100, 1) }}%"></span></span>
+                                            {{-- No fill at all for a path nobody used: the track has a
+                                                 minimum width of its own and would draw a stray tick. --}}
+                                            <span class="rd-barlist-track">
+                                                @if ($count > 0)<span class="rd-barlist-fill" style="width: {{ round($count / $pathTotal * 100, 1) }}%"></span>@endif
+                                            </span>
                                         </span>
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
+                        {{-- The card is as tall as the chart beside it; this sits under
+                             the rows, at its foot. --}}
+                        <div class="mt-auto pt-3">
+                            <a href="{{ route('logs.connections', ['dateFrom' => $pathFrom]) }}" class="btn btn-sm btn-outline-light">{{ __('overview.view_connection_log_2') }}</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -164,16 +173,17 @@
                 $versionMax = $versionCounts['values'] ? max($versionCounts['values']) : 0;
             @endphp
             <div class="card">
-                <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                    <div class="min-width-0">
-                        <h5 class="card-title">{{ __('overview.client_versions') }}</h5>
-                        <div class="rd-card-sub">{{ $versionTotal > 0 ? __('overview.top_versions_in_use', ['count' => count($versionCounts['labels'])]) : __('overview.reported_on_each_heartbeat') }}</div>
-                    </div>
-                    <div class="rd-card-actions">
-                        <a href="{{ route('devices') }}" class="fs-13">{{ __('overview.all_devices') }}</a>
-                    </div>
+                {{-- Title and subtitle only. The card is one column of three, and a
+                     third item in this header pushed the Persian link onto a
+                     third line. --}}
+                <div class="card-header">
+                    <h2 class="card-title">{{ __('overview.client_versions') }}</h2>
+                    <div class="rd-card-sub">{{ $versionTotal > 0 ? __('overview.top_versions_in_use', ['count' => count($versionCounts['labels'])]) : __('overview.reported_on_each_heartbeat') }}</div>
                 </div>
-                <div class="card-body">
+                {{-- The row stretches this card to the height of its tallest
+                     sibling (active sessions), so the list is top-aligned and
+                     the one action of the card sits at its foot. --}}
+                <div class="card-body d-flex flex-column">
                     <div id="chart-versions">
                         @if ($versionTotal > 0)
                             <ul class="rd-barlist">
@@ -199,6 +209,9 @@
                             </div>
                         @endif
                     </div>
+                    <div class="mt-auto pt-3">
+                        <a href="{{ route('devices') }}" class="btn btn-sm btn-outline-light">{{ __('overview.all_devices') }}</a>
+                    </div>
                 </div>
             </div>
 
@@ -207,17 +220,16 @@
         @if ($hasAlerts)
             <div class="col-xl-3">
                 <div class="card">
-                    <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                        <div class="min-width-0">
-                            <h5 class="card-title">{{ __('overview.alerts') }}</h5>
-                            <div class="rd-card-sub">{{ __('overview.last_24_hours') }}</div>
-                        </div>
-                        <div class="rd-card-actions">
-                            <a href="{{ route('logs.alarms') }}" class="fs-13">{{ __('overview.alarm_log') }}</a>
-                        </div>
+                    {{-- Same header as Client Versions, and for the same reason. --}}
+                    <div class="card-header">
+                        <h2 class="card-title">{{ __('overview.alerts') }}</h2>
+                        <div class="rd-card-sub">{{ __('overview.last_24_hours') }}</div>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         @if (count($recentAlarms) > 0)
+                            {{-- The name of an alarm is a short sentence and is longer
+                                 than this column on many screens: it wraps here, it is
+                                 never cut. --}}
                             <ul class="rd-feed">
                                 @foreach ($recentAlarms as $alarm)
                                     @php
@@ -230,7 +242,7 @@
                                     <li class="rd-feed-item">
                                         <span class="rd-avatar {{ $tone }}"><i class="ri-alarm-warning-line"></i></span>
                                         <div class="min-width-0">
-                                            <span class="rd-cell-title text-truncate">{{ $alarm->typeLabel() }}</span>
+                                            <span class="rd-cell-title">{{ $alarm->typeLabel() }}</span>
                                             <span class="rd-cell-sub">
                                                 @if ($alarm->rustdesk_id === \App\Models\AlarmLog::CONSOLE_SOURCE)
                                                 {{ __('common.console') }}
@@ -243,6 +255,9 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            <div class="mt-auto pt-3">
+                                <a href="{{ route('logs.alarms') }}" class="btn btn-sm btn-outline-light">{{ __('overview.alarm_log') }}</a>
+                            </div>
                         @else
                             <div class="rd-empty">
                                 <div class="rd-empty-icon"><i class="ri-shield-check-line"></i></div>
@@ -273,6 +288,10 @@
     // hands that format over; null means the language has none, and every
     // number is written as it is.
     var numberFormat = @json(\App\Support\Locale::numberFormat());
+
+    // Persian reads the chart from the right, the way it reads the card: the
+    // oldest day stands at the right edge and the value axis beside it.
+    var chartRtl = @json(\App\Support\Locale::isPersian());
 
     function numberText(value) {
         var parts = String(value).split(".");
@@ -321,13 +340,33 @@
             // grows so 90 days stays readable; a hairline gap separates them.
             var days = connectionData.labels.length;
             var connEl = document.querySelector("#chart-connections");
-            // Date labels need ~62px each. Ask for only as many ticks as the
-            // card is actually wide enough for.
-            var ticks = Math.max(3, Math.floor((connEl.clientWidth || 600) / 62));
+
+            // ApexCharts draws the first category on the left in every
+            // language, so a right-to-left chart is fed newest first.
+            var labels = connectionData.labels.slice();
+            var dates = (connectionData.dates || []).slice();
+            var series = connectionData.series.map(function (s) { return { name: s.name, data: s.data.slice() }; });
+            if (chartRtl) {
+                labels.reverse();
+                dates.reverse();
+                series.forEach(function (s) { s.data.reverse(); });
+            }
+
+            // Which days carry a label: the first and the last always, and as
+            // many in between as fit at about 62px a label. ApexCharts spaces
+            // its ticks from the first category only, which leaves the last
+            // day unlabelled, so every day is ticked and the rest are blanked
+            // by the label formatter below.
+            var plot = Math.max(120, (connEl.clientWidth || 600) - 50);
+            var step = Math.max(1, Math.ceil(62 / (plot / Math.max(1, days - 1))));
+            var gaps = Math.max(1, Math.floor((days - 1) / step));
+            var shown = {};
+            for (var i = 0; i < gaps; i++) shown[labels[i * step]] = true;
+            shown[labels[days - 1]] = true;
 
             var conn = new ApexCharts(connEl, Object.assign(baseOptions(t), {
                 chart: Object.assign(baseOptions(t).chart, { type: "bar", height: 300, stacked: true }),
-                series: connectionData.series,
+                series: series,
                 colors: t.series.slice(0, 3),
                 plotOptions: { bar: {
                     columnWidth: days > 60 ? "80%" : (days > 20 ? "62%" : "45%"),
@@ -337,22 +376,26 @@
                 } },
                 stroke: { show: true, width: 2, colors: [t.surface] },
                 xaxis: {
-                    categories: connectionData.labels,
-                    tickAmount: Math.min(days, ticks),
+                    categories: labels,
+                    tickAmount: days - 1,
                     axisBorder: { color: t.grid },
                     axisTicks: { show: false },
-                    labels: { rotate: 0, hideOverlappingLabels: true }
+                    // (The size of these labels is set in cortendesk.css, with the
+                    // rest of the chart's text; an option here would not win.)
+                    labels: { rotate: 0, hideOverlappingLabels: true,
+                        formatter: function (value) { return shown[value] ? value : ""; } }
                 },
                 // With no sessions at all ApexCharts has no range to scale
                 // and labels the axis "Infinity"; give it one. The tick
                 // formatter is also the one that writes the values in the
-                // tooltip; Persian names the day of a bar in full in it.
-                tooltip: Object.assign(baseOptions(t).tooltip, numberFormat ? {
-                    x: { formatter: function (value, opts) { return connectionData.dates[opts.dataPointIndex]; } }
-                } : {}),
-                yaxis: Object.assign({ min: 0, labels: { formatter: function (v) { return numberFormat ? numberText(Math.round(v)) : Math.round(v); } } },
-                    connectionData.series.some(function (s) { return s.data.some(function (v) { return v > 0; }); }) ? {} : { max: 4, tickAmount: 4 }),
-                legend: Object.assign(baseOptions(t).legend, { position: "bottom", horizontalAlign: "left", offsetY: 4 })
+                // tooltip; Persian names the day of a bar in full in it. The
+                // tooltip takes its own day: the axis labels above are blanked.
+                tooltip: Object.assign(baseOptions(t).tooltip, {
+                    x: { formatter: function (value, opts) { return dates.length ? dates[opts.dataPointIndex] : labels[opts.dataPointIndex]; } }
+                }),
+                yaxis: Object.assign({ min: 0, opposite: chartRtl, labels: { formatter: function (v) { return numberFormat ? numberText(Math.round(v)) : Math.round(v); } } },
+                    series.some(function (s) { return s.data.some(function (v) { return v > 0; }); }) ? {} : { max: 4, tickAmount: 4 }),
+                legend: Object.assign(baseOptions(t).legend, { position: "bottom", horizontalAlign: chartRtl ? "right" : "left", offsetY: 4 })
             }));
             charts.push(conn);
         }

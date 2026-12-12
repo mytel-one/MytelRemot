@@ -5,6 +5,7 @@ use App\Http\Middleware\ApiTokenCan;
 use App\Http\Middleware\ConsoleCan;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RedirectGuestsWithNotice;
 use App\Http\Middleware\RequireEmailAddress;
 use App\Http\Middleware\RequireMailHealthy;
 use App\Http\Middleware\RequireTwoFactor;
@@ -14,12 +15,14 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleHealthProbe;
 use App\Http\Middleware\TrustConfiguredProxies;
 use App\Models\TrustedDevice;
+use App\Support\ErrorPage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -41,6 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            // The page that needs an account is kept as the place to go on to, and
+            // the sign-in card says why the visitor landed there.
+            'auth' => RedirectGuestsWithNotice::class,
             'admin' => EnsureAdmin::class,
             'api-token-can' => ApiTokenCan::class,
             // Delegated console roles (PLAN D4). `admin` stays the super-admin
@@ -97,5 +103,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e->getStatusCode() === 419 && SessionCookieFollowsScheme::blocksSignIn($request) && ! $request->expectsJson()) {
                 return redirect()->route('login');
             }
+        });
+
+        // The error pages in the look of the brand and in the language of the
+        // request. The framework's own pages are plain and English only.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            return ErrorPage::wrap($response, $request);
         });
     })->create();

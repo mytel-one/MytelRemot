@@ -132,4 +132,18 @@ trait WorksInOrganization
     {
         $this->notice = ['tone' => $tone, 'text' => $text];
     }
+
+    /**
+     * What an empty list is, so that the list can say so: `filtered` when the search box
+     * (`public string $search`) finds nothing, `empty` when there is nothing at all, and ''
+     * when the list is not empty. A list with more than a search box overrides this.
+     */
+    protected function listState(bool $isEmpty): string
+    {
+        if (! $isEmpty) {
+            return '';
+        }
+
+        return $this->search !== '' ? 'filtered' : 'empty';
+    }
 }

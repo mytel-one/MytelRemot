@@ -4,6 +4,9 @@
         // that could hand out MORE authority than the actor holds (D4).
         $canManageUsers = auth()->user()?->consoleAllows('user', 'rw');
         $isSuperAdmin = auth()->user()?->is_admin;
+        // Whether a filter is in force: an empty list then says so, instead of
+        // the sign-in hint of a list that has never had a user.
+        $listFiltered = $search !== '' || $role !== 'all' || $status !== 'all';
     @endphp
 
     <div class="card">
@@ -43,7 +46,9 @@
                 <table class="table table-hover table-centered mb-0">
                     <thead>
                     <tr>
-                        <th>{{ __('common.user') }}</th>
+                        {{-- Room for a name. Left to the automatic layout this column was narrower than the
+                             e-mail column, and "Demo Administrator" broke into two lines that it holds on one. --}}
+                        <th style="min-width: 12rem;">{{ __('common.user') }}</th>
                         <th>{{ __('common.email') }}</th>
                         <th>{{ __('common.group') }}</th>
                         <th>{{ __('common.role') }}</th>
@@ -65,7 +70,8 @@
                                     <span class="rd-avatar">{{ strtoupper(substr($user->username, 0, 1)) }}</span>
                                     <div class="min-width-0">
                                         <a href="{{ route('users.show', $user->id) }}" class="rd-cell-title rd-cell-link">{{ $user->username }}</a>
-                                        <span class="rd-cell-sub">{{ $user->name ?: '—' }}</span>
+                                        {{-- The display name is cut after two lines; the title carries all of it. --}}
+                                        <span class="rd-cell-sub"@if ($user->name) title="{{ $user->name }}"@endif>{{ $user->name ?: '—' }}</span>
                                     </div>
                                 </div>
                             </td>
@@ -78,10 +84,11 @@
                                 @endforelse
                             </td>
                             <td>
+                                {{-- Red is for the destructive actions of the last column; a role is not a warning. --}}
                                 @if ($user->is_admin)
-                                    <span class="badge bg-danger-subtle text-danger">{{ __('common.administrator') }}</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ __('common.administrator') }}</span>
                                 @elseif ($user->role)
-                                    <span class="badge bg-info-subtle text-info">{{ $user->role->name }}</span>
+                                    <span class="badge bg-info-subtle text-info">{{ $user->role->displayName() }}</span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary">{{ __('common.user') }}</span>
                                 @endif
@@ -98,42 +105,50 @@
                                     <span class="badge bg-info-subtle text-info" title="{{ __('users.two_factor_authentication_enabled') }}"><i class="ri-shield-keyhole-line"></i> {{ __('common.2fa') }}</span>
                                 @endif
                             </td>
-                            <td>{{ \App\Support\Locale::number($user->devices_count) }}</td>
+                            {{-- A lone Persian zero is a dot: no device is the dash the Group column uses. --}}
+                            <td>@if ($user->devices_count){{ \App\Support\Locale::number($user->devices_count) }}@else<span class="text-muted">—</span>@endif</td>
                             <td>
                                 <span class="text-nowrap" title="{{ \App\Support\Locale::title($user->created_at) }}">{{ $user->created_at ? \App\Support\Locale::date($user->created_at) : '' }}</span>
                             </td>
+                            {{-- The links wrap inside their cell, as the other cells do below 1160 px of the table.
+                                 Kept on one line, six of them were wider than the box at 1366 px: "Log out" was cut
+                                 and "Delete" fell outside the card. A gap replaces the margins, so a line that
+                                 wraps ends flush with the one under it. --}}
                             <td class="text-end rd-rowact">
-                                <a href="{{ route('users.show', $user->id) }}" class="rd-act me-2" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>
-                                @if ($canTouch)
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $user->id }})">{{ __('common.edit') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="openAssign({{ $user->id }})">{{ __('common.devices') }}</a>
-                                @if ($user->id === auth()->id())
-                                    <span class="text-muted me-2" title="{{ __('users.you_cannot_disable_your_own') }}" style="cursor:not-allowed;">
-                                        {{ $user->is_active ? __('users.disable') : __('users.enable') }}
-                                    </span>
-                                    <span class="text-muted" title="{{ __('users.you_cannot_delete_your_own') }}" style="cursor:not-allowed;">{{ __('common.delete') }}</span>
-                                @else
-                                    @if ($user->isSsoPending())
-                                        <a href="javascript:void(0);" class="rd-act me-2 text-success"
-                                           wire:click="approveSso({{ $user->id }})"
-                                           wire:confirm="{{ __('users.approve_confirm', ['user' => $user->username]) }}">{{ __('users.approve') }}</a>
+                                <div class="d-flex flex-wrap justify-content-end column-gap-2 row-gap-1">
+                                    <a href="{{ route('users.show', $user->id) }}" class="rd-act" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>
+                                    @if ($canTouch)
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $user->id }})">{{ __('common.edit') }}</a>
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="openAssign({{ $user->id }})">{{ __('common.devices') }}</a>
+                                        @if ($user->id === auth()->id())
+                                            {{-- The same two actions, greyed: the server refuses them, and the title says why. --}}
+                                            <span class="text-muted" title="{{ __('users.you_cannot_disable_your_own') }}" style="cursor:not-allowed;">
+                                                {{ $user->is_active ? __('users.disable') : __('users.enable') }}
+                                            </span>
+                                            <span class="text-muted" title="{{ __('users.you_cannot_delete_your_own') }}" style="cursor:not-allowed;">{{ __('common.delete') }}</span>
+                                        @else
+                                            @if ($user->isSsoPending())
+                                                <a href="javascript:void(0);" class="rd-act text-success"
+                                                   wire:click="approveSso({{ $user->id }})"
+                                                   wire:confirm="{{ __('users.approve_confirm', ['user' => $user->username]) }}">{{ __('users.approve') }}</a>
+                                            @endif
+                                            <a href="javascript:void(0);" class="rd-act" wire:click="toggleActive({{ $user->id }})">
+                                                {{ $user->is_active ? __('users.disable') : __('users.enable') }}
+                                            </a>
+                                            <a href="javascript:void(0);" class="rd-act"
+                                               wire:click="forceLogout({{ $user->id }})"
+                                               wire:confirm="{{ __('users.force_user_to_log_out', ['user' => $user->username]) }}">{{ __('users.log_out') }}</a>
+                                            @if ($user->totp_enabled)
+                                                <a href="javascript:void(0);" class="rd-act text-warning"
+                                                   wire:click="resetTwoFactor({{ $user->id }})"
+                                                   wire:confirm="{{ __('users.reset_2fa_for_user_their', ['user' => $user->username]) }}">{{ __('users.reset_2fa') }}</a>
+                                            @endif
+                                            <a href="javascript:void(0);" class="text-danger"
+                                               wire:click="deleteUser({{ $user->id }})"
+                                               wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}">{{ __('common.delete') }}</a>
+                                        @endif
                                     @endif
-                                    <a href="javascript:void(0);" class="rd-act me-2" wire:click="toggleActive({{ $user->id }})">
-                                        {{ $user->is_active ? __('users.disable') : __('users.enable') }}
-                                    </a>
-                                    <a href="javascript:void(0);" class="rd-act me-2"
-                                       wire:click="forceLogout({{ $user->id }})"
-                                       wire:confirm="{{ __('users.force_user_to_log_out', ['user' => $user->username]) }}">{{ __('users.log_out') }}</a>
-                                    @if ($user->totp_enabled)
-                                        <a href="javascript:void(0);" class="text-warning me-2"
-                                           wire:click="resetTwoFactor({{ $user->id }})"
-                                           wire:confirm="{{ __('users.reset_2fa_for_user_their', ['user' => $user->username]) }}">{{ __('users.reset_2fa') }}</a>
-                                    @endif
-                                    <a href="javascript:void(0);" class="text-danger"
-                                       wire:click="deleteUser({{ $user->id }})"
-                                       wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}">{{ __('common.delete') }}</a>
-                                @endif
-                                @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -141,9 +156,13 @@
                             <td colspan="8" class="rd-empty-cell">
                                 <div class="rd-empty">
                                     <div class="rd-empty-icon"><i class="ri-user-line"></i></div>
-                                    <p class="rd-empty-title">{{ __('users.no_users_match_your_filters') }}</p>
-                                    <p class="rd-empty-text">{{ __('users.console_accounts_sign_in_with') }}</p>
-                                    <button type="button" class="btn btn-sm btn-outline-light" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                                    <p class="rd-empty-title">{{ $listFiltered ? __('users.no_users_match_your_filters') : __('users.no_users_yet') }}</p>
+                                    <p class="rd-empty-text">{{ $listFiltered ? __('common.nothing_matches_filters') : __('users.console_accounts_sign_in_with') }}</p>
+                                    {{-- Clearing the filter is the way out of a list a filter emptied; a list
+                                         that never had a user has nothing to clear. --}}
+                                    @if ($listFiltered)
+                                        <button type="button" class="btn btn-sm btn-primary" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -165,14 +184,14 @@
                                     <span class="rd-avatar">{{ strtoupper(substr($user->username, 0, 1)) }}</span>
                                     <div class="min-width-0">
                                         <a href="{{ route('users.show', $user->id) }}" class="rd-mini-title text-truncate">{{ $user->username }}</a>
-                                        <span class="rd-mini-sub text-truncate">{{ $user->name ?: ($user->email ?: '—') }}</span>
+                                        <span class="rd-mini-sub text-truncate" title="{{ $user->name ?: ($user->email ?: '—') }}">{{ $user->name ?: ($user->email ?: '—') }}</span>
                                     </div>
                                 </div>
                                 <div class="text-end flex-shrink-0">
                                     @if ($user->is_admin)
-                                        <span class="badge bg-danger-subtle text-danger">{{ __('users.admin') }}</span>
+                                        <span class="badge bg-primary-subtle text-primary">{{ __('users.admin') }}</span>
                                     @elseif ($user->role)
-                                        <span class="badge bg-info-subtle text-info">{{ $user->role->name }}</span>
+                                        <span class="badge bg-info-subtle text-info">{{ $user->role->displayName() }}</span>
                                     @endif
                                     @if ($user->isSsoPending())
                                         <span class="badge bg-warning-subtle text-warning">{{ __('users.awaiting_approval') }}</span>
@@ -231,9 +250,11 @@
                 @empty
                     <div class="rd-empty">
                         <div class="rd-empty-icon"><i class="ri-user-line"></i></div>
-                        <p class="rd-empty-title">{{ __('users.no_users_match_your_filters') }}</p>
-                        <p class="rd-empty-text">{{ __('users.console_accounts_sign_in_with') }}</p>
-                        <button type="button" class="btn btn-sm btn-outline-light" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                        <p class="rd-empty-title">{{ $listFiltered ? __('users.no_users_match_your_filters') : __('users.no_users_yet') }}</p>
+                        <p class="rd-empty-text">{{ $listFiltered ? __('common.nothing_matches_filters') : __('users.console_accounts_sign_in_with') }}</p>
+                        @if ($listFiltered)
+                            <button type="button" class="btn btn-sm btn-primary" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                        @endif
                     </div>
                 @endforelse
             </div>
@@ -251,7 +272,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('users.edit_user') : __('users.add_user') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('users.edit_user') : __('users.add_user') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -294,16 +315,30 @@
                                             <label class="form-check-label" for="ul-admin">{{ __('common.administrator') }}</label>
                                             <small class="text-muted d-block">{{ __('users.admins_see_and_manage_everything') }}</small>
                                         </div>
+                                    @endif
+                                    {{-- The two switches stand together, above the longer blocks below: at the
+                                         end of the column "Active" was below the fold of the dialog on a laptop
+                                         screen, and a user was saved without it ever being seen. --}}
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ul-active" wire:model="is_active"
+                                               @if ($editing === auth()->id()) disabled @endif>
+                                        <label class="form-check-label" for="ul-active">{{ __('common.active') }}</label>
+                                        @if ($editing === auth()->id())
+                                            <small class="text-muted d-block">{{ __('users.you_cannot_disable_your_own_2') }}</small>
+                                        @endif
+                                    </div>
 
-                                        {{-- Delegated role (PLAN D4). Only a full administrator may
-                                             grant one; save() strips it from anyone else's payload. --}}
+                                    {{-- Delegated role (PLAN D4). Only a full administrator may
+                                         grant one; save() strips it from anyone else's payload. --}}
+                                    @if ($isSuperAdmin)
                                         @unless ($is_admin)
                                             <div class="mb-3">
                                                 <label class="form-label" for="ul-role">{{ __('common.role') }}</label>
                                                 <select id="ul-role" class="form-select @error('role_id') is-invalid @enderror" wire:model="role_id">
                                                     <option value="">{{ __('users.standard_user') }}</option>
                                                     @foreach ($roles as $r)
-                                                        <option value="{{ $r->id }}">{{ $r->name }}</option>
+                                                        {{-- A system role is offered under the name of the reader's language. --}}
+                                                        <option value="{{ $r->id }}">{{ $r->displayName() }}</option>
                                                     @endforeach
                                                 </select>
                                                 @error('role_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -314,14 +349,6 @@
                                             </div>
                                         @endunless
                                     @endif
-                                    <div class="form-check form-switch mb-3">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="ul-active" wire:model="is_active"
-                                               @if ($editing === auth()->id()) disabled @endif>
-                                        <label class="form-check-label" for="ul-active">{{ __('common.active') }}</label>
-                                        @if ($editing === auth()->id())
-                                            <small class="text-muted d-block">{{ __('users.you_cannot_disable_your_own_2') }}</small>
-                                        @endif
-                                    </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
@@ -383,7 +410,7 @@
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ __('users.assign_devices') }}</h5>
+                        <h2 class="modal-title">{{ __('users.assign_devices') }}</h2>
                         <button type="button" class="btn-close" wire:click="closeAssign" aria-label="{{ __('common.close') }}"></button>
                     </div>
                     <div class="modal-body">

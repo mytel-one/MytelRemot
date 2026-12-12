@@ -19,7 +19,7 @@
         $aboutCredit = [
             'upstream' => '<a href="'.config('brand.upstream_url').'" target="_blank" rel="noopener">'.config('brand.upstream_name').'</a>',
             'author' => '<a href="'.config('brand.upstream_author_url').'" target="_blank" rel="noopener">'.config('brand.upstream_author').'</a>',
-            'year' => now()->year,
+            'year' => \App\Support\Locale::year(now()->year),
         ];
     @endphp
     <div class="modal fade" id="rd-about" tabindex="-1" aria-labelledby="rd-about-title" aria-hidden="true">
@@ -27,8 +27,8 @@
             <div class="modal-content rd-about">
                 <button type="button" class="btn-close rd-about-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
 
-                <img src="{{ asset('assets/images/brand/icon-192.png') }}" alt="" width="64" height="64" class="rd-about-logo">
-                <h5 class="rd-about-title" id="rd-about-title">{{ config('brand.name') }}</h5>
+                <img src="{{ asset('assets/images/brand/mytel-remote-icon.svg') }}" alt="" width="64" height="64" class="rd-about-logo">
+                <h5 class="rd-about-title" id="rd-about-title">{{ \App\Support\ProductName::for() }}</h5>
                 <p class="rd-about-tagline">{{ __('mytel_ui.about_tagline') }}</p>
                 {{-- A version is a technical identifier: it keeps its Latin digits in every
                      language and stands as one left-to-right island (docs/LOCALIZATION.md). --}}
@@ -70,7 +70,7 @@
                      service (section 13): the release of that version, where its source
                      and its build information are published. --}}
                 <div class="rd-about-foot">
-                    <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => config('brand.name')]) }}</p>
+                    <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => \App\Support\ProductName::for()]) }}</p>
                     <nav class="rd-about-links" aria-label="{{ __('nav.about_license') }}">
                         @if ($aboutSourceOfVersion)
                             <a href="{{ $aboutSourceOfVersion }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_source_of') }}</a>

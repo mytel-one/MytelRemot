@@ -16,7 +16,7 @@ final class ProductNameLoader implements Loader
 
     public function load($locale, $group, $namespace = null)
     {
-        return $this->fill($this->inner->load($locale, $group, $namespace));
+        return $this->fill($this->inner->load($locale, $group, $namespace), (string) $locale);
     }
 
     public function namespaces()
@@ -34,9 +34,10 @@ final class ProductNameLoader implements Loader
         $this->inner->addJsonPath($path);
     }
 
-    private function fill(array $lines): array
+    /** The name is the one a page of that language shows: the Persian name on Persian lines. */
+    private function fill(array $lines, string $locale): array
     {
-        $name = (string) config('brand.name');
+        $name = ProductName::for($locale);
         if ($name === '') {
             return $lines;
         }

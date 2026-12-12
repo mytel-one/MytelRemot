@@ -347,14 +347,16 @@ class Organizations extends Component
     {
         $organization = $this->selected === null ? null : Organization::withCount(['users', 'devices'])->findOrFail($this->selected);
 
+        $organizations = Organization::withCount(['users', 'devices'])
+            ->when($this->search !== '', fn ($query) => $query->where(fn ($rows) => $rows
+                ->where('name', 'like', '%'.$this->search.'%')
+                ->orWhere('slug', 'like', '%'.$this->search.'%')))
+            ->orderBy('name')
+            ->limit(200)
+            ->get();
+
         return view('livewire.mytel.organizations', [
-            'organizations' => Organization::withCount(['users', 'devices'])
-                ->when($this->search !== '', fn ($query) => $query->where(fn ($rows) => $rows
-                    ->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('slug', 'like', '%'.$this->search.'%')))
-                ->orderBy('name')
-                ->limit(200)
-                ->get(),
+            'organizations' => $organizations,
             'organization' => $organization,
             'members' => $organization === null ? collect() : User::with('role:id,name')
                 ->where('organization_id', $organization->getKey())
@@ -377,6 +379,7 @@ class Organizations extends Component
                 ->limit(100)
                 ->get(),
             'roles' => Role::orderBy('name')->get()->filter(fn (Role $role) => $organization !== null && $this->roleUsableIn($role, $organization))->values(),
+            'listState' => $this->listState($organizations->isEmpty()),
         ]);
     }
 }

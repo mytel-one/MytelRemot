@@ -6,6 +6,7 @@ use App\Models\AlarmLog;
 use App\Models\AuditConnection;
 use App\Models\Device;
 use App\Models\User;
+use App\Support\ClientPlatform;
 use App\Support\Locale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -135,12 +136,13 @@ class DashboardController extends Controller
     /** Device platform mix: top 3 platforms + Other (max 4 donut segments). */
     private function platformMix(User $user): array
     {
+        // The names of the platforms come from the lines of the page's language.
         $names = [
-            'windows' => 'Windows',
-            'macos' => 'macOS',
-            'linux' => 'Linux',
-            'android' => 'Android',
-            'ios' => 'iOS',
+            'windows' => ClientPlatform::label('windows'),
+            'macos' => ClientPlatform::label('macos'),
+            'linux' => ClientPlatform::label('linux'),
+            'android' => ClientPlatform::label('android'),
+            'ios' => ClientPlatform::label('ios'),
             'unknown' => __('labels.misc_platform_unknown'),
         ];
 

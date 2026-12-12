@@ -13,6 +13,14 @@ return [
 
     'name' => env('MYTEL_REMOTE_PRODUCT_NAME', 'MyTel Remote'),
 
+    // The name on a Persian page. The official product has an official Persian
+    // name. A customer who sets the name above sets this one too, or leaves it
+    // empty and Persian pages show the name above.
+    'name_fa' => env(
+        'MYTEL_REMOTE_PRODUCT_NAME_FA',
+        env('MYTEL_REMOTE_PRODUCT_NAME') === null ? 'مای‌تل ریموت' : '',
+    ),
+
     'vendor' => env('MYTEL_REMOTE_VENDOR', 'MyTel.one'),
 
     'website' => env('MYTEL_REMOTE_WEBSITE', 'https://mytel.one'),

@@ -413,13 +413,18 @@ class DeviceDetail extends Component
             }
         }
         if ($freq !== null) {
-            $detail[] = $freq.' GHz';
+            // The client sends the frequency as text ("2.40"): Persian writes it as a
+            // number with its unit as a word, like the memory and the cores beside it;
+            // every other language keeps the clock exactly as the client reported it.
+            $detail[] = Locale::isPersian()
+                ? Locale::number((float) $freq).' '.Locale::unit('GHz')
+                : $freq.' GHz';
         }
 
         // "31.94GB" reads as the 32 GB the machine was sold with.
         $memory = (string) $device->memory;
         if (preg_match('/^([\d.]+)\s*GB$/i', trim($memory), $m) && (float) $m[1] >= 2) {
-            $memory = Locale::number(round((float) $m[1])).' GB';
+            $memory = Locale::number(round((float) $m[1])).' '.Locale::unit('GB');
         }
 
         // Windows reports "Windows 11 Pro - 11 (26200)": the build moves under the name.

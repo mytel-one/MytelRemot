@@ -92,8 +92,10 @@
                            autocomplete="off" spellcheck="false" placeholder="{{ __('mytel_ui.nav_quick_connect_placeholder') }}"
                            title="{{ __('mytel_ui.nav_quick_connect_help') }}">
                 </div>
+                {{-- The same mark as the Connect button of a device's page: one action,
+                     one icon. --}}
                 <button type="submit" class="btn btn-primary" title="{{ __('mytel_ui.nav_quick_connect_help') }}">
-                    <i class="ri-links-line" aria-hidden="true"></i><span class="btn-start-label">{{ __('mytel_ui.nav_connect') }}</span>
+                    <i class="ri-remote-control-line" aria-hidden="true"></i><span class="btn-start-label">{{ __('mytel_ui.nav_connect') }}</span>
                 </button>
             </form>
         @endif

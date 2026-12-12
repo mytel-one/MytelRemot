@@ -225,7 +225,7 @@ return [
     'opening_relay' => 'Relay wird geöffnet',
     'opening_terminal' => 'Terminal wird geöffnet…',
     'opus_microphone_encoder_failed' => 'Der Opus-Mikrofonencoder ist fehlgeschlagen.',
-    'overlay_title' => 'Webbasierter Client',
+    'overlay_title' => 'Web-Client',
     'overwrite' => 'Überschreiben',
     'panels' => 'Bereiche',
     'peer_toggled' => 'Die Gegenstelle hat :what :state',

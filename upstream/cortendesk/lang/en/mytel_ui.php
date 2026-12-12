@@ -41,6 +41,10 @@ return [
     'auth_point_connect' => 'Connect to a device from the web client or the native app',
     'auth_point_organise' => 'Devices, groups and address books in one place',
     'auth_point_audit' => 'Connections, file transfers and alerts in the audit log',
-    'auth_footer' => '© :year :vendor',
+    'auth_footer' => '© :year :vendor. All rights reserved.',
+
+    // The one confirmation of the console (layouts/partials/confirm-modal.blade.php).
+    'confirm_title' => 'Please confirm',
+    'confirm_yes' => 'Confirm',
 
 ];

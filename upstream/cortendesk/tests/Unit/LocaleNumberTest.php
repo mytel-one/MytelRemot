@@ -88,12 +88,25 @@ it('changes the digits of a text, both ways', function () {
         ->and(Locale::latinDigits('1405/09/19'))->toBe('1405/09/19');
 });
 
-it('writes a file size with Persian digits', function () {
-    expect(Locale::fileSize(25786163, 1, 'fa'))->toBe('۲۴٫۶ MB')
+it('writes a file size with Persian digits and the unit as a word', function () {
+    expect(Locale::fileSize(25786163, 1, 'fa'))->toBe('۲۴٫۶ مگابایت')
         ->and(Locale::fileSize(25786163, 1, 'en'))->toBe('24.6 MB')
         ->and(Locale::fileSize(25786163, 1, 'en'))->toBe(Number::fileSize(25786163, maxPrecision: 1))
-        ->and(Locale::fileSize(512, locale: 'fa'))->toBe('۵۱۲ B')
-        ->and(Locale::fileSize(2048, locale: 'fa'))->toBe('۲ KB');
+        ->and(Locale::fileSize(512, locale: 'fa'))->toBe('۵۱۲ بایت')
+        ->and(Locale::fileSize(2048, locale: 'fa'))->toBe('۲ کیلوبایت')
+        ->and(Locale::fileSize(3 * 1024 ** 4, 1, 'fa'))->toBe('۳ ترابایت')
+        ->and(Locale::fileSize(1536, 1, 'de'))->toBe('1.5 KB');
+});
+
+it('names a unit after a number as a word in Persian only', function () {
+    foreach (['B', 'KB', 'MB', 'GB', 'TB', 'GHz', 'MHz'] as $unit) {
+        expect(Locale::unit($unit, 'fa'))->not->toBe($unit)
+            ->and(Locale::unit($unit, 'en'))->toBe($unit)
+            ->and(Locale::unit($unit, 'de'))->toBe($unit);
+    }
+
+    // A unit nobody wrote a word for stays as it is.
+    expect(Locale::unit('rpm', 'fa'))->toBe('rpm');
 });
 
 it('hands the number format to a script in the page, or nothing where numbers are not localized', function () {

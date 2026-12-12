@@ -5,7 +5,7 @@ return [
     'anyone' => 'ktokoľvek',
     'build_installer_with' => 'Zostavte inštalátor pomocou',
     'console_sign_in' => 'Prihlásenie do konzoly',
-    'count_downloads' => ':count stiahnutí',
+    'count_downloads' => ':count stiahnutie|:count stiahnutia|:count stiahnutí',
     'delete_this_build_uploaded_file' => 'Vymazať túto zostavu? Odstráni sa aj nahraný súbor a odkazy naň prestanú fungovať.',
     'downloads' => 'Stiahnutia',
     'e_g_1_4_0' => 'napr. 1.4.0',

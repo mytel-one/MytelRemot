@@ -19,14 +19,16 @@
                 <option value="lan">{{ __('logs.path_lan') }}</option>
                 <option value="unknown">{{ __('logs.path_unknown') }}</option>
             </select>
-            <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
-                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
-                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
+            {{-- Each option says what it counts: a bare "20" could be a number of anything. --}}
+            <select class="form-select rd-toolbar-narrow rd-toolbar-rows" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
+                <option value="20">{{ trans_choice('common.count_rows', 20) }}</option>
+                <option value="50">{{ trans_choice('common.count_rows', 50) }}</option>
+                <option value="100">{{ trans_choice('common.count_rows', 100) }}</option>
             </select>
+            {{-- A secondary action, as it is on the devices page; the primary colour is for the one thing a screen wants done. --}}
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
-                <button type="button" class="btn btn-primary" wire:click="export">
+                <button type="button" class="btn btn-outline-light" wire:click="export">
                     <i class="ri-download-2-line"></i>{{ __('common.export_csv') }}
                 </button>
             </div>
@@ -63,10 +65,12 @@
                         </td>
                         <td><x-conn-path :conn="$conn"/></td>
                         <td class="rd-mono text-nowrap">{{ $conn->ip ?: '—' }}</td>
-                        <td>
+                        {{-- A duration in words ("4 minutes"): the short units of the library
+                             write "4m", which reads as a length. --}}
+                        <td class="text-nowrap">
                             @if ($conn->closed_at)
                                 <span title="{{ __('logs.closed_time', ['time' => \App\Support\Locale::title($conn->closed_at)]) }}">
-                                    {{ $conn->closed_at->shortAbsoluteDiffForHumans($conn->created_at, 2) }}
+                                    {{ $conn->closed_at->diffAsCarbonInterval($conn->created_at)->cascade()->forHumans(parts: 2) }}
                                 </span>
                             @else
                                 <span class="badge bg-success-subtle text-success"><i class="rd-dot"></i>{{ __('common.active') }}</span>
@@ -112,7 +116,7 @@
                         </div>
                         @if ($conn->closed_at)
                             <span class="badge bg-secondary-subtle text-secondary">
-                                {{ $conn->closed_at->shortAbsoluteDiffForHumans($conn->created_at, 2) }}
+                                {{ $conn->closed_at->diffAsCarbonInterval($conn->created_at)->cascade()->forHumans(parts: 2) }}
                             </span>
                         @else
                             <span class="badge bg-success-subtle text-success"><i class="rd-dot"></i>{{ __('common.active') }}</span>

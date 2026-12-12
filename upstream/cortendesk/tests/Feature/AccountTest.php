@@ -24,7 +24,7 @@ it('is reachable by a regular non-admin user', function () {
 
     $this->actingAs($user)->get(route('account'))
         ->assertOk()
-        ->assertSee('My Account');
+        ->assertSee('My account');
 });
 
 it('is reachable by an administrator too', function () {
@@ -50,7 +50,7 @@ it('offers two-factor enrollment on the account screen', function () {
     $user = User::factory()->create(['is_admin' => false]);
 
     $this->actingAs($user)->get(route('account'))
-        ->assertSee('Two-Factor');
+        ->assertSee('Two-factor');
 });
 
 it('keeps the dedicated two-factor page working', function () {
@@ -224,7 +224,7 @@ it('offers no password form to an SSO-provisioned account', function () {
 
     $this->actingAs($user)->get(route('account'))
         ->assertSee('signs in through single sign-on')
-        ->assertDontSee('Change Password');
+        ->assertDontSee('Change password');
 });
 
 it('refuses a password change on an SSO-provisioned account', function () {
@@ -247,7 +247,7 @@ it('keeps the password form for a linked local account', function () {
     $user = User::factory()->create();
     $user->forceFill(['oidc_iss' => 'https://idp.test', 'oidc_sub' => 'abc'])->save();
 
-    $this->actingAs($user)->get(route('account'))->assertSee('Change Password');
+    $this->actingAs($user)->get(route('account'))->assertSee('Change password');
 });
 
 it('warns a linked account that directory claims may overwrite edits', function () {

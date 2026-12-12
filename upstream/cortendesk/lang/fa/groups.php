@@ -5,7 +5,7 @@ return [
     'add_device_group' => 'افزودن گروه دستگاه',
     'add_group' => 'افزودن گروه',
     'add_user_group' => 'افزودن گروه کاربر',
-    'create_group' => 'ساخت گروه',
+    'create_group' => 'افزودن گروه',
     'created_date' => 'ساخته‌شده در :date',
     'delete_this_device_group_devices' => 'این گروه دستگاه حذف شود؟ دستگاه‌هایش نگه داشته می‌شوند، ولی دیگر عضو هیچ گروهی نیستند.',
     'delete_this_user_group_users' => 'این گروه کاربر حذف شود؟ کاربرانش نگه داشته می‌شوند، ولی دیگر عضو هیچ گروهی نیستند.',

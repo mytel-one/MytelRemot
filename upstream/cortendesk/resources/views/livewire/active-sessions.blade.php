@@ -7,7 +7,7 @@
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <div class="min-width-0">
-                <h5 class="card-title">{{ __('overview.active_sessions') }}</h5>
+                <h2 class="card-title">{{ __('overview.active_sessions') }}</h2>
                 <div class="rd-card-sub">{{ __('overview.connections_open_right_now') }}</div>
             </div>
             @if ($activeCount > 0)

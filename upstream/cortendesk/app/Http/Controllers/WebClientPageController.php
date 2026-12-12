@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\ServerLink;
 use App\Services\WebClientAddressBookPassword;
 use App\Support\IceServers;
+use App\Support\ProductName;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -48,8 +49,9 @@ class WebClientPageController extends Controller
             'wsRelayUrl' => $wsRelayUrl,
             'myId' => 'web-'.$user->id,
             'myName' => $user->name ?: ($user->username ?? (string) config('brand.name')),
-            // Titles and the wordmark of the browser client (brand configuration).
-            'productName' => config('brand.name'),
+            // Titles and the wordmark of the browser client (brand configuration, in the
+            // language of the page).
+            'productName' => ProductName::for(),
             // Lets the ID server tell this page from an unknown device when
             // only approved devices may connect (docs/server-link.md).
             'signalToken' => ServerLink::webTicket($user),
@@ -66,8 +68,8 @@ class WebClientPageController extends Controller
     public function manifest()
     {
         return response()->json([
-            'name' => config('brand.name').' Web Client',
-            'short_name' => config('brand.name'),
+            'name' => ProductName::for().' '.__('common.web_client'),
+            'short_name' => ProductName::for(),
             'display' => 'standalone',
             'scope' => '/',
             'background_color' => '#000000',

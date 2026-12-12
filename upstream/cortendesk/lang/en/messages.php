@@ -84,6 +84,7 @@ return [
     'recovery_code_invalid' => 'That recovery code is invalid or already used.',
     'removed_from_book' => 'Removed from :book.',
     'reset_invalid' => 'That reset link is invalid or has expired. Request a new one.',
+    'reset_invalid_ask_admin' => 'That reset link is invalid or has expired. Ask your administrator for a new password.',
     'reset_neutral' => 'If that account exists and has an email address, a reset link is on its way.',
     'reset_used' => 'That reset link has already been used.',
     'restore_failed' => 'Restore failed, nothing was changed: :error',

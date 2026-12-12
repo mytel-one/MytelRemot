@@ -198,7 +198,7 @@ it('edits the device from the detail page with the list editor', function () {
         ->test(DeviceDetail::class, ['deviceId' => $device->id])
         ->call('editDevice')
         ->assertSet('editingId', $device->id)
-        ->assertSee('Edit Device')
+        ->assertSee('Edit device')
         ->set('formAlias', 'Front desk')
         ->call('save')
         ->assertSet('editingId', null)
@@ -404,6 +404,79 @@ it('reads the hardware tiles out of the sysinfo strings', function () {
     // A brand-only CPU from an older client keeps its base clock.
     expect(DeviceDetail::hardware(detailDevice(['rustdesk_id' => '2', 'uuid' => 'u2', 'cpu' => 'Intel(R) Core(TM) i5-4440 CPU @ 3.10GHz', 'os' => 'macos / macOS 15.6']))
     )->toMatchArray(['cpu' => 'Intel Core i5-4440', 'cpu_detail' => '3.10 GHz', 'os' => 'macOS 15.6', 'os_detail' => '']);
+});
+
+it('writes the clock of the processor in the digits of Persian, like the counts beside it', function () {
+    app()->setLocale('fa');
+
+    // The one figure of the line that stayed in Latin digits, with its unit as a word.
+    expect(DeviceDetail::hardware(detailDevice(['cpu' => 'Intel(R) Xeon(R) CPU E5-2620 0 @ 2.00GHz, 1.95GHz, 24/12 cores']))['cpu_detail'])
+        ->toBe('۱۲ هسته · ۲۴ رشته · ۱٫۹۵ گیگاهرتز');
+});
+
+it('gives the hardware card half the row on a laptop screen, where the name of an operating system needs it', function () {
+    $device = detailDevice(['os' => 'windows / Windows 10 IoT Enterprise LTSC']);
+
+    // In the narrower card of a 1366 px window the tile broke "Windows"
+    // inside the word. From 1400 px the connection map gets the larger
+    // share back.
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/devices/'.$device->id)
+        ->assertOk()
+        ->assertSee('<div class="col-xl-6 col-xxl-5">', false)
+        ->assertSee('<div class="col-xl-6 col-xxl-7">', false)
+        // The tile takes a third line rather than losing the end of the name.
+        ->assertSee('<span class="rd-hw-value d-block" title="windows / Windows 10 IoT Enterprise LTSC">Windows 10 IoT Enterprise LTSC</span>', false);
+});
+
+it('steps the icons of the tabs aside on a phone, so that all four labels fit', function () {
+    $device = detailDevice();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/devices/'.$device->id)
+        ->assertOk()
+        ->assertSee('<i class="ri-home-4-line me-1 d-none d-sm-inline"></i><span>Overview</span>', false)
+        ->assertSee('<i class="ri-information-line me-1 d-none d-sm-inline"></i><span>Details</span>', false);
+});
+
+it('gives the notifications tile an icon of its own, not the bell of the alarm tile', function () {
+    $device = detailDevice();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/devices/'.$device->id)
+        ->assertOk()
+        ->assertSee('<i class="ri-megaphone-line"></i>', false)
+        ->assertDontSee('ri-notification-3-line', false);
+});
+
+it('stands the summary of the connection map at the foot of its card', function () {
+    $device = detailDevice();
+    AuditConnection::create(['action' => 'new', 'conn_id' => 1, 'rustdesk_id' => $device->rustdesk_id, 'from_peer' => '555', 'from_name' => 'Admin', 'uuid' => 'f1']);
+
+    $html = $this->actingAs(User::factory()->admin()->create())->get('/devices/'.$device->id)->assertOk()->getContent();
+
+    // The card is as tall as the hardware card beside it: its body is a
+    // column, and the wrapper under the map takes the spare height.
+    expect(preg_match('/<h2 class="card-title mb-0">Recent Connections<\/h2><\/div>\s*<div class="card-body d-flex flex-column">/', $html))->toBe(1)
+        ->and(preg_match('/<div class="mt-auto">\s*<div class="rd-flow-foot">/', $html))->toBe(1);
+});
+
+it('writes the length of a session in words, not in the short units of the library', function () {
+    $device = detailDevice();
+    $this->travelTo('2026-12-10 10:00:00');
+
+    // Closed four minutes after it opened.
+    AuditConnection::create([
+        'action' => 'close', 'conn_id' => 1, 'rustdesk_id' => $device->rustdesk_id, 'from_peer' => '555', 'from_name' => 'Admin', 'uuid' => 'd1',
+        'closed_at' => now()->addMinutes(4),
+    ]);
+
+    // "4m" reads as a length.
+    Livewire::actingAs(User::factory()->admin()->create())
+        ->test(DeviceDetail::class, ['deviceId' => $device->id])
+        ->call('setTab', 'connections')
+        ->assertSee('4 minutes')
+        ->assertDontSee('4m');
 });
 
 it('maps recent sessions into incoming and outgoing peers, busiest first', function () {

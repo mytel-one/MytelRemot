@@ -5,7 +5,7 @@ return [
     'anyone' => 'jedem',
     'build_installer_with' => 'Erstellen Sie einen Installer mit',
     'console_sign_in' => 'Konsolenanmeldung',
-    'count_downloads' => ':count Downloads',
+    'count_downloads' => ':count Download|:count Downloads',
     'delete_this_build_uploaded_file' => 'Diesen Build löschen? Die hochgeladene Datei wird ebenfalls entfernt, und jeder Link darauf funktioniert nicht mehr.',
     'downloads' => 'Downloads',
     'e_g_1_4_0' => 'z. B. 1.4.0',

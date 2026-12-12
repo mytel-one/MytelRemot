@@ -145,14 +145,15 @@ class ClientPlatform
         return $arch === '' ? $platform : $platform.' ('.$arch.')';
     }
 
+    /** The name of a platform in the language of the page: «ویندوز» on a Persian page. */
     public static function label(string $platform): string
     {
         return match ($platform) {
-            'windows' => 'Windows',
-            'macos' => 'macOS',
-            'linux' => 'Linux',
-            'android' => 'Android',
-            'ios' => 'iOS',
+            'windows' => __('labels.platform_windows'),
+            'macos' => __('labels.platform_macos'),
+            'linux' => __('labels.platform_linux'),
+            'android' => __('labels.platform_android'),
+            'ios' => __('labels.platform_ios'),
             default => __('labels.misc_platform_other'),
         };
     }

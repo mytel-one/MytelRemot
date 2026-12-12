@@ -517,3 +517,48 @@ it('drops OS and user from the Device cell once their own columns are shown', fu
         ->assertSee('Windows 11 Pro')
         ->assertSee('reception');
 });
+
+it('prints the whole name of the operating system under the device, and repeats it in the tooltip', function () {
+    $admin = actingAdmin();
+    makeDevice(['hostname' => 'LOBBY-KIOSK', 'os' => 'windows / Windows 10 IoT Enterprise LTSC', 'username' => 'kiosk']);
+
+    // A character limit cut "Enterprise LTSC" to "Enterprise LT…". The
+    // browser now cuts the line at its two lines, if it must.
+    Livewire::actingAs($admin)->test(DeviceList::class)
+        ->assertSeeHtml('<span class="rd-cell-sub" title="Windows 10 IoT Enterprise LTSC · kiosk">Windows 10 IoT Enterprise LTSC · kiosk</span>');
+});
+
+it('keeps the filters and the sorting of a phone behind one toggle, and counts what is in force on it', function () {
+    $admin = actingAdmin();
+    makeDevice();
+
+    // A state of the screen, so it stays out of the address.
+    expect((new ReflectionProperty(DeviceList::class, 'filtersOpen'))->getAttributes(Livewire\Attributes\Url::class))->toBe([]);
+
+    // Closed, as the list opens: the three selects and the sort row wait
+    // behind the toggle, which says so and carries no count. (The status select
+    // carries a conditional "disabled": its blank leaves a space before ">".)
+    $list = Livewire::actingAs($admin)->test(DeviceList::class)
+        ->assertSet('filtersOpen', false)
+        ->assertSeeHtml('<select class="form-select rd-toolbar-filter d-md-block d-none" wire:model.live="status" >')
+        ->assertSeeHtml('<select class="form-select rd-toolbar-filter d-md-block d-none" wire:model.live="group">')
+        ->assertSeeHtml('<select class="form-select rd-toolbar-filter d-md-block d-none" wire:model.live="owner">')
+        ->assertSeeHtml('<div class="rd-sort-mobile d-md-none d-none">')
+        ->assertSeeHtml('wire:click="$toggle(\'filtersOpen\')" aria-expanded="false"')
+        ->assertSeeHtml('<i class="ri-filter-3-line"></i>Filters')
+        ->assertDontSeeHtml('<span class="badge bg-primary-subtle text-primary">');
+
+    // One filter in force is one on the toggle; open, everything stands in
+    // the toolbar as it does from md up.
+    $list->set('status', 'online')
+        ->assertSeeHtml('<span class="badge bg-primary-subtle text-primary">1</span>')
+        ->set('filtersOpen', true)
+        ->assertSet('filtersOpen', true)
+        ->assertSeeHtml('aria-expanded="true"')
+        ->assertSeeHtml('<select class="form-select rd-toolbar-filter d-md-block" wire:model.live="status" >')
+        // (The table of the desktop list is "d-none d-md-block" for good, so the hidden
+        // state of a control is asked for by its own two classes, not by theirs alone.)
+        ->assertDontSeeHtml('rd-toolbar-filter d-md-block d-none')
+        ->assertDontSeeHtml('rd-sort-mobile d-md-none d-none')
+        ->assertSeeHtml('<div class="rd-sort-mobile d-md-none">');
+});

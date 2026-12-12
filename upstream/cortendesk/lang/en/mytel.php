@@ -65,7 +65,10 @@ return [
     'no_unassigned_devices' => 'Every device belongs to an organization.',
     'device_assigned' => 'Device assigned to the organization and approved.',
     'pending_devices_count' => ':count device of this organization is waiting for approval.|:count devices of this organization are waiting for approval.',
-    'no_organizations' => 'No organization matches.',
+    'organizations_hint' => 'Each organization of this installation has its own accounts, devices and customers.',
+    'no_organizations_yet' => 'No organizations yet.',
+    'no_organizations_match' => 'No organization matches your search.',
+    'organizations_you_add_appear_here' => 'Organizations you add appear here.',
 
     // Customers -----------------------------------------------------------------
     'company' => 'Company',
@@ -91,7 +94,10 @@ return [
     'new_contact' => 'New contact account',
     'contact_created' => 'Contact account created.',
     'contact_hint' => 'A contact account signs in to the console as this customer: it sees its own devices and its own support cases.',
-    'no_customers' => 'No customer matches.',
+    'customers_hint' => 'Each company you support has its own devices, technicians, support cases and notes.',
+    'no_customers_yet' => 'No customers yet.',
+    'no_customers_match' => 'No customer matches your search.',
+    'customers_you_add_appear_here' => 'Customers you add appear here.',
     'no_devices' => 'No device assigned to this customer.',
 
     // Teams and technicians -----------------------------------------------------
@@ -105,8 +111,12 @@ return [
     'new_technician' => 'New technician',
     'technician_created' => 'Technician created.',
     'remove_member' => 'Remove from team',
-    'no_teams' => 'No team matches.',
+    'no_teams_yet' => 'No teams yet.',
+    'no_teams_match' => 'No team matches your search.',
+    'teams_you_add_appear_here' => 'Teams you add appear here.',
     'no_technicians' => 'No technician yet.',
+    'no_technicians_yet' => 'No technicians yet.',
+    'technicians_you_add_appear_here' => 'Technicians you add appear here.',
     'no_candidates' => 'Nothing left to add.',
     'password_hint' => 'At least 12 characters, with upper-case and lower-case letters and a number.',
     'create' => 'Create',
@@ -117,7 +127,10 @@ return [
     'department_saved' => 'Department saved.',
     'department_deleted' => 'Department deleted. Its members and sub-departments moved up one level.',
     'parent_department' => 'Parent department',
-    'no_departments' => 'No department matches.',
+    'departments_hint' => 'The departments of your organization. Each can sit under another, and accounts are filed into them.',
+    'no_departments_yet' => 'No departments yet.',
+    'no_departments_match' => 'No department matches your search.',
+    'departments_you_add_appear_here' => 'Departments you add appear here.',
     'error_department_cycle' => 'A department cannot sit under itself or under one of its own sub-departments.',
 
     // Support cases -------------------------------------------------------------
@@ -139,6 +152,13 @@ return [
     'case_status_resolved' => 'Resolved',
     'case_status_closed' => 'Closed',
     'no_cases' => 'No support case.',
+    'cases_hint' => 'A support case follows one request for help, from its first call until it is closed.',
+    'no_cases_yet' => 'No support cases yet.',
+    'no_cases_to_do' => 'No support case to do.',
+    'no_cases_match' => 'No support case matches your filters.',
+    'cases_you_add_appear_here' => 'Support cases you add appear here.',
+    'finished_cases_are_under_finished' => 'To see the finished cases, choose "Finished" or "All statuses" above.',
+    'try_another_word_or_status' => 'Try another word or another status.',
     'error_device_not_of_customer' => 'This device is not assigned to the customer of the case.',
 
     // Webhooks ------------------------------------------------------------------
@@ -164,10 +184,12 @@ return [
     'test_ok' => 'Delivered: HTTP :status in :ms ms.',
     'test_failed' => 'Not delivered: :error',
     'last_delivery' => 'Last delivery',
-    'no_webhooks' => 'No webhook yet.',
+    'no_webhooks_yet' => 'No webhooks yet.',
+    'webhooks_you_add_appear_here' => 'Webhooks you add appear here.',
 
     // Shared --------------------------------------------------------------------
     'confirm_delete' => 'Delete this item? This cannot be undone.',
+    'try_another_word_or_clear' => 'Try another word, or clear the search.',
 
     // Refusals ------------------------------------------------------------------
     'error_choose_organization' => 'Choose the organization this belongs to.',

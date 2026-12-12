@@ -5,7 +5,7 @@ return [
     'anyone' => 'cualquiera',
     'build_installer_with' => 'Crea un instalador con',
     'console_sign_in' => 'Inicio de sesión en la consola',
-    'count_downloads' => ':count descargas',
+    'count_downloads' => ':count descarga|:count descargas',
     'delete_this_build_uploaded_file' => '¿Eliminar esta compilación? También se borra el archivo subido y cualquier enlace a él dejará de funcionar.',
     'downloads' => 'Descargas',
     'e_g_1_4_0' => 'p. ej., 1.4.0',

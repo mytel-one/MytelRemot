@@ -884,21 +884,22 @@ class BackupService
     }
 
     /**
-     * The size for a person to read ("12.3 MB"), in the digits of the locale
-     * (null: the console's). The artisan command passes "en": its lines are English.
+     * The size for a person to read ("12.3 MB", in Persian "۱۲٫۳ مگابایت"), in the
+     * language of the locale (null: the console's). The artisan command passes
+     * "en": its lines are English.
      */
     public static function humanSize(int $bytes, ?string $locale = null): string
     {
         if ($bytes >= 1073741824) {
-            return Locale::number(round($bytes / 1073741824, 2), $locale).' GB';
+            return Locale::number(round($bytes / 1073741824, 2), $locale).' '.Locale::unit('GB', $locale);
         }
         if ($bytes >= 1048576) {
-            return Locale::number(round($bytes / 1048576, 1), $locale).' MB';
+            return Locale::number(round($bytes / 1048576, 1), $locale).' '.Locale::unit('MB', $locale);
         }
         if ($bytes >= 1024) {
-            return Locale::number(round($bytes / 1024), $locale).' KB';
+            return Locale::number(round($bytes / 1024), $locale).' '.Locale::unit('KB', $locale);
         }
 
-        return Locale::number($bytes, $locale).' B';
+        return Locale::number($bytes, $locale).' '.Locale::unit('B', $locale);
     }
 }

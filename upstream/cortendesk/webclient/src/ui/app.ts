@@ -3,7 +3,9 @@
 // DOM id contract (the Blade view provides some; each is created here if missing, and
 // #rd-canvas / #rd-side / #rd-overlay are normalized INTO #rd-viewport on mount):
 //   #rd-root       page wrapper (toolbar + viewport); gets data-state="<SessionState>"
-//   #rd-toolbar    top bar — brand / control island / avatar, rendered by this module
+//   #rd-toolbar    top bar — brand / control island / avatar, rendered by this module;
+//                  the island (the device of the session and its controls) stays
+//                  hidden until a device is chosen
 //   #rd-viewport   region between toolbar and page bottom; holds canvas, side panel, dock, overlay, toast
 //   #rd-canvas     <canvas> transferred to the session worker (replaced with a fresh node on reconnect)
 //   #rd-dock       floating bottom command bar — input, clipboard, panels
@@ -166,6 +168,8 @@ type RestartFlow = {
 type Els = ConnectCardEls & {
   root: HTMLElement;
   toolbar: HTMLElement;
+  /** The pill in the middle of the top bar: the device of the session and its controls. */
+  island: HTMLElement;
   viewport: HTMLElement;
   dock: HTMLElement;
   side: HTMLElement;
@@ -423,7 +427,9 @@ export class RdApp {
       this.el.overlayTarget.hidden = false;
       this.el.overlayPeer.textContent = this.fixedPeerId;
       this.el.peerIdInput.value = this.fixedPeerId;
-      this.el.peerLabel.textContent = this.fixedPeerId;
+      this.showPeerChip(this.fixedPeerId);
+      // The state line of the chip: no session has been asked for yet.
+      this.el.peerSub.textContent = tl('not_connected');
       this.hydrateSavedPassword(this.fixedPeerId);
       this.el.passwordInput.focus();
     } else {
@@ -703,11 +709,11 @@ export class RdApp {
           <span class="rd-tb-sub">${htl('remote_support_console')}</span>
         </span>
       </div>
-      <div class="rd-tb-island">
+      <div class="rd-tb-island" id="rd-tb-island" hidden>
         <span class="rd-peer-chip">
           <span class="rd-status-dot" aria-hidden="true"></span>
           <span class="rd-peer-meta">
-            <span class="rd-peer" id="rd-peer-label">—</span>
+            <span class="rd-peer" id="rd-peer-label"></span>
             <span class="rd-peer-sub" id="rd-peer-sub"></span>
           </span>
         </span>
@@ -729,6 +735,7 @@ export class RdApp {
         <span class="rd-avatar" title="${escapeHtml(this.cfg?.myName || this.cfg?.myId || '')}">${escapeHtml(initials)}</span>
       </div>`;
     const t = this.el.toolbar;
+    this.el.island = q(t, '#rd-tb-island');
     this.el.peerLabel = q(t, '#rd-peer-label');
     this.el.peerSub = q(t, '#rd-peer-sub');
     this.el.recordingIndicator = q(t, '#rd-recording-indicator');
@@ -749,6 +756,16 @@ export class RdApp {
     this.el.btnFit.addEventListener('click', () => this.openFitPop());
     this.el.btnViewOnly.addEventListener('click', () => this.toggleViewOnly());
     q<HTMLButtonElement>(t, '#rd-btn-disconnect').addEventListener('click', () => this.disconnectByUser());
+  }
+
+  /**
+   * Name the device of the session in the island, and show the island with it.
+   * Until a device is chosen the island stays hidden: a pill that holds a dot
+   * and a dash explains nothing and reads as a window control.
+   */
+  private showPeerChip(name: string): void {
+    this.el.peerLabel.textContent = name;
+    this.el.island.hidden = false;
   }
 
   private disconnectByUser(): void {
@@ -775,7 +792,7 @@ export class RdApp {
   private applyShareMode(share: ShareInfo): void {
     this.el.overlayTarget.hidden = false;
     this.el.overlayPeer.textContent = share.deviceName || share.label;
-    this.el.peerLabel.textContent = share.deviceName || share.label;
+    this.showPeerChip(share.deviceName || share.label);
     this.voiceCallSupported = false;
     this.syncShareCard();
     this.startSharePing(share);
@@ -2839,7 +2856,7 @@ export class RdApp {
     worker.postMessage(cmd, [offscreen]);
     this.detach = attachInput(canvas, (c) => this.post(c), () => this.currentRect(), this.inputOptions());
     const shown = this.share ? this.share.deviceName || this.share.label : this.peerId;
-    this.el.peerLabel.textContent = shown;
+    this.showPeerChip(shown);
     this.el.statDevice.textContent = shown;
     this.el.statTransport.textContent = '—';
     this.resetPermissions();

@@ -3,8 +3,12 @@
 return [
     'active_sessions' => 'نشست‌های فعال',
     'alarm_log' => 'گزارش هشدارها',
-    'alarms_24h' => 'هشدارها (۲۴ ساعت)',
-    'alerts' => 'اعلان‌ها',
+    // Said without a number, as one phrase: on a narrow phone tile a wording
+    // with "24 hours" in it breaks between the number and its unit.
+    'alarms_24h' => 'هشدارهای شبانه‌روزی',
+    // The word for "notification" is kept for the deliveries a device sends;
+    // this card lists alarms, as its tile and its log do.
+    'alerts' => 'هشدارها',
     'all_clear' => 'بدون مشکل',
     'all_devices' => 'همه‌ی دستگاه‌ها',
     'chart_range' => 'بازه‌ی نمودار',
@@ -32,7 +36,7 @@ return [
     'no_client_versions_reported' => 'هیچ نسخه‌ی کلاینتی گزارش نشده است',
     'no_devices_enrolled_yet' => 'هنوز هیچ دستگاهی ثبت نشده است',
     'no_devices_yet' => 'هنوز دستگاهی وجود ندارد',
-    'none_in_progress' => 'هیچ‌کدام در حال انجام نیست',
+    'none_in_progress' => 'هیچ نشستی در جریان نیست',
     'nothing_to_report' => 'چیزی برای گزارش نیست',
     'online_now' => 'همین حالا آنلاین',
     'open_alarm_log' => 'باز کردن گزارش هشدارها',
@@ -54,7 +58,7 @@ return [
     'setup_guide_provides_exact_rustdesk' => 'راهنمای راه‌اندازی مقادیر دقیق شبکه برای RustDesk را در اختیار شما می‌گذارد و اولین ضربان را تأیید می‌کند.',
     'share_of_count_device' => 'سهم از :count دستگاه|سهم از :count دستگاه',
     'started' => 'زمان شروع',
-    'top_versions_in_use' => 'پرکاربردترین :count نسخه',
+    'top_versions_in_use' => ':count نسخه‌ی پرکاربرد',
     'user_invitations_cannot_be_sent' => 'دعوت‌نامه‌ی کاربران ارسال نمی‌شود و کدهای تأیید ورودی که با ایمیل می‌آیند هم به دست نمی‌رسند؛ بنابراین هر کسی که بیرون بماند باید مدیر دستی او را بازگرداند.',
     'value_vs_last_14_days' => ':value نسبت به ۱۴ روز گذشته',
     'value_vs_yesterday' => ':value نسبت به دیروز',

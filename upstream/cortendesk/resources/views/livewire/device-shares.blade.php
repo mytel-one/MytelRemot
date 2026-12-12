@@ -1,6 +1,6 @@
 <div class="card" id="share" wire:poll.10s>
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0"><i class="ri-share-forward-line me-1"></i>{{ __('shares.card_title') }}</h5>
+        <h2 class="card-title mb-0"><i class="ri-share-forward-line me-1"></i>{{ __('shares.card_title') }}</h2>
         @if ($canManage && ! $creating)
             <button type="button" class="btn btn-sm btn-primary" wire:click="startCreate">
                 <i class="ri-add-line me-1"></i>{{ __('shares.new_share') }}</button>

@@ -1,6 +1,7 @@
 /**
  * CortenDesk console shell: sidebar, theme toggle, fullscreen, password
- * reveal and Bootstrap tooltips. Plain script, no jQuery, no build step.
+ * reveal, Bootstrap tooltips, the scroll cue of dialogs and lists, and the
+ * confirmation dialog of wire:confirm. Plain script, no jQuery, no build step.
  * Needs bootstrap.bundle.min.js loaded first.
  *
  * Sidebar states live on <html data-rd-sidebar="...">:
@@ -116,6 +117,14 @@
         var next = html.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
         applyTheme(next);
         saveTheme(next);
+
+        // A page that shows the choice (the Appearance selector of the account
+        // page) hears it, as it announces its own choice here.
+        try {
+            window.dispatchEvent(new CustomEvent('rd-theme', { detail: { theme: next } }));
+        } catch (e) {
+            // Without CustomEvent the page still switched.
+        }
     }
 
     if (systemLight && systemLight.addEventListener) {
@@ -173,6 +182,141 @@
         button.classList.toggle('show-password', reveal);
     }
 
+    // --- Dialogs taller than the window ---------------------------------------
+    // Markup: a .modal-body that scrolls, or a list with the class rd-scrollbox
+    // inside a dialog. A sheet .rd-scrollcue is added after it by this script.
+    //
+    // The scrollbars of the theme are thin on a clear track, so a form that
+    // went on below the footer of its dialog looked complete where the footer
+    // cut it. While the box has more below, its lower edge fades into the
+    // dialog and its scrollbar is drawn; at the end of the box both go away.
+    // The sheet takes its height back with its margin, so nothing moves when
+    // it appears.
+
+    function syncScrollCue(box) {
+        var more = box.scrollHeight - box.clientHeight > 1;
+        var atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+        var after = box.classList.contains('modal-body');
+        var sheet = after ? box.nextElementSibling : box.lastElementChild;
+        var isSheet = sheet && sheet.classList.contains('rd-scrollcue');
+
+        if (more && !isSheet) {
+            sheet = document.createElement('div');
+            sheet.className = 'rd-scrollcue';
+            sheet.setAttribute('aria-hidden', 'true');
+            // A box with a ground of its own fades into that ground.
+            var ground = getComputedStyle(box).backgroundColor;
+            if (ground !== 'rgba(0, 0, 0, 0)' && ground !== 'transparent') {
+                sheet.style.setProperty('--rd-scrollcue-to', ground);
+            }
+            if (after) {
+                box.after(sheet);
+            } else {
+                box.append(sheet);
+            }
+        }
+
+        box.classList.toggle('rd-scrolls', more);
+        if (isSheet) {
+            sheet.hidden = !more || atEnd;
+        }
+    }
+
+    var scrollCueWatched = new WeakSet();
+
+    function watchScrollCue(box) {
+        if (scrollCueWatched.has(box)) {
+            syncScrollCue(box);
+            return;
+        }
+        scrollCueWatched.add(box);
+        box.addEventListener('scroll', function () { syncScrollCue(box); }, { passive: true });
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () { syncScrollCue(box); }).observe(box);
+        }
+        syncScrollCue(box);
+    }
+
+    function watchScrollCues(scope) {
+        scope.querySelectorAll('.modal-body, .rd-scrollbox').forEach(watchScrollCue);
+    }
+
+    // --- Confirmation ---------------------------------------------------------
+    // Markup: the dialog #rd-confirm in the layout, with .rd-confirm-text and
+    // .rd-confirm-yes. Livewire asks "are you sure?" with the box of the
+    // browser — in the language of the browser, without the theme, the brand
+    // or the direction of the page. The question goes to the dialog instead.
+
+    var confirmAnswer = null;
+
+    function askConfirmation(message, answer) {
+        var dialog = document.getElementById('rd-confirm');
+        if (!dialog || !window.bootstrap) {
+            answer(window.confirm(message));
+            return;
+        }
+        dialog.querySelector('.rd-confirm-text').textContent = message;
+        confirmAnswer = answer;
+        window.bootstrap.Modal.getOrCreateInstance(dialog).show();
+    }
+
+    function brandConfirm(el) {
+        var native = el.__livewire_confirm;
+        if (!el.hasAttribute('wire:confirm') || typeof native !== 'function' || native.rdBranded) {
+            return;
+        }
+        var message = el.getAttribute('wire:confirm').split('\\n').join('\n');
+        var branded = function (action, instead) {
+            askConfirmation(message, function (agreed) {
+                if (agreed) {
+                    action();
+                } else {
+                    instead();
+                }
+            });
+        };
+        branded.rdBranded = true;
+        el.__livewire_confirm = branded;
+    }
+
+    function initConfirmation() {
+        var dialog = document.getElementById('rd-confirm');
+        if (!dialog || !window.bootstrap || !window.Livewire) {
+            return;
+        }
+        dialog.querySelector('.rd-confirm-yes').addEventListener('click', function () {
+            var answer = confirmAnswer;
+            confirmAnswer = null;
+            window.bootstrap.Modal.getInstance(dialog).hide();
+            if (answer) {
+                answer(true);
+            }
+        });
+        dialog.addEventListener('hidden.bs.modal', function () {
+            var answer = confirmAnswer;
+            confirmAnswer = null;
+            if (answer) {
+                answer(false);
+            }
+        });
+        // The safe answer has the focus: a slip on Enter asks nothing of the kind.
+        dialog.addEventListener('shown.bs.modal', function () {
+            dialog.querySelector('.rd-confirm-no').focus();
+        });
+
+        // A question that was on the page from the start, and one that a
+        // re-render brings: each is read when its directive is set up.
+        document.querySelectorAll('[wire\\:confirm]').forEach(brandConfirm);
+        window.Livewire.hook('directive.init', function (payload) {
+            if (payload.directive.value === 'confirm') {
+                brandConfirm(payload.el);
+            }
+        });
+        window.Livewire.hook('morphed', function () {
+            watchScrollCues(document);
+        });
+    }
+
     // --- Wire up -----------------------------------------------------------
 
     function init() {
@@ -190,6 +334,18 @@
         });
         document.addEventListener('fullscreenchange', syncFullscreenClass);
         document.addEventListener('webkitfullscreenchange', syncFullscreenClass);
+
+        // A dialog is asked about once it is open: until then its body has no size.
+        document.addEventListener('shown.bs.modal', function (event) {
+            watchScrollCues(event.target);
+        });
+        watchScrollCues(document);
+        // Livewire may load after this script: its own start says so.
+        if (window.Livewire) {
+            initConfirmation();
+        } else {
+            document.addEventListener('livewire:initializing', initConfirmation);
+        }
 
         document.querySelectorAll('[data-password]').forEach(function (el) {
             el.addEventListener('click', function () { togglePassword(el); });
@@ -224,6 +380,7 @@
             if (window.innerWidth !== lastWidth) {
                 lastWidth = window.innerWidth;
                 setSidebar(widthState());
+                document.querySelectorAll('.rd-scrolls').forEach(syncScrollCue);
             }
         });
     }

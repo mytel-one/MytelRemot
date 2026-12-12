@@ -20,6 +20,16 @@ class AddressBookManager extends Component
 {
     use AuthorizesConsole, WithPagination;
 
+    /**
+     * The colours offered to a new tag, as swatches under its colour field: the
+     * product's own, so the first tag does not open on a blue from somewhere
+     * else. The field above them still takes any other colour.
+     */
+    public const TAG_COLORS = ['#0A67FF', '#83C7FF', '#FF8A00', '#FFB020', '#00C2B8', '#FF5C5C', '#A78BFA', '#5B6F86'];
+
+    /** The one a new tag starts on: the brand's blue. */
+    public const TAG_COLOR = self::TAG_COLORS[0];
+
     protected string $paginationTheme = 'bootstrap';
 
     /** The pagination footer with the numbers of this language (livewire/partials/pagination). */
@@ -52,7 +62,7 @@ class AddressBookManager extends Component
     // Tag form
     public string $tagName = '';
 
-    public string $tagColor = '#2563EB';
+    public string $tagColor = self::TAG_COLOR;
 
     // Entry form (create when $entryId is null, edit otherwise)
     public ?int $entryId = null;
@@ -202,7 +212,7 @@ class AddressBookManager extends Component
     public function openAddTag(): void
     {
         $this->reset('tagName');
-        $this->tagColor = '#2563EB';
+        $this->tagColor = self::TAG_COLOR;
         $this->resetValidation();
         $this->modal = 'addTag';
     }

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 @php($mytelDir = \App\Support\Locale::direction(app()->getLocale()))
-{{-- The signed-out pages are always the brand's dark look, whichever theme a
-     signed-in user prefers. `lang` stays the first attribute. --}}
+{{-- The signed-out pages follow the theme this browser last used (theme-init.js),
+     and offer the switch in their corner as the console does. `lang` stays the
+     first attribute. --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $mytelDir }}" data-bs-theme="dark">
 <head>
     <meta charset="utf-8"/>
-    <title>{{ $__env->yieldContent('title', __('common.sign_in')) }} | {{ config('brand.name') }}</title>
+    <title>{{ $__env->yieldContent('title', __('common.sign_in')) }} | {{ \App\Support\ProductName::for() }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#020914" data-mytel-theme>
@@ -30,8 +31,10 @@
 
 <body class="rd-auth-bg mytel-auth-body position-relative">
 
-    <div class="position-absolute top-0 end-0 p-3 dropdown" style="z-index: 5;">
-        @include('layouts.partials.language-menu', ['toggleClass' => 'btn btn-sm btn-outline-secondary'])
+    {{-- From the tablet width up the tools sit in the top corner; on a phone they
+         stand in the row of the lock-up (inside the stage below). --}}
+    <div class="position-absolute top-0 end-0 p-3 d-none d-lg-block rd-auth-tools">
+        @include('layouts.partials.auth-tools')
     </div>
 
     <main class="mytel-auth">
@@ -40,7 +43,11 @@
             @include('layouts.partials.brand', ['url' => url('/'), 'size' => 'lg'])
 
             <div class="mytel-auth-copy">
-                <h1>{{ __('mytel_ui.auth_headline') }}</h1>
+                {{-- The slogan is a promise, not the title of a page: every page
+                     names its own in the card, at every width (the stage is hidden
+                     on a phone), so that each has exactly one heading of the first
+                     level. --}}
+                <p class="mytel-auth-hero-title">{{ __('mytel_ui.auth_headline') }}</p>
                 <p>{{ __('mytel_ui.auth_subline') }}</p>
                 <ul class="mytel-auth-points">
                     <li>
@@ -58,12 +65,20 @@
                 </ul>
             </div>
 
-            <p class="mytel-auth-foot">{{ __('mytel_ui.auth_footer', ['year' => now()->year, 'vendor' => config('brand.vendor')]) }}</p>
+            {{-- A year in a line of text is not a count: it takes Persian digits and no
+                 mark of the thousands (docs/LOCALIZATION.md). --}}
+            <p class="mytel-auth-foot">{{ __('mytel_ui.auth_footer', ['year' => \App\Support\Locale::year(now()->year), 'vendor' => config('brand.vendor')]) }}</p>
         </aside>
 
         <section class="mytel-auth-stage">
+            {{-- One row on a phone, as the top bar of the console: the lock-up at the
+                 start, the language and the theme at the end. --}}
             <div class="mytel-auth-mobile-brand">
                 @include('layouts.partials.brand', ['url' => url('/')])
+
+                <div class="d-lg-none">
+                    @include('layouts.partials.auth-tools')
+                </div>
             </div>
 
             <div class="mytel-auth-col">

@@ -672,6 +672,13 @@ html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-sidebar{margin-left:0;m
     direction: ltr;
 }
 
+/* A number is a count or a duration — never an address — so it sits at the end of
+   its left-to-right box, which is the start of the page: under its label, not
+   across the field from it. An address keeps the far end it has always had. */
+:where([dir="rtl"]) [type="number"] {
+    text-align: end;
+}
+
 /* The sidebar disclosure arrow points with the flow: left here, and still
    down once its section is open. */
 :root:where([dir="rtl"]) .rd-nav-arrow {
@@ -725,6 +732,107 @@ html[lang="fa"] *::after {
     border-end-end-radius: var(--mytel-corner, 0) !important;
 }
 
+/* The start side of a field, and the inner side of the first and the last cell
+   of a table. Block 3 mirrors a rule of the upstream sheets that sets one
+   physical side by releasing that side to nothing and by placing the value at
+   its logical side. In right-to-left the released side is the start side, the
+   outer one, and it lost the room and the border a less specific rule gives
+   it: the choice of every select sat on its border, the search field of a
+   toolbar had no outline on the window side, and the first cell of a table was
+   glued to its edge. The room is the theme's own (mytel.css); the arrow of a
+   select keeps the room it has in left-to-right. */
+:where([dir="rtl"]) .form-select {
+    padding-inline-start: 0.875rem;
+}
+
+:where([dir="rtl"]) .form-select[multiple],
+:where([dir="rtl"]) .form-select[size]:not([size="1"]) {
+    padding-inline-start: 0.875rem;
+}
+
+:where([dir="rtl"]) :is(.form-control-sm, .form-select-sm) {
+    padding-inline-start: 0.875rem;
+}
+
+:where([dir="rtl"]) .form-control-sm {
+    padding-inline-end: 0.875rem;
+}
+
+:where([dir="rtl"]) .form-select-sm {
+    padding-inline-end: 2.25rem;
+}
+
+:where([dir="rtl"]) .input-group-sm > :is(.form-control, .form-select) {
+    padding-inline: 0.8rem;
+}
+
+:where([dir="rtl"]) .input-group-sm > .form-select {
+    padding-inline-end: 2.25rem;
+}
+
+:where([dir="rtl"]) .input-group-sm > :is(.input-group-text, .btn) {
+    padding-inline: 0.8rem 0.9rem;
+}
+
+:where([dir="rtl"]) :is(.rd-toolbar .input-group-text, .input-group-text:has(> .ri-search-line)) {
+    padding-inline: 0.9rem 0;
+    border-inline-start: var(--bs-border-width) solid var(--mytel-field-border);
+}
+
+:where([dir="rtl"]) :is(.rd-toolbar .input-group .form-control, .input-group-text:has(> .ri-search-line) + .form-control) {
+    padding-inline: 0.875rem 0.5rem;
+    border-inline-start: var(--bs-border-width) solid var(--mytel-field-border);
+}
+
+:where([dir="rtl"]) .alert-dismissible {
+    padding-inline-start: 1rem;
+}
+
+:where([dir="rtl"]) .card > .table-responsive > .table > :is(thead, tbody) > tr > :is(th, td):first-child {
+    padding-inline-end: 1rem;
+}
+
+:where([dir="rtl"]) .card > .table-responsive > .table > :is(thead, tbody) > tr > :is(th, td):last-child {
+    padding-inline-start: 1rem;
+}
+
+/* The lists with row actions hold their cells closer (mytel.css). */
+@container (width < 1160px) {
+    :where([dir="rtl"]) .card > .table-responsive > .table:has(td.rd-rowact) > :is(thead, tbody) > tr > :is(th, td):first-child {
+        padding-inline-end: 0.5rem;
+    }
+
+    :where([dir="rtl"]) .card > .table-responsive > .table:has(td.rd-rowact) > :is(thead, tbody) > tr > :is(th, td):last-child {
+        padding-inline-start: 0.5rem;
+    }
+}
+
+@container (width >= 1160px) {
+    :where([dir="rtl"]) .card > .table-responsive > .table:has(td.rd-rowact) > :is(thead, tbody) > tr > :is(th, td):first-child {
+        padding-inline-end: 0.75rem;
+    }
+
+    :where([dir="rtl"]) .card > .table-responsive > .table:has(td.rd-rowact) > :is(thead, tbody) > tr > :is(th, td):last-child {
+        padding-inline-start: 0.75rem;
+    }
+}
+
+/* The column of check boxes keeps only the room to the edge of the table. */
+:where([dir="rtl"]) .rd-selcol {
+    padding-inline-start: 20px !important;
+}
+
+/* A line that is cut short keeps the start of its text. In a right-to-left box
+   the overflow is at the left, which for a line of Latin text is its
+   beginning: a subtitle came out as "…without the platform administrator
+   flag". The line takes the direction of its own first strong character, so
+   its end is cut instead, and it stays where it was in the box; a line that
+   starts in Persian keeps everything it had. A line whose parts are already
+   isolated by the view (a dir, a bdi) is left alone: its order was chosen. */
+:where([dir="rtl"]) .text-truncate:not(:has([dir], bdi)) {
+    unicode-bidi: plaintext;
+}
+
 /* Identifiers, addresses and code stay left-to-right; reset in the hand-written
    theme so that a Persian string in a code chip cannot reorder its digits. */
 :where([dir="rtl"]) :is(.mytel-code, .rd-codechip, .mytel-quick-field .form-control) {
@@ -741,6 +849,20 @@ html[lang="fa"] *::after {
 :where([dir="rtl"]) .mytel-quick-field .form-control {
     padding-inline: 0.875rem 2.5rem;
     text-align: end;
+}
+
+/* Free text in a field takes the direction of its own first strong letter
+   and stays at the start of the field. A Latin name, description or note is
+   a paragraph of the page otherwise, and its closing full stop stood at the
+   far end, in front of the first word. A field whose direction the view sets
+   is left alone. The hint of a field is not its text: it keeps the direction
+   of the page. */
+:where([dir="rtl"]) :is(input:not([type]), input[type="text"], input[type="search"], input[type="tel"], input[type="password"], textarea):not([dir]) {
+    unicode-bidi: plaintext;
+}
+
+:where([dir="rtl"]) :is(input, textarea)::placeholder {
+    unicode-bidi: normal;
 }
 
 

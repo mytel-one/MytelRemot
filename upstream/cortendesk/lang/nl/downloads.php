@@ -5,7 +5,7 @@ return [
     'anyone' => 'iedereen',
     'build_installer_with' => 'Bouw een installer met',
     'console_sign_in' => 'Inloggen op console',
-    'count_downloads' => ':count downloads',
+    'count_downloads' => ':count download|:count downloads',
     'delete_this_build_uploaded_file' => 'Deze build verwijderen? Het geüploade bestand wordt ook verwijderd en elke link ernaar werkt niet meer.',
     'downloads' => 'Downloads',
     'e_g_1_4_0' => 'bijv. 1.4.0',
