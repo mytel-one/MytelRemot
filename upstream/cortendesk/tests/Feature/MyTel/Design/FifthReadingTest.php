@@ -1,8 +1,11 @@
 <?php
 
+use App\Livewire\StrategyList;
+use App\Models\Strategy;
 use App\Models\User;
 use App\MyTel\Tenancy\SystemRoles;
 use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
 
 /*
  * The fifth reading: what the installation shows while it is still empty. The capture of
@@ -36,4 +39,27 @@ it('lets the action of a tile of the device page wrap, and never cut it, with th
     expect($theme)->toMatch('/:root \.rd-dd-tile-action \{[^}]*flex: 0 1 auto;[^}]*min-width: 0;[^}]*overflow-wrap: break-word;/s')
         ->not->toMatch('/\.rd-dd-tile-action \{[^}]*(ellipsis|nowrap)/s')
         ->toMatch('/:root \.card\.rd-dd-tile \{[^}]*height: 100%;/s');
+});
+
+it('leaves a count of none out of the card of a strategy on a phone, as out of its row', function () {
+    SystemRoles::ensure();
+    $admin = User::factory()->admin()->create();
+    Strategy::create(['name' => 'Empty strategy', 'enabled' => true, 'options' => [], 'confirmation_timeout_minutes' => 15]);
+
+    app()->setLocale('en');
+
+    Livewire::actingAs($admin)
+        ->test(StrategyList::class)
+        ->assertOk()
+        ->assertSee('Empty strategy')
+        ->assertDontSee('0 in force')
+        ->assertDontSee('0 devices');
+
+    app()->setLocale('fa');
+
+    Livewire::actingAs($admin)
+        ->test(StrategyList::class)
+        ->assertDontSee('۰ دستگاه');
+
+    app()->setLocale('en');
 });
