@@ -1,7 +1,8 @@
 # MyTel Remote — Design review (record of 2026-12-11)
 
 The first design review of the product, with the audit of every page of
-2026-12-12 (sections 9 and 10). It records the design system as it stands, the
+2026-12-12 and of the passes that followed it to 2026-12-13 (sections 9 and
+10). It records the design system as it stands, the
 two rounds in which the owner's judgement changed the work, what each round
 changed, what was verified in a browser and what was not, and the gaps that
 remain.
@@ -699,6 +700,79 @@ desktop) and in crops enlarged: the overview with its two banners, the account
 page, the empty lists, the page of a user, the browser client. The banner's
 button is the finding of the fifth pass.
 
+**The sixth fix (`5813ad0`; merged in `06d325a`).** Found by the coordinator on
+the shots of the confirmation capture at phone width, in the two languages: the
+card of a strategy still printed the three counts as three zeros between their
+icons, and a badge that said it was in force on no device, where the fourth pass
+had taken the count of none out of its row. The card keeps the rule of its row:
+a count appears when there is something to count, and a dash stands where
+nothing is assigned. Seen on a development sample; on the installation, which
+has no strategy, there is nothing to see.
+
+**The seventh pass (`5c400c4`; merged in `8ea4d09`): what two second readers
+found.** Two readers went through the shots that nobody had read in depth: one
+the English dialogs and the after-states (54 of 96 images), the other the
+settings tabs and the mail pages (24 of 52). Ten findings. Eight were faults of
+the page; each is entered in the register (DEF-044 to DEF-052) and fixed.
+
+- **The single sign-on tab.** Three fields of the block "Advanced" shared one
+  name, and the help of a field read as the name of the one under it. Each field
+  has its own name now, tied to it, in the two languages.
+- **The notifications tab.** The button of a presence maintenance window had
+  two twelfths of the card, and its name came out on two lines, in a button
+  taller than the fields beside it. The row is a flex row: the fields share the
+  line, the button keeps one line, and where the line has no room it goes under
+  the fields as one piece.
+- **The security tab.** The list of the API tokens stood in the seven twelfths
+  of the form above it (593 px at 1366), and the start of a token broke between
+  its letters, the name of a creator at its hyphen and a date at its own. The
+  list takes the whole width of the page (1032 px), and each of those values
+  keeps one line.
+- **The list of the devices** was 20 px wider than its box at 1366 with the
+  sidebar open, and its last head stood 8 px from the edge of the card where
+  every other list keeps 20. Below 1160 px of its box its cells take two pixels
+  less of air on each side; measured 1032 in 1032, in both languages.
+- **The dialogs of a device group.** "Accessed from" stood 7 px under the note
+  against 31 px under the name.
+- **The two-factor setup.** The code began 30 px inside the card; it stands on
+  the padding of the card now.
+- **The backups tab.** The control of a restore from a file was the browser's
+  own, and said "Choose File" on the Persian page. It is the picker of the
+  theme.
+- **The dialog that edits a device.** The ID was a field switched off, drawn
+  like a placeholder (2.35:1). It is read-only and reads as text.
+- **The menu of the sidebar** is longer than the window on every laptop screen
+  (22 lines, 993 px, in a box of 614 px at 768), and where it came to rest the
+  entry at the top stood sliced in half under the brand, in both languages. It
+  rests on the edge of a line now: the browser snaps a scroll made by hand, the
+  script of the shell snaps the scroll it makes itself, and the end of the
+  scroll falls on an edge too. Measured in Chromium at 768, at 1100 and at 1200
+  of height, and in the drawer of a phone. Not verified: a scroll made by hand
+  in Firefox and in Safari.
+
+The other two findings were read and left as they are. The sentence of the
+Build Installers URL names the entry that appears in the menu once an address is
+set ("Build Installers"), not "Client Downloads": it is right as it stands. And
+the links of a row of the users list wrap onto two lines by decision (in the
+list for the owner below).
+
+**Checks of the sixth fix and of the seventh pass, by their author.** The whole
+suite on the merged tree of `8ea4d09` (2298 passed, 19944 assertions, none
+skipped; 2287 and 19893 on `06d325a`); the static analysis as the workflow runs
+it (no errors); the language check (2519 keys, 15 languages, no drift); the
+formatting of the changed files; the right-to-left sheet built again from its
+source; the scan of the history (no leak, after one line of the fixture of a
+new test was changed) and the scan of the tree (0 lines). A test of the seventh
+reading (`SeventhReadingTest`, 11 tests). On GitHub at `8ea4d09`: `ci` and
+`image` green, `security` red on the licence inventory alone.
+
+**Seen after the two updates.** On a development sample of the branch, 66 shots
+of the places the seventh pass changed, in six variants (two languages, light
+and dark, laptop and phone), and the open menu of a phone in the two languages.
+On the installation, after its update to `8ea4d09`: 80 shots of the same places
+in eight variants, with an account made for it and removed at once; no page
+wider than its window, no text under 12 px, no line cut with an ellipsis.
+
 **What was read in the last round, and by whom.** The coordinator alone: the
 measurement of all 768 shots; the Persian pages scanned for Latin letters; the
 desktop sheets of the five logs; the sheets of the dialogs in Persian, light,
@@ -711,6 +785,14 @@ strategy in Persian, dark; the pages of the devices, of the sign-in and the
 tiles of a device at 390; the measurement of all 768. **Not read in the last
 round:** the dialogs of the other variants beyond spot checks, the mail pages
 beyond their first sheets, and the settings tabs in depth.
+
+**Since then, two second readers.** One read the English dialogs and the
+after-states: all 48 images of the light theme, and 6 of the 48 of the dark. The
+other read the settings tabs: all the pages in Persian in both themes to their
+last row, the English light pages (the SSO page in its top band alone); of the
+English dark pages and of the 20 mail pages, none. **Still not read by anyone:**
+the 20 mail pages, the 8 English dark settings pages, 42 of the 48 English dark
+dialogs, and the dialogs of the other variants beyond spot checks.
 
 **Left as it is, for the owner.** None is entered in the register; each is for
 the owner to accept, change or enter.
@@ -734,7 +816,9 @@ the owner to accept, change or enter.
 6. **"4 vCPU" keeps a Latin digit**: it is what the client reported, shown as
    it came.
 7. **A menu that is taller than a window of 768 px** keeps its mark under it;
-   it is not made shorter.
+   it is not made shorter. Since the seventh pass it rests on the edge of an
+   entry. The snap of a scroll made by hand was measured in Chromium alone; in
+   Firefox and in Safari only the part of the script is known to run.
 8. **A card stretched to the height of its neighbour shows a blank band**
    under its content on the overview.
 9. **A banner can leave one word alone on its last line.**
@@ -756,6 +840,23 @@ the owner to accept, change or enter.
     are not defects**: the selected segment of the appearance switch (navy on
     orange, measured against the dark of the group) and the initials of the
     account in the top bar (kept for readers of the page, out of sight).
+16. **The links of a row of the users list wrap onto two lines at 1366**, with
+    20 px of the card on the right: six of them on one line were wider than the
+    list there, and "Log out" was cut. And **a separator dot can end a line** in
+    the cell of a device whose column has no room ("Android 13 ·", then
+    "warehouse"): the dot holds on to the value before it, so that a line never
+    begins with one.
+17. **The archives that the console makes for itself carry the name of the
+    upstream component** (`cortendesk-backup-…`), and the list of the backups
+    tab shows it; the line of the last scheduled run is stored in English (the
+    eleventh item). An installation holds archives of that name already, so a
+    new name would have to accept the old ones.
+18. **A browser that visited before an update may keep the style sheet and the
+    script of the shell of the update before for some hours.** The installation
+    serves them with a validator and no limit of freshness, and a browser may
+    then reuse them without asking; this is the rule of the browsers as it is
+    written, not a measurement. The assets carry the number of a version in
+    their address (`?v=`), which the passes did not change.
 
 ## 11. Sources
 
@@ -784,3 +885,8 @@ the owner to accept, change or enter.
   readers of the second reading went through, and the drafts of the fourteen
   readers of the last round (all private).
 - The messages of the commits named in sections 9 and 10.
+- The two reports of the second readers of 2026-12-13, the crops they enlarged,
+  and what the coordinator measured on them (all private): the lists of the
+  devices and of the API tokens against their boxes, the lines of the menu of
+  the sidebar at rest, and the shots of the seventh pass (66 on a development
+  sample, 80 on the installation).
