@@ -1106,7 +1106,10 @@ code {
 .alert-danger { --bs-alert-color: var(--mytel-danger); --bs-alert-bg: var(--mytel-danger-bg); }
 .alert-light { --bs-alert-color: var(--mytel-text); --bs-alert-bg: var(--mytel-card-raised); }
 
-.alert-link, .alert a {
+/* A link that is drawn as a button keeps the colour and the line of its button: on
+   the stage of a fresh installation the orange "Open setup guide" stood in the blue
+   of a link, underlined, on the first banner of the first page. */
+.alert-link, .alert a:not(.btn) {
     color: inherit;
     font-weight: var(--mytel-weight-semibold);
     text-decoration: underline;
@@ -1303,14 +1306,18 @@ html[data-bs-theme="light"] .modal-backdrop {
 /* The tiles under the panels of the device page. The name of a tile, its mark
    and its chevron keep their width; the line of its action is what gives when
    they do not fit. Nothing gave: in Persian the tile of the share page ran over
-   its own edge, and its chevron went under the wall. The line is cut short with
-   the whole of it on the pointer. */
+   its own edge, and its chevron went under the wall. Cut with an ellipsis, the
+   line lost the last word of "New share link" in Persian, at both widths. It
+   gives by wrapping now, a word to a line; and the tiles of one row, each in
+   the height of its column, keep one height when one of them grows a line. */
+:root .card.rd-dd-tile {
+    height: 100%;
+}
+
 :root .rd-dd-tile-action {
     flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
 }
 
 /* The actions of a row are words in the ink of the page, a step apart: read in a

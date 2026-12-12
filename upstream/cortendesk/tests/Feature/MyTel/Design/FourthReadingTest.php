@@ -73,7 +73,7 @@ it('lets the line of the action of a tile give before the tile runs over its edg
     $theme = File::get(public_path('assets/css/mytel.css'));
     $view = File::get(resource_path('views/livewire/device-detail.blade.php'));
 
-    expect($theme)->toMatch('/:root \.rd-dd-tile-action \{[^}]*flex: 0 1 auto;[^}]*text-overflow: ellipsis;/s')
+    expect($theme)->toMatch('/:root \.rd-dd-tile-action \{[^}]*flex: 0 1 auto;[^}]*min-width: 0;/s')
         ->and($view)->toContain('rd-dd-tile-action ms-auto" title="{{ __(\'shares.new_share\') }}"');
 });
 
