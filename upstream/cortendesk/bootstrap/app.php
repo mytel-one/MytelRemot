@@ -108,6 +108,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // The error pages in the look of the brand and in the language of the
         // request. The framework's own pages are plain and English only.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
-            return ErrorPage::wrap($response, $request);
+            return ErrorPage::wrap($response, $request, $e);
         });
     })->create();

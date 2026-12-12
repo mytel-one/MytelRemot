@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('common.user'))
-@section('subtitle', __('common.manage'))
+@section('subtitle', __('mytel.nav_section'))
 
 @section('content')
     <div class="mb-3">

@@ -28,7 +28,7 @@ if (Locale::isPersian()) { ?>
         <span class="form-label mb-0 d-block">{{ __($label) }}</span>
         <span class="input-group">
             <span class="input-group-text py-0"><i class="ri-calendar-line"></i></span>
-            <input type="text" class="form-control text-start @error($property) is-invalid @enderror" wire:model.live="{{ $property }}"
+            <input type="text" class="form-control rd-jalali-date text-start @error($property) is-invalid @enderror" wire:model.live="{{ $property }}"
                    dir="ltr" inputmode="numeric" autocomplete="off"
                    placeholder="{{ __('logs.jalali_date_placeholder') }}"
                    title="{{ __('logs.jalali_date_help') }}">

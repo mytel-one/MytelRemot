@@ -10,7 +10,7 @@
 */
 return [
 
-    'nav_section' => 'Organization',
+    'nav_section' => 'Organization and access',
 
     // Navigation and page titles ------------------------------------------------
     'organizations' => 'Organizations',

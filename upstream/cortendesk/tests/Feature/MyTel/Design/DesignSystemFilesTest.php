@@ -121,11 +121,11 @@ it('keeps the two widths of the lists with row actions in one place', function (
         padding-inline: 0.5rem;
     }
 ')
-        // Below 1160 px a device keeps one line too: its name whole, its second line cut short.
+        // Below 1160 px a device keeps its name on one line; its second line takes the
+        // room of its own text up to a cap and a second line beyond it, in its own direction.
         ->toContain('td:has(> .rd-cell-title) > .rd-cell-sub {
-        display: block;
-        width: 0;
-        min-width: 100%;');
+        max-width: 15rem;
+        unicode-bidi: plaintext;');
 });
 
 it('ships the brand images and the favicon the layouts point at', function () {

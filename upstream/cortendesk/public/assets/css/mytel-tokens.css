@@ -295,7 +295,7 @@
 
     --mytel-accent: #ff8a00;                  /* fills, bars, icons       */
     --mytel-accent-rgb: 255, 138, 0;
-    --mytel-accent-ink: #b4530a;              /* text on white: 5.0:1     */
+    --mytel-accent-ink: #a84a08;              /* accent as text: 5.8:1 on a card, 4.9:1 on the peach tint of a badge */
     --mytel-accent-soft: rgba(255, 138, 0, 0.12);
     --mytel-accent-border: rgba(255, 138, 0, 0.55);
     --mytel-accent-hover-a: #f57f00;

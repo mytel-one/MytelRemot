@@ -247,7 +247,9 @@
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light" wire:click="closeModal">{{ __('common.cancel') }}</button>
                             <button type="submit" class="btn btn-primary">
-                                <span wire:loading.remove wire:target="save"><i class="ri-save-line me-1"></i>{{ $editing ? __('roles.save_role') : __('roles.create_role') }}</span>
+                                {{-- The word alone, as in the dialogs of the devices, the users, the
+                                     groups and the strategies beside it. --}}
+                                <span wire:loading.remove wire:target="save">{{ $editing ? __('roles.save_role') : __('roles.create_role') }}</span>
                                 <span wire:loading wire:target="save">{{ __('common.saving') }}</span>
                             </button>
                         </div>

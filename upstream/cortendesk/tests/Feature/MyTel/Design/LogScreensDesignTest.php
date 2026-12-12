@@ -294,9 +294,10 @@ it('names the two date filters of a log screen over the fields, in every languag
             ->toContain('<span class="form-label mb-0 d-block">'.$to.'</span>');
 
         if ($persian) {
-            // A calendar icon where the English field has its picker, and the day at the start of the line.
+            // A calendar icon where the English field has its picker, the day at the start of the line,
+            // and the class that gives the field the corners of the page (it reads from the left).
             expect($html)->toContain('<span class="input-group-text py-0"><i class="ri-calendar-line"></i></span>')
-                ->toMatch('/<input type="text" class="form-control text-start( is-invalid)? ?" wire:model\.live="dateFromJalali"/')
+                ->toMatch('/<input type="text" class="form-control rd-jalali-date text-start( is-invalid)? ?" wire:model\.live="dateFromJalali"/')
                 ->not->toContain('type="date"');
         } else {
             expect($html)->toContain('type="date"')

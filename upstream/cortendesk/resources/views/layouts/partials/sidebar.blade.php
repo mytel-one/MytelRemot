@@ -97,9 +97,11 @@
                 </li>
             @endif
 
+            {{-- A page of one item (a user of the users) keeps the entry of its list
+                 current, as the page of a device does for the devices. --}}
             @if ($canUsers)
-                <li class="rd-nav-item {{ request()->routeIs('users') ? 'rd-current' : '' }}">
-                    <a href="{{ route('users') }}" class="rd-nav-link {{ request()->routeIs('users') ? 'active' : '' }}">
+                <li class="rd-nav-item {{ request()->routeIs('users', 'users.*') ? 'rd-current' : '' }}">
+                    <a href="{{ route('users') }}" class="rd-nav-link {{ request()->routeIs('users', 'users.*') ? 'active' : '' }}">
                         <i class="ri-user-settings-line"></i>
                         <span> {{ __('common.users') }} </span>
                     </a>
@@ -120,7 +122,7 @@
             @if ($canStrategies)
                 <li class="rd-nav-item {{ request()->routeIs('strategies') ? 'rd-current' : '' }}">
                     <a href="{{ route('strategies') }}" class="rd-nav-link {{ request()->routeIs('strategies') ? 'active' : '' }}">
-                        <i class="ri-shield-keyhole-line"></i>
+                        <i class="ri-equalizer-line"></i>
                         <span> {{ __('common.strategies') }} </span>
                     </a>
                 </li>
