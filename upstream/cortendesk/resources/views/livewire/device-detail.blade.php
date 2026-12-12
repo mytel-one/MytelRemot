@@ -325,7 +325,7 @@
                     <span class="rd-dd-tile-title">{{ __('common.note') }}</span>
                     <span class="rd-dd-tile-sub text-truncate">{{ $device->note }}</span>
                     @if ($canEdit)
-                        <span class="rd-dd-tile-action">{{ $device->note ? __('common.edit') : __('devices.add_note') }}</span>
+                        <span class="rd-dd-tile-action" title="{{ $device->note ? __('common.edit') : __('devices.add_note') }}">{{ $device->note ? __('common.edit') : __('devices.add_note') }}</span>
                     @endif
                     <i class="ri-arrow-right-s-line rd-dd-tile-go"></i>
                 </a>
@@ -336,7 +336,7 @@
                         <i class="ri-share-forward-line"></i>
                         <span class="rd-dd-tile-title">{{ __('shares.card_title') }}</span>
                         @if ($canEdit && ! $device->trashed())
-                            <span class="rd-dd-tile-action ms-auto">{{ __('shares.new_share') }}</span>
+                            <span class="rd-dd-tile-action ms-auto" title="{{ __('shares.new_share') }}">{{ __('shares.new_share') }}</span>
                         @endif
                         <i class="ri-arrow-right-s-line rd-dd-tile-go"></i>
                     </a>

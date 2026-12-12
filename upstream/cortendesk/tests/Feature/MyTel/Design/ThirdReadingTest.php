@@ -61,7 +61,7 @@ it('names an unnamed personal book and an owner who is gone on the page of the a
 
     expect(preg_match('/<h2 class="header-title d-flex align-items-center gap-2 flex-wrap">\s*(?:<!--.*?-->\s*)*'.$heading.'\s*(?:<!--.*?-->\s*)*<span class="badge bg-warning-subtle text-warning">'.preg_quote(__('address_books.orphaned'), '/').'<\/span>/', $page))->toBe(1)
         ->and(preg_match('/<i class="ri-user-line me-1" aria-hidden="true"><\/i><bdi>'.$unknown.'<\/bdi>/', $page))->toBe(1)
-        ->and($page)->toContain('ri-user-line me-1"></i>'.__('common.unknown'))
+        ->and($page)->toContain('ri-user-line me-1"></i><bdi>'.__('common.unknown').'</bdi>')
         ->and($page)->not->toContain('>unknown<')
         ->and($page)->not->toContain('>My address book<');
 });

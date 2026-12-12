@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\ConsoleAudit;
 use App\Models\Role;
 use App\Support\Permissions;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -56,8 +57,11 @@ class RoleList extends Component
 
         $this->resetForm();
         $this->editing = $role->id;
-        $this->name = $role->name;
-        $this->description = (string) $role->description;
+        // The two fields show what a reader sees, in the language of the page: for a
+        // built-in role, the name and the description of the catalog. save() tells a
+        // value that comes back as it was shown from an edit, so what is stored stays.
+        $this->name = $role->displayName();
+        $this->description = (string) $role->displayDescription();
         $this->require_two_factor = (bool) $role->require_two_factor;
         // Normalise on load too, so a role stored before a resource existed
         // shows that row as "None" rather than as a blank radio group.
@@ -69,13 +73,42 @@ class RoleList extends Component
     {
         abort_unless(auth()->user()?->is_admin, 403);
 
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($this->editing)],
-            'description' => ['nullable', 'string', 'max:255'],
-            'require_two_factor' => ['boolean'],
-            'permissions' => ['array'],
-            'permissions.*' => [Rule::in(Permissions::LEVELS)],
-        ]);
+        $name = $this->name;
+        $description = $this->description;
+
+        if ($this->editing) {
+            $role = Role::findOrFail($this->editing);
+
+            // A built-in role shows, in its editor, the name and the description of the
+            // catalog in the language of the page. Sent back as they were shown, they
+            // are not an edit: what is stored stays, and the role stays the one of the
+            // catalog. A name or a text the administrator changed is stored as written.
+            if ($role->systemDefinition() !== null) {
+                if ($name === $role->displayName()) {
+                    $name = $role->name;
+                }
+
+                if ($description === (string) $role->displayDescription()) {
+                    $description = (string) $role->description;
+                }
+            }
+        }
+
+        $validated = Validator::make(
+            [
+                'name' => $name,
+                'description' => $description,
+                'require_two_factor' => $this->require_two_factor,
+                'permissions' => $this->permissions,
+            ],
+            [
+                'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($this->editing)],
+                'description' => ['nullable', 'string', 'max:255'],
+                'require_two_factor' => ['boolean'],
+                'permissions' => ['array'],
+                'permissions.*' => [Rule::in(Permissions::LEVELS)],
+            ],
+        )->validate();
 
         $attributes = [
             'name' => $validated['name'],

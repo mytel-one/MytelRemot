@@ -66,11 +66,16 @@
                     @forelse ($books as $b)
                         <a href="javascript:void(0);" wire:key="book{{ $b->id }}" wire:click="selectBook({{ $b->id }})"
                            class="list-group-item list-group-item-action {{ $b->id === $selectedBookId ? 'active' : '' }}">
+                            {{-- The name sits in an island of its own. Without it the title — a line that
+                                 is cut short, so it takes the direction of its first strong character —
+                                 read that character in the mark of the book, which is drawn from the
+                                 left: the name stood at the far end of the row, apart from its second
+                                 line, and the room after the mark fell outside the row. --}}
                             <span class="rd-cell-title text-truncate">
                                 @if ($tab === 'personal')
-                                    <i class="ri-user-line me-1"></i>{{ $b->owner?->username ?? __('common.unknown') }}
+                                    <i class="ri-user-line me-1"></i><bdi>{{ $b->owner?->username ?? __('common.unknown') }}</bdi>
                                 @else
-                                    <i class="ri-contacts-book-2-line me-1"></i>{{ $b->name }}
+                                    <i class="ri-contacts-book-2-line me-1"></i><bdi>{{ $b->name }}</bdi>
                                 @endif
                             </span>
                             {{-- No text-muted: the active row's colour comes from the

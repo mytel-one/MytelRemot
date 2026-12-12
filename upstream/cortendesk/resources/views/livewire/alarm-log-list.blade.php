@@ -45,7 +45,7 @@
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
-                <button type="button" class="btn btn-primary" wire:click="export">
+                <button type="button" class="btn btn-outline-light" wire:click="export">
                     <i class="ri-download-2-line"></i>{{ __('common.export_csv') }}
                 </button>
             </div>

@@ -216,11 +216,19 @@
             }
             // The menu of the sidebar is the one box whose end is out of sight on a
             // laptop screen, and not every browser draws its scrollbar: its sheet
-            // carries a mark, so that the menu is known to go on.
-            if (box.classList.contains('rd-sidebar-scroll')) {
+            // carries a mark, so that the menu is known to go on. The body of a
+            // dialog carries one too (the sheet that stands after it): its fade
+            // alone let a box that began under the footer look cut off, not gone on.
+            if (box.classList.contains('rd-sidebar-scroll') || after) {
                 sheet.classList.add('rd-scrollcue-mark');
                 sheet.innerHTML = '<i class="ri-arrow-down-s-line" aria-hidden="true"></i>';
             }
+        }
+
+        if (box.classList.contains('rd-sidebar-scroll')) {
+            // Its start is out of sight: the top edge of the menu fades too, so
+            // that an entry cut up there is known to go on upward.
+            box.classList.toggle('rd-past-start', box.scrollTop > 2);
         }
 
         box.classList.toggle('rd-scrolls', more);

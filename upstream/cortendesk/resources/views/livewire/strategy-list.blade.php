@@ -52,19 +52,24 @@
                                     <small class="text-muted d-block">{{ $strategy->note }}</small>
                                 @endif
                             </td>
-                            {{-- Named with its word: a bare number in a circle did not say what was counted. --}}
-                            <td class="text-nowrap">{{ trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</td>
+                            {{-- Named with its word: a bare number in a circle did not say what was counted.
+                                 None is the dash of the other tables. --}}
+                            @php $optionCount = count($strategy->optionMap()); @endphp
+                            <td class="text-nowrap">@if ($optionCount){{ trans_choice('strategies.count_option_s', $optionCount) }}@else<span class="text-muted">—</span>@endif</td>
                             <td>
-                                {{-- Each count carries its word. An icon and a bare number said nothing, and a lone
-                                     Persian zero is a dot between the icons. --}}
+                                {{-- Each count carries its word. An icon and a bare number said nothing. A count
+                                     of none is left out, as a tab with nothing in it carries no count; where
+                                     nothing is assigned at all, the cell is the dash of the other tables (a lone
+                                     Persian zero is a dot between the icons). --}}
                                 <div class="d-flex flex-wrap column-gap-2">
-                                    <span class="text-nowrap"><i class="ri-computer-line me-1 text-muted"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-user-line me-1 text-muted"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-folder-line me-1 text-muted"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>
+                                    @if ($strategy->devices_count)<span class="text-nowrap"><i class="ri-computer-line me-1 text-muted"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>@endif
+                                    @if ($strategy->users_count)<span class="text-nowrap"><i class="ri-user-line me-1 text-muted"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>@endif
+                                    @if ($strategy->device_groups_count)<span class="text-nowrap"><i class="ri-folder-line me-1 text-muted"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>@endif
+                                    @unless ($strategy->devices_count || $strategy->users_count || $strategy->device_groups_count)<span class="text-muted">—</span>@endunless
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-info-subtle text-info">{{ trans_choice('strategies.count_device_s', $strategy->resolved_devices_count) }}</span>
+                                @if ($strategy->resolved_devices_count)<span class="badge bg-info-subtle text-info">{{ trans_choice('strategies.count_device_s', $strategy->resolved_devices_count) }}</span>@else<span class="text-muted">—</span>@endif
                             </td>
                             <td>
                                 <div class="form-check form-switch mb-0">
@@ -75,19 +80,22 @@
                                     <label class="form-check-label visually-hidden" for="strategy-enabled-{{ $strategy->id }}">{{ __('common.enabled') }}</label>
                                 </div>
                             </td>
-                            {{-- Six links eight pixels apart read as one sentence. A rule stands between two
-                                 actions, on the start of every link but the first, so it travels with its link
-                                 when the row wraps; the group is right-aligned either way. --}}
+                            {{-- Six links eight pixels apart read as one sentence: a room of two steps stands
+                                 between two of them, and the destructive one is a step further and in red. A rule
+                                 on the start of every link but the first was tried, and on a row that wraps the
+                                 rule of the first link of the second row stood for nothing, in both directions;
+                                 nothing in a sheet can tell a link that it is the first of its row. The group is
+                                 right-aligned either way. --}}
                             <td class="text-end rd-rowact">
-                                <div class="d-flex flex-wrap justify-content-end column-gap-2 row-gap-1">
+                                <div class="d-flex flex-wrap justify-content-end column-gap-3 row-gap-1">
                                     <a href="javascript:void(0);" class="rd-act" wire:click="showHistory({{ $strategy->id }})">{{ __('strategies.history') }}</a>
                                     @if ($isAdmin)
-                                        <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
                                     @endif
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
-                                    <a href="javascript:void(0);" class="text-danger border-start ps-2"
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
+                                    <a href="javascript:void(0);" class="text-danger ms-1"
                                        wire:click="deleteStrategy({{ $strategy->id }})">{{ __('common.delete') }}</a>
                                 </div>
                             </td>

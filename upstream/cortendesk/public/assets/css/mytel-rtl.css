@@ -742,9 +742,13 @@ html[lang="fa"] *::after {
 }
 
 /* The field of a Jalali date reads from the left (it carries dir="ltr"), so the
-   two rules above turn with it: they rounded the side that faces the calendar
-   and left the outer side square. Its corners are named by their side. */
-:where([dir="rtl"]) .form-control.rd-jalali-date {
+   last rule above turns with it: a logical corner is read in the direction of
+   the field itself, and its "end" is the side that faces the calendar — the
+   rule rounded that side. The calendar is the first of the group and the field
+   the last, so the field is chosen as the last child, which weighs more than
+   the rule above, and its corners are named by their side: square on the
+   calendar, round on the window side. */
+:where([dir="rtl"]) .input-group > .form-control.rd-jalali-date:last-child {
     border-top-right-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
     border-top-left-radius: var(--mytel-corner, var(--bs-border-radius)) !important;
