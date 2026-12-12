@@ -491,21 +491,24 @@
     <div @class(['rd-dd-pane', 'd-none' => $tab !== 'details'])>
         <div class="row">
             <div class="col-lg-6">
-                {{-- Facts. Everything the client reports, plus console assignment. --}}
+                {{-- Facts. Everything the client reports, plus console assignment. Each value the
+                     client reported sits in its own island (<bdi>): "4 vCPU, 2.4 GHz" and
+                     "16 GB" start with a number, and in a right-to-left line the number is
+                     drawn at the far end of the text that follows it. --}}
                 <div class="card">
                     <div class="card-header"><h2 class="card-title mb-0">{{ __('common.device') }}</h2></div>
                     <div class="card-body">
                         <dl class="rd-deflist">
-                            <div class="rd-def"><dt>{{ __('common.os') }}</dt><dd class="text-end" title="{{ $device->os }}">{{ $device->osDescription() ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.cpu') }}</dt><dd class="text-end">{{ $device->cpu ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.memory') }}</dt><dd>{{ $device->memory ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('common.client_version') }}</dt><dd>{{ $device->version ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.client_user') }}</dt><dd>{{ $device->username ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.last_ip') }}</dt><dd>{{ $device->last_online_ip ?: '—' }}</dd></div>
+                            <div class="rd-def"><dt>{{ __('common.os') }}</dt><dd class="text-end" title="{{ $device->os }}"><bdi>{{ $device->osDescription() ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.cpu') }}</dt><dd class="text-end"><bdi>{{ $device->cpu ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.memory') }}</dt><dd><bdi>{{ $device->memory ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('common.client_version') }}</dt><dd><bdi>{{ $device->version ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.client_user') }}</dt><dd><bdi>{{ $device->username ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.last_ip') }}</dt><dd><bdi>{{ $device->last_online_ip ?: '—' }}</bdi></dd></div>
                             <div class="rd-def"><dt>{{ __('devices.lan_ip') }}</dt>
                                 <dd class="text-end" title="{{ __('devices.learned_by_id_server_when') }}">
                                     @if ($device->lan_ip)
-                                        <span>{{ $device->lan_ip }}</span>
+                                        <span><bdi>{{ $device->lan_ip }}</bdi></span>
                                         <span class="d-block text-muted fs-12">{{ __('devices.last_seen_during_connection_when', ['when' => $device->lan_ip_seen_at?->diffForHumans()]) }}</span>
                                     @else
                                         —
@@ -513,19 +516,19 @@
                                 </dd>
                             </div>
                             <div class="rd-def"><dt>{{ __('common.sessions') }}</dt><dd>{{ ! $device->canBeControlled() ? __('devices.outgoing_only') : ($device->isIncomingOnly() ? __('devices.incoming_only') : __('devices.incoming_and_outgoing')) }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.registered_from') }}</dt><dd title="{{ __('devices.address_this_device_first_appeared') }}">{{ $device->registered_ip ?: '—' }}</dd></div>
-                            <div class="rd-def"><dt>{{ __('devices.uuid') }}</dt><dd class="rd-mono rd-select-all min-width-0">{{ $device->uuid ?: '—' }}</dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.registered_from') }}</dt><dd title="{{ __('devices.address_this_device_first_appeared') }}"><bdi>{{ $device->registered_ip ?: '—' }}</bdi></dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.uuid') }}</dt><dd class="rd-mono rd-select-all min-width-0"><bdi>{{ $device->uuid ?: '—' }}</bdi></dd></div>
                             <div class="rd-def"><dt>{{ __('devices.first_seen_2') }}</dt><dd>{{ $device->created_at?->diffForHumans() ?? '—' }}</dd></div>
                             <div class="rd-def"><dt>{{ __('devices.last_seen') }}</dt>@if (! $device->last_online_at && ! $device->canBeControlled())<dd title="{{ __('devices.ios_no_presence') }}">—</dd>@else<dd>{{ $device->last_online_at?->diffForHumans() ?? __('common.never') }}</dd>@endif</div>
-                            <div class="rd-def"><dt>{{ __('common.group') }}</dt><dd>{{ $device->group?->name ?: '—' }}</dd></div>
+                            <div class="rd-def"><dt>{{ __('common.group') }}</dt><dd><bdi>{{ $device->group?->name ?: '—' }}</bdi></dd></div>
                             <div class="rd-def"><dt>{{ __('devices.owner') }}</dt>
                                 <dd>
                                     @if ($device->user)
-                                        <span class="badge bg-info-subtle text-info">{{ $device->user->username }}</span>
+                                        <span class="badge bg-info-subtle text-info"><bdi>{{ $device->user->username }}</bdi></span>
                                     @else — @endif
                                 </dd>
                             </div>
-                            <div class="rd-def"><dt>{{ __('devices.strategy') }}</dt><dd>{{ $device->resolvedStrategy?->name ?: '—' }}</dd></div>
+                            <div class="rd-def"><dt>{{ __('devices.strategy') }}</dt><dd><bdi>{{ $device->resolvedStrategy?->name ?: '—' }}</bdi></dd></div>
                         </dl>
                     </div>
                 </div>
@@ -574,7 +577,7 @@
                                     <select id="dd-ab-book" class="form-select @error('abBookId') is-invalid @enderror" wire:model="abBookId">
                                         <option value="0">{{ __('devices.choose') }}</option>
                                         @foreach ($addableBooks as $book)
-                                            <option value="{{ $book->id }}">{{ $book->name }}@if ($book->is_personal) ({{ __('users.book_kind_personal') }})@endif</option>
+                                            <option value="{{ $book->id }}">{{ $book->displayName() }}@if ($book->is_personal) ({{ __('users.book_kind_personal') }})@endif</option>
                                         @endforeach
                                     </select>
                                     <button type="submit" class="btn btn-sm btn-primary">{{ __('common.add') }}</button>

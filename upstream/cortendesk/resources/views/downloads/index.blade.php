@@ -25,10 +25,10 @@
             @else
                 @foreach ($downloads->groupBy('platform') as $platform => $group)
                     <p class="rd-dl-group">
-                        {{-- The size at which the mark of a platform is still read as what it
-                             is: at 16 px the four panes of Windows closed into a blue blob. --}}
-                        <x-platform-icon :platform="$platform" size="fs-20" class="me-1" />
-                        {{ \App\Support\ClientPlatform::label($platform) }}
+                        {{-- The mark of the platform as the tiles under it draw it, at their
+                             size: at 20 px the four panes of Windows closed into one flag. --}}
+                        <x-platform-icon :platform="$platform" size="fs-24" class="rd-dl-icon" />
+                        <span>{{ \App\Support\ClientPlatform::label($platform) }}</span>
                     </p>
                     <x-client-download-links :downloads="$group" class="mb-3" />
                 @endforeach

@@ -62,6 +62,30 @@ class AddressBook extends Model
     }
 
     /**
+     * Does the book still carry the name every personal book is created with?
+     * The name is compared without regard to case and to the space at its ends:
+     * a book imported with the same words, in lower case, is the same book.
+     */
+    public function hasDefaultName(): bool
+    {
+        return strcasecmp(trim((string) $this->name), 'My address book') === 0;
+    }
+
+    /**
+     * The name a reader sees. A personal book nobody has named is read from the
+     * catalogs of the console language; what is stored never changes, so the
+     * clients that read the book over the API keep the name they were given.
+     */
+    public function displayName(): string
+    {
+        if ($this->is_personal && $this->hasDefaultName()) {
+            return __('address_books.my_address_book');
+        }
+
+        return (string) $this->name;
+    }
+
+    /**
      * Does this book's owner no longer exist?
      *
      * Uses the relation rather than a fresh query so an eager-loaded list (the

@@ -5,7 +5,6 @@ return [
     'add_entries_only_help' => 'Dağıtım betikleri için: belirteç yalnızca bu paylaşılan adres defterlerine kayıt ekleyebilir. Bunları okuyamaz, değiştiremez veya silemez.',
     'add_entries_to' => 'Kayıt ekleme: :books',
     'api_tokens' => 'API belirteçleri',
-    'audit_logs' => 'Denetim günlükleri',
     'copy_it_now_it_is' => 'Şimdi kopyalayın; yalnızca bir kez gösterilir ve daha sonra alınamaz.',
     'create_token' => 'Belirteç oluştur',
     'created_by' => 'Oluşturan',

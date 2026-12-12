@@ -20,27 +20,28 @@
 
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
-                    {{ $errors->first() }}
+                    <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ $errors->first() }}
                 </div>
             @endif
 
             @if (session('status'))
-                <div class="alert alert-success" role="alert">{{ session('status') }}</div>
+                <div class="alert alert-success" role="alert"><i class="ri-checkbox-circle-line me-1" aria-hidden="true"></i>{{ session('status') }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login.email.attempt') }}">
+            {{-- Checked by the server, in the language of the page, as on the sign-in card. --}}
+            <form method="POST" action="{{ route('login.email.attempt') }}" novalidate>
                 @csrf
 
                 <div class="mb-3">
                     <label for="code" class="form-label">{{ __('common.verification_code') }}</label>
-                    <input class="form-control rd-code-input rd-mono" type="text" id="code" name="code"
+                    <input class="form-control rd-code-input rd-mono @error('code') is-invalid @enderror" type="text" id="code" name="code"
                            required autofocus autocomplete="one-time-code" inputmode="numeric" maxlength="6"
                            placeholder="123456">
                 </div>
 
                 <div class="mb-0 d-grid">
                     <button class="btn btn-primary" type="submit">
-                        <i class="ri-mail-check-line me-1"></i> {{ __('auth.verify') }}
+                        <i class="ri-mail-check-line me-1" aria-hidden="true"></i> {{ __('auth.verify') }}
                     </button>
                 </div>
             </form>

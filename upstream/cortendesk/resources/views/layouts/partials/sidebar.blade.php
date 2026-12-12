@@ -202,7 +202,7 @@
                 <span class="rd-avatar" aria-hidden="true">{{ strtoupper(substr($u?->username ?? 'A', 0, 1)) }}</span>
                 <span class="mytel-drawer-id">
                     <span class="mytel-drawer-name">{{ $u?->displayName() }}</span>
-                    <span class="mytel-drawer-role">{{ $u?->is_admin ? __('common.administrator') : ($u?->role?->name ?? __('common.user')) }}</span>
+                    <span class="mytel-drawer-role">{{ $u?->is_admin ? __('common.administrator') : ($u?->role?->displayName() ?? __('common.user')) }}</span>
                 </span>
             </div>
             <div class="mytel-drawer-actions">

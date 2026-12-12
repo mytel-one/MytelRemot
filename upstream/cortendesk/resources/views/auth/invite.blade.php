@@ -14,11 +14,12 @@
 
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
-                    {{ $errors->first() }}
+                    <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ $errors->first() }}
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('invite.accept', $token) }}">
+            {{-- Checked by the server, in the language of the page, as on the sign-in card. --}}
+            <form method="POST" action="{{ route('invite.accept', $token) }}" novalidate>
                 @csrf
 
                 <div class="mb-3">
@@ -34,14 +35,14 @@
 
                 <div class="mb-3">
                     <label for="name" class="form-label">{{ __('common.display_name') }}</label>
-                    <input class="form-control" type="text" id="name" name="name"
+                    <input class="form-control @error('name') is-invalid @enderror" type="text" id="name" name="name"
                            value="{{ old('name', $invitation->name) }}" autocomplete="name" placeholder="{{ __('common.optional') }}">
                 </div>
 
                 <div class="mb-3">
                     <label for="password" class="form-label">{{ __('common.password') }}</label>
                     <div class="input-group input-group-merge">
-                        <input type="password" id="password" name="password" class="form-control"
+                        <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror"
                                required autofocus autocomplete="new-password" placeholder="{{ __('common.password_min_length', ['min' => \App\Support\PasswordRules::minLength()]) }}">
                         <div class="input-group-text" data-password="false">
                             <span class="rd-password-eye"></span>
@@ -51,13 +52,13 @@
 
                 <div class="mb-3">
                     <label for="password_confirmation" class="form-label">{{ __('auth.confirm_password') }}</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control"
+                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control @error('password') is-invalid @enderror"
                            required autocomplete="new-password" placeholder="{{ __('auth.repeat_password') }}">
                 </div>
 
                 <div class="mb-0 d-grid">
                     <button class="btn btn-primary" type="submit">
-                        <i class="ri-user-add-line me-1"></i> {{ __('auth.create_my_account') }}
+                        <i class="ri-user-add-line me-1" aria-hidden="true"></i> {{ __('auth.create_my_account') }}
                     </button>
                 </div>
             </form>

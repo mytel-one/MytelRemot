@@ -45,12 +45,12 @@ return [
     ],
     'api_tokens' => [
         'add_entries_only', 'add_entries_only_help', 'add_entries_to', 'api_tokens',
-        'audit_logs', 'copy_it_now_it_is', 'create_token', 'created_by',
-        'creating', 'e_g_ansible_provisioning', 'expires_in_days', 'expires_when',
-        'grant_each_token_only_resources', 'last_used', 'last_used_when', 'leave_blank_for_token_that',
-        'never', 'new_api_token', 'new_token', 'no_api_tokens_yet',
-        'read', 'read_write', 'resource', 'revoke_token_name_any_script',
-        'scoped_bearer_tokens_for_automation', 'token_can_never_be_granted', 'token_created', 'token_lets_script_talk_to',
+        'copy_it_now_it_is', 'create_token', 'created_by', 'creating',
+        'e_g_ansible_provisioning', 'expires_in_days', 'expires_when', 'grant_each_token_only_resources',
+        'last_used', 'last_used_when', 'leave_blank_for_token_that', 'never',
+        'new_api_token', 'new_token', 'no_api_tokens_yet', 'read',
+        'read_write', 'resource', 'revoke_token_name_any_script', 'scoped_bearer_tokens_for_automation',
+        'token_can_never_be_granted', 'token_created', 'token_lets_script_talk_to',
     ],
     'auth' => [
         'accept_invitation', 'authentication_code', 'back_to_sign_in', 'check_your_email',

@@ -8,7 +8,10 @@
 #   scripts/dev/test-php.sh mariadb --filter=name           # one filter
 #
 # The application directory is synced into a named volume so vendor/ is kept
-# between runs and a slow Windows mount does not slow the tests down.
+# between runs and a slow Windows mount does not slow the tests down. The rest
+# of the repository is mounted read-only around that volume, where a checkout
+# has it, so a test that reads outside the application directory (the design
+# tokens, the API specification) runs here as it does in CI instead of skipping.
 # Container and volume names carry a short hash of the repository path, so
 # several worktrees can run their suites at the same time.
 set -euo pipefail
@@ -55,10 +58,11 @@ done
 [ "$ready" = 1 ] || { echo "the test database did not start" >&2; exit 1; }
 
 docker run --rm --network "$NETWORK" \
-    -v "$APP:/src:ro" -v "$APP_VOLUME:/app" -v "$CACHE_VOLUME:/root/.cache/composer" \
-    -w /app -e DB_HOST="$DB_CONTAINER" -e DB_DATABASE=cortendesk_test -e TEST_FILTER="$FILTER" "$IMAGE" bash -lc '
+    -v "$ROOT:/repo:ro" -v "$APP:/src:ro" -v "$APP_VOLUME:/repo/upstream/cortendesk" \
+    -v "$CACHE_VOLUME:/root/.cache/composer" \
+    -w /repo/upstream/cortendesk -e DB_HOST="$DB_CONTAINER" -e DB_DATABASE=cortendesk_test -e TEST_FILTER="$FILTER" "$IMAGE" bash -lc '
         set -euo pipefail
-        rsync -a --delete --exclude /vendor --exclude .git --exclude node_modules --exclude .env /src/ /app/
+        rsync -a --delete --exclude /vendor --exclude .git --exclude node_modules --exclude .env /src/ /repo/upstream/cortendesk/
         composer install --no-interaction --no-progress --prefer-dist
         cp .env.example .env
         php artisan key:generate --ansi

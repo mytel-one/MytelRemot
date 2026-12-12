@@ -679,6 +679,15 @@ html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-sidebar{margin-left:0;m
     text-align: end;
 }
 
+/* A version is a number written with dots. It reads from the left, like a
+   number, and sits at the start of the page under its label, where its hint
+   is. Left to its digits alone it took the far end of the field, and jumped
+   there from its hint the moment a value was typed. */
+:where([dir="rtl"]) .rd-version {
+    direction: ltr;
+    text-align: end;
+}
+
 /* The sidebar disclosure arrow points with the flow: left here, and still
    down once its section is open. */
 :root:where([dir="rtl"]) .rd-nav-arrow {
