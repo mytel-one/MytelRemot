@@ -64,7 +64,10 @@
                                     <span class="rd-avatar"><i class="ri-key-2-line"></i></span>
                                     <div class="min-width-0">
                                         <span class="rd-cell-title">{{ $token->name }}</span>
-                                        <span class="rd-cell-sub rd-mono">{{ $token->token_prefix }}…</span>
+                                        {{-- rd-one-line: the start of the token is one identifier, and
+                                             it stays on its line. As a second line that may wrap, its
+                                             ellipsis was left alone on a line of its own. --}}
+                                        <span class="rd-cell-sub rd-mono rd-one-line" title="{{ $token->token_prefix }}…">{{ $token->token_prefix }}…</span>
                                     </div>
                                 </div>
                             </td>
@@ -82,7 +85,9 @@
                                     </span>
                                 @endif
                             </td>
-                            <td>{{ $token->user?->username ?? '—' }}</td>
+                            {{-- A name of an account and a date are each one value: neither breaks
+                                 at its hyphen ("demo-" over "admin", "2027-" over "12-11"). --}}
+                            <td class="rd-nowrap text-nowrap" title="{{ $token->user?->username }}">{{ $token->user?->username ?? '—' }}</td>
                             <td>
                                 @if ($token->last_used_at)
                                     <span title="{{ \App\Support\Locale::title($token->last_used_at) }}">{{ $token->last_used_at->diffForHumans() }}</span>
@@ -90,7 +95,7 @@
                                     <span class="text-muted">{{ __('api_tokens.never') }}</span>
                                 @endif
                             </td>
-                            <td>
+                            <td class="rd-nowrap text-nowrap">
                                 @if ($token->expires_at)
                                     <span class="{{ $token->isExpired() ? 'text-danger' : '' }}" title="{{ \App\Support\Locale::title($token->expires_at) }}">
                                         {{ \App\Support\Locale::date($token->expires_at) }}

@@ -247,13 +247,66 @@
         scrollCueWatched.add(box);
         box.addEventListener('scroll', function () { syncScrollCue(box); }, { passive: true });
         if (window.ResizeObserver) {
-            new ResizeObserver(function () { syncScrollCue(box); }).observe(box);
+            new ResizeObserver(function () {
+                if (box.classList.contains('rd-sidebar-scroll')) {
+                    fitMenuEnd(box);
+                }
+                syncScrollCue(box);
+            }).observe(box);
         }
         syncScrollCue(box);
     }
 
     function watchScrollCues(scope) {
         scope.querySelectorAll('.modal-body, .rd-scrollbox, .rd-sidebar-scroll').forEach(watchScrollCue);
+    }
+
+    // --- The menu of the sidebar ---------------------------------------------
+    // The menu is longer than the window on every laptop screen (22 lines, about a
+    // thousand pixels, in a box of six hundred), and where it came to rest the entry at
+    // the top stood sliced in half under the brand. It rests on the edge of a line now:
+    // the style asks the browser for that on a scroll made by hand, and the rest is done
+    // here, for the scrolls the browser does not snap.
+
+    // Where each line of the menu begins, counted from the start of the menu.
+    function menuLineTops(scroller) {
+        var origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
+        return Array.prototype.map.call(scroller.querySelectorAll(':scope > ul > li'), function (line) {
+            return line.getBoundingClientRect().top - origin;
+        });
+    }
+
+    // The edge of the last line that begins at or above a place of the menu.
+    function menuEdgeBelow(scroller, place) {
+        var rest = 0;
+        var tops = menuLineTops(scroller);
+        for (var i = 0; i < tops.length && tops[i] <= place + 0.5; i += 1) {
+            rest = tops[i];
+        }
+        return rest;
+    }
+
+    // The end of the menu is the edge of a line too. The last place of the scroll was
+    // wherever the content happened to stop. The list takes as much room under its last
+    // line as makes the end of the scroll fall on the edge of the first line that still
+    // leaves the last entry whole.
+    function fitMenuEnd(scroller) {
+        var list = scroller.querySelector(':scope > ul');
+        if (!list || !list.children.length) {
+            return;
+        }
+        list.style.marginBottom = '0';
+        list.style.paddingBottom = '0';
+        var tops = menuLineTops(scroller);
+        var last = tops[tops.length - 1] + list.lastElementChild.getBoundingClientRect().height;
+        var room = scroller.clientHeight;
+        var first = 0;
+        while (first < tops.length - 1 && last - tops[first] > room) {
+            first += 1;
+        }
+        // A menu that fits its box whole takes no room under its last line.
+        var pad = scroller.scrollHeight > room ? tops[first] + room - scroller.scrollHeight : 0;
+        list.style.paddingBottom = (pad > 0 ? pad : 0) + 'px';
     }
 
     // --- Confirmation ---------------------------------------------------------
@@ -379,6 +432,9 @@
         // taller than the window (a phone, or a short laptop screen): an
         // entry more than 400px down is scrolled to sit 300px from the top.
         var scroller = document.querySelector('.rd-sidebar-scroll');
+        if (scroller) {
+            fitMenuEnd(scroller);
+        }
         var entries = scroller ? scroller.querySelectorAll('.rd-current > a') : [];
         var current = entries.length ? entries[entries.length - 1] : null;
         if (current) {
@@ -387,6 +443,23 @@
                 scroller.scrollTop = offset - 300;
             }
         }
+
+        // The menu rests on the edge of an entry, never through the middle of one. The
+        // style asks the browser for that on a scroll made by hand; it does not do it
+        // for a scroll made here, nor for one the browser gives back on a second visit.
+        // So the edge is chosen: the last one above the place where the scroll stopped.
+        if (scroller && scroller.scrollTop > 2) {
+            scroller.scrollTop = menuEdgeBelow(scroller, scroller.scrollTop);
+        }
+
+        // A section of the menu that opens or closes moves its end.
+        ['shown.bs.collapse', 'hidden.bs.collapse'].forEach(function (name) {
+            document.addEventListener(name, function (event) {
+                if (scroller && scroller.contains(event.target)) {
+                    fitMenuEnd(scroller);
+                }
+            });
+        });
 
         var lastWidth = window.innerWidth;
         window.addEventListener('resize', function () {

@@ -500,10 +500,17 @@
                             </form>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    {{-- API tokens live under Security — stable key keeps it mounted across saves --}}
-                    {{-- Nested component: a 403 in the child kills the whole Settings page,
-                         so a role with settings but no token access simply does not render it. --}}
+            {{-- API tokens live under Security — stable key keeps it mounted across saves.
+                 The list takes the whole width of the page: its six columns had a seventh
+                 of the row above, 593 px at 1366, and the start of a token, the name of its
+                 creator and its date each broke inside themselves. --}}
+            {{-- Nested component: a 403 in the child kills the whole Settings page,
+                 so a role with settings but no token access simply does not render it. --}}
+            <div class="row">
+                <div class="col-12">
                     @if (auth()->user()?->consoleAllows('token', 'r'))
                         @livewire(App\Livewire\ApiTokenManager::class, [], 'api-tokens')
                     @endif
@@ -663,17 +670,24 @@
                                     </div>
                                 </div>
 
+                                {{-- Three fields, and each carries the name of its own above it and its
+                                     help under it. They shared one name, "Advanced", and the help of a
+                                     field read as the name of the one under it (the audit of
+                                     2026-12-12, in the two languages). --}}
+                                <h3 class="form-label mb-2">{{ __('settings.advanced') }}</h3>
                                 <div class="mb-3">
-                                    <label class="form-label">{{ __('settings.advanced') }}</label>
-                                    <input type="text" class="form-control mb-2" dir="ltr" wire:model="oidcScopes" placeholder="openid email profile">
-                                    <div class="form-text mb-2">{{ __('settings.scopes_requested_from_provider') }}</div>
-                                    <input type="text" class="form-control mb-2" wire:model="oidcButtonLabel" placeholder="{{ __('settings.sign_in_with_sso') }}">
-                                    <div class="form-text mb-2">{{ __('settings.label_for_login_page_button') }}</div>
-                                    <input type="text" class="form-control" dir="ltr" wire:model="oidcPublicBaseUrl"
+                                    <label class="form-label" for="oidcScopes">{{ __('settings.scopes_requested_from_provider') }}</label>
+                                    <input type="text" id="oidcScopes" class="form-control" dir="ltr" wire:model="oidcScopes" placeholder="openid email profile">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="oidcButtonLabel">{{ __('settings.label_for_login_page_button') }}</label>
+                                    <input type="text" id="oidcButtonLabel" class="form-control" wire:model="oidcButtonLabel" placeholder="{{ __('settings.sign_in_with_sso') }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="oidcPublicBaseUrl">{{ __('settings.browser_facing_provider_url') }}</label>
+                                    <input type="text" id="oidcPublicBaseUrl" class="form-control" dir="ltr" wire:model="oidcPublicBaseUrl"
                                            placeholder="https://idp.example.com">
-                                    <div class="form-text">
-                                        {{ __('settings.browser_facing_provider_url_only') }}
-                                    </div>
+                                    <div class="form-text">{{ __('settings.browser_facing_provider_url_only') }}</div>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary" @disabled(! $canManageSettings)><i class="ri-save-line me-1"></i>{{ __('settings.save_settings') }}</button>
@@ -901,11 +915,17 @@
                             <div class="card-header"><h2 class="card-title mb-0">{{ __('settings.presence_alert_maintenance') }}</h2></div>
                         <div class="card-body">
                             <p class="text-muted fs-13">{{ __('settings.temporarily_suppress_offline_and_recover') }}</p>
-                            <form wire:submit="createPresenceSnooze" class="row g-2 align-items-end">
-                                <div class="col-md-3"><label class="form-label">{{ __('settings.apply_to') }}</label><select class="form-select" wire:model.live="presenceSnoozeTargetType"><option value="device">{{ __('common.device') }}</option><option value="group">{{ __('common.device_group') }}</option></select></div>
-                                <div class="col-md-5"><label class="form-label">{{ __('common.target') }}</label><select class="form-select @error('presenceSnoozeTargetId') is-invalid @enderror" wire:model="presenceSnoozeTargetId"><option value="0">{{ __('settings.choose_target') }}</option>@if($presenceSnoozeTargetType === 'group')@foreach($presenceSnoozeGroups as $group)<option value="{{ $group->id }}">{{ $group->name }}</option>@endforeach @else @foreach($presenceSnoozeDevices as $device)<option value="{{ $device->id }}">{{ $device->alias ?: ($device->hostname ?: $device->rustdesk_id) }}</option>@endforeach @endif</select></div>
-                                <div class="col-md-2"><label class="form-label">{{ __('settings.minutes') }}</label><input type="number" class="form-control @error('presenceSnoozeMinutes') is-invalid @enderror" min="15" max="10080" wire:model="presenceSnoozeMinutes"></div>
-                                <div class="col-md-2"><button class="btn btn-outline-warning w-100" type="submit" @disabled(! $canManageSettings)>{{ __('settings.snooze_alerts') }}</button></div>
+                            {{-- A row that gives way as a whole (rd-fitrow). The three fields share
+                                 the line and grow with it; the button keeps the room for its name on
+                                 one line, and where the line has no room for it, it goes under the
+                                 fields as one piece. In a grid of twelfths it had a sixth of the
+                                 card, and its name came out on two lines, in a button taller than
+                                 the fields beside it. --}}
+                            <form wire:submit="createPresenceSnooze" class="rd-fitrow">
+                                <div class="rd-fit-2"><label class="form-label">{{ __('settings.apply_to') }}</label><select class="form-select" wire:model.live="presenceSnoozeTargetType"><option value="device">{{ __('common.device') }}</option><option value="group">{{ __('common.device_group') }}</option></select></div>
+                                <div class="rd-fit-4"><label class="form-label">{{ __('common.target') }}</label><select class="form-select @error('presenceSnoozeTargetId') is-invalid @enderror" wire:model="presenceSnoozeTargetId"><option value="0">{{ __('settings.choose_target') }}</option>@if($presenceSnoozeTargetType === 'group')@foreach($presenceSnoozeGroups as $group)<option value="{{ $group->id }}">{{ $group->name }}</option>@endforeach @else @foreach($presenceSnoozeDevices as $device)<option value="{{ $device->id }}">{{ $device->alias ?: ($device->hostname ?: $device->rustdesk_id) }}</option>@endforeach @endif</select></div>
+                                <div class="rd-fit-1"><label class="form-label">{{ __('settings.minutes') }}</label><input type="number" class="form-control @error('presenceSnoozeMinutes') is-invalid @enderror" min="15" max="10080" wire:model="presenceSnoozeMinutes"></div>
+                                <button class="btn btn-outline-warning" type="submit" @disabled(! $canManageSettings)>{{ __('settings.snooze_alerts') }}</button>
                             </form>
                             @error('presenceSnoozeTargetId')<div class="text-danger fs-13 mt-2">{{ $message }}</div>@enderror @error('presenceSnoozeMinutes')<div class="text-danger fs-13 mt-2">{{ $message }}</div>@enderror
                             <div class="mt-3">
