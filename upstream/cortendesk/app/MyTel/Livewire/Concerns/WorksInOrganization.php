@@ -144,6 +144,7 @@ trait WorksInOrganization
             return '';
         }
 
-        return $this->search !== '' ? 'filtered' : 'empty';
+        // A list without a search box (the webhooks) does not declare the property.
+        return isset($this->search) && $this->search !== '' ? 'filtered' : 'empty';
     }
 }
