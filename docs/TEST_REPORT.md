@@ -57,7 +57,17 @@ Not run on `8ea4d09`: the installer's unit tests and its end-to-end test (not
 started by hand, and `ops-e2e` did not run for these pushes); the test from an
 external network; a session with a device; the clients on a device; the rest of
 a scroll made by hand in Firefox and in Safari (only Chromium is installed on
-the workstation). The copy of the image to Docker Hub was not made (DEF-043).
+the workstation). The copy of the image to Docker Hub, refused on 2026-12-12
+(DEF-043), was made on 2026-12-13 after the owner gave the permission to the
+token of the project account: the manual job ran from `e9e25d1` (run
+49041364454, the same product code as `8ea4d09`) and the tag `main` read
+without a credential from the workstation holds the manifest list
+`sha256:60796b2e0d4df2f7c361528bdaf1ee628a028ecbba618f667e551f0592751176`,
+linux/amd64 and linux/arm64, both with the label of the revision `e9e25d1`. On
+GitHub at `e9e25d1` (the records): `ci` and `image` green, `security` red on
+the licence inventory alone with its image scan green (runs 49037865138,
+49037865071 and 49037865140). Not run: a pull and a test of the published
+image on the installation.
 
 ## Update of 2026-12-12 — the audit of every page, and the tree it ends on
 
