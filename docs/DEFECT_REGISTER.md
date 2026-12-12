@@ -471,6 +471,45 @@ replaced.
 - Regression test: `scripts/dev/test-php.sh` runs the tokens test and the contract tests (2267 passed, none skipped, on the tree of the third pass, by hand, where 2137 passed and 6 skipped before). ShellCheck reads the runner in the `ci` workflow and read it in a container before the push
 - Status: **Resolved** (2026-12-12)
 
+## DEF-041 — The button of the setup guide stood in the colour of a link
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the overview of an installation without a device)
+- Environment: the official installation on the image of `010bfb1`, captured on 2026-12-12 with a temporary account in both languages and both themes. No development sample shows it: each of them holds devices, and the banner stands only while none does
+- Expected: the orange button "Open setup guide" of the first banner of the overview reads as a button
+- Actual: its text stood in the blue of a link and underlined, on orange; in the dark theme in the light blue of a link. The measurement of the capture raised it as a contrast of 1.3:1
+- Root cause: read in the sources and measured on a page. `.alert-link, .alert a` of `public/assets/css/mytel.css` colours and underlines every anchor inside a banner; the button is an anchor with the classes of a button (`resources/views/overview.blade.php`). It is the only anchor drawn as a button that stands inside a banner (23 such anchors in the views; the other 22 are in cards, empty states and toolbars)
+- Proposed solution: applied in `d4603b6` (merged as `618321c`): the rule leaves `.btn` out (`.alert a:not(.btn)`). Measured after, on a page of a development sample, in both themes: the text of the button `rgb(2, 9, 20)` on `rgb(255, 138, 0)`, no line under it; a plain link in the same banner keeps its colour and its line
+- Regression test: `tests/Feature/MyTel/Design/FifthReadingTest.php` (the rule leaves a button out; the way to the guide is drawn as a button)
+- Status: **Resolved** (2026-12-12: measured on the sample; then seen on the official installation after its update to the image of `618321c`, in a second capture with a temporary account: the button reads as a button in Persian and in English, in both themes, at 1366 and at 390)
+
+## DEF-042 — The action of a tile of the device page was cut in Persian
+
+- Severity: P3
+- Priority: 3
+- Component: Console / design (the page of a device)
+- Environment: the confirmation capture of the merged tree of the fourth design pass (`010bfb1`): Persian, both themes, at 1366 and at 390; 16 shots
+- Expected: the name of the action of the tile of the share page is read whole
+- Actual: "لینک اشتراک‌گذاری جد…": the last word was cut with an ellipsis, at both widths. In English the name fits
+- Root cause: the fourth pass (`b053ff5`) made the line give with `text-overflow: ellipsis` and `white-space: nowrap`, to end a line that ran over the edge of the tile; the name is longer in Persian than the room the tile leaves it
+- Proposed solution: applied in `d4603b6`: the line wraps instead (`overflow-wrap: break-word`, no ellipsis and no single line forced), and each tile of the row takes the height of its column, so the three keep one height when one of them grows a line
+- Regression test: `FifthReadingTest` (the action of a tile wraps and is never cut; the tiles keep one height)
+- Status: **Resolved** (2026-12-12: seen at 1366 and at 390 in Persian on a development sample: the name on two lines, whole, and the three tiles of one height)
+
+## DEF-043 — The copy of the image to Docker Hub could not be started
+
+- Severity: P2
+- Priority: 2
+- Component: Release / publication
+- Environment: the workstation, 2026-12-12 at 21:43 UTC+03:30 and again at 21:47, for the merge of the fourth design pass (`010bfb1`). The runs on GitHub were read the day before
+- Expected: `gh workflow run image --ref main -f commercial_registry=true` starts the manual job that copies the published image to the commercial registry, as it did on 2026-12-11 (runs 48825489280 and 48863689701, started by the project account)
+- Actual: `HTTP 403: Resource not accessible by personal access token`, with the answer header `X-Accepted-GitHub-Permissions: actions=write`; the same answer from the login of the GitHub client of the machine. The tag `main` on Docker Hub therefore still holds the image of `e87467f`, while the default branch is at `618321c`
+- Root cause: external. Neither token on the machine has the permission Actions: write for the repository now; the project token had it on 2026-12-11. A token changed, or its permissions were taken back, between the two days; nothing in the repository did
+- Proposed solution: the owner gives the permission Actions: read and write to the fine-grained token of the project account for this repository, or starts the workflow by hand (Actions, `image`, Run workflow, `commercial_registry` on). Not done from the workstation: a push of the image built there would put one architecture under a tag that holds two
+- Regression test: the manual job runs and its copy reads without a credential on Docker Hub
+- Status: **Open** (2026-12-12: for the owner; the installation of the owner runs the image of `618321c` from the archive made on the workstation, so the service is not held back)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

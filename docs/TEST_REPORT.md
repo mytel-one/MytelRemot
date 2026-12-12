@@ -30,6 +30,33 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-12 — the audit of every page, and the tree it ends on
+
+Written on 2026-12-12, in the evening, by the coordinator, from runs it made
+or read itself. A self-check, like the rest of this report. The tree is
+`618321c`, the merge of the fifth design pass (`docs/DESIGN_REVIEW.md`,
+sections 9 and 10). A result that stands from an earlier pass keeps its
+revision below; this part names its own.
+
+| What was run | Where | Result |
+|---|---|---|
+| Console (PHP, Pest), the local runner | workstation, MariaDB 10.6, the tree of `618321c` | **2286 passed, 19888 assertions, none skipped** |
+| Console (PHP, Pest), the `ci` workflow | GitHub, run 49013632394, read in its log | 2286 passed, 19888 assertions, on MariaDB 10.6 and the same on MySQL 8.4 |
+| Browser client; ID and relay servers; static analysis; translation check | the same run | 78 files passed; 105 passed; no errors; 2518 keys, 15 languages, no drift |
+| `ci`, `image`, `security` | GitHub, at `010bfb1` and at `618321c` | `ci` and `image` green at both; `security` red on the licence inventory alone at both (`hbb_common 0.1.0` unverified; runs 49004631095 and 49013632808), its six other jobs green |
+| Secret scan | before each push of the day | the history (gitleaks): no leak, 272 commits scanned at the last push; the tree: 0 lines |
+| Image | workstation, a clone with Linux line endings, `docker/Dockerfile`, target `runtime` | 390,865,466 bytes, id `sha256:7d2d81866c68447e41a016a30527148bfa67926931e38b23ddb6a9ac0c0a9401`, revision `618321cc5a80e5b3b465334b61fceb98356cbdcd` |
+| Image: Compose smoke test | workstation, four variants (sqlite, mariadb, external, tls) | **113 checks, 0 failed**, exit 0 (310 s on `010bfb1`, 322 s on `618321c`) |
+| The installer's commands on the installation | `c3ee658` to `010bfb1`, then `010bfb1` to `618321c` | two updates, each exit 0 with a backup made first; after the last: doctor all checks passed (0 warnings), readiness true for the database, the ID server and the relay server, the 12 linked files served, 10 archives of backup with 10 checksum files |
+| Capture of every page and state | development sample with demonstration rows, on `010bfb1` | 768 shots in eight variants: no page wider than its window, no text under 12 px, no action failed; 16 lines cut with an ellipsis on the page of a device in Persian (DEF-042, answered in `d4603b6`) |
+| Capture of the installation | a temporary account, removed at once | 264 shots on `010bfb1` and 132 on `618321c`: the same three answers, and no line cut with an ellipsis |
+
+Not run on `618321c`: the installer's unit tests and its end-to-end test (not
+started by hand, and `ops-e2e` did not run for these pushes); the test from an
+external network; a session with a device; the clients on a device. The copy
+of the image to Docker Hub was not made (DEF-043: the start of the manual job
+was refused to the tokens of the workstation).
+
 ## 1. Summary
 
 | Layer | Result | Revision | Section |
