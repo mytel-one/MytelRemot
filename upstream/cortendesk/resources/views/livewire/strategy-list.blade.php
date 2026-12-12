@@ -75,19 +75,22 @@
                                     <label class="form-check-label visually-hidden" for="strategy-enabled-{{ $strategy->id }}">{{ __('common.enabled') }}</label>
                                 </div>
                             </td>
-                            {{-- Six links eight pixels apart read as one sentence. A rule stands between two
-                                 actions, on the start of every link but the first, so it travels with its link
-                                 when the row wraps; the group is right-aligned either way. --}}
+                            {{-- Six links eight pixels apart read as one sentence: a room of two steps stands
+                                 between two of them, and the destructive one is a step further and in red. A rule
+                                 on the start of every link but the first was tried, and on a row that wraps the
+                                 rule of the first link of the second row stood for nothing, in both directions;
+                                 nothing in a sheet can tell a link that it is the first of its row. The group is
+                                 right-aligned either way. --}}
                             <td class="text-end rd-rowact">
-                                <div class="d-flex flex-wrap justify-content-end column-gap-2 row-gap-1">
+                                <div class="d-flex flex-wrap justify-content-end column-gap-3 row-gap-1">
                                     <a href="javascript:void(0);" class="rd-act" wire:click="showHistory({{ $strategy->id }})">{{ __('strategies.history') }}</a>
                                     @if ($isAdmin)
-                                        <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
+                                        <a href="javascript:void(0);" class="rd-act" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
                                     @endif
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
-                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
-                                    <a href="javascript:void(0);" class="text-danger border-start ps-2"
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
+                                    <a href="javascript:void(0);" class="text-danger ms-1"
                                        wire:click="deleteStrategy({{ $strategy->id }})">{{ __('common.delete') }}</a>
                                 </div>
                             </td>

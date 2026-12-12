@@ -1279,10 +1279,38 @@ html[data-bs-theme="light"] .modal-backdrop {
     bottom: 0;
 }
 
+/* After the body of a dialog the sheet is a step taller and carries the mark of
+   the menu, on solid ground: a fade alone let a box that began under the footer —
+   a rule, a field — look cut off rather than gone on. The mark takes the muted ink
+   of the theme; the sheet is a row of the dialog, so the footer stays where it
+   was. */
+.modal-body + .rd-scrollcue {
+    height: 2.25rem;
+    margin-top: -2.25rem;
+    background: linear-gradient(to bottom, transparent, var(--rd-scrollcue-to, var(--bs-modal-bg, var(--mytel-card))) 50%);
+}
+
+.modal-body + .rd-scrollcue-mark {
+    color: var(--mytel-text-3);
+}
+
 /* The question of the confirmation keeps the line breaks of its message. */
 .rd-confirm-text {
     white-space: pre-line;
     overflow-wrap: anywhere;
+}
+
+/* The tiles under the panels of the device page. The name of a tile, its mark
+   and its chevron keep their width; the line of its action is what gives when
+   they do not fit. Nothing gave: in Persian the tile of the share page ran over
+   its own edge, and its chevron went under the wall. The line is cut short with
+   the whole of it on the pointer. */
+:root .rd-dd-tile-action {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* A dialog that paints its own backdrop (rd-scrim): the dialogs of the devices
@@ -1301,6 +1329,14 @@ html[data-bs-theme="light"] .modal-backdrop {
     z-index: -1;
     background: #020914;
     opacity: 0.62;
+}
+
+/* It follows the theme as the backdrop of every other dialog does (the rule of
+   the backdrop, above): in the light theme it stayed at the darkness of the dark
+   theme, and the page behind the dialogs of the devices page was darker than
+   behind any other. */
+html[data-bs-theme="light"] .modal.rd-scrim::before {
+    opacity: 0.5;
 }
 
 .btn-close {
@@ -1581,12 +1617,17 @@ html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
    (the script of the shell adds it) fades into the navy of the sidebar under a
    mark that says the menu goes on. The box itself is not masked: a mask would
    hide the mark, and the scrollbar that a browser does draw. The room at the
-   bottom keeps the last entry whole when the menu is scrolled to its end. */
+   bottom keeps the last entry whole when the menu is scrolled to its end. It is
+   a margin of the box, not its padding: a sticky sheet stops where the padding
+   of its box begins, so with a padding the sheet stood 1.5rem short of the edge,
+   over the rows. Its ground is solid under the mark, so the mark never stands on
+   a label: what is under the sheet fades out above the mark. */
 .rd-sidebar-scroll {
     flex: 1 1 auto;
     height: auto;
     min-height: 0;
-    padding-block: 0 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-block: 0;
     scrollbar-width: thin;
     scrollbar-color: rgba(237, 245, 255, 0.42) transparent;
 }
@@ -1597,6 +1638,7 @@ html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
     height: 2.25rem;
     margin-top: -2.25rem;
     --rd-scrollcue-to: var(--mytel-shell-b);
+    background: linear-gradient(to bottom, transparent, var(--rd-scrollcue-to, var(--bs-modal-bg, var(--mytel-card))) 50%);
 }
 
 .rd-scrollcue-mark {

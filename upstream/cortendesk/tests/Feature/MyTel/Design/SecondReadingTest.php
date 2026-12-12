@@ -169,7 +169,9 @@ it('keeps the room for the line under the active tab, the mark of a menu that go
         ->toContain('.rd-stat-foot > .rd-dot {')
         ->toContain('max-width: 15rem;')
         ->not->toContain('-webkit-mask-image: linear-gradient(to bottom')
-        ->and($overlay)->toContain('.form-control.rd-jalali-date {')
+        ->and($overlay)->toContain('.input-group > .form-control.rd-jalali-date:last-child {')
+        ->and(strpos($overlay, '.input-group > .form-control.rd-jalali-date:last-child {'))
+        ->toBeGreaterThan(strpos($overlay, '.btn:last-of-type) {'))
         ->and($shell)->toContain("'.modal-body, .rd-scrollbox, .rd-sidebar-scroll'")
         ->toContain("sheet.classList.add('rd-scrollcue-mark')");
 

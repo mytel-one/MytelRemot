@@ -15,6 +15,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('shares.page_title') }} | {{ \App\Support\ProductName::for() }}</title>
     <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
+    {{-- The mark of the tab in every form a browser or a home screen asks for, as on
+         every other page: with the one file of the shortcut alone, a tab or a home
+         screen that wants a PNG showed no mark of the product. --}}
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Asset::url('assets/images/brand/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Asset::url('assets/images/brand/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
     {{-- The faces of the console, for the rule below (see the browser client page). --}}
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/mytel-fonts.css') }}">
