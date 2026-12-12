@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}{{ config('brand.name') }} {{ __('common.web_client') }}</title>
+    <title>{{ $peerId !== '' ? $peerId.' — ' : '' }}{{ \App\Support\ProductName::for() }} {{ __('common.web_client') }}</title>
     {{-- Add to Home Screen: a full-screen app on iPhone (which has no fullscreen API) and Android.
          No start_url in the manifest: the app opens the page it was added from (device id included). --}}
     <link rel="manifest" href="{{ route('webclient.manifest') }}">
@@ -16,7 +16,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{{ config('brand.name') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ \App\Support\ProductName::for() }}">
     <link rel="apple-touch-icon" href="{{ \App\Support\Asset::url('assets/images/brand/apple-touch-icon.png') }}">
     <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Asset::url('assets/images/brand/icon-192.png') }}">

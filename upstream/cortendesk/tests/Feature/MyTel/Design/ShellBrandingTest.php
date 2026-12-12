@@ -174,7 +174,7 @@ it('keeps the upstream brand out of every view file', function () {
     $offences = [];
 
     $views = mytelEveryView();
-    expect($views)->toHaveCount(99)->toContain('downloads/index.blade.php');
+    expect($views)->toHaveCount(102)->toContain('downloads/index.blade.php')->toContain('errors/page.blade.php')->toContain('layouts/partials/auth-tools.blade.php')->toContain('layouts/partials/confirm-modal.blade.php');
 
     foreach ($views as $view) {
         $source = file_get_contents(resource_path('views/'.$view));

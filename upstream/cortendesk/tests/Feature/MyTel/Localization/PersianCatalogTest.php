@@ -69,11 +69,14 @@ it('leaves nothing in English besides the identifiers that are the same in both'
         }
     }
 
-    // Acronyms and product names only. common.os stays "OS": it heads a 42-pixel column.
+    // Acronyms and product names only. The platforms are named in Persian
+    // (labels.platform_windows and the others); iOS and macOS are spelled the same
+    // way in both.
     expect($same)->toBe([
-        'common.2fa', 'common.cortendesk', 'common.ip', 'common.os', 'common.rustdesk_network_path',
+        'common.2fa', 'common.cortendesk', 'common.ip', 'common.rustdesk_network_path',
         'devices.col_cpu', 'devices.col_ip', 'devices.col_uuid', 'devices.cpu', 'devices.rustdesk', 'devices.uuid',
         'diagnostics.app_version', 'diagnostics.smtp', 'labels.backup_target_ftp',
+        'labels.platform_ios', 'labels.platform_macos',
         'settings.laravel', 'settings.php', 'webclient.fps',
     ]);
 });

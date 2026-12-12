@@ -3,9 +3,9 @@
 
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                <h4 class="header-title">{{ __('devices.pending_approval') }}
+                <h2 class="header-title">{{ __('devices.pending_approval') }}
                     <span class="badge bg-warning-subtle text-warning ms-1">{{ \App\Support\Locale::number($pendingCount) }}</span>
-                </h4>
+                </h2>
                 <p class="rd-card-sub mb-0">{{ __('devices.new_devices_held_by_deployment') }}</p>
             </div>
             <div class="rd-card-actions">
@@ -57,14 +57,17 @@
                         <td class="text-end rd-rowact">
                             @if (auth()->user()?->consoleAllows('device', 'rw'))
                                 @include('mytel.partials.approval-organization', ['device' => $device])
-                                <a href="javascript:void(0);" class="text-success me-2" wire:click="approveDevice({{ $device->id }})">
-                                    <i class="ri-check-line me-1"></i>{{ __('devices.approve') }}
-                                </a>
-                                <a href="javascript:void(0);" class="text-danger"
-                                   wire:click="rejectDevice({{ $device->id }})"
-                                   wire:confirm="{{ __('devices.reject_device_id_it_will', ['id' => $device->rustdesk_id]) }}">
-                                    <i class="ri-close-line me-1"></i>{{ __('devices.reject') }}
-                                </a>
+                                {{-- rd-decide: the two decisions as one pair that keeps its distance. --}}
+                                <span class="rd-decide">
+                                    <a href="javascript:void(0);" class="btn btn-sm btn-success" wire:click="approveDevice({{ $device->id }})">
+                                        <i class="ri-check-line me-1" aria-hidden="true"></i>{{ __('devices.approve') }}
+                                    </a>
+                                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger"
+                                       wire:click="rejectDevice({{ $device->id }})"
+                                       wire:confirm="{{ __('devices.reject_device_id_it_will', ['id' => $device->rustdesk_id]) }}">
+                                        <i class="ri-close-line me-1" aria-hidden="true"></i>{{ __('devices.reject') }}
+                                    </a>
+                                </span>
                             @else
                                 <span class="text-muted">{{ __('devices.view_only') }}</span>
                             @endif
@@ -105,13 +108,18 @@
                             {{ $device->username }} · {{ \App\Support\Locale::identifier('v'.($device->version ?: '?')) }} ·
                             <span class="text-nowrap">{{ $device->created_at?->diffForHumans(short: true) ?? '—' }}</span>
                         </span>
-                        <div class="rd-mini-acts">
+                        {{-- Labelled buttons rather than bare icons: a phone shows no tooltip. --}}
+                        <div class="rd-mini-acts rd-decide">
                             @if (auth()->user()?->consoleAllows('device', 'rw'))
                                 @include('mytel.partials.approval-organization', ['device' => $device])
-                                <a href="javascript:void(0);" class="rd-iconbtn text-success" title="{{ __('devices.approve') }}" wire:click="approveDevice({{ $device->id }})"><i class="ri-check-line"></i></a>
-                                <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('devices.reject') }}"
+                                <a href="javascript:void(0);" class="btn btn-sm btn-success" wire:click="approveDevice({{ $device->id }})">
+                                    <i class="ri-check-line me-1" aria-hidden="true"></i>{{ __('devices.approve') }}
+                                </a>
+                                <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger"
                                    wire:click="rejectDevice({{ $device->id }})"
-                                   wire:confirm="{{ __('devices.reject_device_id', ['id' => $device->rustdesk_id]) }}"><i class="ri-close-line"></i></a>
+                                   wire:confirm="{{ __('devices.reject_device_id', ['id' => $device->rustdesk_id]) }}">
+                                    <i class="ri-close-line me-1" aria-hidden="true"></i>{{ __('devices.reject') }}
+                                </a>
                             @endif
                         </div>
                     </div>

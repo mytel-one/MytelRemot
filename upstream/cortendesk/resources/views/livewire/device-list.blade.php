@@ -1,5 +1,13 @@
 <div wire:poll.15s>
 
+    @php
+        // The filters in force, counted on the toggle that hides them on a phone.
+        $activeFilters = count(array_filter([$status !== 'all', $group > 0, $owner !== 0]));
+        // Whether a filter is in force: an empty list then says so, and its one
+        // way out is clearing the filter, not setting up a first client.
+        $listFiltered = $activeFilters > 0 || $search !== '';
+    @endphp
+
     {{-- Summary chips. Buttons, not badges (issue #26): each one filters the
          list underneath, and the active one is marked. Pending only appears
          when something is actually waiting. --}}
@@ -44,27 +52,42 @@
 
         {{-- Toolbar --}}
         <div class="rd-toolbar">
-            <div class="rd-toolbar-search">
+            {{-- On a phone the search shares its line with the filter toggle, so the
+                 wrapper is a flex row there; on a wider screen the toggle is not
+                 shown and the field fills the row as it always did. --}}
+            <div class="rd-toolbar-search d-flex align-items-center gap-2 flex-fill">
                 <div class="input-group">
                     <span class="input-group-text"><i class="ri-search-line"></i></span>
                     <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="form-control" placeholder="{{ \App\Support\SearchHint::placeholder(__('devices.search_id_alias_hostname_user')) }}"
                            wire:model.live.debounce.300ms="search">
                 </div>
+                {{-- Phones and tablets show the list as cards and reach the first one
+                     sooner without five rows of filters in front of it: the three
+                     selects and the sort row wait behind this button. --}}
+                <button type="button" class="btn btn-outline-light d-md-none flex-shrink-0"
+                        wire:click="$toggle('filtersOpen')" aria-expanded="{{ $filtersOpen ? 'true' : 'false' }}">
+                    <i class="ri-filter-3-line"></i>{{ __('devices.filters') }}
+                    @if ($activeFilters > 0)
+                        <span class="badge bg-primary-subtle text-primary">{{ \App\Support\Locale::number($activeFilters) }}</span>
+                    @endif
+                </button>
             </div>
-            <select class="form-select rd-toolbar-filter" wire:model.live="status" @disabled($trashed)>
+            {{-- Each select is shown from md up (the table with its headings), and
+                 below that only while the toggle above stands open. --}}
+            <select @class(['form-select', 'rd-toolbar-filter', 'd-md-block', 'd-none' => ! $filtersOpen]) wire:model.live="status" @disabled($trashed)>
                 <option value="all">{{ __('common.all_statuses') }}</option>
                 <option value="online">{{ __('common.online') }}</option>
                 <option value="offline">{{ __('devices.offline') }}</option>
                 <option value="duplicates">{{ __('devices.duplicates') }}</option>
             </select>
-            <select class="form-select rd-toolbar-filter" wire:model.live="group">
+            <select @class(['form-select', 'rd-toolbar-filter', 'd-md-block', 'd-none' => ! $filtersOpen]) wire:model.live="group">
                 <option value="0">{{ __('devices.all_groups') }}</option>
                 @foreach ($groups as $g)
                     <option value="{{ $g->id }}">{{ $g->name }}</option>
                 @endforeach
             </select>
             @if (auth()->user()?->is_admin)
-                <select class="form-select rd-toolbar-filter" wire:model.live="owner">
+                <select @class(['form-select', 'rd-toolbar-filter', 'd-md-block', 'd-none' => ! $filtersOpen]) wire:model.live="owner">
                     <option value="0">{{ __('devices.all_owners') }}</option>
                     <option value="-1">{{ __('devices.unassigned') }}</option>
                     @foreach ($users as $u)
@@ -77,7 +100,7 @@
                 the picker and the reverse arrow stand in for them. Options come
                 from the component's own allowlist so the two cannot drift.
             --}}
-            <div class="rd-sort-mobile d-md-none">
+            <div @class(['rd-sort-mobile', 'd-md-none', 'd-none' => ! $filtersOpen])>
                 <select class="form-select rd-toolbar-filter" aria-label="{{ __('devices.sort_devices_by') }}"
                         wire:change="selectSort($event.target.value)">
                     @foreach (\App\Livewire\DeviceList::SORTABLE as $key => $unused)
@@ -265,17 +288,22 @@
                                      screen; enable OS or User and it leaves here (issue #33). --}}
                                 @php
                                     $subParts = array_filter([
-                                        $cols['os'] ? null : ($device->os ? \Illuminate\Support\Str::limit($device->osDescription(), 28) : null),
+                                        $cols['os'] ? null : ($device->os ? $device->osDescription() : null),
                                         $cols['username'] ? null : ($device->username ?: null),
                                     ]);
                                 @endphp
                                 @if ($subParts !== [])
-                                    <span class="rd-cell-sub">{{ implode(' · ', $subParts) }}</span>
+                                    {{-- Whole values. The second line is cut by the browser at two
+                                         lines, never inside a name; a character limit here cut
+                                         "Enterprise LTSC" to "Enterprise LT…". --}}
+                                    <span class="rd-cell-sub" title="{{ implode(' · ', $subParts) }}">{{ implode(' · ', $subParts) }}</span>
                                 @endif
                             </td>
                         @endif
+                        {{-- The alias, the group and the time stay on one line: a narrow column
+                             broke every one of them into two short lines on a laptop screen. --}}
                         @if ($cols['alias'])
-                            <td>
+                            <td class="rd-nowrap">
                                 @if ($device->alias && ! $trashed)
                                     <a href="{{ route('devices.show', $device->id) }}" class="rd-cell-link">{{ $device->alias }}</a>
                                 @else
@@ -283,7 +311,7 @@
                                 @endif
                             </td>
                         @endif
-                        @if ($cols['group'])<td>{{ $device->group?->name ?: '—' }}</td>@endif
+                        @if ($cols['group'])<td class="rd-nowrap">{{ $device->group?->name ?: '—' }}</td>@endif
                         @if ($cols['owner'])
                             <td>
                                 @if ($device->user)
@@ -317,7 +345,7 @@
                             <td><span title="{{ \App\Support\Locale::title($device->created_at) }}">{{ $device->created_at ? \App\Support\Locale::date($device->created_at) : '—' }}</span></td>
                         @endif
                         @if ($cols['last_seen'])
-                            <td>
+                            <td class="rd-nowrap">
                                 @if (! $device->last_online_at && ! $device->canBeControlled())
                                     <span class="text-muted" title="{{ __('devices.ios_no_presence') }}">—</span>
                                 @else
@@ -392,15 +420,18 @@
                         <td colspan="{{ $colspan }}" class="rd-empty-cell">
                             <div class="rd-empty">
                                 <div class="rd-empty-icon"><i class="{{ $trashed ? 'ri-delete-bin-line' : 'ri-computer-line' }}"></i></div>
-                                <p class="rd-empty-title">{{ $trashed ? __('devices.recycle_bin_is_empty') : __('devices.no_devices_match_your_filters') }}</p>
+                                <p class="rd-empty-title">{{ $trashed ? __('devices.recycle_bin_is_empty') : ($listFiltered ? __('devices.no_devices_match_your_filters') : __('devices.no_devices_yet')) }}</p>
                                 <p class="rd-empty-text">
                                     {{ $trashed
                                         ? __('devices.deleted_devices_land_here_until')
-                                        : __('devices.devices_register_themselves_first_time') }}
+                                        : ($listFiltered ? __('common.nothing_matches_filters') : __('devices.devices_register_themselves_first_time')) }}
                                 </p>
                                 @unless ($trashed)
-                                    <button type="button" class="btn btn-sm btn-outline-light" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
-                                    @if (auth()->user()?->consoleAllows('setting', 'r'))
+                                    {{-- One way out of each empty list: with a filter in force it is clearing
+                                         the filter; setting up a client is for a list that never had a device. --}}
+                                    @if ($listFiltered)
+                                        <button type="button" class="btn btn-sm btn-primary" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                                    @elseif (auth()->user()?->consoleAllows('setting', 'r'))
                                         <a href="{{ route('setup') }}" class="btn btn-sm btn-primary">{{ __('devices.set_up_client') }}</a>
                                     @endif
                                 @endunless
@@ -508,15 +539,16 @@
             @empty
                 <div class="rd-empty">
                     <div class="rd-empty-icon"><i class="{{ $trashed ? 'ri-delete-bin-line' : 'ri-computer-line' }}"></i></div>
-                    <p class="rd-empty-title">{{ $trashed ? __('devices.recycle_bin_is_empty') : __('devices.no_devices_match_your_filters') }}</p>
+                    <p class="rd-empty-title">{{ $trashed ? __('devices.recycle_bin_is_empty') : ($listFiltered ? __('devices.no_devices_match_your_filters') : __('devices.no_devices_yet')) }}</p>
                     <p class="rd-empty-text">
                         {{ $trashed
                             ? __('devices.deleted_devices_land_here_until')
-                            : __('devices.devices_register_themselves_first_time') }}
+                            : ($listFiltered ? __('common.nothing_matches_filters') : __('devices.devices_register_themselves_first_time')) }}
                     </p>
                     @unless ($trashed)
-                        <button type="button" class="btn btn-sm btn-outline-light" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
-                        @if (auth()->user()?->consoleAllows('setting', 'r'))
+                        @if ($listFiltered)
+                            <button type="button" class="btn btn-sm btn-primary" wire:click="resetFilters">{{ __('common.clear_filters') }}</button>
+                        @elseif (auth()->user()?->consoleAllows('setting', 'r'))
                             <a href="{{ route('setup') }}" class="btn btn-sm btn-primary">{{ __('devices.set_up_client') }}</a>
                         @endif
                     @endunless
@@ -530,23 +562,23 @@
         </div>
     </div>
 
-    {{-- "Add to Address Book" picker (issue #15) --}}
+    {{-- "Add to Address Book" picker (issue #15). rd-scrim: the dialog paints its own backdrop. --}}
     @if ($abPickerOpen)
-        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,.6);" wire:keydown.escape="closeAbPicker">
+        <div class="modal fade show d-block rd-scrim" tabindex="-1" role="dialog" aria-modal="true" wire:keydown.escape="closeAbPicker">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <form wire:submit="addSelectedToBook">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ trans_choice('devices.add_count_device_to_address', count($selected)) }}</h5>
-                            <button type="button" class="btn-close" wire:click="closeAbPicker"></button>
+                            <h2 class="modal-title">{{ trans_choice('devices.add_count_device_to_address', count($selected)) }}</h2>
+                            <button type="button" class="btn-close" aria-label="{{ __('common.close') }}" wire:click="closeAbPicker"></button>
                         </div>
                         <div class="modal-body">
-                            <label class="form-label">{{ __('devices.address_book') }}</label>
-                            <select class="form-select @error('abBookId') is-invalid @enderror" wire:model="abBookId">
+                            <label class="form-label" for="dl-ab-book">{{ __('devices.address_book') }}</label>
+                            <select id="dl-ab-book" class="form-select @error('abBookId') is-invalid @enderror" wire:model="abBookId">
                                 <option value="0">{{ __('devices.choose') }}</option>
                                 @foreach ($books as $book)
                                     <option value="{{ $book->id }}">
-                                        {{ $book->name }}{{ $book->is_personal ? ' (personal)' : '' }}
+                                        {{ $book->name }}@if ($book->is_personal) ({{ __('users.book_kind_personal') }})@endif
                                     </option>
                                 @endforeach
                             </select>
@@ -571,12 +603,12 @@
 
     {{-- "Move to Group" picker (issue #47) --}}
     @if ($groupPickerOpen)
-        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="move-group-title" style="background: rgba(0,0,0,.6);" wire:keydown.escape="closeGroupPicker">
+        <div class="modal fade show d-block rd-scrim" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="move-group-title" wire:keydown.escape="closeGroupPicker">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <form wire:submit="moveSelectedToGroup">
                         <div class="modal-header">
-                            <h5 id="move-group-title" class="modal-title">{{ trans_choice('devices.move_count_device_to_group', count($selected)) }}</h5>
+                            <h2 id="move-group-title" class="modal-title">{{ trans_choice('devices.move_count_device_to_group', count($selected)) }}</h2>
                             <button type="button" class="btn-close" aria-label="{{ __('devices.close_move_to_group_dialog') }}" wire:click="closeGroupPicker"></button>
                         </div>
                         <div class="modal-body">

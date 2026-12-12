@@ -5,7 +5,7 @@ return [
     'anyone' => 'każdy',
     'build_installer_with' => 'Zbuduj instalator za pomocą',
     'console_sign_in' => 'Logowanie do konsoli',
-    'count_downloads' => 'Pobrania: :count',
+    'count_downloads' => ':count pobranie|:count pobrania|:count pobrań',
     'delete_this_build_uploaded_file' => 'Usunąć tę kompilację? Przesłany plik również zostanie usunięty, a każdy link do niego przestanie działać.',
     'downloads' => 'Pobieranie',
     'e_g_1_4_0' => 'np. 1.4.0',

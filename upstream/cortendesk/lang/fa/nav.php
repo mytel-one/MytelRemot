@@ -12,7 +12,7 @@ return [
     'full_screen' => 'تمام‌صفحه',
     'logins' => 'ورودها',
     'logout' => 'خروج',
-    'monitor' => 'نمایشگر',
+    'monitor' => 'پایش',
     'release_check_unavailable' => 'بررسی انتشار در دسترس نیست',
     'theme_mode' => 'حالت ظاهر',
     'toggle_menu' => 'باز و بسته کردن منو',

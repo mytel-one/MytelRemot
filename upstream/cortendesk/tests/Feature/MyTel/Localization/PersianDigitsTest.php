@@ -195,8 +195,8 @@ it('paginates a log screen with Persian numbers', function () {
 
     Livewire::actingAs(User::factory()->admin()->create())
         ->test(ConnectionLog::class)
-        ->assertSee('<option value="20">۲۰</option>', false)
-        ->assertSee('<option value="50">۵۰</option>', false)
+        ->assertSee('<option value="20">۲۰ ردیف</option>', false)
+        ->assertSee('<option value="50">۵۰ ردیف</option>', false)
         ->assertSee('<span class="fw-semibold">۲۵</span>', false)
         ->assertSee('نمایش')
         ->assertSee('تا')
@@ -215,11 +215,27 @@ it('paginates a log screen of another language as it always did', function () {
 
     Livewire::actingAs(User::factory()->admin()->create())
         ->test(ConnectionLog::class)
-        ->assertSee('<option value="20">20</option>', false)
+        ->assertSee('<option value="20">20 rows</option>', false)
         ->assertSee('<span class="fw-semibold">25</span>', false)
         ->assertSee('Showing')
         ->assertSee('results')
         ->assertSee('>2</button>', false);
+});
+
+it('writes the length of a session of a log screen in Persian words', function () {
+    app()->setLocale('fa');
+    Carbon::setLocale('fa');
+    $this->travelTo('2026-12-10 10:00:00');
+
+    // Closed four minutes after it opened.
+    AuditConnection::create([
+        'action' => 'close', 'conn_id' => 1, 'rustdesk_id' => '123456789', 'from_peer' => '111222333', 'conn_type' => 0,
+        'closed_at' => now()->addMinutes(4),
+    ]);
+
+    Livewire::actingAs(User::factory()->admin()->create())
+        ->test(ConnectionLog::class)
+        ->assertSee('۴ دقیقه');
 });
 
 it('writes the minutes and the days of a mail in Persian, and keeps its code', function () {

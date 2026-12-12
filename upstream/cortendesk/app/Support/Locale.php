@@ -13,7 +13,7 @@ use Illuminate\Support\Number;
  * Two families of methods, each taking the locale to use and otherwise the
  * console's own (app()->getLocale()):
  *
- *   Numbers   number(), percent(), fileSize(), digits() and latinDigits();
+ *   Numbers   number(), percent(), fileSize(), unit(), digits() and latinDigits();
  *             localizeReplacements() is what the two translators call
  *             (LocaleTranslator, LocaleCarbonTranslator), and numberFormat()
  *             hands the same format to a script in the page.
@@ -61,6 +61,13 @@ final class Locale
     private const DECIMAL = "\u{066B}";
 
     private const PERCENT = "\u{066A}";
+
+    /** The units of storage and of frequency, written out: two Latin letters ("MB")
+     *  in a Persian line read as a foreign word. */
+    private const PERSIAN_UNITS = [
+        'B' => 'بایت', 'KB' => 'کیلوبایت', 'MB' => 'مگابایت', 'GB' => 'گیگابایت', 'TB' => 'ترابایت',
+        'MHz' => 'مگاهرتز', 'GHz' => 'گیگاهرتز',
+    ];
 
     /**
      * The replacement names of a translation line that hold a number to be
@@ -132,6 +139,12 @@ final class Locale
         return self::number($value, $locale).(self::isPersian($locale) ? self::PERCENT : '%');
     }
 
+    /** A year in a line of text is written without the mark of the thousands: ۲۰۲۶, never ۲٬۰۲۶. */
+    public static function year(int $year, ?string $locale = null): string
+    {
+        return self::isPersian($locale) ? self::digits((string) $year, $locale) : (string) $year;
+    }
+
     /** The text with Latin digits written in Persian ones. Other languages: unchanged. */
     public static function digits(string $text, ?string $locale = null): string
     {
@@ -159,13 +172,25 @@ final class Locale
         return new HtmlString(self::isPersian($locale) ? '<bdi class="mytel-id">'.$text.'</bdi>' : $text);
     }
 
-    /** A file size as Laravel's Number::fileSize() writes it ("24.6 MB"), with Persian digits in Persian. */
+    /** A file size as Laravel's Number::fileSize() writes it ("24.6 MB"), with Persian digits in Persian and the unit as a Persian word. */
     public static function fileSize(int|float $bytes, ?int $maxPrecision = null, ?string $locale = null): string
     {
         $text = Number::fileSize($bytes, maxPrecision: $maxPrecision);
 
+        if (! self::isPersian($locale)) {
+            return $text;
+        }
+
         // ICU has no Persian, so Laravel's text is the English one: write its number again.
-        return self::isPersian($locale) ? self::digits(str_replace('.', self::DECIMAL, $text), $locale) : $text;
+        [$value, $unit] = array_pad(explode(' ', $text, 2), 2, '');
+
+        return self::digits(str_replace('.', self::DECIMAL, $value), $locale).(self::unit($unit, $locale) === '' ? '' : ' '.self::unit($unit, $locale));
+    }
+
+    /** A unit after a number ("MB", "GB", "GHz"): the Persian word for it in Persian, the unit as it is in every other language. */
+    public static function unit(string $unit, ?string $locale = null): string
+    {
+        return self::isPersian($locale) ? (self::PERSIAN_UNITS[$unit] ?? $unit) : $unit;
     }
 
     /**

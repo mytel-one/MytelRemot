@@ -8,7 +8,7 @@
         <div class="card-body p-4">
 
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('auth.check_your_email') }}</h4>
+                <h1 class="rd-auth-title">{{ __('auth.check_your_email') }}</h1>
                 <p class="rd-auth-sub">
                     @if ($sentTo)
                         {!! __('auth.this_browser_is_new_to', ['address' => '<span class="rd-mono">'.e($sentTo).'</span>']) !!}

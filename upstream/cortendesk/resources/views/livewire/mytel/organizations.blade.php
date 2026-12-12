@@ -1,7 +1,14 @@
 <div>
     @include('livewire.mytel.partials.notice')
 
+    {{-- Every list is built the same way: the page title already names it, so the card opens
+         with the one sentence that says what it holds, and the "New …" button sits in the
+         toolbar, where the house makes a toolbar action a full-width row on a phone. --}}
     <div class="card">
+        <div class="card-header">
+            <p class="rd-card-sub mb-0">{{ __('mytel.organizations_hint') }}</p>
+        </div>
+
         <div class="rd-toolbar">
             @include('livewire.mytel.partials.search', ['property' => 'search', 'placeholder' => __('mytel.search_organizations')])
             <div class="rd-toolbar-actions">
@@ -11,7 +18,19 @@
             </div>
         </div>
 
-        <div class="table-responsive">
+        @php
+            // An empty list says which of the two it is: nothing added yet, or nothing the search finds.
+            $filtered = $listState === 'filtered';
+            $empty = [
+                'icon' => 'ri-community-line',
+                'title' => $filtered ? __('mytel.no_organizations_match') : __('mytel.no_organizations_yet'),
+                'text' => $filtered ? __('mytel.try_another_word_or_clear') : __('mytel.organizations_you_add_appear_here'),
+                'action' => $filtered ? null : __('mytel.new_organization'),
+            ];
+        @endphp
+
+        {{-- Desktop table (md and up) --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover table-centered mb-0">
                 <thead>
                 <tr>
@@ -24,12 +43,16 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($organizations as $organizationRow)
+                {{-- Row actions: one flex row with a gap, so the last link ends flush with the
+                     "Action" header whichever link is the last one for this row. --}}
+                @foreach ($organizations as $organizationRow)
                     <tr wire:key="o{{ $organizationRow->id }}">
                         <td>
                             <div class="min-width-0">
                                 <span class="fw-medium">{{ $organizationRow->name }}</span>
-                                <span class="rd-cell-sub" dir="ltr">{{ $organizationRow->slug }}</span>
+                                {{-- A slug is read left to right, but its line belongs to the cell:
+                                     the isolate is inside the line, not the line itself. --}}
+                                <span class="rd-cell-sub">{{ \App\Support\Locale::identifier($organizationRow->slug) }}</span>
                             </div>
                         </td>
                         <td>{{ $organizationRow->plan() ?? '—' }}</td>
@@ -51,44 +74,96 @@
                             </span>
                         </td>
                         <td class="text-end rd-rowact">
-                            <a href="javascript:void(0);" class="rd-act me-2" wire:click="select({{ $organizationRow->id }})">{{ __('mytel.open_organization') }}</a>
-                            <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $organizationRow->id }})">{{ __('common.edit') }}</a>
-                            <a href="javascript:void(0);" class="rd-act me-2" wire:click="toggleActive({{ $organizationRow->id }})"
-                               wire:confirm="{{ __('mytel.confirm_toggle_organization') }}">
-                                {{ $organizationRow->is_active ? __('mytel.disable') : __('mytel.enable') }}
-                            </a>
-                            @unless ($organizationRow->slug === \App\MyTel\Models\Organization::DEFAULT_SLUG)
-                                <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $organizationRow->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
-                            @endunless
+                            <span class="d-inline-flex gap-2">
+                                <a href="javascript:void(0);" class="rd-act" wire:click="select({{ $organizationRow->id }})">{{ __('mytel.open_organization') }}</a>
+                                <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $organizationRow->id }})">{{ __('common.edit') }}</a>
+                                <a href="javascript:void(0);" class="rd-act" wire:click="toggleActive({{ $organizationRow->id }})"
+                                   wire:confirm="{{ __('mytel.confirm_toggle_organization') }}">
+                                    {{ $organizationRow->is_active ? __('mytel.disable') : __('mytel.enable') }}
+                                </a>
+                                @unless ($organizationRow->slug === \App\MyTel\Models\Organization::DEFAULT_SLUG)
+                                    <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $organizationRow->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                @endunless
+                            </span>
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="rd-empty-cell">
-                            @include('livewire.mytel.partials.empty', ['icon' => 'ri-community-line', 'title' => __('mytel.no_organizations')])
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- The empty state sits under the table, never in a cell of it: a cell spans the full
+             width of the table, which can be wider than the card, and centres on that width. --}}
+        @if ($organizations->isEmpty())
+            <div class="d-none d-md-block">
+                @include('livewire.mytel.partials.empty', $empty)
+            </div>
+        @endif
+
+        {{-- Phone card list (below md) --}}
+        <div class="d-md-none rd-cardlist">
+            @forelse ($organizations as $organizationRow)
+                <div class="rd-mini" wire:key="mo{{ $organizationRow->id }}">
+                    <div class="rd-mini-head">
+                        <div class="min-width-0">
+                            <span class="rd-mini-title">{{ $organizationRow->name }}</span>
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($organizationRow->slug) }}</span>
+                        </div>
+                        <span class="badge {{ $organizationRow->is_active ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} flex-shrink-0">
+                            {{ $organizationRow->is_active ? __('common.active') : __('common.disabled') }}
+                        </span>
+                    </div>
+                    {{-- The table has a header for every column; a card has not, so the plan and
+                         the two counts are named here. A count is written "used / limit", as in
+                         the table, when the organization has that limit. --}}
+                    <div class="mt-2">
+                        <span class="rd-mini-sub">{{ __('mytel.plan') }}: {{ $organizationRow->plan() ?? '—' }}</span>
+                        <span class="rd-mini-sub">
+                            {{ __('common.users') }}: {{ \App\Support\Locale::number($organizationRow->users_count) }}@if ($organizationRow->limit('max_users')) / {{ \App\Support\Locale::number($organizationRow->limit('max_users')) }}@endif
+                            · {{ __('common.devices') }}: {{ \App\Support\Locale::number($organizationRow->devices_count) }}@if ($organizationRow->limit('max_devices')) / {{ \App\Support\Locale::number($organizationRow->limit('max_devices')) }}@endif
+                        </span>
+                    </div>
+                    <div class="rd-mini-acts justify-content-end mt-2">
+                        <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.open_organization') }}" aria-label="{{ __('mytel.open_organization') }}"
+                           wire:click="select({{ $organizationRow->id }})"><i class="ri-eye-line"></i></a>
+                        <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"
+                           wire:click="edit({{ $organizationRow->id }})"><i class="ri-pencil-line"></i></a>
+                        <a href="javascript:void(0);" class="rd-iconbtn" title="{{ $organizationRow->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                           aria-label="{{ $organizationRow->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                           wire:click="toggleActive({{ $organizationRow->id }})"
+                           wire:confirm="{{ __('mytel.confirm_toggle_organization') }}">
+                            <i class="{{ $organizationRow->is_active ? 'ri-forbid-line' : 'ri-check-line' }}"></i>
+                        </a>
+                        @unless ($organizationRow->slug === \App\MyTel\Models\Organization::DEFAULT_SLUG)
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
+                               wire:click="delete({{ $organizationRow->id }})"
+                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                        @endunless
+                    </div>
+                </div>
+            @empty
+                @include('livewire.mytel.partials.empty', $empty)
+            @endforelse
         </div>
     </div>
 
     @if ($organization)
         <div class="card mt-3">
-            <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                <div>
-                    <h4 class="header-title">{{ $organization->name }}</h4>
-                    <p class="rd-card-sub mb-0">
-                        @if ($organization->note)
-                            {{ $organization->note }}
-                        @endif
-                    </p>
-                </div>
-                <div class="rd-card-actions">
-                    <button type="button" class="btn btn-outline-light" wire:click="$set('showMemberModal', true)">
-                        <i class="ri-user-add-line"></i>{{ __('mytel.new_member') }}
+            <div class="card-header">
+                <h2 class="header-title">{{ $organization->name }}</h2>
+                <p class="rd-card-sub mb-0">
+                    @if ($organization->note)
+                        {{ $organization->note }}
+                    @endif
+                </p>
+            </div>
+            {{-- The "New …" button of a card that has no filters gets a toolbar of its own: it is
+                then a full-width row on a phone, like the one of every list. --}}
+            <div class="rd-toolbar">
+                <div class="rd-toolbar-actions">
+                    <button type="button" class="btn btn-primary" wire:click="$set('showMemberModal', true)">
+                        <i class="ri-add-line"></i>{{ __('mytel.new_member') }}
                     </button>
                 </div>
             </div>
@@ -102,7 +177,7 @@
                                 @forelse ($members as $member)
                                     <tr wire:key="u{{ $member->id }}">
                                         <td>
-                                            <span dir="ltr">{{ $member->username }}</span>
+                                            {{ \App\Support\Locale::identifier($member->username) }}
                                             <span class="rd-cell-sub">{{ $member->name }}</span>
                                         </td>
                                         <td>{{ $member->role?->name ?? '—' }}</td>
@@ -122,7 +197,7 @@
                         <h6 class="mb-2 mt-4">{{ __('mytel.unassigned_users') }}</h6>
                         @forelse ($unassignedUsers as $user)
                             <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-1" wire:key="a{{ $user->id }}">
-                                <span class="text-truncate"><span dir="ltr">{{ $user->username }}</span> &middot; {{ $user->name ?: '—' }}</span>
+                                <span class="text-truncate">{{ \App\Support\Locale::identifier($user->username) }} &middot; {{ $user->name ?: '—' }}</span>
                                 <button type="button" class="btn btn-sm btn-outline-light" wire:click="assignUser({{ $user->id }})">{{ __('mytel.assign') }}</button>
                             </div>
                         @empty
@@ -142,7 +217,7 @@
                         @forelse ($unassignedDevices as $device)
                             <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-1" wire:key="p{{ $device->id }}">
                                 <span class="text-truncate">
-                                    <span dir="ltr">{{ $device->rustdesk_id }}</span> &middot; {{ $device->hostname ?: '—' }}
+                                    {{ \App\Support\Locale::identifier($device->rustdesk_id) }} &middot; {{ $device->hostname ?: '—' }}
                                     &middot; {{ $device->isPending() ? __('common.pending') : __('common.active') }}
                                 </span>
                                 <button type="button" class="btn btn-sm btn-outline-light" wire:click="assignDevice({{ $device->id }})">{{ __('mytel.assign') }}</button>
@@ -162,7 +237,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('mytel.edit_organization') : __('mytel.new_organization') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('mytel.edit_organization') : __('mytel.new_organization') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -227,7 +302,7 @@
                 <div class="modal-content">
                     <form wire:submit="createMember">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('mytel.new_member') }}</h5>
+                            <h2 class="modal-title">{{ __('mytel.new_member') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeMemberModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

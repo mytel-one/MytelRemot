@@ -19,14 +19,18 @@
         </div>
     @endif
 
+    {{-- Every list is built the same way: the page title already names it, so the card opens
+         with the one sentence that says what it holds, and the "New …" button sits in the
+         toolbar, where the house makes a toolbar action a full-width row on a phone. --}}
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
-            <div>
-                <h4 class="header-title">{{ __('mytel.webhooks') }}</h4>
-                <p class="rd-card-sub mb-0">{{ __('mytel.webhooks_hint') }}</p>
-            </div>
+        <div class="card-header">
+            <p class="rd-card-sub mb-0">{{ __('mytel.webhooks_hint') }}</p>
+        </div>
+
+        <div class="rd-toolbar">
+            @include('livewire.mytel.partials.organization-picker', ['organizations' => $organizations])
             @if ($canManage)
-                <div class="rd-card-actions">
+                <div class="rd-toolbar-actions">
                     <button type="button" class="btn btn-primary" wire:click="create">
                         <i class="ri-add-line"></i>{{ __('mytel.new_webhook') }}
                     </button>
@@ -34,11 +38,18 @@
             @endif
         </div>
 
-        <div class="rd-toolbar">
-            @include('livewire.mytel.partials.organization-picker', ['organizations' => $organizations])
-        </div>
+        @php
+            // Nothing narrows this list, so an empty one is always one nothing was added to yet.
+            $empty = [
+                'icon' => 'ri-links-line',
+                'title' => __('mytel.no_webhooks_yet'),
+                'text' => __('mytel.webhooks_you_add_appear_here'),
+                'action' => $canManage ? __('mytel.new_webhook') : null,
+            ];
+        @endphp
 
-        <div class="table-responsive">
+        {{-- Desktop table (md and up) --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover table-centered mb-0">
                 <thead>
                 <tr>
@@ -53,10 +64,12 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($webhooks as $webhook)
+                {{-- Row actions: one flex row with a gap, so the last link ends flush with the
+                     "Action" header whichever link is the last one for this row. --}}
+                @foreach ($webhooks as $webhook)
                     <tr wire:key="w{{ $webhook->id }}">
                         <td><span class="fw-medium">{{ $webhook->name }}</span></td>
-                        <td class="text-break"><span dir="ltr">{{ $webhook->url }}</span></td>
+                        <td class="text-break">{{ \App\Support\Locale::identifier($webhook->url) }}</td>
                         <td>
                             @foreach ((array) $webhook->events as $event)
                                 <span class="badge bg-secondary-subtle text-secondary me-1">{{ \App\MyTel\Models\Webhook::eventLabel($event) }}</span>
@@ -82,27 +95,90 @@
                         </td>
                         @if ($canManage)
                             <td class="text-end rd-rowact">
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="sendTest({{ $webhook->id }})">{{ __('mytel.send_test') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="rotateSecret({{ $webhook->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_rotate_secret') }}">{{ __('mytel.rotate_secret') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $webhook->id }})">{{ __('common.edit') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="toggle({{ $webhook->id }})">
-                                    {{ $webhook->is_active ? __('mytel.disable') : __('mytel.enable') }}
-                                </a>
-                                <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $webhook->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                <span class="d-inline-flex gap-2">
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="sendTest({{ $webhook->id }})">{{ __('mytel.send_test') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="rotateSecret({{ $webhook->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_rotate_secret') }}">{{ __('mytel.rotate_secret') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $webhook->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="toggle({{ $webhook->id }})">
+                                        {{ $webhook->is_active ? __('mytel.disable') : __('mytel.enable') }}
+                                    </a>
+                                    <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $webhook->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                </span>
                             </td>
                         @endif
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="{{ $canManage ? 6 : 5 }}" class="rd-empty-cell">
-                            @include('livewire.mytel.partials.empty', ['icon' => 'ri-links-line', 'title' => __('mytel.no_webhooks')])
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- The empty state sits under the table, never in a cell of it: a cell spans the full
+             width of the table, which can be wider than the card, and centres on that width. --}}
+        @if ($webhooks->isEmpty())
+            <div class="d-none d-md-block">
+                @include('livewire.mytel.partials.empty', $empty)
+            </div>
+        @endif
+
+        {{-- Phone card list (below md) --}}
+        <div class="d-md-none rd-cardlist">
+            @forelse ($webhooks as $webhook)
+                <div class="rd-mini" wire:key="mw{{ $webhook->id }}">
+                    <div class="rd-mini-head">
+                        <div class="min-width-0">
+                            <span class="rd-mini-title">{{ $webhook->name }}</span>
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($webhook->url) }}</span>
+                        </div>
+                        <span class="badge {{ $webhook->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} flex-shrink-0">
+                            {{ $webhook->is_active ? __('common.enabled') : __('common.disabled') }}
+                        </span>
+                    </div>
+                    {{-- The table has a header for every column; a card has not, so the date,
+                         which the table shows under its status, is named here. --}}
+                    <div class="mt-2">
+                        <div>
+                            @foreach ((array) $webhook->events as $event)
+                                <span class="badge bg-secondary-subtle text-secondary me-1 mb-1">{{ \App\MyTel\Models\Webhook::eventLabel($event) }}</span>
+                            @endforeach
+                        </div>
+                        <span class="rd-mini-sub mt-1">
+                            {{ __('mytel.last_delivery') }}:
+                            @if ($webhook->last_delivery_at)
+                                <span class="badge {{ $webhook->last_status !== null && $webhook->last_status < 300 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">{{ $webhook->last_status ?? '—' }}</span>
+                                {{ \App\Support\Locale::dateTime($webhook->last_delivery_at) }}
+                            @else
+                                {{ __('common.never') }}
+                            @endif
+                        </span>
+                        @if ($webhook->last_error)
+                            <span class="rd-mini-sub">{{ $webhook->last_error }}</span>
+                        @endif
+                    </div>
+                    @if ($canManage)
+                        <div class="rd-mini-acts justify-content-end mt-2">
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.send_test') }}" aria-label="{{ __('mytel.send_test') }}"
+                               wire:click="sendTest({{ $webhook->id }})"><i class="ri-flask-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.rotate_secret') }}" aria-label="{{ __('mytel.rotate_secret') }}"
+                               wire:click="rotateSecret({{ $webhook->id }})"
+                               wire:confirm="{{ __('mytel.confirm_rotate_secret') }}"><i class="ri-refresh-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"
+                               wire:click="edit({{ $webhook->id }})"><i class="ri-pencil-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ $webhook->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                               aria-label="{{ $webhook->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                               wire:click="toggle({{ $webhook->id }})">
+                                <i class="{{ $webhook->is_active ? 'ri-forbid-line' : 'ri-check-line' }}"></i>
+                            </a>
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
+                               wire:click="delete({{ $webhook->id }})"
+                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                @include('livewire.mytel.partials.empty', $empty)
+            @endforelse
         </div>
     </div>
 
@@ -112,7 +188,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('mytel.edit_webhook') : __('mytel.new_webhook') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('mytel.edit_webhook') : __('mytel.new_webhook') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

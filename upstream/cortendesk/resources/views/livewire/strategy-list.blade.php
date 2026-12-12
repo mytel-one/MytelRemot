@@ -1,10 +1,10 @@
 <div>
     <div class="card">
 
-            {{-- Toolbar --}}
+            {{-- Toolbar. No title of its own: the page title right above already names the
+                 card, and on a phone the same heading twice was the whole top of the page. --}}
             <div class="rd-toolbar">
                 <div>
-                    <h4 class="header-title">{{ __('common.strategies') }}</h4>
                     <p class="rd-card-sub mb-0">{{ __('strategies.client_settings_pushed_to_devices') }}</p>
                 </div>
                 <div class="rd-toolbar-actions">
@@ -27,7 +27,9 @@
                 <table class="table table-hover table-centered mb-0">
                     <thead>
                     <tr>
-                        <th>{{ __('common.name') }}</th>
+                        {{-- A quarter of the table for the name. Left to the automatic layout it gave up its
+                             width to a switch and to two lists that wrap anyway. --}}
+                        <th class="w-25">{{ __('common.name') }}</th>
                         <th>{{ __('strategies.options') }}</th>
                         <th>{{ __('strategies.assigned_to') }}</th>
                         <th>{{ __('strategies.in_force_on') }}</th>
@@ -50,19 +52,16 @@
                                     <small class="text-muted d-block">{{ $strategy->note }}</small>
                                 @endif
                             </td>
+                            {{-- Named with its word: a bare number in a circle did not say what was counted. --}}
+                            <td class="text-nowrap">{{ trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</td>
                             <td>
-                                <span class="badge bg-secondary-subtle text-secondary">{{ \App\Support\Locale::number(count($strategy->optionMap())) }}</span>
-                            </td>
-                            <td>
-                                <span class="text-nowrap" title="{{ __('common.devices') }}">
-                                    <i class="ri-computer-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->devices_count) }}
-                                </span>
-                                <span class="text-nowrap ms-2" title="{{ __('common.users') }}">
-                                    <i class="ri-user-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->users_count) }}
-                                </span>
-                                <span class="text-nowrap ms-2" title="{{ __('strategies.device_groups') }}">
-                                    <i class="ri-folder-line me-1 text-muted"></i>{{ \App\Support\Locale::number($strategy->device_groups_count) }}
-                                </span>
+                                {{-- Each count carries its word. An icon and a bare number said nothing, and a lone
+                                     Persian zero is a dot between the icons. --}}
+                                <div class="d-flex flex-wrap column-gap-2">
+                                    <span class="text-nowrap"><i class="ri-computer-line me-1 text-muted"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>
+                                    <span class="text-nowrap"><i class="ri-user-line me-1 text-muted"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>
+                                    <span class="text-nowrap"><i class="ri-folder-line me-1 text-muted"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>
+                                </div>
                             </td>
                             <td>
                                 <span class="badge bg-info-subtle text-info">{{ trans_choice('strategies.count_device_s', $strategy->resolved_devices_count) }}</span>
@@ -76,16 +75,21 @@
                                     <label class="form-check-label visually-hidden" for="strategy-enabled-{{ $strategy->id }}">{{ __('common.enabled') }}</label>
                                 </div>
                             </td>
+                            {{-- Six links eight pixels apart read as one sentence. A rule stands between two
+                                 actions, on the start of every link but the first, so it travels with its link
+                                 when the row wraps; the group is right-aligned either way. --}}
                             <td class="text-end rd-rowact">
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="showHistory({{ $strategy->id }})">{{ __('strategies.history') }}</a>
-                                @if ($isAdmin)
-                                    <a href="javascript:void(0);" class="rd-act me-2" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
-                                @endif
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
-                                <a href="javascript:void(0);" class="text-danger"
-                                   wire:click="deleteStrategy({{ $strategy->id }})">{{ __('common.delete') }}</a>
+                                <div class="d-flex flex-wrap justify-content-end column-gap-2 row-gap-1">
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="showHistory({{ $strategy->id }})">{{ __('strategies.history') }}</a>
+                                    @if ($isAdmin)
+                                        <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="showCompliance({{ $strategy->id }})">{{ __('strategies.compliance') }}</a>
+                                    @endif
+                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="openAssign({{ $strategy->id }})">{{ __('strategies.assign') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="edit({{ $strategy->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act border-start ps-2" wire:click="duplicate({{ $strategy->id }})">{{ __('strategies.duplicate') }}</a>
+                                    <a href="javascript:void(0);" class="text-danger border-start ps-2"
+                                       wire:click="deleteStrategy({{ $strategy->id }})">{{ __('common.delete') }}</a>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -113,15 +117,17 @@
                                     <span class="rd-mini-title text-truncate">{{ $strategy->name }}</span>
                                     <span class="rd-mini-sub text-truncate">{{ $strategy->note ?: trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</span>
                                 </div>
-                                <div class="form-check form-switch mb-0 flex-shrink-0">
-                                    <input class="form-check-input" type="checkbox" role="switch"
+                                {{-- The label is the box around the track: on its own the 17 px track was the
+                                     whole hit area of the only control that enables a strategy on a phone. --}}
+                                <label class="form-check form-switch mb-0 flex-shrink-0 d-flex align-items-center py-3 pe-2" for="m-strategy-enabled-{{ $strategy->id }}">
+                                    <input class="form-check-input mt-0" type="checkbox" role="switch"
                                            id="m-strategy-enabled-{{ $strategy->id }}"
                                            @checked($strategy->enabled)
                                            wire:click="toggleEnabled({{ $strategy->id }})">
-                                    <label class="form-check-label visually-hidden" for="m-strategy-enabled-{{ $strategy->id }}">{{ __('common.enabled') }}</label>
-                                </div>
+                                    <span class="visually-hidden">{{ __('common.enabled') }}</span>
+                                </label>
                             </div>
-                            <div class="mt-2">
+                            <div class="d-flex flex-wrap gap-2 mt-2">
                                 @if ($strategy->is_default)
                                     <span class="badge bg-primary-subtle text-primary">{{ __('strategies.default') }}</span>
                                 @endif
@@ -131,10 +137,12 @@
                                 <span class="badge bg-info-subtle text-info">{{ __('strategies.count_in_force', ['count' => $strategy->resolved_devices_count]) }}</span>
                             </div>
                             <div class="rd-mini-foot">
-                                <span class="rd-mini-sub text-nowrap">
-                                    <i class="ri-computer-line me-1"></i>{{ \App\Support\Locale::number($strategy->devices_count) }}
-                                    <i class="ri-user-line ms-2 me-1"></i>{{ \App\Support\Locale::number($strategy->users_count) }}
-                                    <i class="ri-folder-line ms-2 me-1"></i>{{ \App\Support\Locale::number($strategy->device_groups_count) }}
+                                {{-- Three labelled counts, as in the table: a bare number after a small icon said
+                                     neither what was counted nor which icon it belonged to. --}}
+                                <span class="rd-mini-sub d-flex flex-wrap column-gap-2">
+                                    <span class="text-nowrap"><i class="ri-computer-line me-1"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>
+                                    <span class="text-nowrap"><i class="ri-user-line me-1"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>
+                                    <span class="text-nowrap"><i class="ri-folder-line me-1"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>
                                 </span>
                                 <div class="rd-mini-acts">
                                     <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('strategies.history') }}"
@@ -166,13 +174,12 @@
 
     {{-- Create / edit modal --}}
     @if ($editingId !== null)
-        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
-             style="background: rgba(0,0,0,.6);" wire:key="strategy-editor">
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" wire:key="strategy-editor">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editingId === 0 ? __('strategies.add_strategy') : __('strategies.edit_strategy') }}</h5>
+                            <h2 class="modal-title">{{ $editingId === 0 ? __('strategies.add_strategy') : __('strategies.edit_strategy') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -298,15 +305,16 @@
 
     {{-- Policy impact preview --}}
     @if ($previewing && $editingId !== null)
-        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
-             aria-labelledby="strategy-impact-title" style="background: rgba(0,0,0,.72); z-index: 1080;" wire:key="strategy-impact-preview">
+        {{-- rd-scrim: the scrim of every dialog, behind this box and over the editor it opens on. --}}
+        <div class="modal fade show d-block rd-scrim" tabindex="-1" role="dialog" aria-modal="true"
+             aria-labelledby="strategy-impact-title" wire:key="strategy-impact-preview">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div>
-                            <h5 class="modal-title" id="strategy-impact-title">
+                            <h2 class="modal-title" id="strategy-impact-title">
                                 {{ $pendingDeleteId ? __('strategies.review_strategy_deletion') : ($restoreRevisionId ? __('strategies.review_revision_restore') : __('strategies.review_strategy_impact')) }}
-                            </h5>
+                            </h2>
                             <small class="text-muted">{{ __('strategies.nothing_has_been_changed_yet') }}</small>
                         </div>
                         <button type="button" class="btn-close" wire:click="closePreview" aria-label="{{ __('strategies.back_to_editor') }}"></button>
@@ -364,12 +372,11 @@
 
     {{-- Assignment modal --}}
     @if ($assigning)
-        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
-             style="background: rgba(0,0,0,.6);" wire:key="strategy-assign">
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" wire:key="strategy-assign">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ __('strategies.assign_name', ['name' => $assigning->name]) }}</h5>
+                        <h2 class="modal-title">{{ __('strategies.assign_name', ['name' => $assigning->name]) }}</h2>
                         <button type="button" class="btn-close" wire:click="closeAssign" aria-label="{{ __('common.close') }}"></button>
                     </div>
                     <div class="modal-body">
@@ -518,14 +525,14 @@
 
     {{-- Immutable revision history and comparison --}}
     @if ($historyStrategy)
+        {{-- The wide dialog is for comparing two revisions; a sentence fits the usual one. --}}
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
-             aria-labelledby="strategy-history-title" wire:keydown.escape.window="closeHistory"
-             style="background: rgba(0,0,0,.65);" wire:key="strategy-history">
-            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+             aria-labelledby="strategy-history-title" wire:keydown.escape.window="closeHistory" wire:key="strategy-history">
+            <div class="modal-dialog {{ count($revisionHistory) > 0 ? 'modal-xl' : 'modal-lg' }} modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div>
-                            <h5 class="modal-title" id="strategy-history-title">{{ __('strategies.name_revision_history', ['name' => $historyStrategy->name]) }}</h5>
+                            <h2 class="modal-title" id="strategy-history-title">{{ __('strategies.name_revision_history', ['name' => $historyStrategy->name]) }}</h2>
                             <small class="text-muted">{{ __('strategies.restoring_creates_new_revision_existing') }}</small>
                         </div>
                         <button type="button" class="btn-close" wire:click="closeHistory" aria-label="{{ __('strategies.close_history') }}"></button>
@@ -569,7 +576,7 @@
                                     <div class="list-group-item d-flex flex-column flex-md-row justify-content-between gap-2" wire:key="revision-{{ $revision->id }}">
                                         <div>
                                             <strong>{{ __('strategies.revision_n', ['n' => $revision->revision]) }}</strong>
-                                            @if ($historyStrategy->active_revision_id === $revision->id)<span class="badge bg-success-subtle text-success ms-1">Active</span>@endif
+                                            @if ($historyStrategy->active_revision_id === $revision->id)<span class="badge bg-success-subtle text-success ms-1">{{ __('common.active') }}</span>@endif
                                             <div class="text-muted fs-13">{{ $revision->created_by_name ?? $revision->creator?->username ?? __('common.system') }} · {{ \App\Support\Locale::format($revision->created_at->timezone(config('app.timezone')), 'M j, Y g:i A T') }} · {{ trans_choice('strategies.count_affected_device_s', $revision->affected_devices) }}</div>
                                             @if ($revision->change_note)<div class="mt-1">{{ $revision->change_note }}</div>@endif
                                         </div>
@@ -580,7 +587,11 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="text-muted">{{ __('strategies.no_revisions_have_been_captured') }}</div>
+                            {{-- The empty state of the devices and users lists, not a bare line. --}}
+                            <div class="rd-empty">
+                                <div class="rd-empty-icon"><i class="ri-history-line"></i></div>
+                                <p class="rd-empty-title">{{ __('strategies.no_revisions_have_been_captured') }}</p>
+                            </div>
                         @endif
                     </div>
                     <div class="modal-footer"><button type="button" class="btn btn-light" wire:click="closeHistory">{{ __('common.close') }}</button></div>
@@ -593,19 +604,22 @@
     {{-- Compliance drill-down (admins only) --}}
     @if ($complianceStrategy && $complianceSummary)
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="strategy-compliance-title"
-             wire:keydown.escape.window="closeCompliance" style="background: rgba(0,0,0,.65);" wire:key="strategy-compliance">
+             wire:keydown.escape.window="closeCompliance" wire:key="strategy-compliance">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div>
-                            <h5 class="modal-title" id="strategy-compliance-title">{{ __('strategies.name_compliance', ['name' => $complianceStrategy->name]) }}</h5>
+                            <h2 class="modal-title" id="strategy-compliance-title">{{ __('strategies.name_compliance', ['name' => $complianceStrategy->name]) }}</h2>
                             <small class="text-muted">{{ __('strategies.what_each_device_is_holding') }}</small>
                         </div>
                         <button type="button" class="btn-close" wire:click="closeCompliance" aria-label="{{ __('common.close') }}"></button>
                     </div>
                     <div class="modal-body">
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            @foreach (['all' => 'All', 'confirmed' => 'Confirmed', 'pending' => 'Pending', 'stale' => 'Stale', 'offline' => 'Offline', 'overridden' => 'Overridden'] as $state => $label)
+                            {{-- Each state in the language of the page, on its chip and in its column:
+                                 both were hard-coded in English. --}}
+                            @php($complianceStates = ['all' => __('common.all'), 'confirmed' => __('strategies.confirmed'), 'pending' => __('common.pending'), 'stale' => __('strategies.stale'), 'offline' => __('strategies.offline'), 'overridden' => __('strategies.overridden')])
+                            @foreach ($complianceStates as $state => $label)
                                 <button type="button" class="btn btn-sm {{ $complianceState === $state ? 'btn-primary' : 'btn-outline-secondary' }}"
                                         wire:click="setComplianceState('{{ $state }}')">
                                     {{ $label }}@if ($state !== 'all') ({{ \App\Support\Locale::number($complianceSummary['counts'][$state]) }})@endif
@@ -625,7 +639,7 @@
                                         <td><strong>{{ $device['rustdesk_id'] }}</strong><small class="d-block text-muted">{{ $device['label'] }}</small></td>
                                         <td>
                                             @php($tone = ['confirmed' => 'success', 'pending' => 'info', 'stale' => 'warning', 'offline' => 'secondary', 'overridden' => 'secondary'][$device['state']])
-                                            <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }} text-capitalize">{{ $device['state'] }}</span>
+                                            <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }}">{{ $complianceStates[$device['state']] ?? $device['state'] }}</span>
                                         </td>
                                         <td class="text-nowrap">{{ $device['last_online'] }}</td>
                                         <td class="text-nowrap">{{ $device['sent'] }}</td>

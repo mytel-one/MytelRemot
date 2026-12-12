@@ -230,13 +230,15 @@ class Teams extends Component
 
         $assignedCustomerIds = $team?->customers->pluck('id')->map(fn ($id) => (int) $id)->all() ?? [];
 
+        $teams = $this->inPickedOrganization(Team::query())
+            ->withCount(['members', 'customers'])
+            ->when($this->search !== '', fn ($query) => $query->where('name', 'like', '%'.$this->search.'%'))
+            ->orderBy('name')
+            ->limit(200)
+            ->get();
+
         return view('livewire.mytel.teams', [
-            'teams' => $this->inPickedOrganization(Team::query())
-                ->withCount(['members', 'customers'])
-                ->when($this->search !== '', fn ($query) => $query->where('name', 'like', '%'.$this->search.'%'))
-                ->orderBy('name')
-                ->limit(200)
-                ->get(),
+            'teams' => $teams,
             'team' => $team,
             'memberIds' => $team?->members->pluck('id')->map(fn ($id) => (int) $id)->all() ?? [],
             'staff' => $staff,
@@ -251,6 +253,7 @@ class Teams extends Component
             'roles' => $this->grantableRoles(),
             'organizations' => $this->organizations(),
             'canManage' => $this->consoleAllows('team', 'rw'),
+            'listState' => $this->listState($teams->isEmpty()),
         ]);
     }
 }

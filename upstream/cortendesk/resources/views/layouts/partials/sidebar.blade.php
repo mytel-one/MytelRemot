@@ -191,9 +191,31 @@
 
     </div>
 
-    {{-- Pinned under the scrolling menu: the release status for whoever can
+    {{-- The last box of the sidebar: who is signed in where the top bar shows
+         the initial alone (phones), then the release status for whoever can
          act on it, then the operator's support links. --}}
     <div class="rd-sidebar-foot">
+        <div class="mytel-drawer-user d-lg-none">
+            <div class="mytel-drawer-identity">
+                <span class="rd-avatar" aria-hidden="true">{{ strtoupper(substr($u?->username ?? 'A', 0, 1)) }}</span>
+                <span class="mytel-drawer-id">
+                    <span class="mytel-drawer-name">{{ $u?->displayName() }}</span>
+                    <span class="mytel-drawer-role">{{ $u?->is_admin ? __('common.administrator') : ($u?->role?->name ?? __('common.user')) }}</span>
+                </span>
+            </div>
+            <div class="mytel-drawer-actions">
+                <a href="{{ route('account') }}" class="mytel-drawer-link">
+                    <i class="ri-account-circle-line" aria-hidden="true"></i><span>{{ __('common.my_account') }}</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="mytel-drawer-link">
+                        <i class="ri-logout-box-line" aria-hidden="true"></i><span>{{ __('nav.logout') }}</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
         @if ($canSettings)
             @php
                 $rdUpgrade = \App\Support\UpdateChecker::upgradeAvailable();
@@ -204,7 +226,7 @@
             @endphp
             <div class="rd-sidebar-version">
                 <button type="button" class="rd-sidebar-version-num" data-bs-toggle="modal" data-bs-target="#rd-about"
-                        title="{{ __('mytel_ui.nav_about', ['product' => config('brand.name')]) }}">v{{ config('cortendesk.api_version') }}</button>
+                        title="{{ __('mytel_ui.nav_about', ['product' => \App\Support\ProductName::for()]) }}">v{{ config('cortendesk.api_version') }}</button>
                 {{-- With the update check off there is nothing to report. With an
                      upgrade out, the badge says it. --}}
                 @if (\App\Support\UpdateChecker::enabled() && ! $rdUpgrade)

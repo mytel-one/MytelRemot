@@ -7,8 +7,10 @@ import { productNameOf, wordmarkOf, type RdGlobalConfig } from './common';
 export type ConnectCardEls = {
   overlayPeer: HTMLElement;
   overlayTarget: HTMLElement;
+  /** The ID field with its caption. */
   fieldId: HTMLElement;
   peerIdInput: HTMLInputElement;
+  /** The password field: its caption, the input and the Connect button. */
   passwordRow: HTMLElement;
   passwordInput: HTMLInputElement;
   saveRow: HTMLElement;
@@ -50,6 +52,8 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
   const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24, 'rd-dir-icon');
   // The mark is decoration beside the wordmark, which names the product.
   const product = productNameOf((globalThis as { __RD__?: RdGlobalConfig }).__RD__);
+  // Each field is named by a caption of its own, a label bound to its input:
+  // the placeholder is only a hint, and it is gone as soon as something is typed.
   overlay.innerHTML = `
     <div class="rd-card">
       <div class="rd-brand">
@@ -64,18 +68,22 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
         <span class="rd-target-cap">${htl('client_id')}</span>
         <span class="rd-target-id" id="rd-overlay-peer"></span>
       </div>
-      <label class="rd-field" id="rd-field-id" hidden>
+      <div class="rd-field" id="rd-field-id" hidden>
+        <label class="rd-field-cap" for="rd-peer-id">${htl('device_id')}</label>
         <span class="rd-input">
           <span class="rd-input-ic">${device}</span>
-          <input id="rd-peer-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="${htl('device_id')}">
+          <input id="rd-peer-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="${htl('enter_device_id')}">
         </span>
-      </label>
-      <div class="rd-connect-row" id="rd-password-row">
-        <span class="rd-input">
-          <span class="rd-input-ic">${lock}</span>
-          <input id="rd-password" type="password" autocomplete="new-password" placeholder="${htl('enter_password')}">
-        </span>
-        <button type="button" class="rd-go" id="rd-connect" aria-label="${htl('connect')}">${arrow}</button>
+      </div>
+      <div class="rd-field" id="rd-password-row">
+        <label class="rd-field-cap" for="rd-password">${htl('password')}</label>
+        <div class="rd-connect-row">
+          <span class="rd-input">
+            <span class="rd-input-ic">${lock}</span>
+            <input id="rd-password" type="password" autocomplete="new-password" placeholder="${htl('enter_password')}">
+          </span>
+          <button type="button" class="rd-go" id="rd-connect" aria-label="${htl('connect')}">${arrow}</button>
+        </div>
       </div>
       <div class="rd-connect-row" id="rd-2fa-row" hidden>
         <span class="rd-input">

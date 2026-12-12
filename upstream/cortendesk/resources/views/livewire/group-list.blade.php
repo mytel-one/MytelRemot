@@ -30,7 +30,7 @@
             {{-- Toolbar --}}
             <div class="rd-toolbar">
                 <div>
-                    <h4 class="header-title">{{ $tab === 'users' ? __('groups.user_groups') : __('groups.device_groups') }}</h4>
+                    <h2 class="header-title">{{ $tab === 'users' ? __('groups.user_groups') : __('groups.device_groups') }}</h2>
                     <p class="rd-card-sub mb-0">
                         {{ $tab === 'users'
                             ? __('groups.groups_of_people_membership_drives')
@@ -49,26 +49,27 @@
                 <table class="table table-hover table-centered mb-0">
                     <thead>
                     <tr>
-                        <th>{{ __('common.name') }}</th>
+                        {{-- The names take the spare width (w-100). Left to the automatic layout every column
+                             grew with its content, and "Created" held a third of the table for a ten-character day. --}}
+                        <th class="w-100">{{ __('common.name') }}</th>
                         <th>{{ __('common.note') }}</th>
                         <th>{{ $countLabel }}</th>
                         @if ($tab === 'users')
                             <th>{{ __('common.device_access') }}</th>
                         @endif
-                        <th>{{ __('common.created') }}</th>
+                        <th class="text-nowrap">{{ __('common.created') }}</th>
                         <th class="text-end">{{ __('common.action') }}</th>
                     </tr>
                     </thead>
                     <tbody>
                     @forelse ($current as $group)
+                        @php $count = $tab === 'users' ? $group->users_count : $group->devices_count; @endphp
                         <tr wire:key="g-{{ $tab }}-{{ $group->id }}">
                             <td class="fw-semibold">{{ $group->name }}</td>
                             <td>{{ $group->note ?: '—' }}</td>
-                            <td>
-                                <span class="badge bg-secondary-subtle text-secondary">
-                                    {{ \App\Support\Locale::number($tab === 'users' ? $group->users_count : $group->devices_count) }}
-                                </span>
-                            </td>
+                            {{-- The heading names what is counted, so the cell is the number alone; none is
+                                 a dash, because a lone Persian zero reads as a stray dot. --}}
+                            <td>@if ($count){{ \App\Support\Locale::number($count) }}@else<span class="text-muted">—</span>@endif</td>
                             @if ($tab === 'users')
                                 <td>
                                     @forelse ($group->deviceGroups as $dg)
@@ -78,7 +79,7 @@
                                     @endforelse
                                 </td>
                             @endif
-                            <td>
+                            <td class="text-nowrap">
                                 <span title="{{ \App\Support\Locale::title($group->created_at) }}">{{ $group->created_at ? \App\Support\Locale::date($group->created_at) : '' }}</span>
                             </td>
                             <td class="text-end rd-rowact">
@@ -120,9 +121,10 @@
                                     <span class="rd-mini-title">{{ $group->name }}</span>
                                     <span class="rd-mini-sub">{{ $group->note ?: __('groups.no_note') }}</span>
                                 </div>
+                                {{-- Counted with its word, as every count on a card is: a card has no column heading
+                                     to name what is counted. --}}
                                 <span class="badge bg-secondary-subtle text-secondary">
-                                    {{ \App\Support\Locale::number($tab === 'users' ? $group->users_count : $group->devices_count) }}
-                                    {{ strtolower($countLabel) }}
+                                    {{ $tab === 'users' ? trans_choice('common.count_users', $group->users_count) : trans_choice('common.count_devices', $group->devices_count) }}
                                 </span>
                             </div>
                             @if ($tab === 'users' && $group->deviceGroups->isNotEmpty())
@@ -164,9 +166,9 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">
+                            <h2 class="modal-title">
                                 {{ $modalType === 'users' ? ($editing ? __('groups.edit_user_group') : __('groups.add_user_group')) : ($editing ? __('groups.edit_device_group') : __('groups.add_device_group')) }}
-                            </h5>
+                            </h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

@@ -1,7 +1,7 @@
 @php
     $rdVer = @filemtime(public_path('rdclient/app.js')) ?: time();
     // The name as the lock-up of the browser client splits it: the first word, then the rest.
-    $shareName = trim((string) config('brand.name'));
+    $shareName = \App\Support\ProductName::for();
     $shareFirst = strtok($shareName, ' ') ?: $shareName;
     $shareRest = trim(substr($shareName, strlen($shareFirst)));
 @endphp
@@ -13,7 +13,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('shares.page_title') }} — {{ config('brand.name') }}</title>
+    <title>{{ __('shares.page_title') }} | {{ \App\Support\ProductName::for() }}</title>
     <link rel="shortcut icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/remixicon/remixicon.css') }}">
     {{-- The faces of the console, for the rule below (see the browser client page). --}}
@@ -28,7 +28,11 @@
         html[lang="fa"] #rd-root,
         html[lang="fa"] #cd-share-error { font-family: "Vazirmatn", "Roboto", Tahoma, "Segoe UI", sans-serif; }
         #cd-share-error img { display: block; margin: 0 auto 16px; }
-        #cd-share-error .rd-wordmark { margin: 0 0 12px; font-size: 22px; font-weight: 700; }
+        /* The wordmark in the face of the console's lock-up, not the system's. */
+        #cd-share-error .rd-wordmark { margin: 0 0 12px; font-family: "Estedad", system-ui, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0; }
+        #cd-share-error .rd-share-links { margin: 20px 0 0; font-size: 14px; }
+        #cd-share-error .rd-share-links a { margin: 0 10px; color: #7fb8ff; text-decoration: none; }
+        #cd-share-error .rd-share-links a:hover, #cd-share-error .rd-share-links a:focus-visible { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -39,6 +43,11 @@
             <img src="/rdclient/logo.png" alt="" width="48" height="48">
             <p class="rd-wordmark" dir="auto">{{ $shareFirst }}@if ($shareRest) <span>{{ $shareRest }}</span>@endif</p>
             <p id="cd-share-error-text">{{ __('shares.link_invalid') }}</p>
+            {{-- A way on: the stage is black and has nothing else to click. --}}
+            <p class="rd-share-links">
+                <a href="{{ route('login') }}">{{ __('common.sign_in') }}</a>
+                <a href="{{ route('downloads.index') }}">{{ __('common.client_downloads') }}</a>
+            </p>
         </div>
     </div>
     <div id="rd-root">
@@ -81,7 +90,7 @@
                     signalToken: c.signalToken || '',
                     webrtc: c.webrtc || null,
                     version: @json(config('cortendesk.api_version')),
-                    productName: @json(config('brand.name')),
+                    productName: @json($shareName),
                     messages: @json($messages),
                     workerUrl: '/rdclient/session.worker.js?v={{ $rdVer }}',
                     share: {

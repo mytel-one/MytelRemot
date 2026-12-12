@@ -23,6 +23,12 @@ class TwoFactorSettings extends Component
 {
     private const SESSION_SECRET = '2fa_setup_secret';
 
+    /**
+     * Rendered on its own page, whose title already names the feature. The card
+     * then heads with the status it shows instead of repeating that title.
+     */
+    public bool $ownPage = false;
+
     /** Wizard visible (secret generated, awaiting confirmation). */
     public bool $settingUp = false;
 

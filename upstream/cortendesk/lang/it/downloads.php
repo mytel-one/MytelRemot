@@ -5,7 +5,7 @@ return [
     'anyone' => 'chiunque',
     'build_installer_with' => 'Crea un installer con',
     'console_sign_in' => 'Accesso alla console',
-    'count_downloads' => ':count download',
+    'count_downloads' => ':count download|:count download',
     'delete_this_build_uploaded_file' => 'Eliminare questa build? Verrà rimosso anche il file caricato e ogni link a esso smetterà di funzionare.',
     'downloads' => 'Download',
     'e_g_1_4_0' => 'es. 1.4.0',

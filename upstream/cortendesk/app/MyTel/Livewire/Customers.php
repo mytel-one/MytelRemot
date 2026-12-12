@@ -335,16 +335,18 @@ class Customers extends Component
         $deviceIds = $customer?->devices->pluck('id')->all() ?? [];
         $technicianIds = $customer?->technicians->pluck('id')->all() ?? [];
 
+        $customers = $this->visibleCustomers()
+            ->when($this->search !== '', fn ($query) => $query->where(fn ($rows) => $rows
+                ->where('company', 'like', '%'.$this->search.'%')
+                ->orWhere('contact_person', 'like', '%'.$this->search.'%')
+                ->orWhere('email', 'like', '%'.$this->search.'%')))
+            ->withCount(['devices', 'supportCases'])
+            ->orderBy('company')->orderBy('contact_person')
+            ->limit(200)
+            ->get();
+
         return view('livewire.mytel.customers', [
-            'customers' => $this->visibleCustomers()
-                ->when($this->search !== '', fn ($query) => $query->where(fn ($rows) => $rows
-                    ->where('company', 'like', '%'.$this->search.'%')
-                    ->orWhere('contact_person', 'like', '%'.$this->search.'%')
-                    ->orWhere('email', 'like', '%'.$this->search.'%')))
-                ->withCount(['devices', 'supportCases'])
-                ->orderBy('company')->orderBy('contact_person')
-                ->limit(200)
-                ->get(),
+            'customers' => $customers,
             'customer' => $customer,
             'cases' => $customer?->supportCases()->with('assignee:id,username')->latest('id')->limit(50)->get() ?? collect(),
             'staff' => $staff,
@@ -365,6 +367,7 @@ class Customers extends Component
                 ->take(100),
             'organizations' => $this->organizations(),
             'canManage' => $this->consoleAllows('customer', 'rw'),
+            'listState' => $this->listState($customers->isEmpty()),
         ]);
     }
 }

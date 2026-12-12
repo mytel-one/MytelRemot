@@ -44,7 +44,7 @@
     @php
         $tabs = [
             'server'      => ['ri-server-line', __('settings.server')],
-            'client'      => ['ri-download-2-line', __('settings.client_setup')],
+            'client'      => ['ri-settings-3-line', __('settings.client_setup')],
             'security'    => ['ri-shield-keyhole-line', __('settings.security')],
             'sso'         => ['ri-shield-user-line', __('settings.sso')],
             'email'       => ['ri-mail-send-line', __('common.email')],
@@ -78,37 +78,59 @@
                 <div class="col-lg-7">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.rustdesk_server') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.rustdesk_server') }}</h2>
                         </div>
                         <div class="card-body">
+                            {{-- A host, an address, a key or a list of servers is typed left-to-right
+                                 whatever the language of the page, so each field that takes one
+                                 is marked as such. A number input already reads that way by a
+                                 rule of the theme. --}}
                             <form wire:submit="save">
+                                {{-- On a phone this tab is several screens of fields and help,
+                                     and its only Save button is under the last of them. The
+                                     same action at the top lets a change made to the first
+                                     card be saved without hunting for the bottom. --}}
+                                <div class="d-sm-none mb-3">
+                                    <button type="submit" class="btn btn-primary" @disabled(! $canManageSettings)><i class="ri-save-line me-1"></i>{{ __('settings.save_settings') }}</button>
+                                </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.id_server_hbbs') }}</label>
-                                    <input type="text" class="form-control" wire:model="idServer" placeholder="{{ __('settings.e_g_hbbs_example_com') }}">
+                                    <input type="text" class="form-control" dir="ltr" wire:model="idServer" placeholder="{{ __('settings.e_g_hbbs_example_com') }}">
                                     <div class="form-text">{{ __('settings.host_port_of_rendezvous_server') }}</div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.relay_server_hbbr') }}</label>
-                                    <input type="text" class="form-control" wire:model="relayServer" placeholder="{{ __('settings.e_g_hbbs_example_com_2') }}">
+                                    <input type="text" class="form-control" dir="ltr" wire:model="relayServer" placeholder="{{ __('settings.e_g_hbbs_example_com_2') }}">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.public_key') }}</label>
-                                    <input type="text" class="form-control rd-mono" wire:model="publicKey" placeholder="{{ __('settings.contents_of_id_ed25519_pub') }}" @readonly($bundledKey)>
-                                    <div class="form-text">{{ __('settings.servers_ed25519_public_key_clients') }} <code>ENCRYPTED_ONLY</code> {{ __('settings.is_enabled') }}@if ($bundledKey) {{ __('settings.public_key_from_bundled_server') }}@endif</div>
+                                    <input type="text" class="form-control rd-mono" dir="ltr" wire:model="publicKey" placeholder="{{ __('settings.contents_of_id_ed25519_pub') }}" @readonly($bundledKey)>
+                                    <div class="form-text">{{ __('settings.servers_ed25519_public_key_clients') }} <code class="text-nowrap" dir="ltr">ENCRYPTED_ONLY</code> {{ __('settings.is_enabled') }}@if ($bundledKey) {{ __('settings.public_key_from_bundled_server') }}@endif</div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.build_installers_url') }}</label>
                                     <input type="text" class="form-control @error('rdgenUrl') is-invalid @enderror"
-                                           wire:model="rdgenUrl" placeholder="https://rdgen.crayoneater.org">
+                                           dir="ltr" wire:model="rdgenUrl" placeholder="https://rdgen.crayoneater.org">
                                     @error('rdgenUrl') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     <div class="form-text">{{ __('settings.opened_by_sidebars') }} <strong>{{ __('common.build_installers') }}</strong> {{ __('settings.entry_point_it_at_your') }}</div>
                                 </div>
+                                {{-- A short field from sm up, the full width of the card on a
+                                     phone like every other field. The feedback message stays
+                                     inside the column: the theme shows it as a sibling of the
+                                     invalid control. --}}
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.client_url_scheme') }}</label>
-                                    <input type="text" class="form-control @error('clientUrlScheme') is-invalid @enderror"
-                                           wire:model="clientUrlScheme" placeholder="rustdesk" style="max-width: 280px;">
-                                    @error('clientUrlScheme') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    <div class="form-text">{{ __('settings.used_by_links_that_open') }} <code>level1-tech-support</code>.</div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-5">
+                                            <input type="text" class="form-control @error('clientUrlScheme') is-invalid @enderror"
+                                                   dir="ltr" wire:model="clientUrlScheme" placeholder="rustdesk">
+                                            @error('clientUrlScheme') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                    </div>
+                                    {{-- The sentence ends on a colon and the example follows it
+                                         whole: a code chip with a full stop after it reads as
+                                         "support ." once the chip's own padding is in between. --}}
+                                    <div class="form-text">{{ __('settings.used_by_links_that_open') }} <code class="text-nowrap" dir="ltr">level1-tech-support</code></div>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
@@ -121,8 +143,11 @@
                                 @if ($webClientWebRtc)
                                     <div class="mb-3">
                                         <label class="form-label" for="webClientIceServers">{{ __('settings.webclient_ice_servers') }}</label>
+                                        {{-- One short example, read from its start: the old one did not
+                                             fit the field, and in a right-to-left field what fell off
+                                             was the beginning. --}}
                                         <input type="text" id="webClientIceServers" class="form-control rd-mono @error('webClientIceServers') is-invalid @enderror"
-                                               wire:model="webClientIceServers" placeholder="stun:stun.example.com:3478, turn://user:password@turn.example.com:3478">
+                                               dir="ltr" wire:model="webClientIceServers" placeholder="stun:host:3478, turn:…">
                                         @error('webClientIceServers') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         <div class="form-text">{{ __('settings.webclient_ice_servers_help') }}</div>
                                     </div>
@@ -133,13 +158,21 @@
                                                wire:model="downloadsOnLogin">
                                         <label class="form-check-label" for="downloadsOnLogin">{{ __('settings.link_to_client_downloads_on') }}</label>
                                     </div>
-                                    <div class="form-text">{{ __('settings.adds_link_beneath_sign_in') }} <a href="{{ route('client-downloads') }}">{{ __('common.client_downloads') }}</a>{{ __('settings.text') }} <a href="{{ route('downloads.index') }}" target="_blank" rel="noopener">/downloads</a> {{ __('settings.page_stays_reachable_either_way') }}</div>
+                                    {{-- The path is left-to-right on its own: as loose text in a
+                                         Persian sentence its leading slash drifted to the far end
+                                         and the link read "downloads/". --}}
+                                    <div class="form-text">{{ __('settings.adds_link_beneath_sign_in') }} <a href="{{ route('client-downloads') }}">{{ __('common.client_downloads') }}</a>{{ __('settings.text') }} <a href="{{ route('downloads.index') }}" target="_blank" rel="noopener"><bdi>/downloads</bdi></a> {{ __('settings.page_stays_reachable_either_way') }}</div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.online_window_seconds') }}</label>
-                                    <input type="number" class="form-control @error('onlineWindow') is-invalid @enderror"
-                                           wire:model="onlineWindow" min="20" max="600" style="max-width: 140px;">
-                                    @error('onlineWindow') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    {{-- Full width on a phone, short from sm up (see the scheme above). --}}
+                                    <div class="row">
+                                        <div class="col-12 col-sm-3">
+                                            <input type="number" class="form-control @error('onlineWindow') is-invalid @enderror"
+                                                   wire:model="onlineWindow" min="20" max="600">
+                                            @error('onlineWindow') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                    </div>
                                     <div class="form-text">{{ __('settings.seconds_without_heartbeat_before_device') }}</div>
                                 </div>
                                 <div class="mb-3">
@@ -201,12 +234,15 @@
 
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.relay_servers') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.relay_servers') }}</h2>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted fs-13 mb-3">{{ __('settings.relay_pool_hbbr_your_rendezvous') }} <code>relay-servers</code> {{ __('settings.config_geo_tags_are_for') }} <strong>{{ __('settings.relay_server_hbbr') }}</strong> {{ __('settings.above_as_fallback') }}</p>
+                            {{-- "relay-servers" is one identifier: as loose text it broke at its
+                                 hyphen over two lines. The live addresses are a list that can be
+                                 long, so that chip may wrap, but keeps its direction. --}}
+                            <p class="text-muted fs-13 mb-3">{{ __('settings.relay_pool_hbbr_your_rendezvous') }} <code class="text-nowrap" dir="ltr">relay-servers</code> {{ __('settings.config_geo_tags_are_for') }} <strong>{{ __('settings.relay_server_hbbr') }}</strong> {{ __('settings.above_as_fallback') }}</p>
                             @if ($relaysLive)
-                                <p class="fs-13 mb-3"><i class="ri-router-line me-1"></i>{{ __('settings.relay_servers_live') }} <code>{{ implode(', ', $relaysLive) }}</code></p>
+                                <p class="fs-13 mb-3"><i class="ri-router-line me-1"></i>{{ __('settings.relay_servers_live') }} <code dir="ltr">{{ implode(', ', $relaysLive) }}</code></p>
                             @endif
 
                             <form wire:submit="save">
@@ -220,7 +256,7 @@
                                     <div class="row g-2 mb-2 align-items-start" wire:key="relay-{{ $i }}">
                                         <div class="col-12 col-sm">
                                             <input type="text" class="form-control @error('relayServers.'.$i.'.address') is-invalid @enderror"
-                                                   wire:model="relayServers.{{ $i }}.address" placeholder="relay.example.com:21117">
+                                                   dir="ltr" wire:model="relayServers.{{ $i }}.address" placeholder="relay.example.com:21117">
                                             @error('relayServers.'.$i.'.address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
                                         <div class="col-8 col-sm-4">
@@ -252,11 +288,22 @@
                          takes the same values as environment variables. --}}
                     <div class="card" id="relay-limits">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.relay_bandwidth') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.relay_bandwidth') }}</h2>
                         </div>
                         <div class="card-body">
                             @if (! $relayLimitsAvailable)
-                                <p class="text-muted fs-13 mb-0">{{ __('settings.relay_bandwidth_external') }} <code>SINGLE_BANDWIDTH</code>, <code>TOTAL_BANDWIDTH</code>, <code>LIMIT_SPEED</code>, <code>DOWNGRADE_THRESHOLD</code>, <code>DOWNGRADE_START_CHECK</code>.</p>
+                                {{-- One name a line, in a block that reads left to right. In a
+                                     sentence the five names and four commas made one long
+                                     left-to-right island inside a Persian paragraph, met from
+                                     the wrong end, and every comma floated loose between two
+                                     chips. --}}
+                                @php $relayVariables = ['SINGLE_BANDWIDTH', 'TOTAL_BANDWIDTH', 'LIMIT_SPEED', 'DOWNGRADE_THRESHOLD', 'DOWNGRADE_START_CHECK']; @endphp
+                                <p class="text-muted fs-13 mb-2">{{ __('settings.relay_bandwidth_external') }}</p>
+                                <ul class="list-unstyled d-inline-flex flex-column gap-1 fs-13 text-nowrap mb-0" dir="ltr">
+                                    @foreach ($relayVariables as $variable)
+                                        <li><code>{{ $variable }}</code></li>
+                                    @endforeach
+                                </ul>
                             @else
                                 <p class="text-muted fs-13 mb-3">{{ __('settings.relay_bandwidth_help') }}</p>
 
@@ -348,34 +395,35 @@
                 <div class="col-lg-6">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.client_setup') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.client_setup') }}</h2>
                         </div>
                         <div class="card-body">
                             <p class="text-muted fs-13">{{ __('settings.point_rustdesk_clients_at_this') }}
                                 <strong>{{ __('common.rustdesk_network_path') }}</strong>:</p>
 
+                            {{-- The four values are an address or a key: each reads left-to-right. --}}
                             <label class="form-label fs-13 text-muted mb-0">{{ __('settings.id_server') }}</label>
                             <div class="input-group input-group-sm mb-2">
-                                <input type="text" class="form-control rd-mono" readonly value="{{ $idServer }}">
-                                <button class="btn btn-light" type="button" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line"></i></button>
+                                <input type="text" class="form-control rd-mono" dir="ltr" readonly value="{{ $idServer }}">
+                                <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
                             </div>
 
                             <label class="form-label fs-13 text-muted mb-0">{{ __('settings.relay_server') }}</label>
                             <div class="input-group input-group-sm mb-2">
-                                <input type="text" class="form-control rd-mono" readonly value="{{ $relayServer }}">
-                                <button class="btn btn-light" type="button" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line"></i></button>
+                                <input type="text" class="form-control rd-mono" dir="ltr" readonly value="{{ $relayServer }}">
+                                <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
                             </div>
 
                             <label class="form-label fs-13 text-muted mb-0">{{ __('settings.api_server') }}</label>
                             <div class="input-group input-group-sm mb-2">
-                                <input type="text" class="form-control rd-mono" readonly value="{{ $apiUrl }}">
-                                <button class="btn btn-light" type="button" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line"></i></button>
+                                <input type="text" class="form-control rd-mono" dir="ltr" readonly value="{{ $apiUrl }}">
+                                <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
                             </div>
 
                             <label class="form-label fs-13 text-muted mb-0">{{ __('settings.key') }}</label>
                             <div class="input-group input-group-sm">
-                                <input type="text" class="form-control rd-mono" readonly value="{{ $publicKey }}">
-                                <button class="btn btn-light" type="button" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line"></i></button>
+                                <input type="text" class="form-control rd-mono" dir="ltr" readonly value="{{ $publicKey }}">
+                                <button class="btn btn-light" type="button" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
                             </div>
                         </div>
                     </div>
@@ -389,7 +437,7 @@
                 <div class="col-lg-7">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('common.two_factor_authentication') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('common.two_factor_authentication') }}</h2>
                         </div>
                         <div class="card-body">
                             <form wire:submit="save">
@@ -437,9 +485,14 @@
 
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.remember_verified_browser_for_days') }}</label>
-                                    <input type="number" class="form-control @error('emailTrustedDeviceDays') is-invalid @enderror"
-                                           wire:model="emailTrustedDeviceDays" min="1" max="365" style="max-width: 140px;">
-                                    @error('emailTrustedDeviceDays') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    {{-- Full width on a phone, short from sm up (see the Server tab). --}}
+                                    <div class="row">
+                                        <div class="col-12 col-sm-3">
+                                            <input type="number" class="form-control @error('emailTrustedDeviceDays') is-invalid @enderror"
+                                                   wire:model="emailTrustedDeviceDays" min="1" max="365">
+                                            @error('emailTrustedDeviceDays') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                    </div>
                                     <div class="form-text">{{ __('settings.trust_is_revoked_immediately_by') }}</div>
                                 </div>
 
@@ -464,7 +517,7 @@
                 <div class="col-lg-8">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="card-title mb-0">{{ __('settings.single_sign_on_oidc') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.single_sign_on_oidc') }}</h2>
                             @if ($oidcEnabled)
                                 <span class="badge bg-success-subtle text-success">{{ __('common.enabled') }}</span>
                             @else
@@ -476,10 +529,10 @@
                                 {{ __('settings.let_operators_sign_in_with') }}
                             </p>
                             <div class="mb-3">
-                                <input type="text" class="form-control form-control-sm rd-mono"
+                                <input type="text" class="form-control form-control-sm rd-mono" dir="ltr"
                                        value="{{ $oidcCallbackUrl }}" readonly onfocus="this.select()">
                                 <div class="form-text mt-2">{{ __('settings.also_register_client_callback') }}</div>
-                                <input type="text" class="form-control form-control-sm rd-mono"
+                                <input type="text" class="form-control form-control-sm rd-mono" dir="ltr"
                                        value="{{ $oidcClientCallbackUrl }}" readonly onfocus="this.select()">
                             </div>
 
@@ -496,17 +549,17 @@
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.provider_url') }}</label>
                                     <input type="text" class="form-control @error('oidcDiscoveryUrl') is-invalid @enderror"
-                                           wire:model="oidcDiscoveryUrl" placeholder="https://idp.example.com/realms/main">
+                                           dir="ltr" wire:model="oidcDiscoveryUrl" placeholder="https://idp.example.com/realms/main">
                                     @error('oidcDiscoveryUrl') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     <div class="form-text">
-                                        {{ __('settings.issuer_url') }} <code>/.well-known/openid-configuration</code> {{ __('settings.is_appended_automatically_or_paste') }}
+                                        {{ __('settings.issuer_url') }} <code class="text-nowrap" dir="ltr">/.well-known/openid-configuration</code> {{ __('settings.is_appended_automatically_or_paste') }}
                                     </div>
                                 </div>
 
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">{{ __('settings.client_id') }}</label>
-                                        <input type="text" class="form-control" wire:model="oidcClientId">
+                                        <input type="text" class="form-control" dir="ltr" wire:model="oidcClientId">
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">{{ __('settings.client_secret') }}</label>
@@ -554,7 +607,7 @@
                                     </div>
                                     <div class="form-text">
                                         {{ __('settings.off_by_default_because_claim') }}
-                                        <code>false</code> {{ __('settings.for_everyone_accounts_are_matched') }}
+                                        <code dir="ltr">false</code> {{ __('settings.for_everyone_accounts_are_matched') }}
                                     </div>
                                 </div>
 
@@ -570,7 +623,7 @@
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">{{ __('settings.allowed_email_domains') }}</label>
-                                        <input type="text" class="form-control" wire:model="oidcAllowedDomains"
+                                        <input type="text" class="form-control" dir="ltr" wire:model="oidcAllowedDomains"
                                                placeholder="example.com, example.org">
                                         <div class="form-text">{{ __('settings.blank_allows_any_domain_provider') }}</div>
                                     </div>
@@ -606,17 +659,17 @@
                                     </div>
                                     <div class="form-text">
                                         {{ __('settings.turns_away_passwords_on_console') }}
-                                        <code>CORTENDESK_OIDC_DISABLED=true</code> {{ __('settings.in_file') }} <code>.env</code> {{ __('settings.forces_it_off_from_shell') }}
+                                        <code class="text-nowrap" dir="ltr">CORTENDESK_OIDC_DISABLED=true</code> {{ __('settings.in_file') }} <code dir="ltr">.env</code> {{ __('settings.forces_it_off_from_shell') }}
                                     </div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.advanced') }}</label>
-                                    <input type="text" class="form-control mb-2" wire:model="oidcScopes" placeholder="openid email profile">
+                                    <input type="text" class="form-control mb-2" dir="ltr" wire:model="oidcScopes" placeholder="openid email profile">
                                     <div class="form-text mb-2">{{ __('settings.scopes_requested_from_provider') }}</div>
                                     <input type="text" class="form-control mb-2" wire:model="oidcButtonLabel" placeholder="{{ __('settings.sign_in_with_sso') }}">
                                     <div class="form-text mb-2">{{ __('settings.label_for_login_page_button') }}</div>
-                                    <input type="text" class="form-control" wire:model="oidcPublicBaseUrl"
+                                    <input type="text" class="form-control" dir="ltr" wire:model="oidcPublicBaseUrl"
                                            placeholder="https://idp.example.com">
                                     <div class="form-text">
                                         {{ __('settings.browser_facing_provider_url_only') }}
@@ -637,7 +690,7 @@
                 <div class="col-lg-7">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="card-title mb-0">{{ __('settings.outbound_email_smtp') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.outbound_email_smtp') }}</h2>
                             @if ($smtpEnabled)
                                 <span class="badge bg-success-subtle text-success">{{ __('common.enabled') }}</span>
                             @else
@@ -663,7 +716,7 @@
                                     <div class="col-md-8 mb-3">
                                         <label class="form-label">{{ __('settings.smtp_host') }}</label>
                                         <input type="text" class="form-control @error('smtpHost') is-invalid @enderror"
-                                               wire:model="smtpHost" placeholder="smtp.example.com">
+                                               dir="ltr" wire:model="smtpHost" placeholder="smtp.example.com">
                                         @error('smtpHost') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -717,7 +770,7 @@
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">{{ __('settings.from_address') }}</label>
                                         <input type="text" class="form-control @error('smtpFromAddress') is-invalid @enderror"
-                                               wire:model="smtpFromAddress" placeholder="console@example.com">
+                                               dir="ltr" wire:model="smtpFromAddress" placeholder="console@example.com">
                                         @error('smtpFromAddress') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         <div class="form-text">{{ __('settings.must_be_address_your_relay') }}</div>
                                     </div>
@@ -745,7 +798,7 @@
                             <label class="form-label">{{ __('settings.send_test_email') }}</label>
                             <div class="row g-2 align-items-start">
                                 <div class="col-sm-7">
-                                    <input type="email" class="form-control" wire:model="smtpTestTo" placeholder="you@example.com">
+                                    <input type="email" class="form-control" dir="ltr" wire:model="smtpTestTo" placeholder="you@example.com">
                                 </div>
                                 <div class="col-sm-5 d-grid">
                                     <button type="button" class="btn btn-outline-secondary" wire:click="sendTestEmail"
@@ -773,7 +826,7 @@
             <div class="row">
                 <div class="col-lg-8">
                     <div class="card">
-                        <div class="card-header"><h5 class="card-title mb-0">{{ __('settings.apprise_notifications') }}</h5></div>
+                        <div class="card-header"><h2 class="card-title mb-0">{{ __('settings.apprise_notifications') }}</h2></div>
                         <div class="card-body">
                             <p class="text-muted fs-13">{{ __('settings.send_fleet_and_security_events') }}</p>
                             <form wire:submit="save">
@@ -783,11 +836,11 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.apprise_api_endpoint') }}</label>
-                                    <input type="url" class="form-control @error('appriseEndpoint') is-invalid @enderror" wire:model="appriseEndpoint"
+                                    <input type="url" class="form-control @error('appriseEndpoint') is-invalid @enderror" dir="ltr" wire:model="appriseEndpoint"
                                            autocomplete="off" data-1p-ignore data-lpignore="true"
                                            placeholder="{{ $appriseEndpointSet ? __('settings.stored_leave_blank_to_keep') : 'https://apprise.example.com' }}">
                                     @error('appriseEndpoint')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                    <div class="form-text">{{ __('settings.base_url_only_cortendesk_appends') }} <code>/notify</code>.</div>
+                                    <div class="form-text">{{ __('settings.base_url_only_cortendesk_appends') }} <code class="text-nowrap" dir="ltr">/notify</code></div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.delivery_mode') }}</label>
@@ -801,12 +854,17 @@
                                                autocomplete="new-password" data-1p-ignore data-lpignore="true"
                                                placeholder="{{ $appriseConfigKeySet ? __('settings.stored_leave_blank_to_keep') : 'office-alerts' }}"></div>
                                 @else
-                                    <div class="mb-3"><label class="form-label">{{ __('settings.apprise_urls') }}</label><textarea class="form-control rd-mono" rows="4" wire:model="appriseUrls"
+                                    <div class="mb-3"><label class="form-label">{{ __('settings.apprise_urls') }}</label><textarea class="form-control rd-mono" dir="ltr" rows="4" wire:model="appriseUrls"
                                                        autocomplete="off" data-1p-ignore data-lpignore="true"
                                                        placeholder="{{ $appriseUrlsSet ? __('settings.stored_leave_blank_to_keep') : __('settings.one_apprise_url_per_line') }}"></textarea><div class="form-text">{{ __('settings.write_only_and_encrypted_at') }}</div></div>
                                 @endif
-                                <div class="mb-3"><label class="form-label">{{ __('settings.cooldown_minutes') }}</label><input type="number" class="form-control" style="max-width: 140px" min="0" max="1440" wire:model="appriseCooldownMinutes"></div>
-                                <div class="mb-3"><label class="form-label">{{ __('settings.offline_alert_grace_minutes') }}</label><input type="number" class="form-control @error('appriseOfflineGraceMinutes') is-invalid @enderror" style="max-width: 140px" min="0" max="1440" wire:model="appriseOfflineGraceMinutes"><div class="form-text">{{ __('settings.wait_this_long_after_device') }}</div>@error('appriseOfflineGraceMinutes')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                {{-- Both minutes fields: full width on a phone, short from sm up
+                                     (see the Server tab). The feedback stays beside its control. --}}
+                                <div class="mb-3"><label class="form-label">{{ __('settings.cooldown_minutes') }}</label>
+                                    <div class="row"><div class="col-12 col-sm-3"><input type="number" class="form-control" min="0" max="1440" wire:model="appriseCooldownMinutes"></div></div></div>
+                                <div class="mb-3"><label class="form-label">{{ __('settings.offline_alert_grace_minutes') }}</label>
+                                    <div class="row"><div class="col-12 col-sm-3"><input type="number" class="form-control @error('appriseOfflineGraceMinutes') is-invalid @enderror" min="0" max="1440" wire:model="appriseOfflineGraceMinutes">@error('appriseOfflineGraceMinutes')<div class="invalid-feedback">{{ $message }}</div>@enderror</div></div>
+                                    <div class="form-text">{{ __('settings.wait_this_long_after_device') }}</div></div>
                                 <div class="row">
                                     @foreach ($appriseEventLabels as $event => $label)
                                         @php $eventKey = str_replace('.', '_', $event); @endphp
@@ -840,7 +898,7 @@
                     </div>
                     @if (auth()->user()?->is_admin)
                         <div class="card">
-                            <div class="card-header"><h5 class="card-title mb-0">{{ __('settings.presence_alert_maintenance') }}</h5></div>
+                            <div class="card-header"><h2 class="card-title mb-0">{{ __('settings.presence_alert_maintenance') }}</h2></div>
                         <div class="card-body">
                             <p class="text-muted fs-13">{{ __('settings.temporarily_suppress_offline_and_recover') }}</p>
                             <form wire:submit="createPresenceSnooze" class="row g-2 align-items-end">
@@ -862,7 +920,7 @@
                         </div>
                     @endif
                     <div class="card">
-                        <div class="card-header"><h5 class="card-title mb-0">{{ __('settings.recent_deliveries') }}</h5></div>
+                        <div class="card-header"><h2 class="card-title mb-0">{{ __('settings.recent_deliveries') }}</h2></div>
                         <div class="card-body">
                             <p class="text-muted fs-13">{{ __('settings.send_that_times_out_cannot') }}</p>
                             @forelse ($notificationDeliveries as $delivery)
@@ -904,14 +962,19 @@
                 <div class="col-lg-5">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.log_retention') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.log_retention') }}</h2>
                         </div>
                         <div class="card-body">
                             <div class="mb-3">
                                 <label class="form-label">{{ __('settings.log_retention_days') }}</label>
-                                <input type="number" class="form-control @error('logRetentionDays') is-invalid @enderror"
-                                       wire:model="logRetentionDays" min="0" max="3650" style="max-width: 140px;">
-                                @error('logRetentionDays') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                {{-- Full width on a phone, short from sm up (see the Server tab). --}}
+                                <div class="row">
+                                    <div class="col-12 col-sm-3">
+                                        <input type="number" class="form-control @error('logRetentionDays') is-invalid @enderror"
+                                               wire:model="logRetentionDays" min="0" max="3650">
+                                        @error('logRetentionDays') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                </div>
                                 <div class="form-text">{{ __('settings.connection_file_transfer_login_and') }} <strong>{{ __('settings.0_keeps_logs_forever') }}</strong></div>
                             </div>
                             <div class="d-flex gap-2">
@@ -932,7 +995,7 @@
 
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('settings.about') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('settings.about') }}</h2>
                         </div>
                         <div class="card-body">
                             <dl class="rd-deflist">

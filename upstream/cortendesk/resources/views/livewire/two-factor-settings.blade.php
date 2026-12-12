@@ -1,7 +1,9 @@
 <div>
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between">
-            <h4 class="header-title">{{ __('common.two_factor_authentication') }}</h4>
+            {{-- On the account page the card sits among others and names itself; on
+                 the two-factor page the title above it already does. --}}
+            <h2 class="header-title">{{ $ownPage ? __('common.status') : __('common.two_factor_authentication') }}</h2>
             @if ($enabled)
                 <span class="badge bg-success-subtle text-success"><i class="rd-dot"></i>{{ __('common.enabled') }}</span>
             @elseif ($ssoOnly)
@@ -99,21 +101,34 @@
                         <div class="d-inline-block bg-white rounded p-2">{!! $qrSvg !!}</div>
                     </div>
                     <div class="col-md-7">
-                        <label class="form-label fs-13 text-muted mb-1">{{ __('account.cant_scan_enter_this_key') }}</label>
-                        <div class="input-group input-group-sm mb-3">
-                            <input type="text" class="form-control rd-mono" readonly value="{{ $secret }}">
-                            <button class="btn btn-light" type="button" onclick="rdCopyPrevious(this)"><i class="ri-file-copy-line"></i></button>
+                        {{-- The key is read and typed by hand: it wraps in groups of four instead
+                             of being cut off in a one-line field. --}}
+                        <label class="form-label fs-13 text-muted mb-1" for="tf-secret">{{ __('account.cant_scan_enter_this_key') }}</label>
+                        <div class="rd-secret mb-3">
+                            <span class="rd-mono rd-secret-text" id="tf-secret">{{ trim(chunk_split($secret, 4, ' ')) }}</span>
+                            <button type="button" class="btn btn-sm btn-light rd-secret-copy" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}"
+                                    onclick="rdCopy(this.previousElementSibling.textContent.replace(/\s+/g, ''), this)">
+                                <i class="ri-file-copy-line" aria-hidden="true"></i>
+                            </button>
                         </div>
 
                         <form wire:submit="confirmSetup">
                             <label class="form-label">{{ __('common.verification_code') }}</label>
-                            <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                                   class="form-control @error('confirmCode') is-invalid @enderror"
-                                   wire:model="confirmCode" placeholder="123456" style="max-width:180px;">
-                            @error('confirmCode') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                            {{-- The full width of the card on a phone like the other fields, short
+                                 from sm up — but wide enough for the six digits of its example,
+                                 which used to lose its last one at the border. The feedback stays
+                                 inside the column, beside its control. --}}
+                            <div class="row">
+                                <div class="col-12 col-sm-4">
+                                    <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                                           class="form-control @error('confirmCode') is-invalid @enderror"
+                                           dir="ltr" wire:model="confirmCode" placeholder="123456">
+                                    @error('confirmCode') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
                             <div class="d-flex gap-2 mt-3">
                                 <button type="submit" class="btn btn-primary"><i class="ri-check-line me-1"></i>{{ __('account.verify_and_enable') }}</button>
-                                <button type="button" class="btn btn-outline-light" wire:click="cancelSetup">{{ __('common.cancel') }}</button>
+                                <button type="button" class="btn btn-light" wire:click="cancelSetup">{{ __('common.cancel') }}</button>
                             </div>
                         </form>
                     </div>

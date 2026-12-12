@@ -13,7 +13,10 @@
         'ios' => ['ri-apple-line', 'text-body'],
         default => ['ri-question-line', 'text-muted'],
     };
-    $label = ['windows' => 'Windows', 'macos' => 'macOS', 'linux' => 'Linux', 'android' => 'Android', 'ios' => 'iOS'][$platform] ?? 'Unknown';
+    // The name a person reads under the pointer is in the language of the page.
+    $label = in_array($platform, ['windows', 'macos', 'linux', 'android', 'ios'], true)
+        ? \App\Support\ClientPlatform::label($platform)
+        : __('labels.misc_platform_unknown');
 @endphp
 
 <i {{ $attributes->merge(['class' => "$icon $color $size align-middle"]) }} title="{{ $label }}"></i>

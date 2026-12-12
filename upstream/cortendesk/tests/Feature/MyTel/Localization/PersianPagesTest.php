@@ -98,15 +98,21 @@ it('shows the dashboard of a Persian reader in Persian digits and on the Jalali 
         ->toContain('>۹۰ روز</a>')
         ->not->toContain('14D')
         // The platform mix and the client versions: counts and shares in Persian digits.
-        ->toContain('<span class="rd-legend-label">Windows</span>')
+        ->toContain('<span class="rd-legend-label">ویندوز</span>')
         ->toContain('<span class="rd-legend-count">۷</span>')
         ->toContain('<span class="rd-legend-pct">۶۴٪</span>')
         ->toContain('<span class="rd-legend-label">نامشخص</span>')
-        ->toContain('پرکاربردترین ۲ نسخه')
+        ->toContain('۲ نسخه‌ی پرکاربرد')
         ->toContain('<span class="rd-barlist-label">1.4.2</span>')
         ->toContain('<span class="rd-barlist-count">۱۰</span>')
         ->toContain('<span class="rd-barlist-pct">۹۱٪</span>')
         ->not->toContain('>unknown<')
+        // One name for the alarms, on the tile and on the card.
+        ->toContain('<div class="rd-stat-label">هشدارهای شبانه‌روزی</div>')
+        ->toContain('<h2 class="card-title">هشدارها</h2>')
+        ->not->toContain('<h2 class="card-title">اعلان‌ها</h2>')
+        // The script mirrors the chart from this flag: Persian reads it from the right.
+        ->toContain('var chartRtl = true;')
         // The last alarm: its device keeps its Latin id, its time is a Jalali day.
         ->toContain('<bdi class="mytel-id">910000001</bdi>')
         ->toContain('نوع 42')
@@ -122,6 +128,9 @@ it('shows the dashboard of a Persian reader in Persian digits and on the Jalali 
         ->and($chart['series'][0]['data'][13])->toBe(5)
         ->and($chart['series'][0]['data'][12])->toBe(2)
         ->and(persianPagesChartData($html, 'numberFormat'))->toBe(['digits' => '۰۱۲۳۴۵۶۷۸۹', 'thousands' => '٬', 'decimal' => '٫']);
+
+    // A session is in progress, not "being done".
+    expect(__('overview.none_in_progress'))->toBe('هیچ نشستی در جریان نیست');
 });
 
 it('shows the dashboard of an English reader as it always did', function () {
@@ -142,12 +151,15 @@ it('shows the dashboard of an English reader as it always did', function () {
         ->toContain('910000001')
         ->toContain('Type 42')
         ->toContain('title="2026-12-10 10:00:00"')
+        // The chart keeps reading from the left.
+        ->toContain('var chartRtl = false;')
         ->not->toContain('۱۱')
         ->and($chart['labels'][0])->toBe('Nov 27')
         ->and($chart['labels'][13])->toBe('Dec 10')
         // The full days of the tooltip are only handed to a Persian page.
         ->and($chart)->not->toHaveKey('dates')
-        ->and(persianPagesChartData($html, 'numberFormat'))->toBeNull();
+        ->and(persianPagesChartData($html, 'numberFormat'))->toBeNull()
+        ->and(__('overview.none_in_progress'))->toBe('No session in progress');
 });
 
 it('shows the device list of a Persian reader with Persian counts, Jalali days and Latin identifiers', function () {
@@ -168,6 +180,8 @@ it('shows the device list of a Persian reader with Persian counts, Jalali days a
         ->toContain('>910000011</a>')
         ->toContain('<span class="badge bg-secondary-subtle text-secondary">1.4.2</span>')
         ->toContain('title="۱۴۰۵/۰۹/۱۹ ۱۴:۳۰ · 2026-12-10 14:30:00">۱۴۰۵/۰۹/۱۹</span>')
+        // The toggle that holds the filters on a phone is named in Persian.
+        ->toContain('<i class="ri-filter-3-line"></i>فیلترها')
         ->not->toContain('>2026-12-10<');
 });
 
@@ -186,7 +200,7 @@ it('shows the device list of an English reader as it always did', function () {
         ->assertSee('title="2026-12-10 14:30:00">2026-12-10</span>', false);
 });
 
-it('shows two log screens of a Persian reader with Jalali days, Persian page numbers and Latin identifiers', function (string $route, callable $fill) {
+it('shows two log screens of a Persian reader with Jalali days, Persian page numbers and Latin identifiers', function (string $route, callable $fill, string $rowsOption) {
     $this->travelTo('2026-12-10 10:00:00');
     $fill();
     app()->setLocale('fa');
@@ -194,18 +208,19 @@ it('shows two log screens of a Persian reader with Jalali days, Persian page num
     $this->actingAs(persianPagesAdmin())
         ->get(route($route))
         ->assertOk()
-        ->assertSee('<option value="20">۲۰</option>', false)
+        ->assertSee($rowsOption, false)
         ->assertSee('title="۱۴۰۵/۰۹/۱۹ ۱۰:۰۰ · 2026-12-10 10:00:00"', false)
         ->assertSee('>123456789<', false)
         ->assertDontSee('title="2026-12-10 10:00:00"', false);
 })->with([
+    // The option says what the number counts, on both pages (design audit 2026-12-12).
     'connection log' => ['logs.connections', function () {
         persianPagesSession(1);
         AuditConnection::where('conn_id', 1)->update(['rustdesk_id' => '123456789']);
-    }],
+    }, '<option value="20">۲۰ ردیف</option>'],
     'console audit' => ['logs.console', function () {
         ConsoleAudit::system('user.create', 'Created a user', 'user', '123456789');
-    }],
+    }, '<option value="20">۲۰ ردیف</option>'],
 ]);
 
 it('shows the account of a Persian reader with the day its second factor was enabled on', function () {

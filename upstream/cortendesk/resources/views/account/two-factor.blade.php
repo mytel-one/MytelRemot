@@ -12,7 +12,9 @@
 
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            @livewire(App\Livewire\TwoFactorSettings::class)
+            {{-- The page title already says what this is, so the card is asked to head
+                 with its status instead of repeating the title right under it. --}}
+            @livewire(App\Livewire\TwoFactorSettings::class, ['ownPage' => true])
         </div>
     </div>
 @endsection

@@ -5,7 +5,7 @@ return [
     'anyone' => 'bárki',
     'build_installer_with' => 'Készítsen telepítőt a',
     'console_sign_in' => 'Konzol-bejelentkezés',
-    'count_downloads' => ':count letöltés',
+    'count_downloads' => ':count letöltés|:count letöltés',
     'delete_this_build_uploaded_file' => 'Törli ezt a buildet? A feltöltött fájl is törlődik, és minden rá mutató hivatkozás megszűnik működni.',
     'downloads' => 'Letöltések',
     'e_g_1_4_0' => 'pl. 1.4.0',

@@ -10,7 +10,7 @@
         <div class="card-body p-4">
 
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('common.client_downloads') }}</h4>
+                <h1 class="rd-auth-title">{{ __('common.client_downloads') }}</h1>
                 <p class="rd-auth-sub">
                     {{ __('downloads.installers_for_this_server_pre') }}
                 </p>
@@ -25,7 +25,9 @@
             @else
                 @foreach ($downloads->groupBy('platform') as $platform => $group)
                     <p class="rd-dl-group">
-                        <x-platform-icon :platform="$platform" size="fs-16" class="me-1" />
+                        {{-- The size at which the mark of a platform is still read as what it
+                             is: at 16 px the four panes of Windows closed into a blue blob. --}}
+                        <x-platform-icon :platform="$platform" size="fs-20" class="me-1" />
                         {{ \App\Support\ClientPlatform::label($platform) }}
                     </p>
                     <x-client-download-links :downloads="$group" class="mb-3" />
@@ -37,7 +39,9 @@
             @endif
 
             <div class="text-center mt-3">
-                <a href="{{ route('login') }}" class="rd-auth-quiet">{{ __('downloads.console_sign_in') }}</a>
+                <a href="{{ route('login') }}" class="rd-auth-quiet">
+                    <i class="ri-arrow-right-line me-1" aria-hidden="true"></i>{{ __('downloads.console_sign_in') }}
+                </a>
             </div>
         </div>
     </div>

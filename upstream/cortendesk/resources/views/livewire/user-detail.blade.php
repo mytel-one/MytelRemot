@@ -6,14 +6,23 @@
                 <span class="rd-avatar">{{ strtoupper(substr($user->username, 0, 1)) }}</span>
                 <div class="min-width-0">
                     <h4 class="mb-0 text-truncate">{{ $user->displayName() }}</h4>
-                    <span class="text-muted">{{ $user->username }}@if ($user->email) · {{ $user->email }}@endif</span>
+                    {{-- Username and e-mail are two lines on a phone: side by side they wrapped inside the
+                         address and left the separator dot hanging at the end of the username. --}}
+                    <div class="text-muted">
+                        <span>{{ $user->username }}</span>
+                        @if ($user->email)
+                            <span class="d-none d-md-inline">&middot;</span>
+                            <span class="d-block d-md-inline">{{ $user->email }}</span>
+                        @endif
+                    </div>
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-1">
+                {{-- Red is for destructive actions; a role is not a warning. --}}
                 @if ($user->is_admin)
-                    <span class="badge bg-danger-subtle text-danger">{{ __('common.administrator') }}</span>
+                    <span class="badge bg-primary-subtle text-primary">{{ __('common.administrator') }}</span>
                 @elseif ($user->role)
-                    <span class="badge bg-info-subtle text-info">{{ $user->role->name }}</span>
+                    <span class="badge bg-info-subtle text-info">{{ $user->role->displayName() }}</span>
                 @else
                     <span class="badge bg-secondary-subtle text-secondary">{{ __('common.user') }}</span>
                 @endif
@@ -29,14 +38,14 @@
     <div class="row g-3">
         <div class="col-lg-5">
             <div class="card">
-                <div class="card-header"><h5 class="card-title mb-0">{{ __('common.profile') }}</h5></div>
+                <div class="card-header"><h2 class="card-title mb-0">{{ __('common.profile') }}</h2></div>
                 <div class="card-body">
                     <dl class="rd-deflist">
                         <div class="rd-def"><dt>{{ __('common.username') }}</dt><dd>{{ $user->username }}</dd></div>
                         <div class="rd-def"><dt>{{ __('common.name') }}</dt><dd>{{ $user->name ?: '—' }}</dd></div>
                         <div class="rd-def"><dt>{{ __('common.email') }}</dt><dd>{{ $user->email ?: '—' }}</dd></div>
                         <div class="rd-def"><dt>{{ __('common.role') }}</dt>
-                            <dd>{{ $user->is_admin ? __('common.administrator') : ($user->role?->name ?? __('common.user')) }}</dd>
+                            <dd>{{ $user->is_admin ? __('common.administrator') : ($user->role?->displayName() ?? __('common.user')) }}</dd>
                         </div>
                         <div class="rd-def"><dt>{{ __('common.groups') }}</dt>
                             <dd>
@@ -78,7 +87,8 @@
                                     @if ($lastSignIn)
                                         <span title="{{ \App\Support\Locale::title($lastSignIn->created_at) }}">{{ $lastSignIn->created_at->diffForHumans() }}</span>
                                     @else
-                                        {{ __('common.never') }}
+                                        {{-- A value of the list, spelled like the values beside it. --}}
+                                        {{ __('users.never') }}
                                     @endif
                                 </dd>
                             </div>
@@ -90,7 +100,7 @@
             @if ($canDevices)
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('common.devices') }} <span class="text-muted fw-normal fs-13">({{ \App\Support\Locale::number($deviceCount) }})</span></h5>
+                        <h2 class="card-title mb-0">{{ __('common.devices') }} <span class="text-muted fw-normal fs-13">({{ \App\Support\Locale::number($deviceCount) }})</span></h2>
                         @if ($deviceCount > $devices->count() && auth()->user()?->is_admin)
                             <a href="{{ route('devices') }}?owner={{ $user->id }}" class="fs-13">{{ __('common.all') }}</a>
                         @endif
@@ -107,7 +117,7 @@
                                     @if ($d->isOnline())
                                         <span class="badge bg-success-subtle text-success"><i class="rd-dot"></i>{{ __('common.online') }}</span>
                                     @else
-                                        <span class="text-muted">{{ $d->last_online_at?->diffForHumans() ?? __('common.never') }}</span>
+                                        <span class="text-muted">{{ $d->last_online_at?->diffForHumans() ?? __('users.never') }}</span>
                                     @endif
                                 </dd>
                             </div>
@@ -120,7 +130,7 @@
 
             @if ($canBooks)
                 <div class="card">
-                    <div class="card-header"><h5 class="card-title mb-0">{{ __('common.address_books_2') }}</h5></div>
+                    <div class="card-header"><h2 class="card-title mb-0">{{ __('common.address_books_2') }}</h2></div>
                     <div class="card-body">
                         @forelse ($books as $book)
                             <div class="rd-def">
@@ -147,7 +157,7 @@
             @if ($canSignIns)
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('users.recent_sign_ins') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('users.recent_sign_ins') }}</h2>
                         <a href="{{ route('logs.logins') }}?search={{ urlencode($user->username) }}" class="fs-13">{{ __('common.all') }}</a>
                     </div>
                     <div class="card-body">
@@ -180,7 +190,7 @@
 
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ __('users.recent_console_actions') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('users.recent_console_actions') }}</h2>
                         <a href="{{ route('logs.console') }}?search={{ urlencode($user->username) }}" class="fs-13">{{ __('common.all') }}</a>
                     </div>
                     <div class="card-body">
@@ -203,7 +213,7 @@
                 @if ($canDevices)
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">{{ __('users.connections_to_their_devices') }}</h5>
+                            <h2 class="card-title mb-0">{{ __('users.connections_to_their_devices') }}</h2>
                         </div>
                         <div class="card-body">
                             @forelse ($incoming as $c)
@@ -227,7 +237,7 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">{{ __('users.connections_from_devices_they_signed') }}</h5>
+                        <h2 class="card-title mb-0">{{ __('users.connections_from_devices_they_signed') }}</h2>
                     </div>
                     <div class="card-body">
                         <p class="fs-13 text-muted">

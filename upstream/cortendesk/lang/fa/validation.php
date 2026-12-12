@@ -115,7 +115,7 @@ return [
         'arch' => 'معماری',
         'bookName' => 'نام دفترچه آدرس',
         'bookNote' => 'یادداشت دفترچه آدرس',
-        'clientUrlScheme' => 'اسکیم نشانی کلاینت',
+        'clientUrlScheme' => 'الگوی نشانی کلاینت',
         'code' => 'کد',
         'confirmCode' => 'کد تأیید',
         'currentPassword' => 'گذرواژه‌ی فعلی',

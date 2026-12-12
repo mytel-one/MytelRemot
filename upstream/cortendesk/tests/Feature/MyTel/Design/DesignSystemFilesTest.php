@@ -120,7 +120,12 @@ it('keeps the two widths of the lists with row actions in one place', function (
     .table:has(td.rd-rowact) > :not(caption) > * > * {
         padding-inline: 0.5rem;
     }
-}');
+')
+        // Below 1160 px a device keeps one line too: its name whole, its second line cut short.
+        ->toContain('td:has(> .rd-cell-title) > .rd-cell-sub {
+        display: block;
+        width: 0;
+        min-width: 100%;');
 });
 
 it('ships the brand images and the favicon the layouts point at', function () {

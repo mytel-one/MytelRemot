@@ -12,10 +12,12 @@
             </div>
             <x-jalali-date-filter property="dateFromJalali" label="logs.from_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateFrom" aria-label="{{ __('logs.from_date') }}"></x-jalali-date-filter>
             <x-jalali-date-filter property="dateToJalali" label="logs.to_date"><input type="date" class="form-control rd-toolbar-filter" wire:model.live="dateTo" aria-label="{{ __('logs.to_date') }}"></x-jalali-date-filter>
-            <select class="form-select rd-toolbar-narrow" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
-                <option value="20">{{ \App\Support\Locale::number(20) }}</option>
-                <option value="50">{{ \App\Support\Locale::number(50) }}</option>
-                <option value="100">{{ \App\Support\Locale::number(100) }}</option>
+            {{-- The options say what the number counts, and on a phone the select keeps
+                 the width of its text instead of stretching over a whole row. --}}
+            <select class="form-select rd-toolbar-narrow rd-toolbar-rows" wire:model.live="perPage" aria-label="{{ __('logs.rows_per_page') }}">
+                <option value="20">{{ trans_choice('common.count_rows', 20) }}</option>
+                <option value="50">{{ trans_choice('common.count_rows', 50) }}</option>
+                <option value="100">{{ trans_choice('common.count_rows', 100) }}</option>
             </select>
             <div class="rd-toolbar-actions">
                 <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
@@ -61,9 +63,17 @@
                                 <span class="badge bg-secondary-subtle text-secondary">{{ ucfirst($log->client) }}</span>
                             @endif
                         </td>
+                        {{-- No dash over the system: where the console has no device id, the
+                             system is the value of the cell on its own. --}}
                         <td>
-                            <span class="rd-cell-title">{{ $log->device_id ?: '—' }}</span>
-                            <span class="rd-cell-sub">{{ $log->device_os }}</span>
+                            @if ($log->device_id)
+                                <span class="rd-cell-title">{{ $log->device_id }}</span>
+                                @if ($log->device_os)<span class="rd-cell-sub">{{ $log->device_os }}</span>@endif
+                            @elseif ($log->device_os)
+                                <span class="rd-cell-title">{{ $log->device_os }}</span>
+                            @else
+                                —
+                            @endif
                         </td>
                         <td class="rd-mono text-nowrap">{{ $log->ip ?: '—' }}</td>
                         <td>
@@ -99,7 +109,12 @@
                     <div class="rd-mini-head">
                         <div class="min-width-0">
                             <span class="rd-mini-title">{{ $log->username }}</span>
-                            <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($log->device_id ?: '—') }}@if ($log->device_os) · {{ $log->device_os }}@endif</span>
+                            {{-- No line at all where the console knows neither the device nor
+                                 its system: a lone dash under the name read as a stray mark,
+                                 and a dash before the system as an empty value. --}}
+                            @if ($log->device_id || $log->device_os)
+                                <span class="rd-mini-sub">@if ($log->device_id){{ \App\Support\Locale::identifier($log->device_id) }}@if ($log->device_os) · @endif@endif{{ $log->device_os }}</span>
+                            @endif
                         </div>
                         @if ($log->successful)
                             <span class="badge bg-success-subtle text-success">{{ __('common.success') }}</span>
@@ -120,6 +135,11 @@
                         <span class="rd-mini-sub text-end">
                             {{ \App\Support\Locale::identifier($log->ip ?: '—') }} · {{ $log->created_at?->diffForHumans(short: true) }}
                         </span>
+                        {{-- The exact moment under the relative one: a phone has no hover for
+                             the title the table gives its time cells. --}}
+                        @if ($log->created_at)
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::title($log->created_at) }}</span>
+                        @endif
                     </div>
                 </div>
             @empty

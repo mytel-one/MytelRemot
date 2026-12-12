@@ -2,13 +2,14 @@
 @php($rdTheme = auth()->user()?->themePreference() ?? 'dark')
 @php($mytelDir = \App\Support\Locale::direction(app()->getLocale()))
 {{-- `lang` stays the first attribute and the two theme attributes stay next to
-     each other: tests and the pre-paint theme script read them in that order. --}}
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $mytelDir }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}" data-rd-sidebar="expanded">
+     each other: tests and the pre-paint theme script read them in that order.
+     The last two are what a copy button says in the language of the page. --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $mytelDir }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}" data-rd-sidebar="expanded" data-rd-copied="{{ __('common.copied') }}" data-rd-copy-failed="{{ __('common.copy_failed') }}">
 <head>
     <meta charset="utf-8"/>
-    <title>{{ $__env->yieldContent('title', __('common.console')) }} | {{ config('brand.name') }}</title>
+    <title>{{ $__env->yieldContent('title', __('common.console')) }} | {{ \App\Support\ProductName::for() }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ __('mytel_ui.meta_description', ['product' => config('brand.name')]) }}">
+    <meta name="description" content="{{ __('mytel_ui.meta_description', ['product' => \App\Support\ProductName::for()]) }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $rdTheme === 'light' ? '#f2f6fb' : '#020914' }}" data-mytel-theme>
 
@@ -48,10 +49,10 @@
                             {{-- Title first, path second: the reading order follows the
                                  direction, whichever direction the locale sets. --}}
                             <div class="rd-page-head">
-                                <h4 class="rd-page-title">@yield('title')</h4>
+                                <h1 class="rd-page-title">@yield('title')</h1>
                                 <div class="rd-page-crumbs">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="{{ route('overview') }}">{{ __('mytel_ui.nav_home', ['product' => config('brand.name')]) }}</a></li>
+                                        <li class="breadcrumb-item"><a href="{{ route('overview') }}">{{ __('mytel_ui.nav_home', ['product' => \App\Support\ProductName::for()]) }}</a></li>
                                         @hasSection('subtitle')
                                             <li class="breadcrumb-item"><a href="javascript:void(0);">@yield('subtitle')</a></li>
                                         @endif
@@ -70,6 +71,7 @@
 
     </div>
 
+    @include('layouts.partials.confirm-modal')
     @include('layouts.partials.about-modal')
 
     <script src="{{ \App\Support\Asset::url('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>

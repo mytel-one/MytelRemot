@@ -146,6 +146,7 @@ class Departments extends Component
             'departments' => $departments,
             'organizations' => $this->organizations(),
             'canManage' => $this->consoleAllows('organization', 'rw'),
+            'listState' => $this->listState($departments->isEmpty()),
         ]);
     }
 }

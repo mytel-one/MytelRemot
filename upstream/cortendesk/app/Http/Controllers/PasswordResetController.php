@@ -31,7 +31,7 @@ class PasswordResetController extends Controller
     public function showRequest(): View|RedirectResponse
     {
         if (! $this->available()) {
-            return redirect()->route('login');
+            return $this->backToSignIn();
         }
 
         return view('auth.password-request');
@@ -40,7 +40,7 @@ class PasswordResetController extends Controller
     public function sendLink(Request $request): RedirectResponse
     {
         if (! $this->available()) {
-            return redirect()->route('login');
+            return $this->backToSignIn();
         }
 
         $request->validate(['login' => ['required', 'string', 'max:255']]);
@@ -67,8 +67,11 @@ class PasswordResetController extends Controller
     public function showReset(Request $request, string $token): View|RedirectResponse
     {
         if (! $this->available() || ! PasswordReset::findValid($token)) {
-            return redirect()->route('login')
-                ->withErrors(['username' => __('messages.reset_invalid')]);
+            // Without a relay the sign-in card offers no link to ask for another one:
+            // the message then says whom to ask.
+            return redirect()->route('login')->withErrors(['username' => $this->available()
+                ? __('messages.reset_invalid')
+                : __('messages.reset_invalid_ask_admin')]);
         }
 
         return view('auth.password-reset', ['token' => $token]);
@@ -77,7 +80,7 @@ class PasswordResetController extends Controller
     public function reset(Request $request, string $token): RedirectResponse
     {
         if (! $this->available()) {
-            return redirect()->route('login');
+            return $this->backToSignIn();
         }
 
         $request->validate([
@@ -117,6 +120,16 @@ class PasswordResetController extends Controller
 
         return redirect()->route('login')
             ->with('status', __('messages.password_reset_done'));
+    }
+
+    /**
+     * The request form was asked for on a server that cannot send the link: back
+     * to the sign-in card, which says why. A silent bounce left the visitor to
+     * look for a form that is not there.
+     */
+    private function backToSignIn(): RedirectResponse
+    {
+        return redirect()->route('login')->with('notice', __('auth.reset_not_available_here'));
     }
 
     /** Send the link. Failures are logged, never surfaced (see NEUTRAL). */

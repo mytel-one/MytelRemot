@@ -14,7 +14,8 @@
             @endphp
 
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('common.sign_in') }}</h4>
+                {{-- The title of the page: the slogan beside the card is a paragraph. --}}
+                <h1 class="rd-auth-title">{{ __('common.sign_in') }}</h1>
                 <p class="rd-auth-sub">
                     {{ $passwordDisabled
                         ? __('auth.use_your_organisation_account_to')
@@ -38,9 +39,16 @@
                 </div>
             @endif
 
+            {{-- Why the visitor landed here: a signed-in page asked for an account. --}}
+            @if (session('notice'))
+                <div class="alert alert-info" role="alert">
+                    <i class="ri-information-line me-1" aria-hidden="true"></i>{{ session('notice') }}
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
-                    {{ $errors->first() }}
+                    <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ $errors->first() }}
                 </div>
             @endif
 
@@ -66,6 +74,9 @@
 
                 <div class="mb-3">
                     <label for="username" class="form-label">{{ __('common.username') }}</label>
+                    {{-- A user name is an identifier: on a Persian page the theme's sheet
+                         lets a field take the direction of what is typed into it, so one
+                         written in Latin letters keeps its order. --}}
                     <input class="form-control" type="text" id="username" name="username"
                            value="{{ old('username') }}" required autofocus autocomplete="username"
                            placeholder="{{ __('auth.enter_your_username') }}">
@@ -98,6 +109,12 @@
                         <i class="ri-arrow-right-line me-1" aria-hidden="true"></i> {{ __('auth.log_in') }}
                     </button>
                 </div>
+
+                {{-- Without a relay there is no link to offer; a line says so instead of
+                     leaving the visitor to look for one. --}}
+                @unless (app(\App\Services\MailSettings::class)->isEnabled())
+                    <p class="rd-auth-quiet-reset">{{ __('auth.reset_not_available_here') }}</p>
+                @endunless
             </form>
             @endunless
 
@@ -115,7 +132,9 @@
             @if ($showDownloads)
                 <div class="text-center mt-4">
                     <a href="{{ route('downloads.index') }}" class="rd-auth-quiet">
-                        <i class="ri-download-2-line me-1"></i>{{ __('auth.download_client') }}
+                        {{-- A plain arrow: the tray of the other download mark, small and beside
+                             the words, read as a stray letter on the Persian page. --}}
+                        <i class="ri-arrow-down-line me-2" aria-hidden="true"></i>{{ __('auth.download_client') }}
                     </a>
                 </div>
             @endif

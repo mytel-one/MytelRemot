@@ -8,7 +8,7 @@
         <div class="card-body p-4">
 
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('auth.set_your_password') }}</h4>
+                <h1 class="rd-auth-title">{{ __('auth.set_your_password') }}</h1>
                 <p class="rd-auth-sub">{{ __('auth.you_were_invited_to_this') }}</p>
             </div>
 

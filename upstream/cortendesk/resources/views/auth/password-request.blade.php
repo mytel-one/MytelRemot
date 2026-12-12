@@ -7,7 +7,7 @@
 
         <div class="card-body p-4">
             <div class="text-center mb-4">
-                <h4 class="rd-auth-title">{{ __('auth.reset_password') }}</h4>
+                <h1 class="rd-auth-title">{{ __('auth.reset_password') }}</h1>
                 <p class="rd-auth-sub">{{ __('auth.enter_your_username_or_email') }}</p>
             </div>
 

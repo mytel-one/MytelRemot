@@ -227,6 +227,7 @@ return [
     'opus_microphone_encoder_failed' => 'کدگذار Opus میکروفون از کار افتاد.',
     'overlay_title' => 'کلاینت وب',
     'overwrite' => 'جای‌نویسی',
+    'password' => 'گذرواژه',
     'panels' => 'پنل‌ها',
     'peer_toggled' => 'همتا :what را :state کرد',
     'peer_version' => 'نسخه‌ی همتا',

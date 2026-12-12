@@ -8,7 +8,7 @@ it('redirects guests to the login page', function () {
 });
 
 it('shows the login page', function () {
-    $this->get('/login')->assertOk()->assertSee('Sign In');
+    $this->get('/login')->assertOk()->assertSee('Sign in');
 });
 
 it('renders the overview dashboard with charts and live tiles', function () {

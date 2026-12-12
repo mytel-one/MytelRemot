@@ -42,6 +42,15 @@
     }
 
     /**
+     * What the button says after a copy. The page carries both in its own
+     * language (the layout sets them on <html>); English is what a page that
+     * carries none falls back to.
+     */
+    function saying(key, fallback) {
+        return document.documentElement.dataset[key] || fallback;
+    }
+
+    /**
      * Copy `text`, then say so on `button` for a moment.
      *
      * Silent success is its own problem: without feedback nobody knows whether
@@ -49,8 +58,8 @@
      */
     window.rdCopy = function (text, button) {
         copyText(text).then(
-            function () { flash(button, 'ri-check-line', 'Copied'); },
-            function () { flash(button, 'ri-error-warning-line', 'Press Ctrl+C to copy'); }
+            function () { flash(button, 'ri-check-line', saying('rdCopied', 'Copied')); },
+            function () { flash(button, 'ri-error-warning-line', saying('rdCopyFailed', 'Press Ctrl+C to copy')); }
         );
     };
 
@@ -66,6 +75,10 @@
 
         var mark = button.querySelector('i');
         var original = mark ? mark.className : null;
+        // The button's own name comes back when the message is gone: an
+        // icon-only button has no other.
+        var name = button.getAttribute('aria-label');
+        var tip = button.getAttribute('title');
 
         button.setAttribute('aria-label', label);
         button.setAttribute('title', label);
@@ -75,7 +88,16 @@
         }
 
         window.setTimeout(function () {
-            button.removeAttribute('aria-label');
+            if (name === null) {
+                button.removeAttribute('aria-label');
+            } else {
+                button.setAttribute('aria-label', name);
+            }
+            if (tip === null) {
+                button.removeAttribute('title');
+            } else {
+                button.setAttribute('title', tip);
+            }
             if (mark && original !== null) {
                 mark.className = original;
             }

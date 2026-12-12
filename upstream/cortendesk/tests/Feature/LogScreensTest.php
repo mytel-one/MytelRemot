@@ -102,3 +102,44 @@ it('labels every documented session type and keeps unknown ones readable', funct
         ->assertSee('Terminal')
         ->assertSee('Type 9');
 });
+
+it('writes the length of a session in words, not in the short units of the library', function () {
+    $this->travelTo('2026-12-10 10:00:00');
+
+    // Closed four, and one hour and fourteen, minutes after they opened.
+    // "4m" reads as a length.
+    foreach ([['123456789', 4], ['987654321', 74]] as $i => [$id, $minutes]) {
+        AuditConnection::create([
+            'action' => 'close',
+            'conn_id' => $i + 1,
+            'rustdesk_id' => $id,
+            'from_peer' => '111222333',
+            'conn_type' => 0,
+            'closed_at' => now()->addMinutes($minutes),
+        ]);
+    }
+
+    Livewire::actingAs(logScreensUser())
+        ->test(ConnectionLog::class)
+        ->assertSee('4 minutes')
+        ->assertSee('1 hour 14 minutes')
+        ->assertDontSee('4m');
+});
+
+it('says what the page size of the connection log counts', function () {
+    expect(trans_choice('common.count_rows', 1))->toBe('1 row');
+
+    $this->actingAs(logScreensUser())
+        ->get(route('logs.connections'))
+        ->assertOk()
+        ->assertSee('<option value="20">20 rows</option>', false)
+        ->assertSee('<option value="50">50 rows</option>', false)
+        ->assertSee('<option value="100">100 rows</option>', false);
+});
+
+it('offers the CSV of the connection log as a secondary action, as the devices page does', function () {
+    $this->actingAs(logScreensUser())
+        ->get(route('logs.connections'))
+        ->assertOk()
+        ->assertSee('<button type="button" class="btn btn-outline-light" wire:click="export">', false);
+});

@@ -255,7 +255,10 @@ it('gives a Persian log screen text fields for the two days', function (string $
     $this->actingAs(jalaliFilterAdmin('fa'))
         ->get(route($route))
         ->assertOk()
-        ->assertSee('placeholder="'.JALALI_DAY.'"', false)
+        // The placeholder names the format. A real day there, in the digits of a typed
+        // one, made a filter that was not applied look as if it were.
+        ->assertSee('placeholder="'.__('logs.jalali_date_placeholder').'"', false)
+        ->assertDontSee('placeholder="'.JALALI_DAY.'"', false)
         ->assertSee('wire:model.live="dateFromJalali"', false)
         ->assertSee('wire:model.live="dateToJalali"', false)
         ->assertSee(__('logs.jalali_date_help'))

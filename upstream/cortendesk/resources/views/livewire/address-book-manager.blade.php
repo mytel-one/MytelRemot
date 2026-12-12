@@ -52,7 +52,7 @@
             {{-- Desktop: list group --}}
             <div class="card d-none d-lg-block">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4 class="header-title">{{ __('common.address_books') }}</h4>
+                    <h2 class="header-title">{{ __('common.address_books') }}</h2>
                     @if (auth()->user()?->consoleAllows('address_book', 'rw'))
                         <div class="rd-card-actions">
                             <button type="button" class="btn btn-primary" wire:click="openNewBook">
@@ -74,12 +74,17 @@
                             </span>
                             {{-- No text-muted: the active row's colour comes from the
                                  list group's own --bs-list-group-active-color, and a
-                                 hard-coded grey here would flatten the selection. --}}
+                                 hard-coded grey here would flatten the selection.
+
+                                 The name comes first and on its own (<bdi>): it is usually
+                                 written in Latin letters, and a Persian count that follows
+                                 it in one run is drawn at the far end of that run, away
+                                 from its noun. --}}
                             <small class="rd-cell-sub">
                                 @if ($tab === 'personal')
-                                    @unless ($isDefaultBookName($b)) {{ $b->name }} · @endunless
+                                    @unless ($isDefaultBookName($b)) <bdi>{{ $b->name }}</bdi> · @endunless
                                 @else
-                                    {{ $b->owner?->username ?? 'unknown' }} ·
+                                    <bdi>{{ $b->owner?->username ?? 'unknown' }}</bdi> ·
                                 @endif
                                 {{ trans_choice('common.count_entries', $b->entries_count) }} ·
                                 {{ trans_choice('common.count_tags', $b->tags_count) }}
@@ -104,7 +109,7 @@
                         {{-- Header --}}
                         <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-2">
                             <div>
-                                <h4 class="header-title d-flex align-items-center gap-2 flex-wrap">
+                                <h2 class="header-title d-flex align-items-center gap-2 flex-wrap">
                                     {{ $book->name }}
                                     @if ($book->is_personal && $book->isOrphaned())
                                         {{-- Its owner was deleted, so nobody can read it. Named
@@ -116,11 +121,17 @@
                                     @else
                                         <span class="badge bg-primary-subtle text-primary">{{ __('address_books.shared') }}</span>
                                     @endif
-                                </h4>
+                                </h2>
+                                {{-- The owner is its own island and the note has a line of its own.
+                                     Set together, a Latin name and a Latin note in this
+                                     right-to-left line read as one left-to-right sentence:
+                                     the owner as its first word and the full stop at the
+                                     wrong end. The note takes its direction from its own
+                                     first character. --}}
                                 <p class="rd-card-sub mb-0">
-                                    <i class="ri-user-line me-1"></i>{{ $book->owner?->username ?? 'unknown' }}
+                                    <i class="ri-user-line me-1" aria-hidden="true"></i><bdi>{{ $book->owner?->username ?? 'unknown' }}</bdi>
                                     @if ($book->note)
-                                        <span class="ms-2">{{ $book->note }}</span>
+                                        <span class="d-block mt-1" dir="auto">{{ $book->note }}</span>
                                     @endif
                                 </p>
                             </div>
@@ -184,7 +195,7 @@
                              (#5). It sits inside the toolbar so it gets the toolbar's
                              padding, and its own full-width row on a phone (#165). --}}
                         <div class="rd-toolbar">
-                            <h4 class="header-title">{{ __('address_books.entries') }}</h4>
+                            <h2 class="header-title">{{ __('address_books.entries') }}</h2>
                             <div class="rd-toolbar-search rd-toolbar-search-row">
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="ri-search-line"></i></span>
@@ -252,7 +263,9 @@
                                             @endforelse
                                         </td>
                                         <td><span title="{{ \App\Support\Locale::title($entry->created_at) }}">{{ $entry->created_at?->diffForHumans() ?? '—' }}</span></td>
-                                        <td class="text-end rd-rowact">
+                                        {{-- rd-rowact-clear: in right-to-left the theme gives this
+                                             cell room from the time of the cell before it. --}}
+                                        <td class="text-end rd-rowact rd-rowact-clear">
                                             @if ($canWriteEntries)
                                                 <a href="javascript:void(0);" class="rd-act me-2" wire:click="openEditEntry({{ $entry->id }})">{{ __('common.edit') }}</a>
                                                 <a href="javascript:void(0);" class="text-danger"
@@ -296,30 +309,46 @@
                                                         <span class="rd-mini-title text-truncate"
                                                               title="{{ __('devices.ios_cannot_be_controlled') }}">{{ $entry->hostname ?: $entry->rustdesk_id }}</span>
                                                     @endif
-                                                    <span class="rd-mini-sub text-truncate">
-                                                        {{ $entry->rustdesk_id }}@if ($entry->alias) · {{ $entry->alias }}@endif
+                                                    {{-- The relative time sits on the line of the identifier and the alias. On
+                                                         a row of its own below, that row held nothing else whenever the entry
+                                                         had no tag. The line wraps at one of its separators and never inside
+                                                         the alias; the exact moment is on the pointer. --}}
+                                                    <span class="rd-mini-sub" title="{{ $entry->created_at ? \App\Support\Locale::title($entry->created_at) : '' }}">
+                                                        {{ \App\Support\Locale::identifier($entry->rustdesk_id) }}@if ($entry->alias) · <bdi class="text-nowrap">{{ $entry->alias }}</bdi>@endif @if ($entry->created_at) · {{ $entry->created_at->diffForHumans(short: true) }}@endif
                                                     </span>
                                                 </div>
                                             </div>
-                                            @if ($canWriteEntries)
-                                                <div class="rd-mini-acts">
-                                                    <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" wire:click="openEditEntry({{ $entry->id }})"><i class="ri-pencil-line"></i></a>
-                                                    <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('address_books.remove') }}"
-                                                       wire:click="deleteEntry({{ $entry->id }})"
-                                                       wire:confirm="{{ __('address_books.remove_id_from_this_address', ['id' => $entry->rustdesk_id]) }}"><i class="ri-delete-bin-line"></i></a>
-                                                </div>
-                                            @endif
                                         </div>
                                         @if ($entry->note)
                                             <div class="rd-cell-sub mt-2">{{ $entry->note }}</div>
                                         @endif
-                                        <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
-                                            @foreach (collect($entry->tag_ids ?? [])->map(fn ($id) => $tagMap->get((int) $id))->filter() as $t)
-                                                @php $hex = ABM::colorToHex($t->color); @endphp
-                                                <span class="badge {{ ABM::chipTextClass($hex) }}" style="background-color: {{ $hex }};">{{ $t->name }}</span>
-                                            @endforeach
-                                            <small class="text-muted ms-auto">{{ $entry->created_at?->diffForHumans(short: true) ?? '' }}</small>
-                                        </div>
+                                        {{-- The row of the tags exists only when the entry has one. The expression is
+                                             set in a block: a one-line php directive does not take an expression
+                                             with this many parentheses of its own. --}}
+                                        @php
+                                            $entryTags = collect($entry->tag_ids ?? [])->map(fn ($id) => $tagMap->get((int) $id))->filter();
+                                        @endphp
+                                        @if ($entryTags->isNotEmpty())
+                                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                                                @foreach ($entryTags as $t)
+                                                    @php $hex = ABM::colorToHex($t->color); @endphp
+                                                    <span class="badge {{ ABM::chipTextClass($hex) }}" style="background-color: {{ $hex }};">{{ $t->name }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                        {{-- The actions stand in a row of their own at the foot, as in the card of a
+                                             device. Beside the name they took a third of its line, and the time,
+                                             joined to that line, no longer fitted on it. --}}
+                                        @if ($canWriteEntries)
+                                            <div class="rd-mini-foot justify-content-end">
+                                                <div class="rd-mini-acts">
+                                                    <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}" wire:click="openEditEntry({{ $entry->id }})"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+                                                    <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('address_books.remove') }}" aria-label="{{ __('address_books.remove') }}"
+                                                       wire:click="deleteEntry({{ $entry->id }})"
+                                                       wire:confirm="{{ __('address_books.remove_id_from_this_address', ['id' => $entry->rustdesk_id]) }}"><i class="ri-delete-bin-line" aria-hidden="true"></i></a>
+                                                </div>
+                                            </div>
+                                        @endif
                                 </div>
                             @empty
                                 <div class="rd-empty">
@@ -344,7 +373,7 @@
                 @if (! $book->is_personal && $canManage)
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                            <h4 class="header-title">{{ __('address_books.sharing_rules') }}</h4>
+                            <h2 class="header-title">{{ __('address_books.sharing_rules') }}</h2>
                             <div class="rd-card-actions">
                                 <button type="button" class="btn btn-primary" wire:click="openAddRule">
                                     <i class="ri-add-line"></i>{{ __('address_books.add_rule') }}
@@ -408,7 +437,7 @@
                 <div class="modal-content">
                     <form wire:submit="{{ $modal === 'newBook' ? 'createBook' : 'renameBook' }}">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $modal === 'newBook' ? __('address_books.new_shared_address_book') : __('address_books.edit_address_book') }}</h5>
+                            <h2 class="modal-title">{{ $modal === 'newBook' ? __('address_books.new_shared_address_book') : __('address_books.edit_address_book') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -456,7 +485,7 @@
                 <div class="modal-content">
                     <form wire:submit="addTag">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('address_books.add_tag') }}</h5>
+                            <h2 class="modal-title">{{ __('address_books.add_tag') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -472,6 +501,18 @@
                                     <input type="color" id="ab-tag-color" class="form-control form-control-color w-100 @error('tagColor') is-invalid @enderror"
                                            wire:model="tagColor">
                                     @error('tagColor') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                {{-- The product's own colours, one tap each; the field above still takes
+                                     any other. The value of each is its own name, for a screen reader
+                                     and for the pointer. --}}
+                                <div class="col-12">
+                                    <div class="rd-swatches" role="group" aria-label="{{ __('address_books.color') }}">
+                                        @foreach (\App\Livewire\AddressBookManager::TAG_COLORS as $swatch)
+                                            <button type="button" class="rd-swatch" style="--rd-swatch: {{ $swatch }};" title="{{ $swatch }}" aria-label="{{ $swatch }}"
+                                                    aria-pressed="{{ strcasecmp($tagColor, $swatch) === 0 ? 'true' : 'false' }}"
+                                                    wire:click="$set('tagColor', '{{ $swatch }}')"></button>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -491,7 +532,7 @@
                 <div class="modal-content">
                     <form wire:submit="saveEntry">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $entryId ? __('address_books.edit_entry') : __('address_books.add_entry') }}</h5>
+                            <h2 class="modal-title">{{ $entryId ? __('address_books.edit_entry') : __('address_books.add_entry') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -545,7 +586,7 @@
                 <div class="modal-content">
                     <form wire:submit="addRule">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('address_books.add_sharing_rule') }}</h5>
+                            <h2 class="modal-title">{{ __('address_books.add_sharing_rule') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

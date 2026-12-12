@@ -2,19 +2,38 @@
     @include('livewire.mytel.partials.notice')
 
     <div class="card">
+        {{-- Every list is built the same way: the page title already names it, so the card opens
+             with the one sentence that says what it holds, and the "New …" button sits in the
+             toolbar, where the house makes a toolbar action a full-width row on a phone. --}}
+        <div class="card-header">
+            <p class="rd-card-sub mb-0">{{ __('mytel.departments_hint') }}</p>
+        </div>
+
         <div class="rd-toolbar">
             @include('livewire.mytel.partials.search', ['property' => 'search', 'placeholder' => __('mytel.search_departments')])
             @include('livewire.mytel.partials.organization-picker', ['organizations' => $organizations])
-            <div class="rd-toolbar-actions">
-                @if ($canManage)
+            @if ($canManage)
+                <div class="rd-toolbar-actions">
                     <button type="button" class="btn btn-primary" wire:click="create">
                         <i class="ri-add-line"></i>{{ __('mytel.new_department') }}
                     </button>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
 
-        <div class="table-responsive">
+        @php
+            // An empty list says which of the two it is: nothing added yet, or nothing the search finds.
+            $filtered = $listState === 'filtered';
+            $empty = [
+                'icon' => 'ri-building-line',
+                'title' => $filtered ? __('mytel.no_departments_match') : __('mytel.no_departments_yet'),
+                'text' => $filtered ? __('mytel.try_another_word_or_clear') : __('mytel.departments_you_add_appear_here'),
+                'action' => $filtered || ! $canManage ? null : __('mytel.new_department'),
+            ];
+        @endphp
+
+        {{-- Desktop table (md and up) --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover table-centered mb-0">
                 <thead>
                 <tr>
@@ -28,7 +47,9 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($departments as $department)
+                {{-- Row actions: one flex row with a gap, so the last link ends flush with the
+                     "Action" header whichever link is the last one for this row. --}}
+                @foreach ($departments as $department)
                     <tr wire:key="d{{ $department->id }}">
                         <td><span class="fw-medium">{{ $department->name }}</span></td>
                         <td>{{ $department->parent?->name ?? '—' }}</td>
@@ -36,21 +57,56 @@
                         <td class="text-break">{{ $department->note ?: '—' }}</td>
                         @if ($canManage)
                             <td class="text-end rd-rowact">
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $department->id }})">{{ __('common.edit') }}</a>
-                                <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $department->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                <span class="d-inline-flex gap-2">
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $department->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $department->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                </span>
                             </td>
                         @endif
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="{{ $canManage ? 5 : 4 }}" class="rd-empty-cell">
-                            @include('livewire.mytel.partials.empty', ['icon' => 'ri-building-line', 'title' => __('mytel.no_departments')])
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- The empty state sits under the table, never in a cell of it: a cell spans the full
+             width of the table, which can be wider than the card, and centres on that width. --}}
+        @if ($departments->isEmpty())
+            <div class="d-none d-md-block">
+                @include('livewire.mytel.partials.empty', $empty)
+            </div>
+        @endif
+
+        {{-- Phone card list (below md) --}}
+        <div class="d-md-none rd-cardlist">
+            @forelse ($departments as $department)
+                <div class="rd-mini" wire:key="md{{ $department->id }}">
+                    <div class="rd-mini-head">
+                        <div class="min-width-0">
+                            <span class="rd-mini-title">{{ $department->name }}</span>
+                            <span class="rd-mini-sub">{{ __('mytel.parent_department') }}: {{ $department->parent?->name ?? '—' }}</span>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="rd-mini-sub">{{ __('common.users') }}: {{ \App\Support\Locale::number($department->members_count) }}</span>
+                        @if ($department->note)
+                            <span class="rd-mini-sub">{{ $department->note }}</span>
+                        @endif
+                    </div>
+                    @if ($canManage)
+                        <div class="rd-mini-acts justify-content-end mt-2">
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"
+                               wire:click="edit({{ $department->id }})"><i class="ri-pencil-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
+                               wire:click="delete({{ $department->id }})"
+                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                @include('livewire.mytel.partials.empty', $empty)
+            @endforelse
         </div>
     </div>
 
@@ -60,7 +116,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('mytel.edit_department') : __('mytel.new_department') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('mytel.edit_department') : __('mytel.new_department') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

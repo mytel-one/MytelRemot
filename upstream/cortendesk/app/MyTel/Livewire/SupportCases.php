@@ -210,6 +210,27 @@ class SupportCases extends Component
             'statuses' => SupportCase::STATUSES,
             'organizations' => $this->organizations(),
             'canManage' => $this->consoleAllows('support_case', 'rw'),
+            'listState' => $this->listState($cases->isEmpty()),
         ]);
+    }
+
+    /**
+     * What an empty list is, so that the list can say so. Besides `empty` and `filtered` (the
+     * search box, or a status other than the two default picks), there is `queue`: the list
+     * opens on what is still to do, and that queue is clear while finished cases exist.
+     */
+    protected function listState(bool $isEmpty): string
+    {
+        if (! $isEmpty) {
+            return '';
+        }
+
+        $statusPicked = $this->status === 'done' || in_array($this->status, SupportCase::FILTERABLE_STATUSES, true);
+
+        if ($this->search !== '' || $statusPicked) {
+            return 'filtered';
+        }
+
+        return $this->visibleCases()->exists() ? 'queue' : 'empty';
     }
 }

@@ -1,20 +1,39 @@
 <div>
     @include('livewire.mytel.partials.notice')
 
+    {{-- Every list is built the same way: the page title already names it, so the card opens
+         with the one sentence that says what it holds, and the "New …" button sits in the
+         toolbar, where the house makes a toolbar action a full-width row on a phone. --}}
     <div class="card">
+        <div class="card-header">
+            <p class="rd-card-sub mb-0">{{ __('mytel.customers_hint') }}</p>
+        </div>
+
         <div class="rd-toolbar">
             @include('livewire.mytel.partials.search', ['property' => 'search', 'placeholder' => __('mytel.search_customers')])
             @include('livewire.mytel.partials.organization-picker', ['organizations' => $organizations])
-            <div class="rd-toolbar-actions">
-                @if ($canManage)
+            @if ($canManage)
+                <div class="rd-toolbar-actions">
                     <button type="button" class="btn btn-primary" wire:click="create">
                         <i class="ri-add-line"></i>{{ __('mytel.new_customer') }}
                     </button>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
 
-        <div class="table-responsive">
+        @php
+            // An empty list says which of the two it is: nothing added yet, or nothing the search finds.
+            $filtered = $listState === 'filtered';
+            $empty = [
+                'icon' => 'ri-briefcase-line',
+                'title' => $filtered ? __('mytel.no_customers_match') : __('mytel.no_customers_yet'),
+                'text' => $filtered ? __('mytel.try_another_word_or_clear') : __('mytel.customers_you_add_appear_here'),
+                'action' => $filtered || ! $canManage ? null : __('mytel.new_customer'),
+            ];
+        @endphp
+
+        {{-- Desktop table (md and up) --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover table-centered mb-0">
                 <thead>
                 <tr>
@@ -28,7 +47,9 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($customers as $customerRow)
+                {{-- Row actions: one flex row with a gap, so the last link ends flush with the
+                     "Action" header whichever link is the last one for this row. --}}
+                @foreach ($customers as $customerRow)
                     <tr wire:key="c{{ $customerRow->id }}">
                         <td>
                             <div class="min-width-0">
@@ -36,8 +57,8 @@
                                 <span class="rd-cell-sub">{{ $customerRow->company ? $customerRow->contact_person : '' }}</span>
                             </div>
                         </td>
-                        <td dir="ltr">{{ $customerRow->email ?: '—' }}</td>
-                        <td dir="ltr">{{ $customerRow->phone ?: '—' }}</td>
+                        <td>{{ \App\Support\Locale::identifier($customerRow->email ?: '—') }}</td>
+                        <td>{{ \App\Support\Locale::identifier($customerRow->phone ?: '—') }}</td>
                         <td>{{ $customerRow->accountManager?->displayName() ?? '—' }}</td>
                         <td>{{ \App\Support\Locale::number($customerRow->devices_count) }}</td>
                         <td>
@@ -46,52 +67,106 @@
                             </span>
                         </td>
                         <td class="text-end rd-rowact">
-                            <a href="javascript:void(0);" class="rd-act me-2" wire:click="select({{ $customerRow->id }})">{{ __('mytel.open_customer') }}</a>
-                            @if ($canManage)
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $customerRow->id }})">{{ __('common.edit') }}</a>
-                                <a href="javascript:void(0);" class="rd-act me-2" wire:click="toggleActive({{ $customerRow->id }})">
-                                    {{ $customerRow->is_active ? __('mytel.disable') : __('mytel.enable') }}
-                                </a>
-                                <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $customerRow->id }})"
-                                   wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
-                            @endif
+                            <span class="d-inline-flex gap-2">
+                                <a href="javascript:void(0);" class="rd-act" wire:click="select({{ $customerRow->id }})">{{ __('mytel.open_customer') }}</a>
+                                @if ($canManage)
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $customerRow->id }})">{{ __('common.edit') }}</a>
+                                    <a href="javascript:void(0);" class="rd-act" wire:click="toggleActive({{ $customerRow->id }})">
+                                        {{ $customerRow->is_active ? __('mytel.disable') : __('mytel.enable') }}
+                                    </a>
+                                    <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $customerRow->id }})"
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                @endif
+                            </span>
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="rd-empty-cell">
-                            @include('livewire.mytel.partials.empty', ['icon' => 'ri-building-2-line', 'title' => __('mytel.no_customers')])
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- The empty state sits under the table, never in a cell of it: a cell spans the full
+             width of the table, which can be wider than the card, and centres on that width. --}}
+        @if ($customers->isEmpty())
+            <div class="d-none d-md-block">
+                @include('livewire.mytel.partials.empty', $empty)
+            </div>
+        @endif
+
+        {{-- Phone card list (below md) --}}
+        <div class="d-md-none rd-cardlist">
+            @forelse ($customers as $customerRow)
+                <div class="rd-mini" wire:key="mc{{ $customerRow->id }}">
+                    <div class="rd-mini-head">
+                        <div class="min-width-0">
+                            <span class="rd-mini-title">{{ $customerRow->displayName() }}</span>
+                            @if ($customerRow->company && $customerRow->contact_person)
+                                <span class="rd-mini-sub">{{ $customerRow->contact_person }}</span>
+                            @endif
+                        </div>
+                        <span class="badge {{ $customerRow->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} flex-shrink-0">
+                            {{ $customerRow->is_active ? __('common.active') : __('common.disabled') }}
+                        </span>
+                    </div>
+                    {{-- The table has a header for every column; a card has not, so each value that
+                         is not its own label (an address, a number) is named here. --}}
+                    <div class="mt-2">
+                        @if ($customerRow->email)
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($customerRow->email) }}</span>
+                        @endif
+                        @if ($customerRow->phone)
+                            <span class="rd-mini-sub">{{ \App\Support\Locale::identifier($customerRow->phone) }}</span>
+                        @endif
+                        <span class="rd-mini-sub">{{ __('mytel.account_manager') }}: {{ $customerRow->accountManager?->displayName() ?? '—' }} · {{ __('common.devices') }}: {{ \App\Support\Locale::number($customerRow->devices_count) }}</span>
+                    </div>
+                    <div class="rd-mini-acts justify-content-end mt-2">
+                        <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('mytel.open_customer') }}" aria-label="{{ __('mytel.open_customer') }}"
+                           wire:click="select({{ $customerRow->id }})"><i class="ri-eye-line"></i></a>
+                        @if ($canManage)
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"
+                               wire:click="edit({{ $customerRow->id }})"><i class="ri-pencil-line"></i></a>
+                            <a href="javascript:void(0);" class="rd-iconbtn" title="{{ $customerRow->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                               aria-label="{{ $customerRow->is_active ? __('mytel.disable') : __('mytel.enable') }}"
+                               wire:click="toggleActive({{ $customerRow->id }})">
+                                <i class="{{ $customerRow->is_active ? 'ri-forbid-line' : 'ri-check-line' }}"></i>
+                            </a>
+                            <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
+                               wire:click="delete({{ $customerRow->id }})"
+                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                @include('livewire.mytel.partials.empty', $empty)
+            @endforelse
         </div>
     </div>
 
     @if ($customer)
         <div class="card mt-3">
-            <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                <div>
-                    <h4 class="header-title">{{ $customer->displayName() }}</h4>
-                    <p class="rd-card-sub mb-0">
-                        {{ $customer->contact_person }}
-                        @if ($customer->email)
-                            &middot; <span dir="ltr">{{ $customer->email }}</span>
-                        @endif
-                        @if ($customer->phone)
-                            &middot; <span dir="ltr">{{ $customer->phone }}</span>
-                        @endif
-                    </p>
-                </div>
-                @if ($canManage)
-                    <div class="rd-card-actions">
-                        <button type="button" class="btn btn-outline-light" wire:click="$set('showContactModal', true)">
-                            <i class="ri-user-add-line"></i>{{ __('mytel.new_contact') }}
+            <div class="card-header">
+                <h2 class="header-title">{{ $customer->displayName() }}</h2>
+                <p class="rd-card-sub mb-0">
+                    {{ $customer->contact_person }}
+                    @if ($customer->email)
+                        &middot; {{ \App\Support\Locale::identifier($customer->email) }}
+                    @endif
+                    @if ($customer->phone)
+                        &middot; {{ \App\Support\Locale::identifier($customer->phone) }}
+                    @endif
+                </p>
+            </div>
+            {{-- The "New …" button of a card that has no filters gets a toolbar of its own: it is
+                then a full-width row on a phone, like the one of every list. --}}
+            @if ($canManage)
+                <div class="rd-toolbar">
+                    <div class="rd-toolbar-actions">
+                        <button type="button" class="btn btn-primary" wire:click="$set('showContactModal', true)">
+                            <i class="ri-add-line"></i>{{ __('mytel.new_contact') }}
                         </button>
                     </div>
-                @endif
-            </div>
+                </div>
+            @endif
             <div class="card-body">
                 @if ($customer->note)
                     <p class="text-break">{{ $customer->note }}</p>
@@ -113,7 +188,7 @@
                                 @forelse ($customer->devices as $device)
                                     <tr wire:key="d{{ $device->id }}">
                                         <td>
-                                            <span dir="ltr" class="text-nowrap">{{ $device->rustdesk_id }}</span>
+                                            <span class="text-nowrap">{{ \App\Support\Locale::identifier($device->rustdesk_id) }}</span>
                                             <span class="rd-cell-sub">{{ $device->hostname }}</span>
                                         </td>
                                         <td class="text-end">
@@ -136,7 +211,7 @@
                             <div class="list-group mt-2">
                                 @foreach ($deviceCandidates->take(20) as $device)
                                     <button type="button" class="list-group-item list-group-item-action" wire:click="attachDevice({{ $device->id }})">
-                                        <span dir="ltr">{{ $device->rustdesk_id }}</span> &middot; {{ $device->hostname }} &middot; {{ $device->isPending() ? __('common.pending') : __('common.active') }}
+                                        {{ \App\Support\Locale::identifier($device->rustdesk_id) }} &middot; {{ $device->hostname }} &middot; {{ $device->isPending() ? __('common.pending') : __('common.active') }}
                                     </button>
                                 @endforeach
                             </div>
@@ -216,7 +291,7 @@
                 <div class="modal-content">
                     <form wire:submit="save">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ $editing ? __('mytel.edit_customer') : __('mytel.new_customer') }}</h5>
+                            <h2 class="modal-title">{{ $editing ? __('mytel.edit_customer') : __('mytel.new_customer') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -289,7 +364,7 @@
                 <div class="modal-content">
                     <form wire:submit="createContact">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ __('mytel.new_contact') }}</h5>
+                            <h2 class="modal-title">{{ __('mytel.new_contact') }}</h2>
                             <button type="button" class="btn-close" wire:click="closeContactModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">

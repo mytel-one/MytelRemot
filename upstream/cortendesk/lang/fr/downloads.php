@@ -5,7 +5,7 @@ return [
     'anyone' => 'toute personne',
     'build_installer_with' => 'Générez un installateur avec',
     'console_sign_in' => 'Connexion à la console',
-    'count_downloads' => ':count téléchargements',
+    'count_downloads' => ':count téléchargement|:count téléchargements',
     'delete_this_build_uploaded_file' => 'Supprimer ce build ? Le fichier envoyé est aussi supprimé et tout lien vers celui-ci cesse de fonctionner.',
     'downloads' => 'Téléchargements',
     'e_g_1_4_0' => 'ex. 1.4.0',

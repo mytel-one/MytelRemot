@@ -82,13 +82,13 @@ class ClientDownload extends Model
         return ClientPlatform::archLabel($this->arch);
     }
 
-    /** "24.6 MB" — the size the download link advertises, with the digits of the console language. */
+    /** "24.6 MB", in Persian "۲۴٫۶ مگابایت" — the size the download link advertises, in the language of the console. */
     public function humanSize(): string
     {
         $bytes = (int) $this->size;
 
         if ($bytes < 1024) {
-            return Locale::number($bytes).' B';
+            return Locale::number($bytes).' '.Locale::unit('B');
         }
 
         $units = ['KB', 'MB', 'GB'];
@@ -96,13 +96,13 @@ class ClientDownload extends Model
 
         foreach ($units as $i => $unit) {
             if ($value < 1024 || $i === count($units) - 1) {
-                return Locale::number(round($value, $value < 10 ? 1 : 0)).' '.$unit;
+                return Locale::number(round($value, $value < 10 ? 1 : 0)).' '.Locale::unit($unit);
             }
 
             $value /= 1024;
         }
 
-        return Locale::number($bytes).' B';
+        return Locale::number($bytes).' '.Locale::unit('B');
     }
 
     /** Whether the bytes are actually still on disk (a recreated volume is not). */
