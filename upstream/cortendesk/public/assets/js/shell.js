@@ -225,6 +225,12 @@
             }
         }
 
+        if (box.classList.contains('rd-sidebar-scroll')) {
+            // Its start is out of sight: the top edge of the menu fades too, so
+            // that an entry cut up there is known to go on upward.
+            box.classList.toggle('rd-past-start', box.scrollTop > 2);
+        }
+
         box.classList.toggle('rd-scrolls', more);
         if (isSheet) {
             sheet.hidden = !more || atEnd;

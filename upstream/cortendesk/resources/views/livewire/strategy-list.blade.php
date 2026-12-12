@@ -52,19 +52,24 @@
                                     <small class="text-muted d-block">{{ $strategy->note }}</small>
                                 @endif
                             </td>
-                            {{-- Named with its word: a bare number in a circle did not say what was counted. --}}
-                            <td class="text-nowrap">{{ trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</td>
+                            {{-- Named with its word: a bare number in a circle did not say what was counted.
+                                 None is the dash of the other tables. --}}
+                            @php $optionCount = count($strategy->optionMap()); @endphp
+                            <td class="text-nowrap">@if ($optionCount){{ trans_choice('strategies.count_option_s', $optionCount) }}@else<span class="text-muted">—</span>@endif</td>
                             <td>
-                                {{-- Each count carries its word. An icon and a bare number said nothing, and a lone
-                                     Persian zero is a dot between the icons. --}}
+                                {{-- Each count carries its word. An icon and a bare number said nothing. A count
+                                     of none is left out, as a tab with nothing in it carries no count; where
+                                     nothing is assigned at all, the cell is the dash of the other tables (a lone
+                                     Persian zero is a dot between the icons). --}}
                                 <div class="d-flex flex-wrap column-gap-2">
-                                    <span class="text-nowrap"><i class="ri-computer-line me-1 text-muted"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-user-line me-1 text-muted"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-folder-line me-1 text-muted"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>
+                                    @if ($strategy->devices_count)<span class="text-nowrap"><i class="ri-computer-line me-1 text-muted"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>@endif
+                                    @if ($strategy->users_count)<span class="text-nowrap"><i class="ri-user-line me-1 text-muted"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>@endif
+                                    @if ($strategy->device_groups_count)<span class="text-nowrap"><i class="ri-folder-line me-1 text-muted"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>@endif
+                                    @unless ($strategy->devices_count || $strategy->users_count || $strategy->device_groups_count)<span class="text-muted">—</span>@endunless
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-info-subtle text-info">{{ trans_choice('strategies.count_device_s', $strategy->resolved_devices_count) }}</span>
+                                @if ($strategy->resolved_devices_count)<span class="badge bg-info-subtle text-info">{{ trans_choice('strategies.count_device_s', $strategy->resolved_devices_count) }}</span>@else<span class="text-muted">—</span>@endif
                             </td>
                             <td>
                                 <div class="form-check form-switch mb-0">

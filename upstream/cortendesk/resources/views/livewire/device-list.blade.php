@@ -297,8 +297,10 @@
                                 @if ($subParts !== [])
                                     {{-- Whole values. The second line is cut by the browser at two
                                          lines, never inside a name; a character limit here cut
-                                         "Enterprise LTSC" to "Enterprise LT…". --}}
-                                    <span class="rd-cell-sub" title="{{ implode(' · ', $subParts) }}">{{ implode(' · ', $subParts) }}</span>
+                                         "Enterprise LTSC" to "Enterprise LT…". The dot that parts the
+                                         values holds on to the value before it (a no-break space), so
+                                         that a line which wraps never begins with a dot. --}}
+                                    <span class="rd-cell-sub" title="{{ implode(' · ', $subParts) }}">{{ implode("\u{00A0}· ", $subParts) }}</span>
                                 @endif
                             </td>
                         @endif

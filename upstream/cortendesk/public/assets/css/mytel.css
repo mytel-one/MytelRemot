@@ -1313,6 +1313,23 @@ html[data-bs-theme="light"] .modal-backdrop {
     white-space: nowrap;
 }
 
+/* The actions of a row are words in the ink of the page, a step apart: read in a
+   line ("Edit Devices Disable") they ran into one sentence, and a wider step
+   made the row three lines. Each word that can be pressed carries a thin rule
+   of its own colour a little under itself — the mark of a word that is pressed,
+   light enough not to rule the row; it takes its full colour under the pointer.
+   A link that is only a mark (the eye that opens the details) carries none. */
+:root td.rd-rowact a:not(:has(> i:only-child)) {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+}
+
+:root td.rd-rowact a:not(:has(> i:only-child)):hover {
+    text-decoration-color: currentColor;
+}
+
 /* A dialog that paints its own backdrop (rd-scrim): the dialogs of the devices
    page, which render no backdrop of their own, and the impact preview, which
    opens over the editor of a strategy. It is the scrim of every dialog — the
@@ -1649,6 +1666,41 @@ html[data-rd-sidebar="condensed"] .rd-sidebar-logo {
     color: var(--mytel-shell-text-2);
     font-size: 1.375rem;
     line-height: 1;
+}
+
+/* The mark is not the caret of a section. A section opens with a chevron, and a
+   bare chevron under a whole entry read as the caret of that entry. The mark
+   sits in a small pill of its own, on the solid ground of the sheet. In a dialog
+   the pill takes the raised ground of the card. */
+.rd-scrollcue-mark > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 1.125rem;
+    border-radius: var(--mytel-radius-pill);
+    background: var(--mytel-shell-line);
+    font-size: 1.125rem;
+}
+
+.modal-body + .rd-scrollcue-mark > i {
+    background: var(--mytel-card-hover);
+}
+
+/* The menu is scrolled away from its start: its top edge fades into the navy,
+   so that an entry cut up there is known to go on. The sheet is the first line
+   of the box and takes its height back with its margin, so nothing moves when it
+   comes (the script of the shell sets the class). */
+.rd-sidebar-scroll.rd-past-start::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    height: 1.25rem;
+    margin-bottom: -1.25rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--mytel-shell-b), transparent);
 }
 
 .rd-sidebar-close {
@@ -2566,10 +2618,16 @@ html[lang="fa"] .rd-auth-title {
         display: none;
     }
 
-    /* One row: the lock-up at the start, the tools at the end. */
+    /* One row: the lock-up at the start, the tools at the end. The row is a cell
+       of the stage, which centres its cells: kept to the width of what it holds,
+       the two ends met in the middle and the tools stood glued to the word of the
+       mark. It takes the width of the card under it, so the ends are the ends. */
     .mytel-auth-mobile-brand {
         display: flex;
         justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        max-width: 26.5rem;
     }
 
     /* The column of the card starts right under that row on every page: the
@@ -2721,7 +2779,9 @@ html[lang="fa"] .rd-auth-title {
     /* Five actions fit a phone of the common width at the full 44 px; six fit one
        from 360 px, and there they share the row instead of hugging its end and
        leaving a bare strip at its start. Only on the narrowest phones do the six
-       keep the drawn 40 px. */
+       keep the drawn 40 px. The room of a strip is 112 px under the window: with
+       the gap of four between two buttons six of 44 asked for 284 and the last
+       one fell to a row of its own; the space between them is shared out instead. */
     .rd-mini-acts:has(> :nth-child(-n+5):last-child) > .rd-iconbtn {
         width: 44px;
         height: 44px;
@@ -2731,11 +2791,19 @@ html[lang="fa"] .rd-auth-title {
         .rd-mini-acts:has(> :nth-child(6):last-child) {
             flex: 1 1 auto;
             justify-content: space-between;
+            gap: 0;
         }
 
         .rd-mini-acts:has(> :nth-child(6):last-child) > .rd-iconbtn {
             width: 44px;
             height: 44px;
+        }
+
+        @media (max-width: 375.98px) {
+            .rd-mini-acts:has(> :nth-child(6):last-child) > .rd-iconbtn {
+                width: 40px;
+                height: 40px;
+            }
         }
     }
 

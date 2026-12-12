@@ -523,9 +523,11 @@ it('prints the whole name of the operating system under the device, and repeats 
     makeDevice(['hostname' => 'LOBBY-KIOSK', 'os' => 'windows / Windows 10 IoT Enterprise LTSC', 'username' => 'kiosk']);
 
     // A character limit cut "Enterprise LTSC" to "Enterprise LT…". The
-    // browser now cuts the line at its two lines, if it must.
+    // browser now cuts the line at its two lines, if it must. The dot before
+    // the user holds on to the name of the system (a no-break space), so that a
+    // line which wraps never begins with a dot; the tooltip keeps a plain space.
     Livewire::actingAs($admin)->test(DeviceList::class)
-        ->assertSeeHtml('<span class="rd-cell-sub" title="Windows 10 IoT Enterprise LTSC · kiosk">Windows 10 IoT Enterprise LTSC · kiosk</span>');
+        ->assertSeeHtml("<span class=\"rd-cell-sub\" title=\"Windows 10 IoT Enterprise LTSC · kiosk\">Windows 10 IoT Enterprise LTSC\u{00A0}· kiosk</span>");
 });
 
 it('keeps the filters and the sorting of a phone behind one toggle, and counts what is in force on it', function () {
