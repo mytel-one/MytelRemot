@@ -142,15 +142,21 @@
                                 @if ($strategy->enforce)
                                     <span class="badge bg-warning-subtle text-warning">{{ __('strategies.enforced') }}</span>
                                 @endif
-                                <span class="badge bg-info-subtle text-info">{{ __('strategies.count_in_force', ['count' => $strategy->resolved_devices_count]) }}</span>
+                                {{-- As the table: a count of none is left out, and a badge that says "0" says nothing. --}}
+                                @if ($strategy->resolved_devices_count)
+                                    <span class="badge bg-info-subtle text-info">{{ __('strategies.count_in_force', ['count' => $strategy->resolved_devices_count]) }}</span>
+                                @endif
                             </div>
                             <div class="rd-mini-foot">
                                 {{-- Three labelled counts, as in the table: a bare number after a small icon said
-                                     neither what was counted nor which icon it belonged to. --}}
+                                     neither what was counted nor which icon it belonged to. A count of none is left
+                                     out here as it is in the table (a lone Persian zero is a dot between the icons);
+                                     where nothing is assigned, the line is the dash of the other lists. --}}
                                 <span class="rd-mini-sub d-flex flex-wrap column-gap-2">
-                                    <span class="text-nowrap"><i class="ri-computer-line me-1"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-user-line me-1"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>
-                                    <span class="text-nowrap"><i class="ri-folder-line me-1"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>
+                                    @if ($strategy->devices_count)<span class="text-nowrap"><i class="ri-computer-line me-1"></i>{{ trans_choice('common.count_devices', $strategy->devices_count) }}</span>@endif
+                                    @if ($strategy->users_count)<span class="text-nowrap"><i class="ri-user-line me-1"></i>{{ trans_choice('common.count_users', $strategy->users_count) }}</span>@endif
+                                    @if ($strategy->device_groups_count)<span class="text-nowrap"><i class="ri-folder-line me-1"></i>{{ trans_choice('strategies.count_device_group_s', $strategy->device_groups_count) }}</span>@endif
+                                    @unless ($strategy->devices_count || $strategy->users_count || $strategy->device_groups_count)<span class="text-muted">—</span>@endunless
                                 </span>
                                 <div class="rd-mini-acts">
                                     <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('strategies.history') }}"
