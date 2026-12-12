@@ -1,13 +1,8 @@
 <div>
     @php
-        $resourceLabels = [
-            'device' => __('common.devices'),
-            'user' => __('common.users'),
-            'group' => __('common.groups'),
-            'strategy' => __('common.strategies'),
-            'address_book' => __('common.address_books_2'),
-            'audit' => __('api_tokens.audit_logs'),
-        ];
+        // The same names as the role editor: every resource a token can reach,
+        // from the catalogs, so none of them falls back to its code.
+        $resourceLabels = \App\Support\Permissions::resourceLabels();
         $levelLabels = ['none' => __('common.none'), 'r' => __('api_tokens.read'), 'rw' => __('api_tokens.read_write')];
     @endphp
 
@@ -77,7 +72,7 @@
                                 @foreach ($token->permissions as $res => $lvl)
                                     @if ($lvl !== 'none')
                                         <span class="badge {{ $lvl === 'rw' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary' }}">
-                                            {{ $resourceLabels[$res] ?? $res }}: {{ strtoupper($lvl) }}
+                                            {{ $resourceLabels[$res] ?? $res }}: {{ $levelLabels[$lvl] ?? $lvl }}
                                         </span>
                                     @endif
                                 @endforeach
@@ -151,7 +146,7 @@
                                 @foreach ($token->permissions as $res => $lvl)
                                     @if ($lvl !== 'none')
                                         <span class="badge {{ $lvl === 'rw' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary' }}">
-                                            {{ $resourceLabels[$res] ?? $res }}: {{ strtoupper($lvl) }}
+                                            {{ $resourceLabels[$res] ?? $res }}: {{ $levelLabels[$lvl] ?? $lvl }}
                                         </span>
                                     @endif
                                 @endforeach

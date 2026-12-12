@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'administrator_uploads_them_under_system' => 'مدیر آن‌ها را در بخش سیستم ← دانلودهای کلاینت بارگذاری می‌کند.',
+    // \u{00A0} is a no-break space: the path of the menu stays on one line, with its arrow.
+    'administrator_uploads_them_under_system' => "مدیر آن‌ها را در بخش سیستم\u{00A0}←\u{00A0}دانلودهای کلاینت بارگذاری می‌کند.",
     'anyone' => 'هر کسی',
     'build_installer_with' => 'نصب‌کننده را با گزینه‌ی',
     'choose_file' => 'انتخاب فایل',
@@ -17,7 +18,8 @@ return [
     'hidden' => 'پنهان',
     'hide' => 'پنهان کردن',
     'installer' => 'نصب‌کننده',
-    'installers_for_this_server_pre' => 'نصب‌کننده‌های مخصوص این سرور که از قبل طوری تنظیم شده‌اند که در اولین اجرا متصل شوند.',
+    // A verb and its auxiliary word stay on one line (\u{00A0} is a no-break space).
+    'installers_for_this_server_pre' => "نصب‌کننده‌های مخصوص این سرور که از قبل طوری تنظیم\u{00A0}شده‌اند که در اولین اجرا متصل شوند.",
     'installers_you_built_with' => 'نصب‌کننده‌هایی که با گزینه‌ی',
     'label' => 'عنوان',
     'link_anyone_can_open_no' => 'منتشر شده‌اند؛ لینکی که هر کسی می‌تواند باز کند و به حساب کنسولی نیازی ندارد.',

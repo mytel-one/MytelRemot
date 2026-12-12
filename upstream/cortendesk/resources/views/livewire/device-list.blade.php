@@ -494,10 +494,14 @@
                         </div>
                     @endif
                     <div class="rd-mini-foot">
+                        {{-- Each piece in an island of its own (<bdi>). Set as one run of text on a
+                             right-to-left page, a number that follows Latin letters is drawn with
+                             them: «۱۵ ساعت پیش» came out as the count at one end of the line and
+                             its words at the other. --}}
                         <span class="rd-mini-sub min-width-0">
-                            {{ $device->username }}@if ($device->version) · {{ \App\Support\Locale::identifier('v'.$device->version) }}@endif
+                            <bdi>{{ $device->username }}</bdi>@if ($device->version) · {{ \App\Support\Locale::identifier('v'.$device->version) }}@endif
                             @if ($device->last_online_at || $device->canBeControlled())
-                                · <span class="text-nowrap">{{ $device->last_online_at?->diffForHumans(short: true) ?? __('common.never') }}</span>
+                                · <bdi class="text-nowrap">{{ $device->last_online_at?->diffForHumans(short: true) ?? __('common.never') }}</bdi>
                             @endif
                         </span>
                         <div class="rd-mini-acts">

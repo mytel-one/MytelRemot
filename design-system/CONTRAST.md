@@ -29,9 +29,9 @@ non-zero when a required pair falls below its threshold.
 | Link on page | 4.5 | 11.01 | 5.79 |
 | Link on card | 4.5 | 9.38 | 6.28 |
 | Link on raised surface | 4.5 | 8.56 | 5.84 |
-| Accent text on page | 4.5 | 9.73 | 4.63 |
-| Accent text on card | 4.5 | 8.29 | 5.02 |
-| Accent text on raised surface | 4.5 | 7.57 | 4.67 |
+| Accent text on page | 4.5 | 9.73 | 5.30 |
+| Accent text on card | 4.5 | 8.29 | 5.76 |
+| Accent text on raised surface | 4.5 | 7.57 | 5.36 |
 | Info text on page | 4.5 | 11.01 | 5.79 |
 | Info text on card | 4.5 | 9.38 | 6.28 |
 | Success text on page | 4.5 | 8.95 | 5.95 |
@@ -50,7 +50,7 @@ non-zero when a required pair falls below its threshold.
 | Text on a success badge | 4.5 | 5.80 | 5.49 |
 | Text on a warning badge | 4.5 | 7.01 | 4.60 |
 | Text on a danger badge | 4.5 | 4.74 | 4.84 |
-| Text on an accent badge | 4.5 | 6.55 | 4.52 |
+| Text on an accent badge | 4.5 | 6.55 | 5.18 |
 | Text on an alert (info) | 4.5 | 7.64 | 5.62 |
 | Text on an alert (success) | 4.5 | 6.42 | 5.80 |
 | Text on an alert (warning) | 4.5 | 7.81 | 4.87 |

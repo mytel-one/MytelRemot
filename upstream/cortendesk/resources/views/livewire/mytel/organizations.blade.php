@@ -180,7 +180,7 @@
                                             {{ \App\Support\Locale::identifier($member->username) }}
                                             <span class="rd-cell-sub">{{ $member->name }}</span>
                                         </td>
-                                        <td>{{ $member->role?->name ?? '—' }}</td>
+                                        <td>{{ $member->role?->displayName() ?? '—' }}</td>
                                         <td>
                                             <span class="badge {{ $member->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
                                                 {{ $member->is_active ? __('common.active') : __('common.disabled') }}
@@ -332,7 +332,7 @@
                                 <select id="mt-member-role" class="form-select @error('member_role_id') is-invalid @enderror" wire:model="member_role_id">
                                     <option value="">{{ __('common.none') }}</option>
                                     @foreach ($roles as $role)
-                                        <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                        <option value="{{ $role->id }}">{{ $role->displayName() }}</option>
                                     @endforeach
                                 </select>
                                 @error('member_role_id') <div class="invalid-feedback">{{ $message }}</div> @enderror

@@ -35,7 +35,7 @@
 
             @if (session('status'))
                 <div class="alert alert-success" role="alert">
-                    {{ session('status') }}
+                    <i class="ri-checkbox-circle-line me-1" aria-hidden="true"></i>{{ session('status') }}
                 </div>
             @endif
 
@@ -69,7 +69,11 @@
             @endif
 
             @unless ($passwordDisabled)
-            <form method="POST" action="{{ route('login.attempt') }}">
+            {{-- The form is checked by the server, not by the browser: the browser's own
+                 bubble is written in the language of the browser, and a Persian visitor
+                 on an English one was answered in English. The server's banner says it
+                 in the language of the page, and the field wears the mark of an error. --}}
+            <form method="POST" action="{{ route('login.attempt') }}" novalidate>
                 @csrf
 
                 <div class="mb-3">
@@ -77,7 +81,7 @@
                     {{-- A user name is an identifier: on a Persian page the theme's sheet
                          lets a field take the direction of what is typed into it, so one
                          written in Latin letters keeps its order. --}}
-                    <input class="form-control" type="text" id="username" name="username"
+                    <input class="form-control @error('username') is-invalid @enderror" type="text" id="username" name="username"
                            value="{{ old('username') }}" required autofocus autocomplete="username"
                            placeholder="{{ __('auth.enter_your_username') }}">
                 </div>
@@ -85,7 +89,7 @@
                 <div class="mb-3">
                     <label for="password" class="form-label">{{ __('common.password') }}</label>
                     <div class="input-group input-group-merge">
-                        <input type="password" id="password" name="password" class="form-control"
+                        <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror"
                                required autocomplete="current-password" placeholder="{{ __('auth.enter_your_password') }}">
                         <div class="input-group-text" data-password="false">
                             <span class="rd-password-eye"></span>
@@ -111,8 +115,9 @@
                 </div>
 
                 {{-- Without a relay there is no link to offer; a line says so instead of
-                     leaving the visitor to look for one. --}}
-                @unless (app(\App\Services\MailSettings::class)->isEnabled())
+                     leaving the visitor to look for one. After a bounce from the request
+                     form the card already says it in its notice: once is enough. --}}
+                @unless (app(\App\Services\MailSettings::class)->isEnabled() || session('notice'))
                     <p class="rd-auth-quiet-reset">{{ __('auth.reset_not_available_here') }}</p>
                 @endunless
             </form>

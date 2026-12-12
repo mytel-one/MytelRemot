@@ -1,7 +1,8 @@
 @php
     use App\Livewire\AddressBookManager as ABM;
-    // Every personal book is created with this default name — hide it and show the owner instead.
-    $isDefaultBookName = fn ($b) => strcasecmp(trim($b->name), 'My address book') === 0;
+    use App\Models\AddressBook;
+    // Every personal book is created with the same name — hide it and show the owner instead.
+    $isDefaultBookName = fn (AddressBook $b) => $b->hasDefaultName();
 @endphp
 <div>
     <div class="row g-3">
@@ -34,9 +35,9 @@
                         @foreach ($books as $b)
                             <option value="{{ $b->id }}">
                                 @if ($tab === 'personal')
-                                    {{ $b->owner?->username ?? 'unknown' }}{{ $isDefaultBookName($b) ? '' : ' — '.$b->name }}
+                                    {{ $b->owner?->username ?? __('common.unknown') }}{{ $isDefaultBookName($b) ? '' : ' — '.$b->name }}
                                 @else
-                                    {{ $b->name }} ({{ $b->owner?->username ?? '?' }})
+                                    {{ $b->name }} ({{ $b->owner?->username ?? __('common.unknown') }})
                                 @endif
                             </option>
                         @endforeach
@@ -67,7 +68,7 @@
                            class="list-group-item list-group-item-action {{ $b->id === $selectedBookId ? 'active' : '' }}">
                             <span class="rd-cell-title text-truncate">
                                 @if ($tab === 'personal')
-                                    <i class="ri-user-line me-1"></i>{{ $b->owner?->username ?? 'unknown' }}
+                                    <i class="ri-user-line me-1"></i>{{ $b->owner?->username ?? __('common.unknown') }}
                                 @else
                                     <i class="ri-contacts-book-2-line me-1"></i>{{ $b->name }}
                                 @endif
@@ -84,7 +85,7 @@
                                 @if ($tab === 'personal')
                                     @unless ($isDefaultBookName($b)) <bdi>{{ $b->name }}</bdi> · @endunless
                                 @else
-                                    <bdi>{{ $b->owner?->username ?? 'unknown' }}</bdi> ·
+                                    <bdi>{{ $b->owner?->username ?? __('common.unknown') }}</bdi> ·
                                 @endif
                                 {{ trans_choice('common.count_entries', $b->entries_count) }} ·
                                 {{ trans_choice('common.count_tags', $b->tags_count) }}
@@ -110,7 +111,7 @@
                         <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-2">
                             <div>
                                 <h2 class="header-title d-flex align-items-center gap-2 flex-wrap">
-                                    {{ $book->name }}
+                                    {{ $book->displayName() }}
                                     @if ($book->is_personal && $book->isOrphaned())
                                         {{-- Its owner was deleted, so nobody can read it. Named
                                              rather than left as "Personal / unknown", which gave
@@ -129,7 +130,7 @@
                                      wrong end. The note takes its direction from its own
                                      first character. --}}
                                 <p class="rd-card-sub mb-0">
-                                    <i class="ri-user-line me-1" aria-hidden="true"></i><bdi>{{ $book->owner?->username ?? 'unknown' }}</bdi>
+                                    <i class="ri-user-line me-1" aria-hidden="true"></i><bdi>{{ $book->owner?->username ?? __('common.unknown') }}</bdi>
                                     @if ($book->note)
                                         <span class="d-block mt-1" dir="auto">{{ $book->note }}</span>
                                     @endif
@@ -241,16 +242,20 @@
                                                         <span class="rd-cell-title text-truncate"
                                                               title="{{ __('devices.ios_cannot_be_controlled') }}">{{ $entry->hostname ?: $entry->rustdesk_id }}</span>
                                                     @endif
-                                                    <span class="rd-cell-sub">
-                                                        {{ $entry->rustdesk_id }}@if ($entry->platform) · {{ ucfirst($entry->platform) }}@endif
+                                                    {{-- The identifier and its platform stay on one line: in a narrow column
+                                                         the line broke after the dot, which opened the second line on its own. --}}
+                                                    <span class="rd-cell-sub text-nowrap">
+                                                        <bdi>{{ $entry->rustdesk_id }}</bdi>@if ($entry->platform) · {{ ucfirst($entry->platform) }}@endif
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            {{ $entry->alias ?: '—' }}
+                                            {{-- An alias is cut with the whole of it on the pointer, not wrapped: the
+                                                 column is narrow and two lines made every other row taller. --}}
+                                            <span class="d-inline-block text-truncate align-bottom" style="max-width: 10rem" title="{{ $entry->alias ?: '' }}">{{ $entry->alias ?: '—' }}</span>
                                             @if ($entry->note)
-                                                <span class="rd-cell-sub text-truncate" style="max-width: 260px;" title="{{ $entry->note }}">{{ $entry->note }}</span>
+                                                <span class="rd-cell-sub text-truncate d-block" style="max-width: 260px;" title="{{ $entry->note }}">{{ $entry->note }}</span>
                                             @endif
                                         </td>
                                         <td>{{ $entry->username ?: '—' }}</td>
@@ -262,7 +267,7 @@
                                                 <span class="text-muted">—</span>
                                             @endforelse
                                         </td>
-                                        <td><span title="{{ \App\Support\Locale::title($entry->created_at) }}">{{ $entry->created_at?->diffForHumans() ?? '—' }}</span></td>
+                                        <td class="text-nowrap"><span title="{{ \App\Support\Locale::title($entry->created_at) }}">{{ $entry->created_at?->diffForHumans() ?? '—' }}</span></td>
                                         {{-- rd-rowact-clear: in right-to-left the theme gives this
                                              cell room from the time of the cell before it. --}}
                                         <td class="text-end rd-rowact rd-rowact-clear">
@@ -312,9 +317,11 @@
                                                     {{-- The relative time sits on the line of the identifier and the alias. On
                                                          a row of its own below, that row held nothing else whenever the entry
                                                          had no tag. The line wraps at one of its separators and never inside
-                                                         the alias; the exact moment is on the pointer. --}}
+                                                         the alias; the exact moment is on the pointer. Each piece is an island
+                                                         of its own: as one run, a number after Latin letters was drawn with
+                                                         them and the words of the time at the other end of the line. --}}
                                                     <span class="rd-mini-sub" title="{{ $entry->created_at ? \App\Support\Locale::title($entry->created_at) : '' }}">
-                                                        {{ \App\Support\Locale::identifier($entry->rustdesk_id) }}@if ($entry->alias) · <bdi class="text-nowrap">{{ $entry->alias }}</bdi>@endif @if ($entry->created_at) · {{ $entry->created_at->diffForHumans(short: true) }}@endif
+                                                        {{ \App\Support\Locale::identifier($entry->rustdesk_id) }}@if ($entry->alias) · <bdi class="text-nowrap">{{ $entry->alias }}</bdi>@endif @if ($entry->created_at) · <bdi>{{ $entry->created_at->diffForHumans(short: true) }}</bdi>@endif
                                                     </span>
                                                 </div>
                                             </div>
@@ -489,30 +496,34 @@
                             <button type="button" class="btn-close" wire:click="closeModal" aria-label="{{ __('common.close') }}"></button>
                         </div>
                         <div class="modal-body">
+                            {{-- The name, then the colour on a line of its own: the field and the
+                                 swatches beside it, so the palette is seen as part of the colour.
+                                 Set in one row with the name, it stood under the name field, at
+                                 the far end from the field it changes. --}}
                             <div class="row g-3">
-                                <div class="col-8">
+                                <div class="col-12">
                                     <label class="form-label" for="ab-tag-name">{{ __('common.name') }}</label>
                                     <input type="text" id="ab-tag-name" class="form-control @error('tagName') is-invalid @enderror"
                                            wire:model="tagName" autofocus>
                                     @error('tagName') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
-                                <div class="col-4">
-                                    <label class="form-label" for="ab-tag-color">{{ __('address_books.color') }}</label>
-                                    <input type="color" id="ab-tag-color" class="form-control form-control-color w-100 @error('tagColor') is-invalid @enderror"
-                                           wire:model="tagColor">
-                                    @error('tagColor') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                                {{-- The product's own colours, one tap each; the field above still takes
-                                     any other. The value of each is its own name, for a screen reader
-                                     and for the pointer. --}}
                                 <div class="col-12">
-                                    <div class="rd-swatches" role="group" aria-label="{{ __('address_books.color') }}">
-                                        @foreach (\App\Livewire\AddressBookManager::TAG_COLORS as $swatch)
-                                            <button type="button" class="rd-swatch" style="--rd-swatch: {{ $swatch }};" title="{{ $swatch }}" aria-label="{{ $swatch }}"
-                                                    aria-pressed="{{ strcasecmp($tagColor, $swatch) === 0 ? 'true' : 'false' }}"
-                                                    wire:click="$set('tagColor', '{{ $swatch }}')"></button>
-                                        @endforeach
+                                    <label class="form-label" for="ab-tag-color">{{ __('address_books.color') }}</label>
+                                    {{-- The product's own colours, one tap each; the field beside them still takes
+                                         any other. The value of each is its own name, for a screen reader
+                                         and for the pointer. --}}
+                                    <div class="rd-color-row">
+                                        <input type="color" id="ab-tag-color" class="form-control form-control-color rd-color-field @error('tagColor') is-invalid @enderror"
+                                               wire:model="tagColor">
+                                        <div class="rd-swatches" role="group" aria-label="{{ __('address_books.color') }}">
+                                            @foreach (\App\Livewire\AddressBookManager::TAG_COLORS as $swatch)
+                                                <button type="button" class="rd-swatch" style="--rd-swatch: {{ $swatch }};" title="{{ $swatch }}" aria-label="{{ $swatch }}"
+                                                        aria-pressed="{{ strcasecmp($tagColor, $swatch) === 0 ? 'true' : 'false' }}"
+                                                        wire:click="$set('tagColor', '{{ $swatch }}')"></button>
+                                            @endforeach
+                                        </div>
                                     </div>
+                                    @error('tagColor') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                             </div>
                         </div>

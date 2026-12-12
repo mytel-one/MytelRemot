@@ -5,7 +5,6 @@ return [
     'add_entries_only_help' => 'Pre skripty nasadenia: token môže pridávať záznamy do týchto zdieľaných adresárov a nič iné. Nemôže ich čítať, meniť ani mazať.',
     'add_entries_to' => 'Pridávanie záznamov: :books',
     'api_tokens' => 'Tokeny API',
-    'audit_logs' => 'Záznamy',
     'copy_it_now_it_is' => 'Skopírujte ho teraz. Zobrazí sa iba raz a neskôr ho už nebude možné získať.',
     'create_token' => 'Vytvoriť token',
     'created_by' => 'Vytvoril',

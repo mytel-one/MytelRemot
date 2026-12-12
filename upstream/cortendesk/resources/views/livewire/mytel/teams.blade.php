@@ -133,7 +133,7 @@
                                     <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
                                             wire:click="toggleMember({{ $candidate->id }})">
                                         <span>{{ $candidate->displayName() }} <span class="text-muted">{{ \App\Support\Locale::identifier($candidate->username) }}</span></span>
-                                        <span class="text-muted">{{ $candidate->role?->name ?? '—' }}</span>
+                                        <span class="text-muted">{{ $candidate->role?->displayName() ?? '—' }}</span>
                                     </button>
                                 @empty
                                     <span class="text-muted">{{ __('mytel.no_candidates') }}</span>
@@ -215,7 +215,7 @@
                     <tr wire:key="s{{ $member->id }}">
                         <td>{{ \App\Support\Locale::identifier($member->username) }}</td>
                         <td>{{ $member->name ?: '—' }}</td>
-                        <td>{{ $member->role?->name ?? __('common.none') }}</td>
+                                        <td>{{ $member->role?->displayName() ?? __('common.none') }}</td>
                         <td>
                             <span class="badge {{ $member->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
                                 {{ $member->is_active ? __('common.active') : __('common.disabled') }}
@@ -249,7 +249,7 @@
                         </span>
                     </div>
                     <div class="mt-2">
-                        <span class="rd-mini-sub">{{ __('common.role') }}: {{ $member->role?->name ?? __('common.none') }}</span>
+                        <span class="rd-mini-sub">{{ __('common.role') }}: {{ $member->role?->displayName() ?? __('common.none') }}</span>
                     </div>
                 </div>
             @empty
@@ -331,7 +331,7 @@
                                 <select id="mt-tech-role" class="form-select @error('tech_role_id') is-invalid @enderror" wire:model="tech_role_id">
                                     <option value="">{{ __('common.none') }}</option>
                                     @foreach ($roles as $role)
-                                        <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                        <option value="{{ $role->id }}">{{ $role->displayName() }}</option>
                                     @endforeach
                                 </select>
                                 @error('tech_role_id') <div class="invalid-feedback">{{ $message }}</div> @enderror

@@ -364,10 +364,20 @@
             for (var i = 0; i < gaps; i++) shown[labels[i * step]] = true;
             shown[labels[days - 1]] = true;
 
+            // The step of the value axis: a whole number that reaches the
+            // tallest day in five steps, and never less than one.
+            var tallest = 0;
+            series.forEach(function (s) { s.data.forEach(function (v) { if (v > tallest) tallest = v; }); });
+            var valueStep = Math.max(1, Math.ceil(tallest / 5));
+
             var conn = new ApexCharts(connEl, Object.assign(baseOptions(t), {
                 chart: Object.assign(baseOptions(t).chart, { type: "bar", height: 300, stacked: true }),
                 series: series,
                 colors: t.series.slice(0, 3),
+                // Room at both ends of the plot: a day's label is wider than
+                // its band, and the label of the first day was cut by the
+                // edge of the chart.
+                grid: Object.assign(baseOptions(t).grid, { padding: { left: 18, right: 18 } }),
                 plotOptions: { bar: {
                     columnWidth: days > 60 ? "80%" : (days > 20 ? "62%" : "45%"),
                     borderRadius: 3,
@@ -385,16 +395,24 @@
                     labels: { rotate: 0, hideOverlappingLabels: true,
                         formatter: function (value) { return shown[value] ? value : ""; } }
                 },
-                // With no sessions at all ApexCharts has no range to scale
-                // and labels the axis "Infinity"; give it one. The tick
-                // formatter is also the one that writes the values in the
-                // tooltip; Persian names the day of a bar in full in it. The
-                // tooltip takes its own day: the axis labels above are blanked.
+                // The value axis is divided into five equal steps and its top is
+                // raised to a whole multiple of the step: left to its own scale
+                // it ticked 0 to 9 eleven times and, every tick rounded, wrote
+                // the same number twice. With no sessions at all the range is 0
+                // to 4, as before. The tick formatter is also the one that writes
+                // the values in the tooltip; Persian names the day of a bar in
+                // full in it. The tooltip takes its own day: the axis labels
+                // above are blanked.
                 tooltip: Object.assign(baseOptions(t).tooltip, {
                     x: { formatter: function (value, opts) { return dates.length ? dates[opts.dataPointIndex] : labels[opts.dataPointIndex]; } }
                 }),
-                yaxis: Object.assign({ min: 0, opposite: chartRtl, labels: { formatter: function (v) { return numberFormat ? numberText(Math.round(v)) : Math.round(v); } } },
-                    series.some(function (s) { return s.data.some(function (v) { return v > 0; }); }) ? {} : { max: 4, tickAmount: 4 }),
+                yaxis: {
+                    min: 0,
+                    max: valueStep * 5,
+                    tickAmount: 5,
+                    opposite: chartRtl,
+                    labels: { formatter: function (v) { return numberFormat ? numberText(Math.round(v)) : Math.round(v); } }
+                },
                 legend: Object.assign(baseOptions(t).legend, { position: "bottom", horizontalAlign: chartRtl ? "right" : "left", offsetY: 4 })
             }));
             charts.push(conn);

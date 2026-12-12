@@ -231,7 +231,7 @@ it('shows the full UUID and the IP without the monospace class', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get('/devices/'.$device->id)
         ->assertSee($uuid)
-        ->assertSee('<dd>203.0.113.9</dd>', false);
+        ->assertSee('<dd><bdi>203.0.113.9</bdi></dd>', false);
 });
 
 it('colours file-transfer arrows by direction, matching the transfer log', function () {

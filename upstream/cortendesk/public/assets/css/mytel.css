@@ -537,9 +537,17 @@ html[data-bs-theme="light"] .form-select {
     --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235b6f86' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 }
 
+/* A hint longer than its field ends with an ellipsis and is never cut inside
+   a word (the search field of a phone sits between two buttons). The control
+   carries the rule too: the hint takes it from the control. */
+.form-control:not(.form-floating > .form-control) {
+    text-overflow: ellipsis;
+}
+
 .form-control:not(.form-floating > .form-control)::placeholder {
     color: var(--mytel-field-placeholder);
     opacity: 1;
+    text-overflow: ellipsis;
 }
 
 .form-control:hover:not(:disabled):not([readonly]),
@@ -657,13 +665,27 @@ html[data-bs-theme="light"] .form-select {
     flex: none;
 }
 
-/* The swatches under the colour field of a new tag: the product's own colours.
-   The one in the field is marked by a ring; the field above still takes any
-   other colour. */
-.rd-swatches {
+/* The swatches beside the colour field of a new tag: the product's own colours.
+   The one in the field is marked by a ring; the field still takes any other
+   colour. On a phone the swatches wrap under the field, never under the name. */
+.rd-color-row {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.rd-color-field {
+    flex: 0 0 auto;
+    width: 7rem;
+}
+
+.rd-swatches {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
     gap: 0.5rem;
+    min-width: 0;
     padding-block: 0.125rem 0.25rem;
 }
 
@@ -1194,6 +1216,17 @@ html[lang="fa"] .dropdown-item {
 
 html[data-bs-theme="light"] .modal-backdrop {
     --bs-backdrop-opacity: 0.5;
+}
+
+/* On a short screen (a laptop of 768 px) a dialog takes more of the height:
+   the margin around it narrows from 30 to 12 px, which is the two lines of
+   help under the last field of a form. Below that the body scrolls as ever.
+   The base sheet sets the margin on the layer of every dialog, so it is
+   narrowed there. */
+@media (min-width: 576px) and (max-height: 800px) {
+    .modal {
+        --bs-modal-margin: 0.75rem;
+    }
 }
 
 /* Every dialog: the title and the buttons stay, the body scrolls. The base
@@ -2168,10 +2201,19 @@ body.rd-auth-bg::before {
 /* The tools of the corner (the theme and the language) share the line of the
    lock-up on a desktop screen: the top edge of their row is the top edge of
    the mark. The box of the tools carries the room of the corner in its padding
-   (p-3: 1.5rem on a side), which the offset counts in. */
+   (p-3: 1.5rem on a side), which the offset counts in. It is painted over the
+   card, never under it: the card is placed too and comes later in the page. */
 @media (min-width: 992px) {
     .mytel-auth-body > .position-absolute.top-0 {
         top: 1rem !important;
+        z-index: 5;
+        /* The room of the box is its padding; a tall card reaches under it, and
+           the padding took the pointer over the card's top edge. */
+        pointer-events: none;
+    }
+
+    .mytel-auth-body > .position-absolute.top-0 > * {
+        pointer-events: auto;
     }
 }
 
@@ -2325,6 +2367,17 @@ html[lang="fa"] .mytel-auth-copy p {
     padding: 4rem 1rem 2rem;
 }
 
+/* On a short window (a laptop of 768 px) the stage keeps more room above the
+   card and less below it. The tools of the corner end at 58 px, and a card with
+   a banner in Persian is 686 px tall: centred in the full padding it climbed
+   to 57 px, under the tools, and the page grew a scrollbar. With this the
+   card starts at 69 px and the page stays the height of the window. */
+@media (min-width: 992px) and (max-height: 820px) {
+    .mytel-auth-stage {
+        padding-block: 4.5rem 0.5rem;
+    }
+}
+
 .mytel-auth-col {
     width: 100%;
     max-width: 26.5rem;
@@ -2347,6 +2400,14 @@ html[lang="fa"] .mytel-auth-copy p {
 
 .mytel-auth-col .card {
     border-radius: 1.5rem;
+}
+
+/* The platform heading above the tiles of the downloads card: the mark beside
+   its name, at the size of the tiles under it, on one line with it. */
+.mytel-auth-col .rd-dl-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .rd-auth-title {

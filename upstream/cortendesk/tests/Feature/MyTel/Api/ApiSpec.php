@@ -11,8 +11,9 @@ use LogicException;
  * answer.
  *
  * The document is at the repository root, outside the application tree. A test
- * run that has the whole repository (CI) reads it from there; one that has
- * only upstream/cortendesk (the container runner, scripts/dev/test-php.sh)
+ * run that has the whole repository reads it from there: CI, and the container
+ * runner (scripts/dev/test-php.sh), which mounts the repository read-only
+ * around the application directory. One that has only upstream/cortendesk
  * names it in MYTEL_OPENAPI_SPEC. Where neither is at hand the contract tests
  * say so and skip — they do not pass silently over a document they never read.
  */
@@ -22,7 +23,7 @@ final class ApiSpec
 
     public const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
-    public const UNREACHABLE = 'docs/api/openapi.yaml is not reachable from this test run. The container runner syncs only upstream/cortendesk; the contract tests run where the whole repository is checked out (CI) or with MYTEL_OPENAPI_SPEC set to the file.';
+    public const UNREACHABLE = 'docs/api/openapi.yaml is not reachable from this test run. It is read from the repository root (CI, and the container runner, which mounts the repository); a run that has only upstream/cortendesk names it in MYTEL_OPENAPI_SPEC.';
 
     private const SENTINEL = '/api/v1/the-specification-is-unreachable';
 

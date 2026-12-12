@@ -259,7 +259,7 @@
                                 </div>
                                 <div class="col-sm-6 mb-3">
                                     <label class="form-label" for="cd-version">{{ __('common.version') }}</label>
-                                    <input type="text" id="cd-version" class="form-control @error('version') is-invalid @enderror"
+                                    <input type="text" id="cd-version" class="form-control rd-version @error('version') is-invalid @enderror"
                                            wire:model="version" placeholder="{{ __('downloads.e_g_1_4_0') }}">
                                     @error('version') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>

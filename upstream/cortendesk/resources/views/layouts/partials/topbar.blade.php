@@ -1,6 +1,6 @@
 @php
     $rdUser = auth()->user();
-    $rdRole = $rdUser?->is_admin ? __('common.administrator') : ($rdUser?->role?->name ?? __('common.user'));
+    $rdRole = $rdUser?->is_admin ? __('common.administrator') : ($rdUser?->role?->displayName() ?? __('common.user'));
     // The quick-connect bar opens the built-in client. An installation that
     // points at an external client page has no ID parameter contract, so it
     // gets no bar.
@@ -86,7 +86,9 @@
                  the client route, in the tab the client already uses. --}}
             <form class="mytel-quick" method="get" action="{{ route('webclient') }}" target="cortendesk-webclient" rel="noopener" role="search">
                 <div class="mytel-quick-field">
-                    <i class="ri-links-line mytel-quick-icon" aria-hidden="true"></i>
+                    {{-- A device is what the field asks for; the link of the chain stayed
+                         here after the button took the mark of the Connect button. --}}
+                    <i class="ri-device-line mytel-quick-icon" aria-hidden="true"></i>
                     <label class="visually-hidden" for="mytel-quick-id">{{ __('mytel_ui.nav_quick_connect') }}</label>
                     <input type="text" class="form-control" id="mytel-quick-id" name="id" dir="ltr" inputmode="numeric"
                            autocomplete="off" spellcheck="false" placeholder="{{ __('mytel_ui.nav_quick_connect_placeholder') }}"

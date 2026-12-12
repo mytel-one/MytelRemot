@@ -43,6 +43,7 @@ return [
     'two_step_verification' => 'ورود دومرحله‌ای',
     'use_your_organisation_account_to' => 'برای ورود به کنسول از حساب سازمانی خود استفاده کنید.',
     'username_or_email' => 'نام کاربری یا ایمیل',
+    'username_or_email_placeholder' => 'نام کاربری یا ایمیل خود را وارد کنید',
     'verify' => 'تأیید',
     'verify_sign_in' => 'تأیید ورود',
     'you_were_invited_to_this' => 'به این کنسول دعوت شده‌اید. برای تکمیل راه‌اندازی حساب کاربری، یک گذرواژه انتخاب کنید.',

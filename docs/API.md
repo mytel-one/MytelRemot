@@ -601,9 +601,9 @@ cd upstream/cortendesk && php artisan test tests/Feature/MyTel/Api
 ```
 
 The document is at the repository root, outside the application tree. A run
-that has the whole repository (continuous integration) finds it; one that has
-only `upstream/cortendesk` (`scripts/dev/test-php.sh`, which syncs that
-directory alone into its container) must name it:
+that has the whole repository finds it: continuous integration, and
+`scripts/dev/test-php.sh`, which mounts the repository read-only around the
+application directory. One that has only `upstream/cortendesk` must name it:
 
 ```bash
 MYTEL_OPENAPI_SPEC=/path/to/docs/api/openapi.yaml php artisan test tests/Feature/MyTel/Api

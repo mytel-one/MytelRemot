@@ -24,6 +24,7 @@ return [
     'entries' => 'موارد',
     'entries_are_machines_user_keeps' => 'مورد، همان رایانه‌هایی هستند که کاربر دست‌نشان دارد و مستقیم در کلاینت RustDesk همگام می‌شوند.',
     'everyone' => 'همه',
+    'my_address_book' => 'دفترچه آدرس من',
     'new_shared' => 'مشترک جدید',
     'new_shared_address_book' => 'دفترچه آدرس مشترک جدید',
     'no_entries_in_this_address' => 'این دفترچه آدرس موردی ندارد.',

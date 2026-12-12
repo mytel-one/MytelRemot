@@ -397,7 +397,7 @@ The next three were found on 2026-12-10 by the isolation tests of the organizati
 - Root cause: upstream strings and layouts that were not revisited (1 to 4); a sample script that does not set the version (5)
 - Proposed solution: to register, not to fix now. (5) is the open point of `docs/LICENSING.md`, section 6, on the About box
 - Regression test: none
-- Status: **Registered, not scheduled** (2026-12-11). The five were seen again by the author of the design record on the same day and left as they are (`docs/DESIGN_REVIEW.md`, section 8)
+- Status: **Resolved** (2026-12-12, by the two design passes of that day; registered and not scheduled on 2026-12-11). (1) the heading, the button and the links of the sign-in page say "Sign in" in English; (2) the signed-out pages are laid out right to left in Persian, the footer with them; (3) the charts of the overview take the direction of the page, the newest day at the start; (4) the second line of a device cell takes the direction of its own first character and never opens with a separator; (5) the development sample names the version of the product (`v1.24.0` in the foot of its sidebar and in its About box). Seen on the screenshots of the two passes, in both languages and both themes (`docs/DESIGN_REVIEW.md`, section 10)
 
 ## DEF-036 — Advisories are open on the lock file of the ID and relay servers
 
@@ -428,9 +428,9 @@ replaced.
 - Expected: on the roles page in Persian the name and the description of every role are Persian, the built-in roles included
 - Actual: the names and the descriptions of the built-in roles are English; the rest of the page is Persian. The list itself fits: it equals its wrapper at 1366 px (1032 in 1032 px) and at 1160 px (826 in 826 px), with every column and the actions visible
 - Root cause: read in the sources, not tested. The page prints the name and the description of a role as they are stored in its row (`resources/views/livewire/role-list.blade.php`), without the language catalogs; the descriptions of the built-in roles are English literals in `app/MyTel/Tenancy/SystemRoles.php`. Every other text of the page goes through the catalogs
-- Proposed solution: none made. Cosmetic: to take with the next pass on the Persian interface, with the observations of DEF-035
-- Regression test: none
-- Status: **Registered, not fixed** (2026-12-11)
+- Proposed solution: applied by the design passes of 2026-12-12. `Role::displayName()` and `Role::displayDescription()` read the name and the description of a built-in role from the catalogs of the page, and every page prints a role through them: the roles page, the top bar, the drawer of the sidebar, the pages of the users, of the organizations and of the teams. What is stored never changes: the editor and the trail of audit go on using `name`
+- Regression test: `tests/Feature/MyTel/Design/ThirdReadingTest.php` (a page that prints the stored name of a role is named by the test; a support manager is named in Persian in the top bar and in the drawer)
+- Status: **Resolved** (2026-12-12: seen on the screenshots of the two passes, the roles page and the page of a user in Persian)
 
 ## DEF-038 — The records counted the files of the backup folder as backups
 
@@ -444,6 +444,32 @@ replaced.
 - Proposed solution: applied. The change log (the rows of CHG-016 and CHG-018), the security audit (section 4) and the performance report (section 2) now give the number of backups and say what the figure of the night had counted. The rule for later counts: count the archives (the `.tar.gz` files) only, and name the checksum files apart. No code change
 - Regression test: none (records). Evidence: the list of the folder of 2026-12-12, in the private record: 14 archives and 14 checksum files, 604K in all; the oldest archive of 2026-12-10 21:50 UTC, the newest of 2026-12-11 19:54 UTC
 - Status: **Resolved** (2026-12-12: the three sentences corrected in the records; the folder counted by the coordinator)
+
+## DEF-039 — The design pass was merged without the static analysis of the workflow
+
+- Severity: P3
+- Priority: 3
+- Component: Process / continuous integration
+- Environment: `b5fd796`, the merge of the first design pass of 2026-12-12. The runs of the three workflows on that commit were read on GitHub on the same day
+- Expected: a merge to `main` passes every job of the workflows
+- Actual: both console jobs of `ci` (MariaDB 10.6 and MySQL 8.4) failed at the static analysis: `Access to an undefined property App\MyTel\Livewire\Webhooks::$search` (`app/MyTel/Livewire/Concerns/WorksInOrganization.php:147`). The `image` workflow passed and built the image of that commit; it was never deployed
+- Root cause: the whole test suite, the language check and both scans were run on the tree before the merge; the static analysis was not. It is a job of its own in the workflow and nothing ran it locally
+- Proposed solution: applied in `e7e8a11` (merged as `c3ee658`): the property is read through `isset()`, as the list of the webhooks declares no search box. The analysis (`scripts/dev/stanal.sh`) is run on the tree before every merge since
+- Regression test: the jobs of the workflow; the same analysis by hand before each merge
+- Status: **Resolved** (2026-12-12: `ci` and `image` green at `c3ee658`)
+
+## DEF-040 — The local test runner skipped the tests that read outside the application directory
+
+- Severity: P3
+- Priority: 3
+- Component: Development tooling / process
+- Environment: `scripts/dev/test-php.sh`. Found on 2026-12-12, when the merge `8df6f8c` turned the console jobs of `ci` red
+- Expected: the suite a developer runs before a merge is the suite the workflow runs
+- Actual: by hand "2137 passed, 6 skipped" and the static analysis clean; on GitHub "1 failed, 2245 passed". The test that failed, `DesignSystemFilesTest` ("it ships the design tokens verbatim"), compares `public/assets/css/mytel-tokens.css` with `design-system/tokens.css`: the ink of the accent in the light theme had been changed in the shipped file alone (`#a84a08`, from `#b4530a`). By hand that test skipped itself. So did the contract tests of the API, and their dataset stood at one sentinel test where the workflow runs about a hundred
+- Root cause: two. The runner copied `upstream/cortendesk` alone into its container, so `design-system/` and `docs/api/openapi.yaml`, which tests read from the root of the repository, were not there; a test that cannot reach its file says so and skips. And the token was edited in its shipped copy, not in its source
+- Proposed solution: applied. `design-system/tokens.css` carries the new colour, so the two files are identical again; `design-system/CONTRAST.md` is regenerated (four rows change) and `design-system/DESIGN_SYSTEM.md` names the new ink. The runner mounts the repository read-only at `/repo` around the application volume (`/repo/upstream/cortendesk`), where a checkout has it: every test now reads the repository as the workflow does, and none skips for a missing file
+- Regression test: `scripts/dev/test-php.sh` runs the tokens test and the contract tests (2267 passed, none skipped, on the tree of the third pass, by hand, where 2137 passed and 6 skipped before). ShellCheck reads the runner in the `ci` workflow and read it in a container before the push
+- Status: **Resolved** (2026-12-12)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

@@ -76,7 +76,7 @@ Two deliberate departures, both for legibility:
   (`--mytel-action-blue-a/b`). The brand gradient itself stays for decoration.
 - Orange text on a white card fails 4.5:1, so `--mytel-accent` (fills, icons)
   and `--mytel-accent-ink` (text) are separate tokens; in light the ink is
-  #b4530a.
+  #a84a08 (5.8:1 on a card, and 4.9:1 on the peach tint of a badge).
 
 The browser client (`webclient/src/ui/app.css`) keeps a small set of variables
 of its own, because it loads on a page of its own and takes nothing from the

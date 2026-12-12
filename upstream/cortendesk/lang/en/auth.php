@@ -43,6 +43,7 @@ return [
     'two_step_verification' => 'Two-step verification',
     'use_your_organisation_account_to' => 'Use your organisation account to access the console.',
     'username_or_email' => 'Username or email',
+    'username_or_email_placeholder' => 'Enter your username or email',
     'verify' => 'Verify',
     'verify_sign_in' => 'Verify sign-in',
     'you_were_invited_to_this' => 'You were invited to this console. Choose a password to finish setting up your account.',
