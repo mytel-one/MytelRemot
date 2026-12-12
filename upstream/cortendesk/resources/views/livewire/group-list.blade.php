@@ -184,7 +184,11 @@
                                        wire:model="name" autocomplete="off">
                                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="{{ $modalType === 'users' ? 'mb-3' : 'mb-0' }}">
+                            {{-- The same room under the note as under the name: the block that
+                                 follows ("Accessed from") had 7 px under it against 31 px under
+                                 the name, because the note was the last field of a group of
+                                 devices. It is never last now: the access follows it for both. --}}
+                            <div class="mb-3">
                                 <label class="form-label" for="gl-note">{{ __('common.note') }}</label>
                                 <textarea id="gl-note" rows="3" class="form-control @error('note') is-invalid @enderror"
                                           wire:model="note"></textarea>

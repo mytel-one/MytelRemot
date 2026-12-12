@@ -128,7 +128,21 @@
                     </div>
                     <form wire:submit="restoreUpload">
                         <div class="mb-3">
-                            <input type="file" class="form-control @error('upload') is-invalid @enderror" wire:model="upload" accept=".tar" @disabled(! $canManage)>
+                            {{-- rd-filepick, the picker of the theme (the one the build dialog uses).
+                                 The browser's own file control speaks the language of the browser, and
+                                 on the Persian page it said "Choose File" among Persian labels. The
+                                 control itself stays behind the button and is still what Livewire
+                                 listens to; the name is the file the component holds once its upload
+                                 has come in. --}}
+                            <div class="rd-filepick @error('upload') is-invalid @enderror">
+                                <div class="rd-filepick-row">
+                                    <input type="file" id="bk-restore-file" class="visually-hidden" tabindex="-1" wire:model="upload" accept=".tar" @disabled(! $canManage)>
+                                    <button type="button" class="btn btn-sm btn-light" onclick="this.parentElement.querySelector('input[type=file]').click()" @disabled(! $canManage)>
+                                        <i class="ri-folder-open-line me-1" aria-hidden="true"></i>{{ __('downloads.choose_file') }}
+                                    </button>
+                                    <span class="rd-filepick-name {{ $upload ? '' : 'rd-filepick-empty' }}" aria-live="polite">{{ $upload instanceof \Illuminate\Http\UploadedFile ? $upload->getClientOriginalName() : __('downloads.no_file_chosen') }}</span>
+                                </div>
+                            </div>
                             @error('upload') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             <div wire:loading wire:target="upload" class="form-text">{{ __('common.uploading') }}</div>
                         </div>

@@ -14,9 +14,13 @@
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
+                            {{-- Read-only while a device is edited, not disabled: this is the one line
+                                 of the dialog that says which device it is, and as a disabled field it
+                                 was drawn like a placeholder, at 2.35:1. The value is the one the
+                                 component already holds; it does not change an existing device. --}}
                             <label class="form-label" for="dl-rustdesk-id">{{ __('common.rustdesk_id') }}</label>
-                            <input type="text" id="dl-rustdesk-id" class="form-control @error('formRustdeskId') is-invalid @enderror"
-                                   wire:model="formRustdeskId" @disabled($editingId !== 0)>
+                            <input type="text" id="dl-rustdesk-id" class="form-control rd-mono @error('formRustdeskId') is-invalid @enderror"
+                                   wire:model="formRustdeskId" @readonly($editingId !== 0)>
                             @error('formRustdeskId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             @if ($editingId === 0)
                                 <div class="form-text">{{ __('devices.pre_register_device_by_its') }}</div>

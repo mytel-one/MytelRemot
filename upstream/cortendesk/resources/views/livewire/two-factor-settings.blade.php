@@ -97,7 +97,9 @@
                 <p class="text-muted">{{ __('account.scan_this_qr_code_with') }}</p>
 
                 <div class="row">
-                    <div class="col-md-5 text-center mb-3">
+                    {{-- On the padding of the card, as the sentence above it and the key box beside
+                         it: centred in its column, the code began 30 px to the right of both. --}}
+                    <div class="col-md-5 mb-3">
                         <div class="d-inline-block bg-white rounded p-2">{!! $qrSvg !!}</div>
                     </div>
                     <div class="col-md-7">
