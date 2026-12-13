@@ -24,13 +24,17 @@
 #   bash install-native.sh --help
 #
 # Environment: MYTEL_REMOTE_BOOTSTRAP_VERSION installs another version,
-# MYTEL_REMOTE_RELEASES_URL takes the files from another place (the address
-# of the directory that holds install-native.sh and install-native.sha256).
+# MYTEL_REMOTE_RELEASES_URL takes the files from another place, in the layout
+# of the releases (the address in place of
+# https://github.com/mytel-one/MytelRemot/releases/download; the folder of a
+# version is appended to it).
 
 set -eu
 
 VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.0}"
-BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download/v$VERSION}"
+# The installer reads the same variable with the same meaning, and takes the
+# bundle of its version from there as well.
+BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}/v$VERSION"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-native-install.XXXXXX")"
 # The directory goes when this ends, the installer included. A signal (Ctrl-C)
 # reaches the installer as well; it is waited for, then everything is removed.
@@ -63,7 +67,9 @@ actual="$(sha256sum "$WORK/install-native.sh" | awk '{ print $1 }')"
 
 # The installer checks its own checksum again before it starts, so that what
 # was verified here is what runs. (It is started, not exec'd: the directory
-# made above is removed when it has ended.)
+# made above is removed when it has ended.) The version is named to it as
+# well: what is installed is the version this script was taken from, whatever
+# the installer names by default.
 MYTEL_REMOTE_INSTALL_SHA256="$actual"
 export MYTEL_REMOTE_INSTALL_SHA256
-bash "$WORK/install-native.sh" "$@"
+bash "$WORK/install-native.sh" --version "$VERSION" "$@"

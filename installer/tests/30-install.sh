@@ -517,6 +517,37 @@ t_eq "a changed installer: exit code 11" "$?" 11
 t_has "and nothing was run" "$out" "Nothing was run"
 t_eq "the temporary directory is gone" "$(count_existing "${TMPDIR:-/tmp}"/mytel-remote-install.*)" 0
 
+t_group "the bootstrap of the installation without a container checks the checksum, and names the version to the installer"
+# A folder that holds an installer and its checksum, as a release does. The
+# installer is a stand-in: it writes what it was given, one argument per line.
+rel="$T_WORK/release-native/v9.9.9"
+mkdir -p "$rel"
+cat > "$rel/install-native.sh" <<'STANDIN'
+#!/usr/bin/env bash
+printf '%s\n' "$@" > "$NATIVE_TEST_ARGS"
+STANDIN
+args="$T_WORK/native-args"
+native_bootstrap() {
+    NATIVE_TEST_ARGS="$args" MYTEL_REMOTE_BOOTSTRAP_VERSION=9.9.9 MYTEL_REMOTE_RELEASES_URL="file://$T_WORK/release-native" \
+        sh "$TESTS_DIR/../bootstrap-native.sh" --yes --domain remote.example.com 2>&1 </dev/null
+}
+rm -f "$args"
+out="$(native_bootstrap)"
+t_eq "without the checksum file: exit code 10" "$?" 10
+t_has "names the file" "$out" "install-native.sha256"
+( cd "$rel" && sha256sum install-native.sh > install-native.sha256 )
+rm -f "$args"
+out="$(native_bootstrap)"
+t_eq "with it: the installer runs" "$?" 0
+t_eq "and is given the version of the bootstrap first, then the options" "$(tr '\n' ' ' < "$args")" "--version 9.9.9 --yes --domain remote.example.com "
+printf '%s  install-native.sh\n' 2222222222222222222222222222222222222222222222222222222222222222222 > "$rel/install-native.sha256"
+rm -f "$args"
+out="$(native_bootstrap)"
+t_eq "a changed installer: exit code 11" "$?" 11
+t_has "and nothing was run" "$out" "Nothing was run"
+t_eq "the stand-in was not started" "$(count_existing "$args")" 0
+t_eq "the temporary directory is gone" "$(count_existing "${TMPDIR:-/tmp}"/mytel-remote-native-install.*)" 0
+
 t_group "Docker is addressed only through the gate"
 # Outside common.sh (the gate) and install.sh (it runs before the libraries
 # exist), a docker command would be a way around the gate. Comments and quoted

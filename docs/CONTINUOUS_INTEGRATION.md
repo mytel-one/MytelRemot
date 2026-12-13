@@ -437,7 +437,10 @@ it showed is not recorded here yet.
   (about 65 MB) and its `.sha256`. The build context is the repository, cut to
   `native/` by `Dockerfile.bundle.dockerignore`; the archive is an artifact of
   the run, kept 14 days.
-- `release` runs from a version tag only, after both bundles. It writes the
+- `release` runs from a version tag only, after both bundles. It first
+  checks that the files of the release name the version of the tag (the two
+  bootstrap scripts, the two installers and `docker/Dockerfile`; a pre-release
+  tag is not checked). Then it writes the
   checksums of the two installers (`install.sha256`, `install-native.sha256`)
   and attaches them, the two bootstrap scripts, the two installers and the four
   bundle files to the release of the tag. When the tag has no release, it
