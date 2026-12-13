@@ -116,6 +116,13 @@ reviewed any of it.
       a device on an external network. The native client paths, a session from
       a browser on an external network, an upgrade between two released
       versions and a restore onto another machine did not happen.)
+- [ ] The files that say what a one-line installer of the release takes by
+      default name this version: `MYTEL_REMOTE_BOOTSTRAP_VERSION` in
+      `installer/bootstrap.sh` and `installer/bootstrap-native.sh`,
+      `MYTEL_REMOTE_VERSION` and `MYTEL_REMOTE_IMAGE` in `installer/install.sh`,
+      `MYTEL_REMOTE_VERSION` in `native/install-native.sh`, and `ARG VERSION`
+      in `docker/Dockerfile`. From a stable tag the `release` job of the
+      `image` workflow stops when one of them names another version.
 - [ ] Release notes are written: version, source commit, what changed, known
       limits, that nothing is signed, and the checksum file to verify against.
 - [ ] On the repository: branch protection on `main` requires `ci` and

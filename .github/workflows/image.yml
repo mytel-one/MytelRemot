@@ -420,15 +420,44 @@ jobs:
           pattern: bundle-*
           path: dist
           merge-multiple: true
+      - name: The files of the release name the version of the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          case "$version" in
+              *-*)
+                  # A pre-release is cut from the files of the release it leads to.
+                  echo "A pre-release tag: the files are not checked."
+                  exit 0
+                  ;;
+          esac
+          # What a one-line installer of this release takes by default is written
+          # in the files of this release, so each must name this version.
+          stale=0
+          names() {
+              if ! grep -q -- "$2" "$1"; then
+                  echo "$1 does not name version $version; it should hold: $2" >&2
+                  stale=1
+              fi
+          }
+          names installer/bootstrap.sh "MYTEL_REMOTE_BOOTSTRAP_VERSION:-$version}"
+          names installer/bootstrap-native.sh "MYTEL_REMOTE_BOOTSTRAP_VERSION:-$version}"
+          names installer/install.sh "^MYTEL_REMOTE_VERSION=\"$version\""
+          names installer/install.sh "^MYTEL_REMOTE_IMAGE=\"[a-z0-9./-]*:$version\""
+          names native/install-native.sh "^MYTEL_REMOTE_VERSION=\"$version\""
+          names docker/Dockerfile "^ARG VERSION=$version\$"
+          [ "$stale" -eq 0 ]
       - name: Checksums of the installers of both ways
-        working-directory: installer
         run: |
           set -euo pipefail
           # The bootstrap scripts compare the installer with the first line of
-          # this file before anything runs.
-          sha256sum install.sh > install.sha256
-          sha256sum install-native.sh > install-native.sha256
-          cat install.sha256 install-native.sha256
+          # this file before anything runs; the name in the line is the one the
+          # file has in the release, so the check by hand works next to it.
+          ( cd installer && sha256sum install.sh > install.sha256 )
+          ( cd native && sha256sum install-native.sh > install-native.sha256 )
+          cat installer/install.sha256 native/install-native.sha256
       - name: Attach everything to the draft release of the tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -467,6 +496,6 @@ jobs:
           gh release upload "$TAG" --clobber \
               dist/* \
               installer/bootstrap.sh installer/install.sh installer/install.sha256 \
-              installer/bootstrap-native.sh installer/install-native.sh installer/install-native.sha256
+              installer/bootstrap-native.sh native/install-native.sh native/install-native.sha256
           echo "Attached to the draft release $TAG:"
           gh release view "$TAG" --json assets --jq '.assets[].name'
