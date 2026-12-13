@@ -67,14 +67,14 @@
 ### 🧭 در این صفحه
 
 - [🚀 شروع سریع](#-شروع-سریع)
-- [📦 پیش‌نیازها](#-پیشنیازها)
+- [📦 پیش‌نیازها](#-پیش‌نیازها)
 - [🐳 نصب با داکر در یک خط](#-نصب-با-داکر-در-یک-خط)
-- [🔧 نخست داکر، سپس مای‌تل ریموت](#-نخست-داکر-سپس-مایتل-ریموت)
+- [🔧 نخست داکر، سپس مای‌تل ریموت](#-نخست-داکر-سپس-مای‌تل-ریموت)
 - [🧩 راه دستی با Compose](#-راه-دستی-با-compose)
-- [🖥️ نصب بدون داکر در یک خط](#-نصب-بدون-داکر-در-یک-خط)
-- [🔄 به‌روزرسانی و بازگشت](#-بهروزرسانی-و-بازگشت)
+- [🧱 نصب بدون داکر در یک خط](#-نصب-بدون-داکر-در-یک-خط)
+- [🔄 به‌روزرسانی و بازگشت](#-به‌روزرسانی-و-بازگشت)
 - [🔐 HTTPS با نام خودتان](#-https-با-نام-خودتان)
-- [🛠️ عیب‌یابی](#-عیبیابی)
+- [🧯 عیب‌یابی](#-عیب‌یابی)
 - [✨ امکانات](#-امکانات)
 - [📚 راهنماها](#-راهنماها)
 - [📄 مجوز و قدردانی](#-مجوز-و-قدردانی)
@@ -87,7 +87,7 @@
 |---|---|---|
 | 🐳 **داکر در یک خط** | بیشتر سرورها | نصاب، داکر را هم خودش نصب می‌کند |
 | 🔧 **نخست داکر، سپس مای‌تل ریموت** | وقتی می‌خواهید داکر را خودتان بگذارید | دو دستور پشت سر هم |
-| 🖥️ **بدون داکر در یک خط** | سروری که داکر نمی‌خواهد | سرویس‌های systemd، بدون کانتینر |
+| 🧱 **بدون داکر در یک خط** | سروری که داکر نمی‌خواهد | سرویس‌های systemd، بدون کانتینر |
 
 هر دو دستورِ تک‌خطی، نصب‌کنندهٔ نسخهٔ ۱٫۰٫۲ را همراه با جمع‌آزمایی منتشرشده‌اش دانلود می‌کنند و اگر
 این دو با هم نخوانند از اجرا سر باز می‌زنند.
@@ -260,7 +260,7 @@ docker compose ps
 در همان پوشه سرویس‌ها را متوقف و دوباره راه می‌اندازد، و پشتیبان‌گیری با دست انجام می‌شود
 ([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
 
-### 🖥️ نصب بدون داکر در یک خط
+### 🧱 نصب بدون داکر در یک خط
 
 برای سروری که داکر را نمی‌خواهید یا روی آن در دسترس نیست. یک دستور کافی است و هیچ چیزی در سیستم نصب
 نمی‌شود: نه داکر، نه PHP، نه وب‌سرور، نه سرور پایگاه‌داده. نرم‌افزارِ محصول در یک بسته می‌آید و با یک
@@ -360,7 +360,7 @@ docker compose -f compose.yml -f compose.tls.yml up -d
 
 پروکسی معکوس خودتان، پورت‌ها و جزئیات شبکه: [NETWORKING.md](docs/NETWORKING.md).
 
-### 🛠️ عیب‌یابی
+### 🧯 عیب‌یابی
 
 - **گذرواژهٔ مدیر پذیرفته نشد.** گذرواژه دست‌کم ۱۲ نویسه دارد و حرف بزرگ، حرف کوچک و عدد می‌خواهد؛
   فاصله، گیومه، <code dir="ltr">#</code> و <code dir="ltr">$</code> هم نباشد. با دستورِ ساختنِ
@@ -460,10 +460,10 @@ Devices, address books and logs stay on your machine.
 - [🐳 Install with Docker, one line](#-install-with-docker-one-line)
 - [🔧 First Docker, then MyTel Remote](#-first-docker-then-mytel-remote)
 - [🧩 Manual way with Compose](#-manual-way-with-compose)
-- [🖥️ Install without Docker, one line](#-install-without-docker-one-line)
+- [🧱 Install without Docker, one line](#-install-without-docker-one-line)
 - [🔄 Update and rollback](#-update-and-rollback)
 - [🔐 HTTPS with your own name](#-https-with-your-own-name)
-- [🛠️ Troubleshooting](#️-troubleshooting)
+- [🧯 Troubleshooting](#-troubleshooting)
 - [✨ Features](#-features)
 - [📚 Documentation](#-documentation)
 - [📄 License and acknowledgements](#-license-and-acknowledgements)
@@ -476,7 +476,7 @@ There are three ways to install, and each starts with one command:
 |---|---|---|
 | 🐳 **Docker, one line** | most servers | the installer installs Docker itself |
 | 🔧 **First Docker, then MyTel Remote** | when you want to put Docker on the server yourself | two commands, one after the other |
-| 🖥️ **Without Docker, one line** | a server that does not want Docker | systemd services, no container |
+| 🧱 **Without Docker, one line** | a server that does not want Docker | systemd services, no container |
 
 Both one-line commands download the installer of version 1.0.2 together with its published checksum,
 and refuse to run when the two do not match.
@@ -607,7 +607,7 @@ This way needs no installer, but it needs Docker Engine with its Compose plugin.
 In this way there is no `mytel-remote` command: `docker compose`, run in that folder, stops and
 starts the stack, and backups are made by hand ([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
 
-### 🖥️ Install without Docker, one line
+### 🧱 Install without Docker, one line
 
 For a server where Docker is not wanted or not available. One command, and nothing is installed into
 the system: no Docker, no PHP, no web server, no database server. The software of the product comes
@@ -681,7 +681,7 @@ docker compose -f compose.yml -f compose.tls.yml up -d
 
 Your own reverse proxy, the ports and the rest of the network: [NETWORKING.md](docs/NETWORKING.md).
 
-### 🛠️ Troubleshooting
+### 🧯 Troubleshooting
 
 - **The administrator password was refused.** It has at least 12 characters and wants an upper-case
   letter, a lower-case letter and a number; no spaces, quotes, `#` or `$`. Make one with the command
