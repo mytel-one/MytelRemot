@@ -5,8 +5,10 @@ downloads the installer, the installer downloads one bundle, and the bundle
 holds everything the product image holds: the console, PHP, nginx, the ID and
 relay servers. Nothing is installed into the system (no Docker, no PHP, no web
 server, no database server) and nothing is written into the system's own
-directories. The software runs from `/opt/mytel-remote-native` under a user of
-its own, as systemd units.
+directories. The one exception is logrotate, which turns over the log files: a
+machine that lacks it (a minimal Debian does) gets it with its own package
+manager. The software runs from `/opt/mytel-remote-native` under a user of its
+own, as systemd units.
 
 The other way is [the installation with Docker](INSTALLATION.md). Both run the
 same software; the differences are listed in the last section.

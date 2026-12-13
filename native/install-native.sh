@@ -26,7 +26,9 @@
 # systemd. Nothing is installed into the system — no Docker, no PHP, no web
 # server, no database: the bundle holds the software of the product image
 # (the console, PHP, nginx, the ID and relay servers) and it runs from
-# /opt/mytel-remote-native under a user of its own, as systemd units.
+# /opt/mytel-remote-native under a user of its own, as systemd units. The one
+# exception is logrotate, which turns over the log files: a machine that lacks
+# it gets it with its own package manager.
 #
 # Run it again, with --version, to put another version in place; the settings,
 # the data and the previous version are kept (the tool mytel-remote-native
@@ -321,6 +323,24 @@ system_setup() {
     if [ "$PLAN_TLS" = builtin ]; then
         install -d -m 0700 -o "$RUN_USER" -g "$RUN_USER" "$DATA_DIR/caddy" "$DATA_DIR/caddy/config"
     fi
+    ensure_logrotate
+}
+
+# ensure_logrotate: the log files are turned over by logrotate, which a
+# minimal Debian does not have. It is the one package this installer adds to a
+# machine, with the machine's own package manager. When that is not possible
+# the installation goes on, and says so where the units are put in place.
+ensure_logrotate() {
+    local options
+    command -v logrotate >/dev/null 2>&1 && [ -d /etc/logrotate.d ] && return 0
+    command -v apt-get >/dev/null 2>&1 || return 0
+    say "Adding logrotate, which turns over the log files."
+    options=(-q -y --no-install-recommends -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+    DEBIAN_FRONTEND=noninteractive apt-get "${options[@]}" install logrotate >/dev/null 2>&1 && return 0
+    # The lists of the machine may be older than the archive: read them once more.
+    DEBIAN_FRONTEND=noninteractive apt-get "${options[@]}" update >/dev/null 2>&1
+    DEBIAN_FRONTEND=noninteractive apt-get "${options[@]}" install logrotate >/dev/null 2>&1 \
+        || warn "logrotate could not be added to this machine, so the log files in $LOG_DIR grow until something else removes them. (Install it with the package manager and run this installer again.)"
 }
 
 # write_env_file: the settings file, written whole. What this installer
