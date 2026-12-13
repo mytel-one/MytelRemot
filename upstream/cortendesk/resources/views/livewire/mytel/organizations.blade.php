@@ -83,7 +83,7 @@
                                 </a>
                                 @unless ($organizationRow->slug === \App\MyTel\Models\Organization::DEFAULT_SLUG)
                                     <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $organizationRow->id }})"
-                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                 @endunless
                             </span>
                         </td>
@@ -138,7 +138,7 @@
                         @unless ($organizationRow->slug === \App\MyTel\Models\Organization::DEFAULT_SLUG)
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="delete({{ $organizationRow->id }})"
-                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         @endunless
                     </div>
                 </div>

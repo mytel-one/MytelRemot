@@ -384,7 +384,7 @@
                                     <a href="javascript:void(0);" class="rd-iconbtn text-success" title="{{ __('common.restore') }}" wire:click="restoreDevice({{ $device->id }})"><i class="ri-arrow-go-back-line"></i></a>
                                     <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('devices.destroy') }}"
                                        wire:click="forceDeleteDevice({{ $device->id }})"
-                                       wire:confirm="{{ __('devices.permanently_delete_device_id_this', ['id' => $device->rustdesk_id]) }}"><i class="ri-close-circle-line"></i></a>
+                                       wire:confirm="{{ __('devices.permanently_delete_device_id_this', ['id' => $device->rustdesk_id]) }}" data-rd-confirm="delete"><i class="ri-close-circle-line"></i></a>
                                 @endif
                             @else
                                 @if (! $device->canBeControlled())
@@ -512,7 +512,7 @@
                                     <a href="javascript:void(0);" class="rd-iconbtn text-success" title="{{ __('common.restore') }}" wire:click="restoreDevice({{ $device->id }})"><i class="ri-arrow-go-back-line"></i></a>
                                     <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('devices.destroy') }}"
                                        wire:click="forceDeleteDevice({{ $device->id }})"
-                                       wire:confirm="{{ __('devices.permanently_delete_device_id', ['id' => $device->rustdesk_id]) }}"><i class="ri-close-circle-line"></i></a>
+                                       wire:confirm="{{ __('devices.permanently_delete_device_id', ['id' => $device->rustdesk_id]) }}" data-rd-confirm="delete"><i class="ri-close-circle-line"></i></a>
                                 @endif
                             @else
                                 @if (config('cortendesk.native_webclient') && $device->canBeControlled())

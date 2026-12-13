@@ -6,7 +6,8 @@
         <div class="alert alert-success py-2 mb-3">{{ __('backups.backup_settings_saved') }}</div>
     @endif
 
-    <div class="row">
+    {{-- rd-stepcols: from lg up the two columns step with each other (see the theme). --}}
+    <div class="row rd-stepcols">
         <div class="col-lg-7">
             <div class="card">
                 <div class="rd-toolbar">
@@ -62,7 +63,7 @@
                                         </button>
                                         <button type="button" class="btn btn-sm btn-light text-danger" title="{{ __('common.delete') }}"
                                                 wire:click="delete('{{ $backup['name'] }}')"
-                                                wire:confirm="{{ __('backups.delete_name', ['name' => $backup['name']]) }}">
+                                                wire:confirm="{{ __('backups.delete_name', ['name' => $backup['name']]) }}" data-rd-confirm="delete">
                                             <i class="ri-delete-bin-6-line"></i>
                                         </button>
                                     @endif
@@ -95,7 +96,7 @@
                                     </button>
                                     <button type="button" class="btn btn-sm btn-light text-danger"
                                             wire:click="delete('{{ $backup['name'] }}')"
-                                            wire:confirm="{{ __('backups.delete_name', ['name' => $backup['name']]) }}">
+                                            wire:confirm="{{ __('backups.delete_name', ['name' => $backup['name']]) }}" data-rd-confirm="delete">
                                         <i class="ri-delete-bin-6-line"></i>
                                     </button>
                                 </div>

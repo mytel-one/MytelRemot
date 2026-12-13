@@ -145,7 +145,7 @@
                                             @endif
                                             <a href="javascript:void(0);" class="text-danger"
                                                wire:click="deleteUser({{ $user->id }})"
-                                               wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}">{{ __('common.delete') }}</a>
+                                               wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                         @endif
                                     @endif
                                 </div>
@@ -242,7 +242,7 @@
                                     @endif
                                     <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}"
                                        wire:click="deleteUser({{ $user->id }})"
-                                       wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}"><i class="ri-delete-bin-line"></i></a>
+                                       wire:confirm="{{ __('users.delete_user_user_their_devices', ['user' => $user->username]) }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                                 @endunless
                                 @endif
                             </div>

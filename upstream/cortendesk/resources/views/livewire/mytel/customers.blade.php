@@ -75,7 +75,7 @@
                                         {{ $customerRow->is_active ? __('mytel.disable') : __('mytel.enable') }}
                                     </a>
                                     <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $customerRow->id }})"
-                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                 @endif
                             </span>
                         </td>
@@ -132,7 +132,7 @@
                             </a>
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="delete({{ $customerRow->id }})"
-                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         @endif
                     </div>
                 </div>

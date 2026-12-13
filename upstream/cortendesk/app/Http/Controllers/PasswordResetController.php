@@ -68,8 +68,10 @@ class PasswordResetController extends Controller
     {
         if (! $this->available() || ! PasswordReset::findValid($token)) {
             // Without a relay the sign-in card offers no link to ask for another one:
-            // the message then says whom to ask.
-            return redirect()->route('login')->withErrors(['username' => $this->available()
+            // the message then says whom to ask. The message is filed under a key of
+            // its own: under the name of the username field the card drew that field
+            // in the red of an error, though the visitor had typed nothing into it.
+            return redirect()->route('login')->withErrors(['reset_link' => $this->available()
                 ? __('messages.reset_invalid')
                 : __('messages.reset_invalid_ask_admin')]);
         }
@@ -91,14 +93,14 @@ class PasswordResetController extends Controller
 
         if (! $reset || ! $reset->user || ! $this->mayReset($reset->user)) {
             return redirect()->route('login')
-                ->withErrors(['username' => __('messages.reset_invalid')]);
+                ->withErrors(['reset_link' => __('messages.reset_invalid')]);
         }
 
         // Burn the link BEFORE changing anything: if two submissions race, only
         // the one that claims the row proceeds.
         if (! $reset->claim()) {
             return redirect()->route('login')
-                ->withErrors(['username' => __('messages.reset_used')]);
+                ->withErrors(['reset_link' => __('messages.reset_used')]);
         }
 
         $user = $reset->user;

@@ -90,17 +90,18 @@ it('gives the list of the API tokens the whole width of the page', function () {
     $page = seventhReadingSettings('security');
     app()->setLocale('en');
 
-    // Outside the column of seven twelfths that holds the form of the two factors above it.
+    // Outside the column that holds the form of the two factors above it (a column of the
+    // whole width since the eighth reading; before that one of seven twelfths).
     // (A nested component is a placeholder here; the marks of the blocks of the template may
     // stand between the lines.)
     $column = '<div class="col-12">';
-    $at = strpos($page, $column);
     $name = 'wire:name="App\Livewire\ApiTokenManager"';
-    $list = $at === false ? false : strpos($page, $name, $at);
-    $between = $at === false || $list === false ? '' : substr($page, $at + strlen($column), $list - $at - strlen($column));
+    $list = strpos($page, $name);
+    // The last column of the whole width that opens before the list is the one of the list.
+    $at = $list === false ? false : strrpos(substr($page, 0, $list), $column);
+    $between = $at === false ? '' : substr($page, $at + strlen($column), $list - $at - strlen($column));
 
-    expect($page)->toContain('<div class="col-lg-7">')
-        ->and($list)->not->toBeFalse()
+    expect($list)->not->toBeFalse()
         ->and(trim((string) preg_replace('/>\s+</', '><', (string) preg_replace('/<!--.*?-->/', '', $between))))->toMatch('/^<div wire:id="[A-Za-z0-9]+"$/');
 });
 

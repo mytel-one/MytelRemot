@@ -60,7 +60,7 @@
                                 <span class="d-inline-flex gap-2">
                                     <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $department->id }})">{{ __('common.edit') }}</a>
                                     <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $department->id }})"
-                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                 </span>
                             </td>
                         @endif
@@ -100,7 +100,7 @@
                                wire:click="edit({{ $department->id }})"><i class="ri-pencil-line"></i></a>
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="delete({{ $department->id }})"
-                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         </div>
                     @endif
                 </div>

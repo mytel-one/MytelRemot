@@ -114,7 +114,9 @@
                 <div class="card">
                         {{-- Header --}}
                         <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-2">
-                            <div>
+                            {{-- rd-book-head: on a phone this block takes the whole line and its chip
+                                 goes to the end of it (see the theme). --}}
+                            <div class="rd-book-head">
                                 <h2 class="header-title d-flex align-items-center gap-2 flex-wrap">
                                     {{ $book->displayName() }}
                                     @if ($book->is_personal && $book->isOrphaned())
@@ -141,14 +143,17 @@
                                     @endif
                                 </p>
                             </div>
+                            {{-- ms-auto: on a phone the row of the buttons wraps under the title and the
+                                 note, and it stands at the end of the card, where the actions of the
+                                 cards of the other lists stand. At the start it left the end empty. --}}
                             @if (! $book->is_personal && $canManage)
-                                <div class="d-flex gap-2">
+                                <div class="d-flex gap-2 ms-auto rd-book-acts">
                                     <button type="button" class="btn btn-sm btn-light" wire:click="openRenameBook">
                                         <i class="ri-pencil-line me-1"></i>{{ __('common.edit') }}
                                     </button>
                                     <button type="button" class="btn btn-sm btn-outline-danger"
                                             wire:click="deleteBook"
-                                            wire:confirm="{{ __('address_books.delete_address_book_name_this', ['name' => $book->name]) }}">
+                                            wire:confirm="{{ __('address_books.delete_address_book_name_this', ['name' => $book->name]) }}" data-rd-confirm="delete">
                                         <i class="ri-delete-bin-line me-1"></i>{{ __('common.delete') }}
                                     </button>
                                 </div>
@@ -160,7 +165,7 @@
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-sm btn-outline-danger"
                                             wire:click="deleteBook"
-                                            wire:confirm="{{ __('address_books.delete_this_orphaned_address_book') }}">
+                                            wire:confirm="{{ __('address_books.delete_this_orphaned_address_book') }}" data-rd-confirm="delete">
                                         <i class="ri-delete-bin-line me-1"></i>{{ __('common.delete') }}
                                     </button>
                                 </div>
@@ -182,7 +187,7 @@
                                     @if ($canManage)
                                         <a href="javascript:void(0);" class="{{ ABM::chipTextClass($hex) }} text-decoration-none lh-1"
                                            wire:click="deleteTag({{ $tag->id }})"
-                                           wire:confirm="{{ __('address_books.delete_tag_name_it_will', ['name' => $tag->name]) }}"
+                                           wire:confirm="{{ __('address_books.delete_tag_name_it_will', ['name' => $tag->name]) }}" data-rd-confirm="delete"
                                            title="{{ __('address_books.delete_tag') }}"><i class="ri-close-line align-middle"></i></a>
                                     @endif
                                 </span>
@@ -412,7 +417,7 @@
                                     </select>
                                     <button type="button" class="rd-iconbtn text-danger"
                                             wire:click="deleteRule({{ $rule->id }})"
-                                            wire:confirm="{{ __('address_books.delete_this_sharing_rule') }}" title="{{ __('address_books.delete_rule') }}">
+                                            wire:confirm="{{ __('address_books.delete_this_sharing_rule') }}" data-rd-confirm="delete" title="{{ __('address_books.delete_rule') }}">
                                         <i class="ri-delete-bin-line"></i>
                                     </button>
                                 </div>
@@ -516,16 +521,23 @@
                                     <label class="form-label" for="ab-tag-color">{{ __('address_books.color') }}</label>
                                     {{-- The product's own colours, one tap each; the field beside them still takes
                                          any other. The value of each is its own name, for a screen reader
-                                         and for the pointer. --}}
+                                         and for the pointer. The field is the last round swatch, in a ring of
+                                         every colour: as the raw control of the browser it stood at the head of
+                                         the row, a wide pill of the colour that was also the first swatch. --}}
                                     <div class="rd-color-row">
-                                        <input type="color" id="ab-tag-color" class="form-control form-control-color rd-color-field @error('tagColor') is-invalid @enderror"
-                                               wire:model="tagColor">
                                         <div class="rd-swatches" role="group" aria-label="{{ __('address_books.color') }}">
                                             @foreach (\App\Livewire\AddressBookManager::TAG_COLORS as $swatch)
                                                 <button type="button" class="rd-swatch" style="--rd-swatch: {{ $swatch }};" title="{{ $swatch }}" aria-label="{{ $swatch }}"
                                                         aria-pressed="{{ strcasecmp($tagColor, $swatch) === 0 ? 'true' : 'false' }}"
                                                         wire:click="$set('tagColor', '{{ $swatch }}')"></button>
                                             @endforeach
+                                            {{-- The label is the round swatch; the field inside it is the control that
+                                                 opens the picker of the system and is what Livewire listens to. --}}
+                                            <label class="rd-swatch rd-swatch-custom @error('tagColor') is-invalid @enderror" for="ab-tag-color"
+                                                   title="{{ __('address_books.other_color') }}" data-current="{{ \App\Livewire\AddressBookManager::isPaletteColor($tagColor) ? '0' : '1' }}"
+                                                   style="--rd-swatch: {{ $tagColor }};">
+                                                <input type="color" id="ab-tag-color" class="rd-color-field" wire:model="tagColor">
+                                            </label>
                                         </div>
                                     </div>
                                     @error('tagColor') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -571,7 +583,11 @@
                                 @error('entryNote') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="mb-0">
-                                <label class="form-label d-block">{{ __('address_books.tags') }}</label>
+                                {{-- A name over nothing says nothing: where the book has no tag yet, only the
+                                     sentence that says so stands here, not a name with no control under it. --}}
+                                @if ($tags->isNotEmpty())
+                                    <label class="form-label d-block">{{ __('address_books.tags') }}</label>
+                                @endif
                                 @forelse ($tags as $tag)
                                     <div class="form-check form-check-inline" wire:key="etag{{ $tag->id }}">
                                         <input class="form-check-input" type="checkbox" id="ab-etag-{{ $tag->id }}"

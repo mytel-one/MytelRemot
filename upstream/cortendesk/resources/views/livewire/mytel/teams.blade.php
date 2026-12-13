@@ -57,7 +57,7 @@
                                 @if ($canManage)
                                     <a href="javascript:void(0);" class="rd-act" wire:click="edit({{ $teamRow->id }})">{{ __('common.edit') }}</a>
                                     <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $teamRow->id }})"
-                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                 @endif
                             </span>
                         </td>
@@ -95,7 +95,7 @@
                                wire:click="edit({{ $teamRow->id }})"><i class="ri-pencil-line"></i></a>
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="delete({{ $teamRow->id }})"
-                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         @endif
                     </div>
                 </div>

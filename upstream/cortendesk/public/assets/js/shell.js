@@ -317,12 +317,24 @@
 
     var confirmAnswer = null;
 
-    function askConfirmation(message, answer) {
+    // tone: '' for any question; 'delete' when the button that asks destroys something.
+    // A deletion is drawn as one everywhere: the word of the action as the title and
+    // on a red button, as the dialog that deletes a device is. Before, the deletion
+    // of a user — the one action of its list that cannot be undone — was asked with
+    // the orange button of every safe action.
+    function askConfirmation(message, answer, tone) {
         var dialog = document.getElementById('rd-confirm');
         if (!dialog || !window.bootstrap) {
             answer(window.confirm(message));
             return;
         }
+        var deleting = tone === 'delete';
+        var title = dialog.querySelector('.modal-title');
+        var yes = dialog.querySelector('.rd-confirm-yes');
+        title.textContent = deleting ? yes.getAttribute('data-delete-text') : title.getAttribute('data-plain-title');
+        yes.textContent = deleting ? yes.getAttribute('data-delete-text') : yes.getAttribute('data-plain-text');
+        yes.classList.toggle('btn-danger', deleting);
+        yes.classList.toggle('btn-primary', !deleting);
         dialog.querySelector('.rd-confirm-text').textContent = message;
         confirmAnswer = answer;
         window.bootstrap.Modal.getOrCreateInstance(dialog).show();
@@ -335,13 +347,14 @@
         }
         var message = el.getAttribute('wire:confirm').split('\\n').join('\n');
         var branded = function (action, instead) {
+            // The tone is read when the button is used: a re-render brings the attribute anew.
             askConfirmation(message, function (agreed) {
                 if (agreed) {
                     action();
                 } else {
                     instead();
                 }
-            });
+            }, el.getAttribute('data-rd-confirm') || '');
         };
         branded.rdBranded = true;
         el.__livewire_confirm = branded;

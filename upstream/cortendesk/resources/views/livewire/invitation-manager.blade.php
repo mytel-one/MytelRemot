@@ -199,23 +199,42 @@
                                 </div>
                             @endif
 
+                            {{-- The groups are a box of check boxes, as in the form of a user. As a list of
+                                 the browser they stood as bare lines in an empty box: nothing said whether
+                                 they were the groups already given or the ones to pick. --}}
                             <div class="mb-3">
-                                <label class="form-label" for="inv-user-groups">{{ __('invitations.user_groups') }}</label>
-                                <select id="inv-user-groups" class="form-select" multiple size="4" wire:model="user_group_ids">
-                                    @foreach ($userGroups as $group)
-                                        <option value="{{ $group->id }}">{{ $group->name }}</option>
-                                    @endforeach
-                                </select>
+                                <div class="form-label" id="inv-user-groups-label">{{ __('invitations.user_groups') }}</div>
+                                <div class="rd-scrollbox p-2" role="group" aria-labelledby="inv-user-groups-label" style="max-height: 210px; overflow-y: auto;">
+                                    @forelse ($userGroups as $group)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="inv-ug-{{ $group->id }}"
+                                                   value="{{ $group->id }}" wire:model="user_group_ids">
+                                            <label class="form-check-label" for="inv-ug-{{ $group->id }}">{{ $group->name }}</label>
+                                        </div>
+                                    @empty
+                                        <p class="text-muted fs-13 mb-0">{{ auth()->user()?->is_admin ? __('users.no_user_groups_exist_yet') : __('users.no_user_groups_you_can') }}</p>
+                                    @endforelse
+                                </div>
+                                @error('user_group_ids') <div class="text-danger fs-13">{{ $message }}</div> @enderror
+                                @error('user_group_ids.*') <div class="text-danger fs-13">{{ $message }}</div> @enderror
                             </div>
 
                             @unless ($is_admin)
                                 <div class="mb-3">
-                                    <label class="form-label" for="inv-device-groups">{{ __('invitations.device_groups_they_may_access') }}</label>
-                                    <select id="inv-device-groups" class="form-select" multiple size="4" wire:model="device_group_ids">
-                                        @foreach ($deviceGroups as $group)
-                                            <option value="{{ $group->id }}">{{ $group->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    <div class="form-label" id="inv-device-groups-label">{{ __('invitations.device_groups_they_may_access') }}</div>
+                                    <div class="rd-scrollbox p-2" role="group" aria-labelledby="inv-device-groups-label" style="max-height: 210px; overflow-y: auto;">
+                                        @forelse ($deviceGroups as $group)
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="inv-dg-{{ $group->id }}"
+                                                       value="{{ $group->id }}" wire:model="device_group_ids">
+                                                <label class="form-check-label" for="inv-dg-{{ $group->id }}">{{ $group->name }}</label>
+                                            </div>
+                                        @empty
+                                            <p class="text-muted fs-13 mb-0">{{ auth()->user()?->is_admin ? __('groups.no_device_groups_exist_yet') : __('groups.no_device_groups_you_can') }}</p>
+                                        @endforelse
+                                    </div>
+                                    @error('device_group_ids') <div class="text-danger fs-13">{{ $message }}</div> @enderror
+                                    @error('device_group_ids.*') <div class="text-danger fs-13">{{ $message }}</div> @enderror
                                 </div>
                             @endunless
 

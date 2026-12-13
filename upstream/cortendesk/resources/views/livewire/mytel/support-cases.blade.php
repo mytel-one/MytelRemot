@@ -113,7 +113,7 @@
                                         <a href="javascript:void(0);" class="rd-act" wire:click="changeStatus({{ $case->id }}, '{{ \App\MyTel\Models\SupportCase::OPEN }}')">{{ __('mytel.reopen') }}</a>
                                     @endif
                                     <a href="javascript:void(0);" class="text-danger" wire:click="delete({{ $case->id }})"
-                                       wire:confirm="{{ __('mytel.confirm_delete') }}">{{ __('common.delete') }}</a>
+                                       wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                                 </span>
                             </td>
                         @endif
@@ -168,7 +168,7 @@
                             @endif
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="delete({{ $case->id }})"
-                               wire:confirm="{{ __('mytel.confirm_delete') }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ __('mytel.confirm_delete') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         </div>
                     @endif
                 </div>

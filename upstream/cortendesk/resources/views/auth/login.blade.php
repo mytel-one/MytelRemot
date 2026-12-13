@@ -49,6 +49,13 @@
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
                     <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ $errors->first() }}
+                    {{-- A link that is no good is answered with the way to ask for another, as
+                         a link of its own: set as the last words of the message it read as
+                         the end of a sentence and gave nothing to click. Only where a relay
+                         can deliver the new one. --}}
+                    @if ($errors->has('reset_link') && app(\App\Services\MailSettings::class)->isEnabled())
+                        <a href="{{ route('password.request') }}" class="alert-link">{{ __('messages.reset_request_new') }}</a>
+                    @endif
                 </div>
             @endif
 

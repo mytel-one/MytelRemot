@@ -126,8 +126,11 @@
                                     <span class="rd-mini-sub text-truncate">{{ $strategy->note ?: trans_choice('strategies.count_option_s', count($strategy->optionMap())) }}</span>
                                 </div>
                                 {{-- The label is the box around the track: on its own the 17 px track was the
-                                     whole hit area of the only control that enables a strategy on a phone. --}}
-                                <label class="form-check form-switch mb-0 flex-shrink-0 d-flex align-items-center py-3 pe-2" for="m-strategy-enabled-{{ $strategy->id }}">
+                                     whole hit area of the only control that enables a strategy on a phone.
+                                     Its padding is taken out of its place again (my-n3) and the box stands in
+                                     the middle of the title and the note: set from the top of the row, the
+                                     track began on the line of the note and was centred on nothing. --}}
+                                <label class="form-check form-switch mb-0 flex-shrink-0 d-flex align-items-center py-3 my-n3 pe-2 align-self-center" for="m-strategy-enabled-{{ $strategy->id }}">
                                     <input class="form-check-input mt-0" type="checkbox" role="switch"
                                            id="m-strategy-enabled-{{ $strategy->id }}"
                                            @checked($strategy->enabled)
@@ -644,8 +647,12 @@
                         @if ($complianceTotal > count($complianceDevices))
                             <div class="alert alert-info py-2 fs-13">{{ __('strategies.showing_first_count_of_total', ['count' => count($complianceDevices), 'total' => $complianceTotal]) }}</div>
                         @endif
+                        {{-- rd-nowrap-head: the names of the columns keep one line. On a phone the five
+                             columns had 339 px: «آخرین بار» broke over two lines above four names that
+                             did not, and the last stood on the edge of the table. Now the table scrolls
+                             in its box. --}}
                         <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0">
+                            <table class="table table-sm table-hover align-middle mb-0 rd-nowrap-head">
                                 <thead><tr><th>{{ __('common.device') }}</th><th>{{ __('strategies.state') }}</th><th>{{ __('strategies.last_online') }}</th><th>{{ __('strategies.sent') }}</th><th>{{ __('strategies.confirmed') }}</th></tr></thead>
                                 <tbody>
                                 @forelse ($complianceDevices as $device)

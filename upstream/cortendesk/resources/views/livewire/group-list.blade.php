@@ -93,7 +93,7 @@
                                    wire:click="edit('{{ $tab }}', {{ $group->id }})">{{ __('common.edit') }}</a>
                                 <a href="javascript:void(0);" class="text-danger"
                                    wire:click="deleteGroup('{{ $tab }}', {{ $group->id }})"
-                                   wire:confirm="{{ $deleteConfirm }}">{{ __('common.delete') }}</a>
+                                   wire:confirm="{{ $deleteConfirm }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                             </td>
                         </tr>
                     @empty
@@ -147,7 +147,7 @@
                                        wire:click="edit('{{ $tab }}', {{ $group->id }})"><i class="ri-pencil-line"></i></a>
                                     <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}"
                                        wire:click="deleteGroup('{{ $tab }}', {{ $group->id }})"
-                                       wire:confirm="{{ $deleteConfirm }}"><i class="ri-delete-bin-line"></i></a>
+                                       wire:confirm="{{ $deleteConfirm }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                                 </div>
                             </div>
                     </div>

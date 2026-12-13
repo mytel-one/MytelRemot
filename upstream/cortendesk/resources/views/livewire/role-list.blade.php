@@ -77,7 +77,7 @@
                                 <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $role->id }})">{{ __('common.edit') }}</a>
                                 <a href="javascript:void(0);" class="text-danger"
                                    wire:click="deleteRole({{ $role->id }})"
-                                   wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}">{{ __('common.delete') }}</a>
+                                   wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                             </td>
                         </tr>
                     @empty
@@ -129,7 +129,7 @@
                             <a href="javascript:void(0);" class="rd-iconbtn" title="{{ __('common.edit') }}" wire:click="edit({{ $role->id }})"><i class="ri-pencil-line"></i></a>
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}"
                                wire:click="deleteRole({{ $role->id }})"
-                               wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}"><i class="ri-delete-bin-line"></i></a>
+                               wire:confirm="{{ trans_choice('roles.delete_this_role_count_user', $role->users_count) }}" data-rd-confirm="delete"><i class="ri-delete-bin-line"></i></a>
                         </div>
                     </div>
                 @empty
