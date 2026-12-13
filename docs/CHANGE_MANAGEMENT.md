@@ -5,7 +5,7 @@ is recorded. The private record of the owner's infrastructure (addresses,
 credentials, router configuration) is kept outside this repository; this
 document holds the process and a sanitized log.
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-13.
 
 ## 1. Code
 
@@ -34,7 +34,10 @@ Last updated: 2026-12-11.
   commercial registry. Its credential was given on 2026-12-11 (DEF-001), and
   the first copy was made the same day: one tag, `main`. A copy under `main`
   is a pre-release build, not a release; a version tag goes there with the
-  release, and `latest` only when a stable build exists.
+  release, and `latest` only when a stable build exists. (The workflow has
+  moved `latest` on every tag of a version since the first tag, so `latest` is
+  today the image of `1.0.2`, a pre-release. Whether the workflow or this
+  rule changes is for the owner; `RELEASE_CHECKLIST.md`.)
 - `docs/RELEASE_CHECKLIST.md` lists the gates; `docs/acceptance/status.txt`
   holds the verified requirements.
 
@@ -195,6 +198,27 @@ after the second upgrade was temporary and was removed afterwards. No rule of
 the network equipment was touched, and no file of the installation was changed
 by hand.
 
+**CHG-020, 2026-12-13 at 17:08 UTC: the installation was updated to the
+published image of the release `1.0.2`.** With the command of the tool
+(`update --version 1.0.2`), after a backup made by hand and verified; the
+tool made its own before it changed anything. The image
+`dashsaman/mytel-remote:1.0.2` was pulled from Docker Hub, and the digest
+read there is that of the image the workflow built for the tag
+(`sha256:db3960f4b83dc38d1fd95193771fea1b06a7a12f7b259eba9c55cd4727d6a973`;
+revision `cdc1ada5acef0f8e2109cbb2464a6da79415bc80`). The container of the
+console was made again; the proxy kept running. Read after it: healthy,
+`doctor` with all checks passed and no warning, and over the public name
+readiness 200, the sign-in page 200 in 0.74 s to 0.80 s, one
+`Strict-Transport-Security` header, plain HTTP 308. The image recorded for
+`rollback` is `mytel-remote:1.0.0-staging-72cb07a`, the one that ran before.
+It is the first time the installation runs an image taken from a registry,
+and the first time it runs the image of a published release: before it ran
+images built on the workstation from the default branch. No rule of the
+network equipment was touched, and no file of the installation was changed by
+hand. (The updates of 2026-12-12 and of the day, to the eighth and the ninth
+pass of the design review, were made the same way and are in
+`PROJECT_STATUS.md`.)
+
 **Pending on the installation (not done when this was written; each gets its
 identifier when it is made):**
 
@@ -207,8 +231,10 @@ identifier when it is made):**
 - a session opened from a browser on an external network: the session tests of
   CHG-010 were opened from the network of the installation, to a device
   outside;
-- an installation from the image on Docker Hub: that image has not been pulled
-  and installed on the installation of the owner.
+- an installation made from the first step by the installer, from the image on
+  a registry: it was made on the machines of the test host only
+  (`TEST_REPORT.md`). An update from that image was made on 2026-12-13
+  (CHG-020).
 
 ### Public DNS and website
 
@@ -332,6 +358,28 @@ was created and nothing was released. The image that ran on the installation
 at the end of the night was built on the workstation from `e87467f` (CHG-018),
 the last merge of the night; the copy on Docker Hub is the image the `image`
 workflow built from the same revision.
+
+**2026-12-13: the first published release.** The merges of the day that led
+to it, in first-parent order: `95e2c3d` (the installation without a container,
+the jobs `bundle` and `release`, the guides and the READMEs), `4e66a4b` (the
+console and the browser client name the client by the name of the product in
+every language), `fc22f0a` (the version gate of the job `release`), `413f7c7`
+(the records of the afternoon), `ebcb19b` (the browser client fills the
+placeholder of the name of the product; DEF-077), `3592a4b` (Release 1.0.1:
+DEF-078, DEF-079), `65ecbfc` and `94625b6` (the inventory of the licences; the
+end-to-end test reads the version from the tree), `cdc1ada` (Release 1.0.2:
+DEF-080) and `ed277fc` (the workflow of the release: DEF-081, DEF-082). Three
+tags: `v1.0.0` on `ebcb19b` and `v1.0.1` on `94625b6`, whose drafts were not
+published because the installer files of each failed on fresh machines of a
+test host; and `v1.0.2` on `cdc1ada`, published at 16:25 UTC as a
+pre-release, after both one-line installers had installed on four fresh
+machines with the files and the image of the tag. Each tag's image was copied
+to Docker Hub by the manual job (49109113069, 49122594530, 49132216657). The
+evidence of `v1.0.2` was attached by a run of the `release` workflow made by
+hand from the default branch (49135362554), after the run on the event of the
+publication had failed. Both secret scans ran before every push and found
+nothing. One rule of section 2 was not followed by the workflow, as said
+there: `latest` moved before any stable build exists.
 
 ## 6. How to add an entry
 

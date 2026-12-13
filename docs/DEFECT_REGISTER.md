@@ -1003,7 +1003,7 @@ replaced.
 - Root cause: the job has no checkout, and `gh release view TAG` looks for the repository in a checkout when none is named. The workflow had never run: there was no release before
 - Proposed solution: applied on 2026-12-13: the job names the repository to the command (`GH_REPO`). The run is made again by hand, on the default branch, with the tag as the input
 - Regression test: the command as the job runs it, from a folder that is not a checkout, with `GH_REPO` set: `draft=false published=true`
-- Status: **Resolved in the tree** (2026-12-13). It closes when the run by hand has attached the three files to `v1.0.2`; that result is in the test report
+- Status: **Resolved** (2026-12-13: the run by hand from the default branch, 49135362554, attached `SHA256SUMS`, `build-info.json` and the two SBOMs to `v1.0.2` and verified them; read again from the public addresses with no credential, 13 of 13 checksums holding). The workflow runs on the event of a publication at the next release
 
 ## DEF-082 — A run of the release workflow by hand was blocked by the run that failed before it
 
@@ -1016,7 +1016,7 @@ replaced.
 - Root cause: the runs of a commit were read as those of every workflow alike. That the workflow would meet its own earlier runs was not thought of, because the workflow had never run
 - Proposed solution: applied on 2026-12-13: the runs of this workflow are left out of the list. And the workflow takes itself and its scripts from the ref the run was started on (the default branch when the run is made by hand), while the sources and the image stay those of the tag; without that, a correction of the script could not reach the run by hand for a tag already cut
 - Regression test: none in the suite. The filter was run on the real list of the runs of `cdc1ada`, from the workstation: with the old filter it holds `release:failure`, with the new one nothing failed; the run by hand is recorded in the test report
-- Status: **Resolved in the tree** (2026-12-13); it closes with DEF-081
+- Status: **Resolved** (2026-12-13, with DEF-081: the same run by hand passed the step that waits for the other runs, with the failed run of the workflow in the list)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

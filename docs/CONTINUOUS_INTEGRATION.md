@@ -90,7 +90,9 @@ had ended, job by job where a run had ended.
   Android (48843319498) and Windows (48843255126) passed, so every client
   that stays in the release was built on that lock once. No
   artefact is signed and no client was started on a device.
-- The `release` workflow has never run: there is no release.
+- The `release` workflow ran for the first time on 2026-12-13, on the
+  publication of `v1.0.2`: it failed in its first job, and passed by hand after
+  its correction (DEF-081, DEF-082; the section on release evidence).
 - gitleaks ran before every push of the day and found no leak (the ranges
   held 20 commits for `f6588ae` and 2 for `aba61ee`; the last scan before the
   push of `2b6d108`, with the rules of the repository and over the whole
@@ -276,7 +278,7 @@ published to GitHub Container Registry under `main` a few minutes before:
 | Digest of the manifest list | `sha256:5ceb2a4a03ac906a76887c2b060ba3832e4b3c93e48669a586161a2f9b3c22de`, the same on both registries |
 | What it holds | linux/amd64 and linux/arm64, with the SBOM and provenance attestations |
 | Read without a credential | yes: the manifest answered HTTP 200 to a reader who was not signed in |
-| Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build |
+| Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build. (On 2026-12-13 the tags of `v1.0.0`, `v1.0.1` and `v1.0.2` were added: `1.0.0`, `1.0.1`, `1.0.2`, and `1.0` and `latest` on the image of `1.0.2`, the published release.) |
 
 Two things follow. Neither copy is an image of the installation of the owner,
 which was built, all day, on

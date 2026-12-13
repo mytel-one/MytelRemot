@@ -1,17 +1,19 @@
 # Release checklist (draft)
 
-**Nothing is released.** Two tags exist, `v1.0.0` and `v1.0.1`, and neither
-has a published release; there is no signed package and no client release.
-The version is `1.0.2` in preparation only. Since 2026-12-11 the official
-service runs a pre-release build on the owner's own installation.
+**One release is published: `1.0.2`, as a pre-release.** The tags `v1.0.0` and
+`v1.0.1` before it have no published release (below). There is no signed
+package and no client release. Since 2026-12-13 at 17:08 UTC the official
+service runs the published image of `1.0.2` on the owner's own installation.
 
 To be confirmed by the owner. It describes how the workflows in
-`docs/CONTINUOUS_INTEGRATION.md` are meant to be used for `v1.0.2` Stable and
-the releases after it. No release has been published yet. The `image`
-workflow has built and published images of the default branch on GitHub since
-2026-12-10, and on 2026-12-13 its whole path for a tag ran twice (below); the
-`release` workflow and the verification of section 3 have not been exercised.
-(Until 2026-12-11 this said none of it had been exercised on GitHub.)
+`docs/CONTINUOUS_INTEGRATION.md` are meant to be used for the releases after
+`v1.0.2`, a stable one first. The `image` workflow has built and published
+images of the default branch on GitHub since 2026-12-10, and on 2026-12-13
+its whole path for a tag ran three times (below). The `release` workflow
+failed on the event of the first publication and passed by hand after its
+correction; the checks of section 3 were made for `v1.0.2`, as the note under
+that heading says. (Until 2026-12-11 this said none of it had been exercised
+on GitHub.)
 
 **What the first tag showed, on 2026-12-13.** The tag `v1.0.0` was pushed on
 `ebcb19b`: the `image` run (49108816708) built the image of both
@@ -39,6 +41,20 @@ attaches anything. Section 2 starts again from the tag of that version. From
 now on section 3 is read before the release is published, and its first run
 is made with the image the workflow published, never with one built on the
 side.
+
+**What the third tag showed, the same night.** The tag `v1.0.2` was pushed on
+`cdc1ada`: the `image` run (49130153869) and the copy to Docker Hub
+(49132216657) were green, and the `release` job read the version on the
+published image before it attached anything. Section 3 was read before
+publication: both installers, with the files and the image of the tag,
+installed on four fresh machines, the two servers without Docker included.
+The release was published as a pre-release (16:25 UTC). On that event the
+`release` workflow failed in its first job (DEF-081), and a run by hand would
+have failed on the run before it (DEF-082); both were corrected on the default
+branch, and the run by hand (49135362554) attached the three kinds of evidence
+and verified them. The two commands of the README were then run from the
+public release, with no variable set, on four fresh machines, and installed on
+each.
 
 Four facts to keep in mind:
 
@@ -210,6 +226,14 @@ failed in its first job, DEF-081, and was made again that way.)
 
 ## 3. After publishing
 
+Made for `v1.0.2` on 2026-12-13; the readings are in the last update of
+`TEST_REPORT.md`. Every asset below is there; both one-line installers were
+run by hand from clean machines of each kind against the public release;
+`build-info.json` names the version, the tag and the source commit; every
+asset is a line of `SHA256SUMS`, and the checksums were checked from a
+workstation with no credential. Not made: the pull of the image on a host of
+arm64.
+
 - [ ] The release has these assets, besides the client packages:
       `bootstrap.sh`, `install.sh`, `install.sha256` (the installation with
       Docker), `bootstrap-native.sh`, `install-native.sh`,
@@ -257,10 +281,15 @@ failed in its first job, DEF-081, and was made again that way.)
   (`SECURITY.md`).
 - Whether pre-releases are published for customers or only for testers.
 - The policy for withdrawing a release (section 4).
-- Whether publication to the commercial registry is required for `v1.0.2`.
-  Its credential exists since 2026-12-11 (DEF-001 closed); DOCK-010 and
-  DOCK-011 wait for documentation that names the image and for an installation
-  made from it.
+- Whether the copy to the commercial registry stays a manual job for every
+  release. For `v1.0.2` it was made (run 49132216657), the documentation
+  names the image, and the installation of the owner runs it since CHG-020:
+  what DOCK-010 and DOCK-011 waited for is there, and the record of
+  acceptance was not updated for it.
+- Whether `1.0.2` stops being marked as a pre-release, and when.
+- Whether `latest` on the registries moves with a stable build only. Today
+  the workflow moves it on every tag of a version, so `latest` is the image of
+  `1.0.2`, a pre-release (`KNOWN_LIMITATIONS.md`).
 - Whether the account used for the copy on Docker Hub on 2026-12-11 stays the
   home of the image, or an organization is made for it.
 - E-mail on the installation of the owner: which service sends it, or whether

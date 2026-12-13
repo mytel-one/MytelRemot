@@ -5,49 +5,53 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-13 (no release published yet; the tags `v1.0.0` and
-`v1.0.1` exist and their releases were withdrawn before publication; one
-private installation is live on the public name of the product). Until
+Last updated: 2026-12-13 (the release `1.0.2` is published, as a pre-release;
+the tags `v1.0.0` and `v1.0.1` before it were withdrawn before publication;
+one private installation is live on the public name of the product). Until
 2026-12-10 this line read "nothing released, nothing deployed".
 
 ## Release state
 
-- **No release is published.** There is no signed package, and no client
-  release. The release progression is alpha, beta, release candidate, stable;
-  the first published release, `1.0.2`, is meant to be a pre-release. Two tags
-  exist and neither is published. The tag `v1.0.0` was pushed on 2026-12-13 on
-  `ebcb19b`: its image of both architectures is on GitHub Container Registry
-  and on Docker Hub (`1.0.0`), and a draft release holds the files of the two
-  ways. **That draft was not published:** on a server without Docker the one
-  command of the Docker way could not add the repository of Docker (DEF-079),
-  and the two bootstraps read the address of a private copy of a release
-  differently (DEF-078). The tag `v1.0.1` (`94625b6`) carries both
-  corrections, and its image is on both registries too. **Its draft was not
-  published either:** the image the workflow publishes names its version as
-  `v1.0.1`, and the installer of that tag refuses it (DEF-080). So the Docker
-  way did not work with the files of either tag; the way without a container
-  worked with the files of both, on the machines where it was run. All three
-  are corrected in `1.0.2`. The images `1.0.0` and `1.0.1` are the images of
-  their commits and run; the installer files of the two tags should not be
-  used. The `image` workflow publishes an image of every push to the default
-  branch to GitHub Container Registry, but that package is private: the public
-  cannot pull it. (On 2026-12-10 this said there was no published image on
-  either registry.)
+- **The first published release is `1.0.2`, and it is a pre-release.** There
+  is no signed package, and no client release. The release progression is
+  alpha, beta, release candidate, stable. The tag `v1.0.2` is on `cdc1ada`,
+  pushed and published on 2026-12-13; its image of both architectures is on
+  Docker Hub (`dashsaman/mytel-remote:1.0.2`, also `1.0` and `latest`) and on
+  GitHub Container Registry, and both one-line installers were run from the
+  public release on four fresh machines of a test host and installed on each
+  (`TEST_REPORT.md`). **Two tags before it were withdrawn before publication,
+  and their installer files should not be used:** `v1.0.0` (`ebcb19b`: the one
+  command of the Docker way could not add the repository of Docker on a server
+  without Docker, DEF-079, and the two bootstraps read the address of a
+  private copy of a release differently, DEF-078) and `v1.0.1` (`94625b6`: the
+  image the workflow published for it named its version as `v1.0.1`, and the
+  installer of the tag refused it, DEF-080). Their drafts say so. The images
+  `1.0.0` and `1.0.1` on the registries are the images of those commits and
+  run. The package on GitHub Container Registry is private: the public pulls
+  the image from Docker Hub. (Until the night of 2026-12-13 this said that no
+  release was published.)
+- **`latest` points at a pre-release.** The `image` workflow moves `latest` on
+  every tag of a version, and `1.0.2` is a pre-release. The rule that `latest`
+  points at a stable build only (`CHANGE_MANAGEMENT.md`, section 2) is not
+  what the workflow does, and whether it should is for the owner to decide.
+  The installer never uses `latest`: it names the version.
+- **The evidence of the release was attached by a run by hand.** The `release`
+  workflow failed on the event of the publication, in its first job (DEF-081),
+  and ran again from the default branch after the correction (DEF-082). So
+  `SHA256SUMS`, `build-info.json` and the two SBOMs of `v1.0.2` are in place
+  and were read again from the public addresses, but the workflow has not
+  passed on the event of a publication yet; it does at the next release.
 - **One installation runs, and it is the owner's.** Nothing was deployed until
   2026-12-10. Since 2026-12-11 a private installation is live on the public
   name of the product, made with the product's installer from a locally built
-  image of commit `076c162`. It was upgraded in the evening to an image built
-  on the workstation from `ac2e144` (CHG-011), and in the night to the images
-  of `4b4f963`, `215b06a`, `f1eb810`, `74e0ab1` and `e87467f` (CHG-013 to
-  CHG-015, CHG-017 and CHG-018); a rollback and an update again followed the
-  fourth (CHG-016), and it runs `e87467f`, with the corrected comparison of
-  the proxy's file (DEF-027) on it since CHG-018. None of them is the image the
-  workflow published, and no image from a registry — neither published image,
-  on GitHub Container Registry or on Docker Hub — was installed on it. No
-  customer installation exists.
-- **The installation without a container is on the default branch and in no
-  published release** (since `95e2c3d`, 2026-12-13). Its one command downloads
-  the files of a release of GitHub, so it needs a published release; none is.
+  image of commit `076c162`. It was upgraded that day and the days after to
+  images built on the workstation from the default branch (CHG-011 to
+  CHG-018), and since 2026-12-13 at 17:08 UTC it runs the published image of
+  `1.0.2`, pulled from Docker Hub (CHG-020). No customer installation exists.
+- **The installation without a container is in the release `1.0.2`.** Its one
+  command was run from the public release on fresh machines of Ubuntu 24.04
+  and Debian 12, and installed on both (`TEST_REPORT.md`). What was not
+  tested on it is listed below.
 - Of 353 requirements, 54 are verified with recorded evidence
   (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
   blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
@@ -55,10 +59,10 @@ private installation is live on the public name of the product). Until
 
 ## Infrastructure
 
-- **The image is on Docker Hub under the tag `main`, and since 2026-12-13
-  under the tags of `v1.0.0` and `v1.0.1`** (`1.0.0`, `1.0.1`, `1.0`,
-  `latest`; runs 49109113069 and 49122594530 on the tags — see the release
-  state above for why those versions have no published release). `main` is a
+- **The image is on Docker Hub under the tag of the release `1.0.2` (`1.0.2`,
+  `1.0`, `latest`; run 49132216657, the digest read again from the
+  workstation), under the tags of the two withdrawn tags (`1.0.0` and `1.0.1`;
+  runs 49109113069 and 49122594530), and under `main`.** `main` is a
   pre-release build. (Until 2026-12-11
   there was `main` only, run 48825489280; DEF-001 closed. The documentation
   did not name the image then, and it had not been pulled and installed on
@@ -105,13 +109,14 @@ private installation is live on the public name of the product). Until
 The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
 (the update of 2026-12-13).
 
-- **Its one command does not work for a customer until the release `1.0.2` is
-  published.** The bundles built on GitHub were installed on four fresh
-  x86-64 machines of a test host from a private copy of the folder of a
-  release, which has the names of a release but is not the public address;
-  the same was done with the files of the tags `v1.0.0` and `v1.0.1`
-  (`TEST_REPORT.md`). The command against the public release is run when the
-  release exists.
+- **Its one command was run against the public release** (`1.0.2`), on
+  2026-12-13, on fresh x86-64 machines of Ubuntu 24.04 and Debian 12 of a
+  test host: installed on both, exit code 0 after 334 s and 531 s, most of it
+  the download of the bundle on that network, and the checks after it passed.
+  Before that, the bundles built on GitHub were installed on four fresh
+  machines from a private copy of the folder of a release, which has the
+  names of a release but is not the public address, with the files of
+  `v1.0.0`, of `v1.0.1` and of `1.0.2` (`TEST_REPORT.md`).
 - **Not tested:** the arm64 bundle on an arm64 machine (it is built, and its
   programs are started during the build); the issuance of a certificate by
   Let's Encrypt through this way; a reverse proxy of one's own (`--tls proxy`)

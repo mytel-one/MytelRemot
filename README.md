@@ -48,13 +48,13 @@ Everything runs on your own server: in one container, or without a container on 
 The web console, the ID and relay servers and the browser client all run there. Devices, address books
 and logs stay on your machine.
 
-> **Status: pre-release.** No version is published yet. The image of the default branch is on Docker Hub
-> under the tag `main` only, as a pre-release build, without a version tag or `latest`. The one-line
-> installers of both ways answer from the first published release on; until then the Docker way below
-> works. Do not use in production.
+> **Status: pre-release.** The first published release is **1.0.2**, marked as a pre-release. Both
+> one-line installers below answer from it, and the image of that version is on Docker Hub
+> (`dashsaman/mytel-remote:1.0.2`). Do not use in production before reading
+> `docs/KNOWN_LIMITATIONS.md`.
 
 - Website: <https://mytel.one>
-- Official service: <https://remot.mytel.one> (a pre-release build)
+- Official service: <https://remot.mytel.one> (the published image of 1.0.2, a pre-release)
 - Languages: Persian (fa-IR) and English (en-US)
 
 ### Features
@@ -276,13 +276,13 @@ distribution of a version.
 راه می‌اندازد. کنسول وب، سرورهای شناسه و رله و کلاینت مرورگر همه همان‌جا کار می‌کنند.
 دستگاه‌ها، دفترچه‌های آدرس و گزارش‌ها روی ماشین خودتان می‌مانند.
 
-> **وضعیت: پیش از انتشار.** هنوز هیچ نسخه‌ای منتشر نشده است. تصویر شاخهٔ اصلی فقط با برچسب `main` و
-> به‌عنوان یک نسخهٔ پیش از انتشار روی Docker Hub قرار دارد و برچسب شمارهٔ نسخه و برچسب `latest` ندارد.
-> نصب‌کننده‌های تک‌خطی هر دو راه از اولین نسخهٔ منتشرشده به بعد پاسخ می‌دهند؛ تا آن زمان راه داکر که
-> پایین آمده کار می‌کند. در محیط تولیدی استفاده نکنید.
+> **وضعیت: پیش‌انتشار.** نخستین نسخهٔ منتشرشده **1.0.2** است که با نشان پیش‌انتشار منتشر شده است.
+> نصب‌کننده‌های تک‌خطی هر دو راه که پایین آمده‌اند از همین نسخه پاسخ می‌دهند و تصویر همین نسخه روی
+> Docker Hub است (`dashsaman/mytel-remote:1.0.2`). پیش از استفاده در محیط تولیدی، فایل
+> `docs/KNOWN_LIMITATIONS.md` را بخوانید.
 
 - وب‌سایت: <https://mytel.one>
-- سرویس رسمی: <https://remot.mytel.one> (نسخهٔ پیش از انتشار)
+- سرویس رسمی: <https://remot.mytel.one> (تصویر منتشرشدهٔ 1.0.2، یک پیش‌انتشار)
 - زبان‌ها: فارسی و انگلیسی
 
 ### امکانات
