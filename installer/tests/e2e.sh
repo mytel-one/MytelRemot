@@ -282,7 +282,9 @@ t_group "4. backup, verify, restore"
 t_rc "backup" 0 try "$MR" backup --verify
 out="$T_OUT"; printf '%s\n' "$out" | sed -E 's/^/      /'
 file="$(printf '%s\n' "$out" | sed -n 's/^Backup written: //p' | tail -n 1)"
-t_matches "the backup is where the tool puts it" "$file" "^$BACKUPS/mytel-remote-1\\.0\\.0-[0-9TZ]+\\.tar\\.gz\$"
+# The version in the name is the one of the tree the image was built from.
+product_version="$(sed -n 's/^MYTEL_PRODUCT_VERSION="\(.*\)"$/\1/p' "$SRC/installer/lib/common.sh")"
+t_matches "the backup is where the tool puts it" "$file" "^$BACKUPS/mytel-remote-${product_version//./\\.}-[0-9TZ]+\\.tar\\.gz\$"
 t_eq "with its checksum file" "$(test -f "$file.sha256" && echo yes)" yes
 t_eq "and for root only" "$(stat -c %a "$file")" 600
 listing="$(tar -tzf "$file" | sort)"

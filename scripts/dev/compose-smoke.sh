@@ -43,6 +43,12 @@ check() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "got '$2', expected
 # stopping at the first match would leave the writer of a pipe interrupted.
 has() { if grep -qF -- "$3" <<<"$2"; then pass "$1"; else fail "$1" "not found: $3 (in: $(printf '%s' "$2" | tail -n 3 | tr '\n' ' ' | cut -c1-300))"; fi; }
 lacks() { if grep -qF -- "$3" <<<"$2"; then fail "$1" "found: $3"; else pass "$1"; fi; }
+# Starts the stack. What Compose answers is shown only when it fails, so a
+# stack that does not start says why.
+stack_up() {
+    local out
+    out="$(dc up -d 2>&1)" || { printf '%s\n' "$out" | tail -n 12 | sed 's/^/      /'; return 1; }
+}
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "${BASH_SOURCE[0]}"; }
 
 while [ $# -gt 0 ]; do
@@ -264,7 +270,7 @@ variant_sqlite() {
     say "=== SQLite: one container ==="
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
-    dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
+    stack_up || fail "the stack starts" "compose up failed"
     common_checks sqlite 8080
     check "the published ports" "$(published mytel-remote-app)" "21115 21116 21116/udp 21117 21118 21119 8080 "
     # The command in single quotes runs in the container: its variables are
@@ -285,7 +291,7 @@ variant_mariadb() {
     say "=== MariaDB: a private database service ==="
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
-    dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
+    stack_up || fail "the stack starts" "compose up failed"
     if wait_healthy mytel-remote-db 60; then pass "the database is running and healthy"; else fail "the database is running and healthy" "$(state_of mytel-remote-db)"; fi
     common_checks mariadb 8080
     check "the database publishes no port" "$(docker port mytel-remote-db 2>/dev/null | wc -l | tr -d ' ')" 0
@@ -323,7 +329,7 @@ variant_external() {
     printf 'MYTEL_REMOTE_SERVER_PUBLIC_KEY=%s\n' "$pub" >> "$WORK/.env"
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
-    dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
+    stack_up || fail "the stack starts" "compose up failed"
     docker network connect "${PROJECT}_mytel-remote" mytel-remote-smoke-ext-server >/dev/null 2>&1
     common_checks external 8080
     check "only the port of the console is published" "$(published mytel-remote-app)" "8080 "
@@ -354,7 +360,7 @@ variant_tls() {
     has "Caddy accepts the Caddyfile" "$out" "Valid configuration"
     check "the Compose files are valid" "$(dc config --quiet 2>&1 && echo ok)" ok
     UP_T0=$(date +%s)
-    dc up -d >/dev/null 2>&1 || fail "the stack starts" "compose up failed"
+    stack_up || fail "the stack starts" "compose up failed"
     if wait_healthy mytel-remote-app 45; then pass "the console is running and healthy"; else fail "the console is running and healthy" "$(app_state)"; fi
     say "   from up to healthy: about $(( $(date +%s) - ${UP_T0:-$(date +%s)} )) seconds (the health check itself waits between probes)"
     check "Caddy is running" "$(state_of mytel-remote-caddy | cut -d' ' -f1)" running
