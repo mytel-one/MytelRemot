@@ -113,7 +113,11 @@ Nothing else has to be installed: no database server, no web server, no PHP.
    directory. The defaults of the database, the ports and the data directory are right to start with.
    With a name, choose the built-in TLS: a certificate is obtained and renewed for you.
 4. **Keep the administrator password.** It is generated and shown once, at the end. If it is lost
-   later, set a new one on the server with `sudo mytel-remote reset-password`.
+   later, set a new one on the server:
+
+   ```sh
+   sudo mytel-remote reset-password
+   ```
 5. **Open the address the installer printed** and sign in as the administrator.
 6. **Check the installation and turn on the daily backup:**
 
@@ -157,7 +161,11 @@ its Compose plugin.
 
    An administrator is created only while none exists yet, and only from a password that fits; no
    account with a built-in password ever exists. If the password did not fit, put a fitting one in
-   the file and run `docker compose up -d` again.
+   the file and start again:
+
+   ```sh
+   docker compose up -d
+   ```
 3. **Start, and wait for `healthy`:**
 
    ```sh
@@ -295,7 +303,15 @@ curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/boot
    تا گواهی خودکار گرفته و تمدید شود.
 
 ۴. **گذرواژهٔ مدیر را نگه دارید.** این گذرواژه ساخته می‌شود و فقط یک‌بار، در پایان، نمایش داده
-   می‌شود. اگر بعداً گم شد، روی سرور با `sudo mytel-remote reset-password` گذرواژهٔ تازه بگذارید.
+   می‌شود. اگر بعداً گم شد، روی سرور این فرمان را اجرا کنید تا گذرواژهٔ تازه بگذارید:
+
+<div dir="ltr">
+
+```sh
+sudo mytel-remote reset-password
+```
+
+</div>
 
 ۵. **نشانی‌ای را که نصب‌کننده چاپ کرد** در مرورگر باز کنید و با حساب مدیر وارد شوید.
 
@@ -356,7 +372,15 @@ MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
 
 حساب مدیر فقط وقتی ساخته می‌شود که هنوز مدیری وجود ندارد، و فقط با گذرواژه‌ای که با این قاعده سازگار
 باشد؛ هیچ حسابی با گذرواژهٔ از پیش تعیین‌شده وجود ندارد. اگر گذرواژه سازگار نبود، یک گذرواژهٔ سازگار
-در همین فایل بگذارید و `docker compose up -d` را دوباره اجرا کنید.
+در همین فایل بگذارید و دوباره راه‌اندازی کنید:
+
+<div dir="ltr">
+
+```sh
+docker compose up -d
+```
+
+</div>
 
 ۳. **راه‌اندازی کنید و صبر کنید تا وضعیت `healthy` شود:**
 
