@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Зберегти призначення',
     'saving' => 'Збереження…',
     'search_id_alias_hostname' => 'Пошук за ID, псевдонімом або ім’ям хоста…',
+    'search_short' => 'Пошук…',
     'send' => 'Надіслати',
     'sending' => 'Надсилання…',
     'sessions' => 'Сеанси',

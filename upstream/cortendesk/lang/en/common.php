@@ -90,6 +90,7 @@ return [
     'save_assignment' => 'Save assignment',
     'saving' => 'Saving…',
     'search_id_alias_hostname' => 'Search ID, alias, hostname…',
+    'search_short' => 'Search…',
     'send' => 'Send',
     'sending' => 'Sending…',
     'sessions' => 'Sessions',

@@ -1,7 +1,8 @@
 /**
  * CortenDesk console shell: sidebar, theme toggle, fullscreen, password
- * reveal, Bootstrap tooltips, the scroll cue of dialogs and lists, and the
- * confirmation dialog of wire:confirm. Plain script, no jQuery, no build step.
+ * reveal, Bootstrap tooltips, the scroll cue of dialogs and lists, the hint
+ * of a search field, and the confirmation dialog of wire:confirm. Plain
+ * script, no jQuery, no build step.
  * Needs bootstrap.bundle.min.js loaded first.
  *
  * Sidebar states live on <html data-rd-sidebar="...">:
@@ -309,6 +310,40 @@
         list.style.paddingBottom = (pad > 0 ? pad : 0) + 'px';
     }
 
+    // --- The hint of a search field ------------------------------------------
+    // Markup: an input[type="search"] whose placeholder lists what the search
+    // reads, and the short word on <html data-rd-search-short>. On a phone the
+    // browser ended that list with an ellipsis, in the middle of a word, on
+    // every list whose search shares its line with another control. Where the
+    // whole hint does not fit its field the short word stands in; where it fits
+    // again the whole hint returns. The whole hint is kept on the field itself:
+    // a re-render brings the placeholder anew.
+
+    function fitSearchHint(input) {
+        var full = input.getAttribute('data-full-placeholder') || input.getAttribute('placeholder');
+        if (!full) {
+            return;
+        }
+        input.setAttribute('data-full-placeholder', full);
+        // A field that is not shown has no width to measure against.
+        if (!input.getClientRects().length) {
+            return;
+        }
+        var short = html.getAttribute('data-rd-search-short') || '';
+        var context = fitSearchHint.context || (fitSearchHint.context = document.createElement('canvas').getContext('2d'));
+        if (!short || !context) {
+            return;
+        }
+        var style = getComputedStyle(input);
+        context.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+        var room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        input.placeholder = context.measureText(full).width > room ? short : full;
+    }
+
+    function fitSearchHints() {
+        document.querySelectorAll('input[type="search"]').forEach(fitSearchHint);
+    }
+
     // --- Confirmation ---------------------------------------------------------
     // Markup: the dialog #rd-confirm in the layout, with .rd-confirm-text and
     // .rd-confirm-yes. Livewire asks "are you sure?" with the box of the
@@ -395,6 +430,7 @@
         });
         window.Livewire.hook('morphed', function () {
             watchScrollCues(document);
+            fitSearchHints();
         });
     }
 
@@ -419,8 +455,14 @@
         // A dialog is asked about once it is open: until then its body has no size.
         document.addEventListener('shown.bs.modal', function (event) {
             watchScrollCues(event.target);
+            fitSearchHints();
         });
         watchScrollCues(document);
+        fitSearchHints();
+        // The face of the page may still be loading: a field is measured again then.
+        if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(fitSearchHints);
+        }
         // Livewire may load after this script: its own start says so.
         if (window.Livewire) {
             initConfirmation();
@@ -482,6 +524,7 @@
                 lastWidth = window.innerWidth;
                 setSidebar(widthState());
                 document.querySelectorAll('.rd-scrolls').forEach(syncScrollCue);
+                fitSearchHints();
             }
         });
     }

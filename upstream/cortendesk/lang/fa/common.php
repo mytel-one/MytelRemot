@@ -88,6 +88,7 @@ return [
     'save_assignment' => 'ذخیره‌ی تخصیص',
     'saving' => 'در حال ذخیره…',
     'search_id_alias_hostname' => 'جست‌وجوی شناسه، نام مستعار، نام میزبان…',
+    'search_short' => 'جست‌وجو…',
     'send' => 'ارسال',
     'sending' => 'در حال ارسال…',
     'sessions' => 'نشست‌ها',

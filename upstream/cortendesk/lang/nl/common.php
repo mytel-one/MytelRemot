@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Toewijzing opslaan',
     'saving' => 'Opslaan…',
     'search_id_alias_hostname' => 'Zoek ID, alias, hostnaam…',
+    'search_short' => 'Zoeken…',
     'send' => 'Verzenden',
     'sending' => 'Verzenden…',
     'sessions' => 'Sessies',

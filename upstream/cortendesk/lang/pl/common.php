@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Zapisz przypisanie',
     'saving' => 'Zapisywanie…',
     'search_id_alias_hostname' => 'Szukaj ID, aliasu, nazwy hosta…',
+    'search_short' => 'Szukaj…',
     'send' => 'Wysyłanie',
     'sending' => 'Wysyłanie…',
     'sessions' => 'Sesje',

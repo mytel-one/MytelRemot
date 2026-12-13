@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Сохранить назначение',
     'saving' => 'Сохранение…',
     'search_id_alias_hostname' => 'Поиск по ID, псевдониму, имени хоста…',
+    'search_short' => 'Поиск…',
     'send' => 'Отправить',
     'sending' => 'Отправка…',
     'sessions' => 'Сеансы',
