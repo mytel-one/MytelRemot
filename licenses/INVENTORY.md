@@ -6,15 +6,13 @@ this file or `inventory.json` differs from what the tree produces. Policy and ob
 
 ## Result
 
-The check **fails** on this revision with 1 finding(s):
-
-- id-relay-servers: hbb_common 0.1.0 is unverified: no licence statement, or not an SPDX expression. unverified: no licence statement. At commit 229b904508364c8997aad0fb5af57effac859f60 the tree has no file named like a licence (root: .gitignore, Cargo.toml, build.rs, examples, protos, src; nothing matching licen[cs]e, copying or notice anywhere in the tree), Cargo.toml has no license or license-file field (authors "open-trade <info@opentradesolutions.com>"), and the GitHub API reports no licence for the repository. It is compiled into hbbs, hbbr and cortendesk-utils and is distributed only as part of the AGPL-3.0 work. A risk to confirm with the owner before distribution.
-
+Every runtime component on this revision carries a licence that is verified and admitted.
 Notes (none of these fails the run):
 
+- hbb_common 0.1.0: unverified, acknowledged by the owner of MyTel Remote (mytel-one) until 2027-06-13
 - Debian GNU/Linux, official image the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release): development, not distributed; its verdict would be unverified: no licence statement, or not an SPDX expression
 
-Verdicts: 598 allowed, 39 allowed-with-note, 175 not-distributed, 1 unverified.
+Verdicts: 1 acknowledged-unverified, 598 allowed, 39 allowed-with-note, 175 not-distributed.
 
 ## Policy
 
@@ -501,7 +499,7 @@ Every crate of the lock file is a runtime entry: Cargo.lock (format 4) does not 
 | hashbrown | 0.15.5 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.17.1 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/rust-lang/hashbrown |
 | hashlink | 0.10.0 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/kyren/hashlink |
-| hbb_common | 0.1.0 | none stated | — | runtime | unverified | not stated | — |
+| hbb_common | 0.1.0 | none stated | — | runtime | acknowledged-unverified | not stated | — |
 | heck | 0.5.0 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/withoutboats/heck |
 | hermit-abi | 0.1.19 | `MIT/Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/hermitcore/libhermit-rs |
 | hermit-abi | 0.5.3 | `MIT OR Apache-2.0` | MIT | runtime | allowed | not stated | https://github.com/hermit-os/hermit-rs |

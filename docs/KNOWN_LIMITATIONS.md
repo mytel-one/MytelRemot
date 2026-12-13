@@ -311,8 +311,9 @@ released, nothing deployed".
   its own, a developer guide.
 - The third-party notices cover every component (`THIRD_PARTY_NOTICES.md`,
   `licenses/INVENTORY.md`, `docs/LICENSING.md`), and the `Licence inventory` job of the
-  `security` workflow checks them (LIC-001). **That job fails on every revision** until the
-  owner settles one crate of the servers that states no licence (`hbb_common`); the second,
+  `security` workflow checks them (LIC-001). **That job failed on every revision** until 2026-12-13,
+  when the owner acknowledged the one crate of the servers that states no licence (`hbb_common`),
+  until 2027-06-13 (`licenses/acknowledgements.json`); the second,
   `default_net`, was removed on 2026-12-10 from the servers and on 2026-12-11 from the native
   clients (`clients/mytel-remote/patches/hbb_common/0002`). Since `aba61ee` the console tree
   carries its statement of modifications (`upstream/cortendesk/CHANGES.md`) and the image
