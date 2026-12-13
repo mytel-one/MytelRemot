@@ -22,7 +22,7 @@ return [
     'edit_address_book' => 'ویرایش دفترچه آدرس',
     'edit_entry' => 'ویرایش مورد',
     'entries' => 'موارد',
-    'entries_are_machines_user_keeps' => 'مورد، همان رایانه‌هایی هستند که کاربر دست‌نشان دارد و مستقیم در کلاینت RustDesk همگام می‌شوند.',
+    'entries_are_machines_user_keeps' => 'مورد، همان رایانه‌هایی هستند که کاربر دست‌نشان دارد و مستقیم در کلاینت :product همگام می‌شوند.',
     'everyone' => 'همه',
     'my_address_book' => 'دفترچه آدرس من',
     'new_shared' => 'مشترک جدید',

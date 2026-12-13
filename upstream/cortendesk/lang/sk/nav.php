@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'Poznámky k vydaniu v:version',
     'about_released' => 'Vydané :date',
     'about_version' => 'Verzia :version',
-    'auth_footer' => '©:year :product. Konzola s otvoreným zdrojovým kódom kompatibilná s RustDesk Pro',
+    'auth_footer' => '©:year :product. Konzola s otvoreným zdrojovým kódom kompatibilná s :product Pro',
     'close_menu' => 'Zavrieť ponuku',
     'cortendesk_compares_running_version_agai' => ':product porovnáva bežiacu verziu s poslednou publikovanou verziou.',
     'diagnostics' => 'Diagnostika',

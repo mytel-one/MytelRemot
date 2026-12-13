@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'v:version sürüm notları',
     'about_released' => 'Yayımlanma: :date',
     'about_version' => 'Sürüm :version',
-    'auth_footer' => '©:year :product. RustDesk Pro ile uyumlu açık kaynaklı konsol',
+    'auth_footer' => '©:year :product. :product Pro ile uyumlu açık kaynaklı konsol',
     'close_menu' => 'Menüyü kapat',
     'cortendesk_compares_running_version_agai' => ':product, çalışan sürümü yayımlanmış en son sürümle karşılaştırır.',
     'diagnostics' => 'Tanılama',

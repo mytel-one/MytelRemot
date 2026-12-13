@@ -5,13 +5,16 @@ use App\Support\ProductNameLoader;
 
 /*
  * No language file names the product (ADR-004): the texts carry a :product
- * placeholder and ProductNameLoader fills it with config('brand.name').
+ * placeholder and ProductNameLoader fills it with config('brand.name'). Since
+ * 2026-12-13 the name the client has upstream is kept out as well; the keys of
+ * the lines keep it, in lower case, and are never shown.
  */
 
-it('keeps the upstream product name out of every language file', function () {
+it('keeps the upstream product names out of every language file', function () {
     $offenses = [];
     foreach (glob(lang_path('*/*.php')) ?: [] as $file) {
-        if (str_contains((string) file_get_contents($file), 'CortenDesk')) {
+        $text = (string) file_get_contents($file);
+        if (str_contains($text, 'CortenDesk') || str_contains($text, 'RustDesk')) {
             $offenses[] = basename(dirname($file)).'/'.basename($file);
         }
     }

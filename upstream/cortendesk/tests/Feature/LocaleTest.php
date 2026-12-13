@@ -130,6 +130,6 @@ it('uses translated field labels in the Turkish device editor', function () {
         ->call('create')
         ->call('save')
         ->assertHasErrors(['formRustdeskId' => 'required'])
-        ->assertSee('RustDesk ID alanı zorunludur.')
+        ->assertSee('MyTel Remote ID alanı zorunludur.')
         ->assertDontSee('form rustdesk id');
 });

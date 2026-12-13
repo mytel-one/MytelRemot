@@ -16,7 +16,7 @@ its date. No licence text and no copyright line was changed or removed.
 
 ## Changes made by the MyTel Remote project
 
-All of them between 2026-12-10 and 2026-12-11. Files that are not named here
+All of them between 2026-12-10 and 2026-12-13. Files that are not named here
 and are not in that history are the files of the original work, unchanged.
 
 ### Identity
@@ -24,6 +24,13 @@ and are not in that history are the files of the original work, unchanged.
 - `config/brand.php`, `config/mytel.php`, `app/Support/ProductNameLoader.php`: the
   product is "MyTel Remote" of MyTel.one. The name, the mark and the links of the
   original project are no longer shown to users.
+- `lang/` (every language), `resources/views/livewire/user-detail.blade.php`,
+  `app/Livewire/StrategyList.php`,
+  `app/Http/Controllers/Api/ClientAuthController.php`,
+  `app/Services/Backups/BackupService.php` (2026-12-13): the lines that still
+  called the client by the name it has upstream name the product through the
+  `:product` placeholder, or name no product where there is no translation. The
+  keys of the lines are unchanged, and so is every technical name.
 - `app/Support/UpdateChecker.php`: the update check compares the running version
   with the one published for the product, from the address in `config/brand.php`.
 - `resources/views/`: the product lock-up in the layouts, the sign-in page, the

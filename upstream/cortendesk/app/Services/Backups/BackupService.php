@@ -654,7 +654,7 @@ class BackupService
             $unknown = array_diff($restore, $live);
             if ($unknown !== []) {
                 throw new RuntimeException(
-                    'The backup was made with CortenDesk '.($manifest['app_version'] ?? '?')
+                    'The backup was made with version '.($manifest['app_version'] ?? '?').' of the console'
                     .' and contains tables this install does not have ('.implode(', ', $unknown).'). Upgrade first, then restore.'
                 );
             }

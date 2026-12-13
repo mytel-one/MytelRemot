@@ -19,7 +19,7 @@ return [
     'one_or_more_of_those' => 'Ezek közül egy vagy több érték még nincs beállítva.',
     'protect_console_access_with_authenticato' => 'Védje a konzolhozzáférést hitelesítő alkalmazással és helyreállítási kódokkal.',
     'review_security_settings' => 'Biztonsági beállítások áttekintése',
-    'set_up_your_first_rustdesk' => 'Állítsa be az első RustDesk-eszközét',
+    'set_up_your_first_rustdesk' => 'Állítsa be az első :product-eszközét',
     'two_steps_configure_client_then' => 'Két lépés: állítson be egy klienst, majd ellenőrizze, hogy jelentkezik.',
     'waiting_for_device_to_check' => 'Várakozás egy eszköz jelentkezésére. Az oldal 10 másodpercenként ellenőriz.',
 ];

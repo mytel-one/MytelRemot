@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'Примітки до випуску v:version',
     'about_released' => 'Дата випуску: :date',
     'about_version' => 'Версія :version',
-    'auth_footer' => '©:year :product. Панель керування з відкритим кодом, сумісна з RustDesk Pro',
+    'auth_footer' => '©:year :product. Панель керування з відкритим кодом, сумісна з :product Pro',
     'close_menu' => 'Закрити меню',
     'cortendesk_compares_running_version_agai' => ':product порівнює встановлену версію з останнім опублікованим випуском.',
     'diagnostics' => 'Діагностика',
