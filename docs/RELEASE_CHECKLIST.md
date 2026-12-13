@@ -1,6 +1,7 @@
 # Release checklist (draft)
 
-**One release is published: `1.0.2`, as a pre-release.** The tags `v1.0.0` and
+**One release is published: `1.0.2`.** It was marked as a pre-release for some
+hours, until the owner made it a full release on 2026-12-13. The tags `v1.0.0` and
 `v1.0.1` before it have no published release (below). There is no signed
 package and no client release. Since 2026-12-13 at 17:08 UTC the official
 service runs the published image of `1.0.2` on the owner's own installation.
@@ -48,7 +49,8 @@ side.
 published image before it attached anything. Section 3 was read before
 publication: both installers, with the files and the image of the tag,
 installed on four fresh machines, the two servers without Docker included.
-The release was published as a pre-release (16:25 UTC). On that event the
+The release was published at 16:25 UTC, marked as a pre-release until the
+owner made it a full release the same night. On that event the
 `release` workflow failed in its first job (DEF-081), and a run by hand would
 have failed on the run before it (DEF-082); both were corrected on the default
 branch, and the run by hand (49135362554) attached the three kinds of evidence
@@ -209,8 +211,8 @@ reviewed any of it.
       were stopped by this run and never published.
 - [ ] Publish the GitHub release (the draft the `image` run made, with the
       release notes written into it; not as a draft any more). Select "Set as a pre-release"
-      for a tag with a dash, and for the first published release, `v1.0.2`,
-      whose tag has none (`KNOWN_LIMITATIONS.md`). Publishing starts the `release` workflow, and the
+      for a tag with a dash. (`v1.0.2` was marked so for some hours, until the
+      owner made it a full release.) Publishing starts the `release` workflow, and the
       `clients-*` workflows if they are set to run on a release.
 - [ ] Watch every run of the tagged commit. `release` waits for the other runs
       and fails when one of them failed, when a test fails, or when an asset
@@ -286,10 +288,9 @@ arm64.
   names the image, and the installation of the owner runs it since CHG-020:
   what DOCK-010 and DOCK-011 waited for is there, and the record of
   acceptance was not updated for it.
-- Whether `1.0.2` stops being marked as a pre-release, and when.
-- Whether `latest` on the registries moves with a stable build only. Today
-  the workflow moves it on every tag of a version, so `latest` is the image of
-  `1.0.2`, a pre-release (`KNOWN_LIMITATIONS.md`).
+- What the workflow does with `latest` on a tag of a pre-release: it moves
+  `latest` on every tag of a version. That has not been exercised; `1.0.2` is
+  a full release, so `latest` is well placed (`KNOWN_LIMITATIONS.md`).
 - Whether the account used for the copy on Docker Hub on 2026-12-11 stays the
   home of the image, or an organization is made for it.
 - E-mail on the installation of the owner: which service sends it, or whether

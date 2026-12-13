@@ -48,13 +48,13 @@ Everything runs on your own server: in one container, or without a container on 
 The web console, the ID and relay servers and the browser client all run there. Devices, address books
 and logs stay on your machine.
 
-> **Status: pre-release.** The first published release is **1.0.2**, marked as a pre-release. Both
-> one-line installers below answer from it, and the image of that version is on Docker Hub
-> (`dashsaman/mytel-remote:1.0.2`). Do not use in production before reading
-> `docs/KNOWN_LIMITATIONS.md`.
+> **Status: released — 1.0.2.** The first public release is **1.0.2**. Both
+> one-line installers below answer from it, and the image of that version is on
+> Docker Hub (`dashsaman/mytel-remote:1.0.2`). Read `docs/KNOWN_LIMITATIONS.md`
+> before a production use.
 
 - Website: <https://mytel.one>
-- Official service: <https://remot.mytel.one> (the published image of 1.0.2, a pre-release)
+- Official service: <https://remot.mytel.one> (the published image of 1.0.2)
 - Languages: Persian (fa-IR) and English (en-US)
 
 ### Features
@@ -276,13 +276,13 @@ distribution of a version.
 راه می‌اندازد. کنسول وب، سرورهای شناسه و رله و کلاینت مرورگر همه همان‌جا کار می‌کنند.
 دستگاه‌ها، دفترچه‌های آدرس و گزارش‌ها روی ماشین خودتان می‌مانند.
 
-> **وضعیت: پیش‌انتشار.** نخستین نسخهٔ منتشرشده **1.0.2** است که با نشان پیش‌انتشار منتشر شده است.
+> **وضعیت: منتشرشده — 1.0.2.** نخستین انتشار عمومی **1.0.2** است.
 > نصب‌کننده‌های تک‌خطی هر دو راه که پایین آمده‌اند از همین نسخه پاسخ می‌دهند و تصویر همین نسخه روی
 > Docker Hub است (`dashsaman/mytel-remote:1.0.2`). پیش از استفاده در محیط تولیدی، فایل
 > `docs/KNOWN_LIMITATIONS.md` را بخوانید.
 
 - وب‌سایت: <https://mytel.one>
-- سرویس رسمی: <https://remot.mytel.one> (تصویر منتشرشدهٔ 1.0.2، یک پیش‌انتشار)
+- سرویس رسمی: <https://remot.mytel.one> (تصویر منتشرشدهٔ 1.0.2)
 - زبان‌ها: فارسی و انگلیسی
 
 ### امکانات
