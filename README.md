@@ -82,10 +82,10 @@ and logs stay on your machine.
 ### Quick install with Docker: one line
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
 ```
 
-The command downloads the installer of version 1.0.1 with its published checksum, refuses to run when
+The command downloads the installer of version 1.0.2 with its published checksum, refuses to run when
 the two do not match, and installs Docker when the server does not have it. For a server without
 Docker, there is [a second way](#install-on-the-server-without-docker).
 
@@ -138,7 +138,7 @@ services. It needs the same systems and ports as above (Ubuntu 22.04 or 24.04, D
 or arm64).
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap-native.sh | sudo sh
 ```
 
 1. **Run the one line above**, as root. The installer shows what it will do and asks for confirmation.
@@ -182,12 +182,12 @@ This way needs no installer. It needs Docker Engine with its Compose plugin.
 2. **Edit `.env`** and set three values:
 
    ```sh
-   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.1
+   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2
    MYTEL_REMOTE_ADMIN_USERNAME=admin
    MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
    ```
 
-   `1.0.1` is the published release. `main` is the image of the default branch, built at every
+   `1.0.2` is the published release. `main` is the image of the default branch, built at every
    push and not a release.
 
    The password has at least 12 characters, with an upper-case letter, a lower-case letter and a
@@ -312,7 +312,7 @@ distribution of a version.
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
 ```
 
 </div>
@@ -380,7 +380,7 @@ mytel-remote backup --schedule
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap-native.sh | sudo sh
 ```
 
 </div>
@@ -443,7 +443,7 @@ chmod 600 .env
 <div dir="ltr">
 
 ```sh
-MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.1
+MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2
 MYTEL_REMOTE_ADMIN_USERNAME=admin
 MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
 ```

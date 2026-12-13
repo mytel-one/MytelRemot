@@ -8,15 +8,15 @@ upgrades: run over an existing installation it keeps the version in use.
 ## 1. Update
 
 ```
-sudo mytel-remote update --version 1.0.2
+sudo mytel-remote update --version 1.0.3
 ```
 
-takes the image of that version from the registry (`dashsaman/mytel-remote:1.0.2`).
+takes the image of that version from the registry (`dashsaman/mytel-remote:1.0.3`).
 Another image, for example one that was loaded from a file (section 3), or a
 different registry:
 
 ```
-sudo mytel-remote update --image dashsaman/mytel-remote:1.0.2
+sudo mytel-remote update --image dashsaman/mytel-remote:1.0.3
 ```
 
 The command asks for confirmation (Enter is yes). With `--yes` it does not
@@ -99,18 +99,18 @@ On a machine that can reach the registry, with the same processor
 architecture as the server:
 
 ```
-docker pull dashsaman/mytel-remote:1.0.2
-docker save dashsaman/mytel-remote:1.0.2 | gzip > mytel-remote-1.0.2.tar.gz
-sha256sum mytel-remote-1.0.2.tar.gz > mytel-remote-1.0.2.tar.gz.sha256
+docker pull dashsaman/mytel-remote:1.0.3
+docker save dashsaman/mytel-remote:1.0.3 | gzip > mytel-remote-1.0.3.tar.gz
+sha256sum mytel-remote-1.0.3.tar.gz > mytel-remote-1.0.3.tar.gz.sha256
 ```
 
-Copy both files to the server (the archive is about 87 MB for 1.0.1), and
+Copy both files to the server (the archive is about 87 MB for 1.0.2), and
 there:
 
 ```
-sha256sum -c mytel-remote-1.0.2.tar.gz.sha256
-gunzip -c mytel-remote-1.0.2.tar.gz | docker load
-sudo mytel-remote update --image dashsaman/mytel-remote:1.0.2
+sha256sum -c mytel-remote-1.0.3.tar.gz.sha256
+gunzip -c mytel-remote-1.0.3.tar.gz | docker load
+sudo mytel-remote update --image dashsaman/mytel-remote:1.0.3
 ```
 
 The image reference must be the one the archive holds (`docker load` prints
@@ -138,7 +138,7 @@ When the newer version migrated the database, go back in two steps:
 
 ```
 sudo mytel-remote rollback --yes
-sudo mytel-remote restore /var/backups/mytel-remote/mytel-remote-1.0.1-20260101T023000Z.tar.gz --yes
+sudo mytel-remote restore /var/backups/mytel-remote/mytel-remote-1.0.2-20260101T023000Z.tar.gz --yes
 ```
 
 with the backup `update` made before the change (it printed its path; it is
@@ -162,7 +162,7 @@ moment of the update. Details: [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
 the database is compatible (section 4):
 
 ```
-sudo mytel-remote update --image dashsaman/mytel-remote:1.0.1
+sudo mytel-remote update --image dashsaman/mytel-remote:1.0.2
 ```
 
 ## 6. When something is wrong

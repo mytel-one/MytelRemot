@@ -86,8 +86,13 @@ stage_image() {
     done
 }
 
-# Prints the version label of an image, or nothing.
-image_version() { dk image inspect --format "{{ index .Config.Labels \"org.opencontainers.image.version\" }}" "$1" 2>/dev/null || true; }
+# Prints the version of an image, or nothing: its version label, written the
+# way a version is named here (the "v" a tag may carry is not part of it).
+image_version() {
+    local version
+    version="$(dk image inspect --format "{{ index .Config.Labels \"org.opencontainers.image.version\" }}" "$1" 2>/dev/null || true)"
+    printf '%s' "${version#v}"
+}
 
 # Makes sure the image is on this machine. One that is there is used as it is
 # and not downloaded again: an image that was loaded from a file (the offline

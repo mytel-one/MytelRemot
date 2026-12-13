@@ -14993,7 +14993,7 @@
    "component": "container-images",
    "kind": "image-product",
    "name": "MyTel Remote image",
-   "version": "dashsaman/mytel-remote:1.0.1",
+   "version": "dashsaman/mytel-remote:1.0.2",
    "role": "runtime",
    "license": "AGPL-3.0-only",
    "license_source": "LICENSE at the root of the repository; the image declares org.opencontainers.image.licenses",
@@ -15007,7 +15007,7 @@
    ],
    "source": "https://github.com/mytel-one/MytelRemot",
    "copyright_source": "not stated in the tree",
-   "image": "dashsaman/mytel-remote:1.0.1",
+   "image": "dashsaman/mytel-remote:1.0.2",
    "declaration": {
     "file": "docker/compose.yml",
     "on_this_revision": true
@@ -15079,7 +15079,7 @@
    "component": "container-images",
    "kind": "image-product",
    "name": "MyTel Remote image",
-   "version": "mytel-remote:1.0.1",
+   "version": "mytel-remote:1.0.2",
    "role": "runtime",
    "license": "AGPL-3.0-only",
    "license_source": "LICENSE at the root of the repository; the image declares org.opencontainers.image.licenses",
@@ -15093,7 +15093,7 @@
    ],
    "source": "https://github.com/mytel-one/MytelRemot",
    "copyright_source": "not stated in the tree",
-   "image": "mytel-remote:1.0.1",
+   "image": "mytel-remote:1.0.2",
    "declaration": {
     "file": "docker/compose.build.yml",
     "on_this_revision": true

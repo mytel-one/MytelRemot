@@ -15,7 +15,7 @@
 MYTEL_PROJECT="mytel-remote"
 # Version of the installer and of this tool: the version of the image they
 # belong to (docker/Dockerfile writes it to the image label).
-MYTEL_PRODUCT_VERSION="1.0.1"
+MYTEL_PRODUCT_VERSION="1.0.2"
 MYTEL_PRODUCT_IMAGE="dashsaman/mytel-remote:${MYTEL_PRODUCT_VERSION}"
 
 # The four paths can be moved for tests; a customer never needs to.
