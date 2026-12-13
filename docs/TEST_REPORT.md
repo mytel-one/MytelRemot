@@ -30,6 +30,47 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the ninth fix, and the tree it ends on
+
+Written on 2026-12-13 (in the morning of the time of the workstation), by the
+coordinator, from runs it made or read itself. A self-check, like the rest of
+this report. The tree is `72cb07a`, the merge of the ninth fix
+(`docs/DESIGN_REVIEW.md`, section 10; DEF-073): the hint of a search field,
+which was cut with an ellipsis where the field had no room for it. A result
+that stands from the update below keeps its revision there; this part names
+its own.
+
+| What was run | Where | Result |
+|---|---|---|
+| Console (PHP, Pest), the local runner | workstation, MariaDB 10.6, the tree of `106c7ea` (the same as the product tree of `72cb07a`) | **2321 passed, 20238 assertions**; four tests are new (`NinthFixTest`) |
+| Console (PHP, Pest), the `ci` workflow | GitHub, run 49062664171, read in its log | 2321 passed, 20238 assertions (the line of MariaDB 10.6, and the same on MySQL 8.4) |
+| Browser client; static analysis; translation check | the same run, and the local runner | 78 files passed; static analysis with no errors (local runner; the count of the ID and relay servers was not read in this log); **2522 keys, 15 languages, no drift** |
+| Formatting | workstation, the files of the fix | 402 files, nothing to change |
+| `ci`, `image`, `security` | GitHub, at `72cb07a` (runs 49062664171, 49062664216 and 49062664190) | `ci` and `image` green; `security` red on the licence inventory alone, its only job that failed |
+| Secret scan | before the push | the tree: 0 lines; the history (gitleaks): no leak (the repository has 362 commits, of which the tool reports 280 scanned) |
+| Image | workstation, a clone with Linux line endings, `docker/Dockerfile`, target `runtime` | 390,896,386 bytes, id `sha256:b9c9217fcbd92f40fd01253019f44653fdd18d892bea888c1358ce7146c47cfc`, revision `72cb07a8cee60ba9c906ad7741cb096765968220`, built in 90 s; carried to the host as an archive of 88,629,296 bytes (sha256 `07e3576c3f370eba9fadf4190fd360e86f885f8bed04f8130f6988842fbb0fc5`), whose sum and image id were checked there before anything changed |
+| Image: Compose smoke test | workstation, four variants (sqlite, mariadb, external, tls) | **113 checks, 0 failed**, exit 0 (311 s) |
+| The installer's commands on the installation | `482e61e` to `72cb07a` (03:49 UTC of 2026-12-13) | one update, exit 0, with a backup made first; after it: doctor all checks passed (0 warnings), readiness true for the database, the ID server and the relay server, the 12 linked files served, the script of the shell served with the names of the fix, one Strict-Transport-Security header, 8 archives of backup with 8 checksum files |
+| The hint of every search field | development sample of the branch, then the installation with a temporary account, removed at once | sample: 14 pages and the dialog that assigns devices, at 390 px and at 1366 px, in four variants — the short word on five fields, the whole hint on every other, each kept after a query was typed, and seen in the shots; installation: 52 fields on 13 pages in four variants — the same five short, none cut, none changed after a query was typed |
+
+The count of backups fell from 13 to 7 before this update: the scheduled
+backup ran at 02:47 UTC of 2026-12-13, made one, and removed seven older than
+the seven it keeps (read in the journal of the service); the update added the
+eighth.
+
+Not run on `72cb07a`: the installer's unit tests and its end-to-end test (not
+started by hand, and `ops-e2e` did not run for these pushes); the test from an
+external network; a session with a device; the clients on a device; anything
+in Firefox or in Safari; on the installation, the dialog that assigns devices,
+which needs a row. The copy of the image to Docker Hub was made from `72cb07a`
+(run 49063007824): the tag `main`, read from the workstation without a
+credential, holds the manifest list
+`sha256:af654232dc3be1dc4c7fffdbcab53eca58c66be4267944bb09864bd533983f82`,
+linux/amd64 and linux/arm64, both with the label of the revision `72cb07a`.
+Not run: a pull and a test of that image on the installation. The default
+branch is one record ahead of that revision when this report is pushed, which
+changes no file of the product.
+
 ## Update of 2026-12-13 — the eighth design pass, and the tree it ends on
 
 Written on 2026-12-13 (in the morning of the time of the workstation), by the

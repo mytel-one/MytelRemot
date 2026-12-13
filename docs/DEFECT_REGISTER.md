@@ -887,6 +887,19 @@ replaced.
 - Regression test: `EighthReadingTest` (no curved apostrophe in the English catalog); `lang:check` sees the strings of the browser client in date
 - Status: **Resolved** (2026-12-13: read in the files and in the run of the suite)
 
+## DEF-073 — The hint of a search field was cut where it did not fit its field
+
+- Severity: P3
+- Priority: 3
+- Component: Console / every list with a search field (the shell script)
+- Environment: the states of a phone of the seventh pass, Persian light; measured again on a development sample for the fix, at 390 px and at 1366 px
+- Expected: a hint a person can read whole, on every page, at every width and in every language
+- Actual: the hint lists what the search reads, and where the search shares its line with another control the browser ended it with an ellipsis in the middle of a word: on the page of the devices at 390 px in both languages (276 px of text in a field with 137), on one page of the logs in each language at 390 px, in the dialog that assigns devices at 390 px in Persian, and on the page of the devices at 1366 px in Persian too (276 px in 213)
+- Root cause: a placeholder is one line and cannot wrap, and nothing measured it against its field. The tools of the audit measure text elements, not the hint of a field, so no measurement saw it: the reader of the phone states did, and it was left as a note for the owner (item 19 of the design review, since gone from the list)
+- Proposed solution: applied in `106c7ea`: the shell script measures the whole hint against the room of the field and stands the short word of the page in where it does not fit; where it fits, the whole hint stays. The word is `common.search_short`, in the fifteen languages, on the root of the page as `data-rd-search-short`. The hint is measured again when a re-render brings the placeholder anew, when a dialog opens, when the width changes and when the face of the page has loaded
+- Regression test: `NinthFixTest` (the word on the root in the two required languages; the word in every catalog, one word with an ellipsis; every field with a hint is of the type the script asks for; the parts of the script)
+- Status: **Resolved** (2026-12-13: measured on a development sample at 390 px and at 1366 px, in four variants, on fourteen pages and in the dialog that assigns devices: the short word on five fields, the whole hint on every other, each kept after a query was typed; seen in the shots. Read again on the installation after its update to `72cb07a`: the hint of 52 fields on 13 pages, in four variants, the short word on the same five fields and none cut)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
