@@ -146,9 +146,18 @@ its Compose plugin.
    MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
    ```
 
-   The password has at least 12 characters, with upper-case letters, lower-case letters and a number,
-   and no spaces, quotes, `#` or `$`. `openssl rand -hex 16` makes one. The administrator is created
-   at the first start only; no account with a built-in password ever exists.
+   The password has at least 12 characters, with an upper-case letter, a lower-case letter and a
+   number, and no spaces, quotes, `#` or `$` (they are hard to store safely in this file). This line
+   makes one that fits:
+
+   ```sh
+   (tr -dc 'a-z' </dev/urandom | head -c 10; tr -dc 'A-Z' </dev/urandom | head -c 3; \
+      tr -dc '0-9' </dev/urandom | head -c 3) | tr -d '\n'; echo
+   ```
+
+   An administrator is created only while none exists yet, and only from a password that fits; no
+   account with a built-in password ever exists. If the password did not fit, put a fitting one in
+   the file and run `docker compose up -d` again.
 3. **Start, and wait for `healthy`:**
 
    ```sh
@@ -156,14 +165,22 @@ its Compose plugin.
    docker compose ps
    ```
 
-4. **Open `http://<address of the server>:8080`** and sign in.
+4. **Open the address of the server with port 8080** in a browser (for example
+   `http://192.0.2.10:8080`) and sign in.
 
-For HTTPS with your own name, download `docker/compose.tls.yml` and `docker/Caddyfile` next to the
-other files, set `MYTEL_REMOTE_DOMAIN=remote.example.com` and `MYTEL_REMOTE_TLS=builtin` in `.env`,
-and start with `docker compose -f compose.yml -f compose.tls.yml up -d`. Ports 80 and 443 must reach
-the server from the Internet. Without the installer there is no `mytel-remote` command: `docker compose`,
-run in that folder, stops and starts the stack, and backups are made by hand
-([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
+For HTTPS with your own name, download two more files next to the others, set two values in `.env`
+(`MYTEL_REMOTE_DOMAIN` to the name and `MYTEL_REMOTE_TLS` to `builtin`), and start with both files:
+
+   ```sh
+   curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/compose.tls.yml
+   curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/Caddyfile
+   docker compose -f compose.yml -f compose.tls.yml up -d
+   ```
+
+The name must point at the server, and ports 80 and 443 must reach it from the Internet; the
+certificate is obtained and renewed for you. Without the installer there is no `mytel-remote`
+command: `docker compose`, run in that folder, stops and starts the stack, and backups are made by
+hand ([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
 
 ### Connect to a device
 
@@ -313,7 +330,7 @@ chmod 600 .env
 
 </div>
 
-۲. **فایل `.env` را ویرایش کنید** و سه مقدار را بگذارید:
+۲. **فایل <code dir="ltr">.env</code> را ویرایش کنید** و سه مقدار را بگذارید:
 
 <div dir="ltr">
 
@@ -325,9 +342,21 @@ MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
 
 </div>
 
-گذرواژه دست‌کم ۱۲ نویسه دارد و حروف بزرگ، حروف کوچک و عدد را دارد؛ فاصله، گیومه، `#` و `$` در آن
-نباشد. با `openssl rand -hex 16` می‌توانید یکی بسازید. حساب مدیر فقط در نخستین راه‌اندازی ساخته
-می‌شود؛ هیچ حسابی با گذرواژهٔ از پیش تعیین‌شده وجود ندارد.
+گذرواژه دست‌کم ۱۲ نویسه دارد و در آن حرف بزرگ، حرف کوچک و عدد باشد؛ فاصله، گیومه، `#` و `$` در آن
+نباشد، چون نوشتن درستشان در این فایل سخت است. این دستور یک گذرواژهٔ سازگار با این قاعده می‌سازد:
+
+<div dir="ltr">
+
+```sh
+(tr -dc 'a-z' </dev/urandom | head -c 10; tr -dc 'A-Z' </dev/urandom | head -c 3; \
+   tr -dc '0-9' </dev/urandom | head -c 3) | tr -d '\n'; echo
+```
+
+</div>
+
+حساب مدیر فقط وقتی ساخته می‌شود که هنوز مدیری وجود ندارد، و فقط با گذرواژه‌ای که با این قاعده سازگار
+باشد؛ هیچ حسابی با گذرواژهٔ از پیش تعیین‌شده وجود ندارد. اگر گذرواژه سازگار نبود، یک گذرواژهٔ سازگار
+در همین فایل بگذارید و `docker compose up -d` را دوباره اجرا کنید.
 
 ۳. **راه‌اندازی کنید و صبر کنید تا وضعیت `healthy` شود:**
 
@@ -340,14 +369,25 @@ docker compose ps
 
 </div>
 
-۴. نشانی `http://<نشانی سرور>:8080` را باز کنید و وارد شوید.
+۴. نشانی سرور را همراه با پورت ۸۰۸۰ در مرورگر باز کنید (مثلاً `http://192.0.2.10:8080`) و وارد شوید.
 
-برای HTTPS با نام خودتان، دو فایل `docker/compose.tls.yml` و `docker/Caddyfile` را کنار بقیه دانلود
-کنید، در `.env` مقدار `MYTEL_REMOTE_DOMAIN=remote.example.com` و `MYTEL_REMOTE_TLS=builtin` را بگذارید
-و با `docker compose -f compose.yml -f compose.tls.yml up -d` راه‌اندازی کنید. پورت‌های ۸۰ و ۴۴۳ باید
-از اینترنت به سرور برسند. در این راه فرمان `mytel-remote` وجود ندارد: `docker compose` در همان پوشه
-سرویس‌ها را متوقف و دوباره راه می‌اندازد، و پشتیبان‌گیری با دست انجام می‌شود
-([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
+برای HTTPS با نام خودتان، دو فایل دیگر را کنار بقیه دانلود کنید، در <code dir="ltr">.env</code>
+مقدار `MYTEL_REMOTE_DOMAIN` را برابر نام و `MYTEL_REMOTE_TLS` را برابر `builtin` بگذارید و با هر دو
+فایل راه‌اندازی کنید:
+
+<div dir="ltr">
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/compose.tls.yml
+curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/Caddyfile
+docker compose -f compose.yml -f compose.tls.yml up -d
+```
+
+</div>
+
+نام باید به سرور اشاره کند و پورت‌های ۸۰ و ۴۴۳ باید از اینترنت به آن برسند؛ گواهی خودکار گرفته و تمدید
+می‌شود. در این راه فرمان `mytel-remote` وجود ندارد: `docker compose` در همان پوشه سرویس‌ها را متوقف و
+دوباره راه می‌اندازد، و پشتیبان‌گیری با دست انجام می‌شود ([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
 
 ### اتصال به یک دستگاه
 

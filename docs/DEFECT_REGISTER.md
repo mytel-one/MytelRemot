@@ -900,6 +900,19 @@ replaced.
 - Regression test: `NinthFixTest` (the word on the root in the two required languages; the word in every catalog, one word with an ellipsis; every field with a hint is of the type the script asks for; the parts of the script)
 - Status: **Resolved** (2026-12-13: measured on a development sample at 390 px and at 1366 px, in four variants, on fourteen pages and in the dialog that assigns devices: the short word on five fields, the whole hint on every other, each kept after a query was typed; seen in the shots. Read again on the installation after its update to `72cb07a`: the hint of 52 fields on 13 pages, in four variants, the short word on the same five fields and none cut)
 
+## DEF-074 — The advice for the administrator password named a generator whose result the policy refuses
+
+- Severity: P2
+- Priority: 2
+- Component: Documentation / the Docker way of the README and the example settings file
+- Environment: a fresh stack of the image under `main` (revision `72cb07a`), started by hand as the README writes it, on a development machine
+- Expected: a reader who follows the Docker way gets an administrator and can sign in
+- Actual: the README (from `9f837ba` on) and, before that, the comment of `docker/.env.example` told the reader to make the administrator password with `openssl rand -hex 16`. Its result is 32 characters of lower-case letters and digits. The first start refuses a password without an upper-case letter, and says so only in the log of the container: the stack came up healthy, the log read "No administrator was created: MYTEL_REMOTE_ADMIN_PASSWORD does not satisfy the password policy (at least 12 characters with upper- and lower-case letters and a number)", and the installation had 0 accounts, so nobody could sign in
+- Root cause: the policy was stated next to a generator that was never checked against it. The policy is `PasswordRules` (twelve or more characters, upper- and lower-case letters, a number), and the seeder of the first start applies it. The Docker test that stood behind the README used a password from a private file, not one made the way the page advised
+- Proposed solution: applied on 2026-12-13. Both places give a line whose result always has ten lower-case letters, three upper-case letters and three numbers. The README says when an administrator is made (only while none exists, and only from a password that fits) and what to do after a refusal: a fitting password in the file and one more `docker compose up -d`. Run for real: in the stack that had been refused, exactly that created the administrator
+- Regression test: none in the suite, as the change is documentation. Run instead: 300 of 300 passwords of the new line passed the rule; steps 1 to 4 of the page, with the commands taken from the README file itself, created the administrator and a sign-in in a browser passed; the HTTPS variant of the page, as written and with the name set to `localhost`, answered through HTTPS with the certificate checked against the local authority of the web server, and the plain port answered on the loopback interface only
+- Status: **Resolved** (2026-12-13: the README and `docker/.env.example` corrected, and the old line is gone from the page. The example file is copied into the image, so an image built before this change still carries the old advice in that one comment; the Docker way tells the reader to download the file from the default branch, where it is corrected. No code changes, and the image under `main` was not built again for it)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
