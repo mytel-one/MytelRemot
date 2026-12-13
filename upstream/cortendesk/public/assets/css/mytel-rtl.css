@@ -701,10 +701,11 @@ html:where([dir="rtl"])[data-rd-sidebar="offcanvas"] .rd-sidebar{margin-left:0;m
 
 /* Icons that point the way the flow goes are mirrored. An outbound arrow (up
    right) and the arrows on a vertical axis mean the same in both directions
-   and are left alone. */
+   and are left alone. The mail with its lines of speed, the door of a sign-out
+   and the following user point with the flow like the arrows do. */
 :where([dir="rtl"]) :is(.ri-arrow-left-line, .ri-arrow-left-s-line, .ri-arrow-right-line, .ri-arrow-right-s-line,
     .ri-share-forward-line, .ri-arrow-go-back-line, .ri-send-plane-line, .ri-logout-box-r-line,
-    .ri-login-circle-line, .ri-login-box-line) {
+    .ri-login-circle-line, .ri-login-box-line, .ri-mail-send-line, .ri-logout-box-line, .ri-user-follow-line) {
     display: inline-block;
     transform: scaleX(-1);
 }
@@ -879,8 +880,10 @@ html[lang="fa"] *::after {
    a paragraph of the page otherwise, and its closing full stop stood at the
    far end, in front of the first word. A field whose direction the view sets
    is left alone. The hint of a field is not its text: it keeps the direction
-   of the page. */
-:where([dir="rtl"]) :is(input:not([type]), input[type="text"], input[type="search"], input[type="tel"], input[type="password"], textarea):not([dir]) {
+   of the page. A search is not a paragraph and stays out: its box for clearing
+   is drawn by the direction of the page, at the end of the field, and a query in
+   Latin letters, sent to the other end, stood glued to that box. */
+:where([dir="rtl"]) :is(input:not([type]), input[type="text"], input[type="tel"], input[type="password"], textarea):not([dir]) {
     unicode-bidi: plaintext;
 }
 

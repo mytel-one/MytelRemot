@@ -35,6 +35,7 @@ return [
     'not_shared_with_anyone_yet' => 'هنوز با کسی به اشتراک گذاشته نشده است.',
     'optional' => '(اختیاری)',
     'orphaned' => 'بی‌صاحب',
+    'other_color' => 'رنگ دیگر…',
     'owners_personal' => 'شخصیِ :name',
     'permission' => 'مجوز',
     'personal' => 'شخصی',

@@ -52,7 +52,7 @@ return [
     'historical_revision_remains_unchanged' => 'نسخه‌های قبلی دست‌نخورده باقی می‌مانند.',
     'history' => 'تاریخچه',
     'how_long_device_may_go' => 'دستگاه چه مدت می‌تواند یک تنظیم فرستاده‌شده را تأیید نکند تا بخش انطباق آن را کهنه یا آفلاین نشان دهد.',
-    'in_force_on' => 'لازم‌الاجرا بر',
+    'in_force_on' => 'اعمال‌شده روی',
     'kept_in_revision_history' => '(در تاریخچه‌ی نسخه‌ها نگه داشته می‌شود)',
     'last_online' => 'آخرین بار آنلاین',
     'name_compliance' => 'انطباق :name',

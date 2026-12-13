@@ -153,6 +153,18 @@ class AddressBookManager extends Component
         return 0xFF000000 | $rgb; // opaque alpha, as the RustDesk client does
     }
 
+    /** Is this one of the swatches offered under the field, whatever its case? */
+    public static function isPaletteColor(string $color): bool
+    {
+        foreach (self::TAG_COLORS as $swatch) {
+            if (strcasecmp($color, $swatch) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Pick a readable text color class for a chip with the given background. */
     public static function chipTextClass(string $hex): string
     {

@@ -35,6 +35,7 @@ return [
     'not_shared_with_anyone_yet' => 'Not shared with anyone yet.',
     'optional' => '(optional)',
     'orphaned' => 'Orphaned',
+    'other_color' => 'Other color…',
     'owners_personal' => ':name\'s personal',
     'permission' => 'Permission',
     'personal' => 'Personal',

@@ -626,6 +626,65 @@ html[data-bs-theme="light"] .form-select {
     white-space: nowrap;
 }
 
+/* The names of the columns keep one line: the table then scrolls in its box
+   instead of breaking a name over two lines above four that did not break
+   (the five columns of the compliance of a strategy, in 339 px on a phone). */
+.rd-nowrap-head th {
+    white-space: nowrap;
+}
+
+/* The card of an address book on a phone: the title and its note take the line,
+   the chip of the kind of the book goes to the end of it — where the chip of
+   the status stands on the cards of the other lists — and the buttons under
+   them stand at the end too. */
+@media (max-width: 767.98px) {
+    .rd-book-head {
+        flex: 0 0 100%;
+    }
+
+    .rd-book-head .header-title .badge {
+        margin-inline-start: auto;
+    }
+}
+
+/* Two columns of stacked cards that step with each other (the backups tab: a list
+   and a restore form on one side, the schedule and the off-site copy on the
+   other). Set as two columns, each first card took its own height, and the row
+   under it began 8 px lower on one side than on the other. From lg up the two
+   columns share their two lines: the first cards end together and the second
+   begin together. A browser without lines of a grid keeps the two columns. The
+   same distance stands between the lines as between cards that were stacked. */
+@supports (grid-template-rows: subgrid) {
+    @media (min-width: 992px) {
+        .rd-stepcols {
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        }
+
+        .rd-stepcols > * {
+            grid-row: span 2;
+            display: grid;
+            grid-template-rows: subgrid;
+            width: auto;
+        }
+
+        .rd-stepcols > * > form {
+            grid-row: span 2;
+            display: grid;
+            grid-template-rows: subgrid;
+        }
+
+        .rd-stepcols .card {
+            margin-bottom: 0;
+        }
+
+        .rd-stepcols > * ,
+        .rd-stepcols > * > form {
+            row-gap: 1.25rem;
+        }
+    }
+}
+
 /* The file picker (the build dialog). The browser's own file control speaks the
    browser's language and wears its paint; this is a field of the theme's own
    with a button in it that opens that control, and the name of what it chose.
@@ -702,17 +761,12 @@ html[data-bs-theme="light"] .form-select {
 
 /* The swatches beside the colour field of a new tag: the product's own colours.
    The one in the field is marked by a ring; the field still takes any other
-   colour. On a phone the swatches wrap under the field, never under the name. */
+   colour. On a phone the swatches wrap under the name. */
 .rd-color-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1rem;
-}
-
-.rd-color-field {
-    flex: 0 0 auto;
-    width: 7rem;
 }
 
 .rd-swatches {
@@ -722,6 +776,64 @@ html[data-bs-theme="light"] .form-select {
     gap: 0.5rem;
     min-width: 0;
     padding-block: 0.125rem 0.25rem;
+}
+
+/* The field itself is the last of the round swatches, in a ring of every colour:
+   it opens the picker of the system for a colour the palette does not have. As
+   the raw control of the browser it stood at the head of the row, a wide pill of
+   the colour that was also drawn by the first swatch. */
+.rd-swatch-custom {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: none;
+    box-shadow: none;
+}
+
+.rd-swatch-custom::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#ff5c5c, #ffb020, #00c2b8, #2aa7ff, #a78bfa, #ff5c5c);
+}
+
+.rd-swatch-custom::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background-color: var(--rd-swatch);
+    box-shadow: inset 0 0 0 1px rgba(2, 9, 20, 0.14);
+}
+
+/* A colour of its own, one the palette does not have, is marked like a swatch
+   that is chosen; a colour of the palette is marked on its own swatch. */
+.rd-swatch-custom[data-current="1"] {
+    box-shadow: 0 0 0 2px var(--bs-modal-bg), 0 0 0 4px var(--mytel-text);
+}
+
+.rd-swatch-custom:focus-within {
+    outline: 2px solid var(--mytel-focus);
+    outline-offset: 3px;
+}
+
+.rd-swatch-custom:has(.is-invalid)::before {
+    box-shadow: 0 0 0 2px var(--mytel-danger);
+}
+
+.rd-color-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
 }
 
 .rd-swatch {
@@ -1144,6 +1256,13 @@ code {
     border-radius: var(--mytel-radius-xs);
 }
 
+/* In the dark theme the chip of a piece of code was the colour of the card it
+   stood on, and its padding read as a space set inside a bracket and before a
+   full stop. A little light marks the chip. */
+[data-bs-theme="dark"] code:not(pre code) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
 /* --- feedback ----------------------------------------------------------- */
 .alert {
     --bs-alert-border-width: 1px;
@@ -1416,6 +1535,18 @@ html[data-bs-theme="light"] .modal-backdrop {
    behind any other. */
 html[data-bs-theme="light"] .modal.rd-scrim::before {
     opacity: 0.5;
+}
+
+/* The widest dialog (modal-xl, 1140 px) is centred on the whole window, the side menu
+   included. On a laptop screen its edge fell inside the name of the brand in the menu
+   and cut it in two: the dialog of a role showed the mark and one of its two words.
+   From 1280 px up, with the menu open, that dialog is centred on the part of the
+   window beside the menu and takes the room that is left; it never reaches over the
+   menu. Below that width the room would be too narrow for its two tables. */
+@media (min-width: 1280px) {
+    html[data-rd-sidebar="expanded"] .modal:has(> .modal-xl) {
+        padding-inline-start: var(--rd-sidebar-width);
+    }
 }
 
 .btn-close {
@@ -1973,7 +2104,9 @@ html[data-rd-sidebar="condensed"] .rd-nav-item:hover > .collapsing > ul {
 
 .rd-topbar-inner {
     gap: 1rem;
-    padding-inline: 1rem 1.5rem;
+    /* At the end the bar keeps the room of the line of content too: the chip of
+       the account stood 10 px past the edge of the page head and of the cards. */
+    padding-inline: 1rem 2.125rem;
 }
 
 .rd-topbar-menu {

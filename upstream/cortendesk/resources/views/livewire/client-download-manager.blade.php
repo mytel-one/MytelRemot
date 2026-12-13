@@ -80,7 +80,7 @@
                             <a href="javascript:void(0);" class="rd-act me-2" wire:click="edit({{ $download->id }})">{{ __('common.edit') }}</a>
                             <a href="javascript:void(0);" class="text-danger"
                                wire:click="deleteDownload({{ $download->id }})"
-                               wire:confirm="{{ __('downloads.delete_this_build_uploaded_file') }}">{{ __('common.delete') }}</a>
+                               wire:confirm="{{ __('downloads.delete_this_build_uploaded_file') }}" data-rd-confirm="delete">{{ __('common.delete') }}</a>
                         </td>
                     </tr>
                 @empty
@@ -143,7 +143,7 @@
                                wire:click="edit({{ $download->id }})"><i class="ri-pencil-line" aria-hidden="true"></i></a>
                             <a href="javascript:void(0);" class="rd-iconbtn text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"
                                wire:click="deleteDownload({{ $download->id }})"
-                               wire:confirm="{{ __('downloads.delete_this_build_uploaded_file') }}"><i class="ri-delete-bin-line" aria-hidden="true"></i></a>
+                               wire:confirm="{{ __('downloads.delete_this_build_uploaded_file') }}" data-rd-confirm="delete"><i class="ri-delete-bin-line" aria-hidden="true"></i></a>
                         </div>
                     </div>
                 </div>

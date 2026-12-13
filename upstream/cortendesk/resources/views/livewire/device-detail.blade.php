@@ -28,7 +28,10 @@
                 @endunless
                 @unless ($device->trashed())
                     @if ($device->canBeControlled())
-                        <a href="{{ \App\Support\ClientLink::to($device->rustdesk_id) }}" class="btn btn-sm btn-outline-light"
+                        {{-- A box in the direction of the page: its name is a word of Latin letters in
+                             every language, and as one run of text the mark stood after the name, at
+                             the end, where the marks of the three buttons beside it stand at the start. --}}
+                        <a href="{{ \App\Support\ClientLink::to($device->rustdesk_id) }}" class="btn btn-sm btn-outline-light d-inline-flex align-items-center"
                            title="{{ __('common.connect_with_rustdesk') }}"><i class="ri-links-line me-1"></i>{{ __('devices.rustdesk') }}</a>
                         @if (config('cortendesk.native_webclient'))
                             <a href="{{ route('webclient') }}?id={{ $device->rustdesk_id }}"
@@ -589,11 +592,17 @@
                                 @endif
                             </form>
                         @endif
+                        {{-- A box in the direction of the page: the mark of the book and its remove
+                             button are drawn where the page starts and where it ends. As one run of
+                             text the glyph of each is a left-to-right character, and with a name in
+                             Latin letters the whole chip was laid out from the left: the mark at its
+                             left end and the button at its right, the other way round from a chip
+                             whose name is Persian. --}}
                         @forelse ($books as $book)
-                            <span class="badge bg-secondary-subtle text-secondary me-1 mb-1">
-                                <i class="ri-contacts-book-2-line me-1"></i>{{ $book->is_personal ? ($book->owner?->username ? __('address_books.owners_personal', ['name' => $book->owner->username]) : __('address_books.personal')) : $book->name }}
+                            <span class="badge bg-secondary-subtle text-secondary me-1 mb-1 d-inline-flex align-items-center gap-1">
+                                <i class="ri-contacts-book-2-line"></i><bdi>{{ $book->is_personal ? ($book->owner?->username ? __('address_books.owners_personal', ['name' => $book->owner->username]) : __('address_books.personal')) : $book->name }}</bdi>
                                 @if (in_array($book->id, $writableBookIds, true))
-                                    <a href="javascript:void(0);" class="text-secondary ms-1" title="{{ __('devices.remove_from_this_address_book') }}"
+                                    <a href="javascript:void(0);" class="text-secondary lh-1" title="{{ __('devices.remove_from_this_address_book') }}"
                                        aria-label="{{ __('devices.remove_from_book', ['book' => $book->name]) }}"
                                        wire:click="removeFromBook({{ $book->id }})"
                                        wire:confirm="{{ __('devices.remove_this_device_from_book', ['book' => $book->name]) }}"><i class="ri-close-line"></i></a>

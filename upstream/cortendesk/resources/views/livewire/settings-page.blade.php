@@ -433,8 +433,11 @@
 
         {{-- =========================== SECURITY =========================== --}}
         <div class="tab-pane {{ $tab === 'security' ? 'show active' : '' }}">
+            {{-- The whole width, as the list of the tokens under it: with nothing beside
+                 it, the card of seven twelfths left the last five empty, and the two cards
+                 of the tab ended at two places 438 px apart. --}}
             <div class="row">
-                <div class="col-lg-7">
+                <div class="col-12">
                     <div class="card">
                         <div class="card-header">
                             <h2 class="card-title mb-0">{{ __('common.two_factor_authentication') }}</h2>
@@ -504,8 +507,8 @@
             </div>
 
             {{-- API tokens live under Security — stable key keeps it mounted across saves.
-                 The list takes the whole width of the page: its six columns had a seventh
-                 of the row above, 593 px at 1366, and the start of a token, the name of its
+                 The list takes the whole width of the page: its six columns had less than
+                 half of it, 593 px at 1366, and the start of a token, the name of its
                  creator and its date each broke inside themselves. --}}
             {{-- Nested component: a 403 in the child kills the whole Settings page,
                  so a role with settings but no token access simply does not render it. --}}
@@ -1000,7 +1003,7 @@
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-primary" wire:click="save" @disabled(! $canManageSettings)><i class="ri-save-line me-1"></i>{{ __('common.save') }}</button>
                                 <button type="button" class="btn btn-light" wire:click="pruneNow"
-                                        wire:confirm="{{ __('settings.delete_logs_older_than_confirm', ['days' => $logRetentionDays]) }}"
+                                        wire:confirm="{{ __('settings.delete_logs_older_than_confirm', ['days' => $logRetentionDays]) }}" data-rd-confirm="delete"
                                         @if($logRetentionDays < 1 || ! $canManageSettings) disabled @endif>
                                     <i class="ri-delete-bin-6-line me-1"></i>{{ __('settings.prune_now') }}
                                 </button>

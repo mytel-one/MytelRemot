@@ -21,7 +21,7 @@
     "best": "Best",
     "bitrate": "Bitrate",
     "block_all_input_remote_device": "Block all input to the remote device",
-    "block_remote_computers_local_keyboard": "Block the remote computer’s local keyboard and mouse?",
+    "block_remote_computers_local_keyboard": "Block the remote computer's local keyboard and mouse?",
     "block_remote_keyboard_and_mouse": "Block remote keyboard and mouse",
     "browser_blocked_remote_audio_playback": "Browser blocked remote audio playback",
     "browser_could_not_assemble_recording": "The browser could not assemble the recording stream.",
