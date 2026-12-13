@@ -201,9 +201,12 @@ reviewed any of it.
       cannot be verified.
 
 If the client packages were uploaded after `release` finished, or a run
-failed and was fixed: run `release` again by hand (Run workflow → tag
-`v1.0.2`). It rewrites `build-info.json`, the SBOMs and `SHA256SUMS` for the
-release as it is now, then verifies again.
+failed and was fixed: run `release` again by hand (Run workflow → the default
+branch, with the tag as the input). It rewrites `build-info.json`, the SBOMs
+and `SHA256SUMS` for the release as it is now, then verifies again. The
+workflow and its scripts are then those of the default branch; the sources
+and the image stay those of the tag. (The run of `v1.0.2` on 2026-12-13
+failed in its first job, DEF-081, and was made again that way.)
 
 ## 3. After publishing
 
