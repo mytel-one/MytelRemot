@@ -3,8 +3,9 @@
 @php($mytelDir = \App\Support\Locale::direction(app()->getLocale()))
 {{-- `lang` stays the first attribute and the two theme attributes stay next to
      each other: tests and the pre-paint theme script read them in that order.
-     The last two are what a copy button says in the language of the page. --}}
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $mytelDir }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}" data-rd-sidebar="expanded" data-rd-copied="{{ __('common.copied') }}" data-rd-copy-failed="{{ __('common.copy_failed') }}">
+     The next two are what a copy button says in the language of the page. The
+     last is the short hint of a search field whose whole hint does not fit. --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $mytelDir }}" data-bs-theme="{{ $rdTheme === 'light' ? 'light' : 'dark' }}" data-rd-theme-pref="{{ $rdTheme }}" data-rd-sidebar="expanded" data-rd-copied="{{ __('common.copied') }}" data-rd-copy-failed="{{ __('common.copy_failed') }}" data-rd-search-short="{{ __('common.search_short') }}">
 <head>
     <meta charset="utf-8"/>
     <title>{{ $__env->yieldContent('title', __('common.console')) }} | {{ \App\Support\ProductName::for() }}</title>

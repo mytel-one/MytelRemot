@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Hozzárendelés mentése',
     'saving' => 'Mentés…',
     'search_id_alias_hostname' => 'Keresés: azonosító, álnév, gépnév…',
+    'search_short' => 'Keresés…',
     'send' => 'Küldés',
     'sending' => 'Küldés…',
     'sessions' => 'Munkamenetek',

@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Uložiť priradenie',
     'saving' => 'Ukladá sa…',
     'search_id_alias_hostname' => 'Hľadať ID, alias alebo názov hostiteľa…',
+    'search_short' => 'Hľadať…',
     'send' => 'Odoslať',
     'sending' => 'Odosiela sa…',
     'sessions' => 'Relácie',

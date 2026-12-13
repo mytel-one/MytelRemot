@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Atamayı kaydet',
     'saving' => 'Kaydediliyor…',
     'search_id_alias_hostname' => 'ID, takma ad, ana makine adı ara…',
+    'search_short' => 'Ara…',
     'send' => 'Gönder',
     'sending' => 'Gönderiliyor…',
     'sessions' => 'Oturumlar',

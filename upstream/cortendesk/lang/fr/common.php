@@ -83,6 +83,7 @@ return [
     'save_assignment' => 'Enregistrer l’attribution',
     'saving' => 'Enregistrement…',
     'search_id_alias_hostname' => 'Rechercher ID, alias, nom d’hôte…',
+    'search_short' => 'Rechercher…',
     'send' => 'Envoyer',
     'sending' => 'Envoi…',
     'sessions' => 'Sessions',

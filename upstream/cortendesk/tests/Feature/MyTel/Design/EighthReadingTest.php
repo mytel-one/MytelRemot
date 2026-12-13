@@ -12,18 +12,23 @@ use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 
 /*
- * The eighth reading: what four second readers found in 191 shots of the seventh
+ * The eighth reading: what six second readers found in 231 shots of the seventh
  * pass (the pages of the sign-in and their mail, the settings tabs, the English
- * dialogs and the Persian states of a phone). Nine of their findings were faults
- * of the page and are settled here: a field drawn in the red of an error for a
- * message that was not about it, a call to action that was not a link, three marks
- * that point with the flow and were not mirrored, two cards of one tab that ended
- * at two places, two columns that did not step with each other, an account chip
- * past the edge of the content, a colour control as the browser draws it, a box of
- * groups that showed bare lines, and a deletion confirmed with the button of every
- * safe action. Three findings did not hold: a scrim that does cover the top bar,
- * a typeface that is the one of every dialog, and two outlines of focus that stand
- * on one field at a time.
+ * dialogs, the Persian dialogs and the Persian states of a phone). Twenty of
+ * their findings were faults of the page and are settled here: a field drawn in
+ * the red of an error for a message that was not about it, a call to action that
+ * was not a link, three marks that point with the flow and were not mirrored, two
+ * cards of one tab that ended at two places, two columns that did not step with
+ * each other, an account chip past the edge of the content, a piece of code
+ * without a ground in the dark theme, a word of a column that was not the one of
+ * its tag, a colour control as the browser draws it, a box of groups that showed
+ * bare lines, a deletion confirmed with the button of every safe action, a dialog
+ * that cut the name of the brand, a mark at the end of its name, a label over an
+ * empty list, the chip of a book laid out from the left with a name in Latin
+ * letters, what the phone did to the heads of a table, the switch of a strategy,
+ * the clear box of a search and the cards of the address books, and an apostrophe
+ * written two ways. Ten findings did not hold, and three are notes for the owner
+ * (docs/DESIGN_REVIEW.md, section 10).
  */
 
 function eighthReadingAdmin(string $locale = 'en'): User
