@@ -48,7 +48,7 @@ The check of the `ci` workflow fails only when this file or `native-client.json`
 below does not fail it: each is a decision of the owner (`docs/LICENSING.md`, section 8). A client release needs
 them settled; `--gate` exits 1 while one is open.
 
-Findings by kind, each named in its section below: `copyleft-admitted` 4, `dart-no-licence-statement` 123, `dart-outside-allow-list` 1, `no-licence-statement` 5, `outside-allow-list` 12.
+Findings by kind, each named in its section below: `acknowledged` 1, `copyleft-admitted` 4, `dart-no-licence-statement` 123, `dart-outside-allow-list` 1, `no-licence-statement` 4, `outside-allow-list` 12.
 
 ### Licences by family
 
@@ -73,11 +73,10 @@ Of the 1017 third-party Rust crates, by the licence the product relies on: permi
 
 - `contextmenu` 3.0.0: `EUPL-1.2`: weak copyleft. EUPL-1.2 is not on the allow-list
 
-### Rust crates that state no licence (5)
+### Rust crates that state no licence (4)
 
 - `cidre` 0.4.0: no licence statement: Cargo.toml (license) at commit f05c4288f987, cached in licenses/cache/native-client/git-sources.json
 - `cidre-macros` 0.1.0: no licence statement: Cargo.toml (license) at commit f05c4288f987, cached in licenses/cache/native-client/git-sources.json
-- `hbb_common` 0.1.0: a repository of its own with no license field and no licence file; distributed as part of the AGPL work and treated as AGPL v3 (docs/CLIENTS.md, section 5.7)
 - `hwcodec` 0.8.0: no licence statement: Cargo.toml (license) at commit ec38ebaf2454, cached in licenses/cache/native-client/git-sources.json
 - `impersonate_system` 0.1.0: no licence statement: Cargo.toml (license) at commit 2f429010a5a1, cached in licenses/cache/native-client/git-sources.json
 
@@ -213,6 +212,10 @@ Of the 1017 third-party Rust crates, by the licence the product relies on: permi
 - `option-ext` 0.2.0: Weak copyleft. Changes to the covered files must stay under the MPL; the sources are published, so they are.
 - `webm` 1.1.0: Weak copyleft. Changes to the covered files must stay under the MPL; the sources are published, so they are.
 - `webm-sys` 1.0.4: Weak copyleft. Changes to the covered files must stay under the MPL; the sources are published, so they are.
+
+### Rust crates whose unverified licence the owner acknowledged (1)
+
+- `hbb_common` 0.1.0: unverified, acknowledged by the owner of MyTel Remote (mytel-one) until 2027-06-13
 
 ## Policy
 

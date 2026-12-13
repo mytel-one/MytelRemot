@@ -317,10 +317,11 @@
    }
   },
   "findings": {
+   "acknowledged": 1,
    "copyleft-admitted": 4,
    "dart-no-licence-statement": 123,
    "dart-outside-allow-list": 1,
-   "no-licence-statement": 5,
+   "no-licence-statement": 4,
    "outside-allow-list": 12
   }
  },
@@ -474,16 +475,6 @@
    "family": "none stated",
    "verdict": "unverified",
    "text": "no licence statement: Cargo.toml (license) at commit f05c4288f987, cached in licenses/cache/native-client/git-sources.json"
-  },
-  {
-   "kind": "no-licence-statement",
-   "ecosystem": "rust",
-   "name": "hbb_common",
-   "version": "0.1.0",
-   "license": "AGPL-3.0-only",
-   "family": "strong copyleft",
-   "verdict": "allowed-with-note",
-   "text": "a repository of its own with no license field and no licence file; distributed as part of the AGPL work and treated as AGPL v3 (docs/CLIENTS.md, section 5.7)"
   },
   {
    "kind": "no-licence-statement",
@@ -1774,6 +1765,16 @@
    "family": "weak copyleft",
    "verdict": "allowed-with-note",
    "text": "Weak copyleft. Changes to the covered files must stay under the MPL; the sources are published, so they are."
+  },
+  {
+   "kind": "acknowledged",
+   "ecosystem": "rust",
+   "name": "hbb_common",
+   "version": "0.1.0",
+   "license": "AGPL-3.0-only",
+   "family": "strong copyleft",
+   "verdict": "allowed-with-note",
+   "text": "unverified, acknowledged by the owner of MyTel Remote (mytel-one) until 2027-06-13"
   }
  ],
  "not_covered": [
@@ -7564,7 +7565,15 @@
     "The licence of the product and of the upstream trees it is built from."
    ],
    "verdict": "allowed-with-note",
-   "family": "strong copyleft"
+   "family": "strong copyleft",
+   "acknowledged": {
+    "name": "hbb_common",
+    "version": "0.1.0",
+    "reason": "The protocol library the ID and relay servers are built with: a submodule of the server tree (rustdesk/hbb_common at commit 229b9045). Its folder has no licence file and its manifest no licence field, and that is the risk accepted. The project it belongs to, and the server tree that carries it, publish under AGPL-3.0, the licence of this product, which ships their notices and offers its corresponding source. On 2026-12-13 the owner was told what the component is and that it states no licence, and left the assessment to the engineering assistant. On expiry: read the submodule again, and replace the entry when its tree states a licence.",
+    "approved_by": "the owner of MyTel Remote (mytel-one)",
+    "date": "2026-12-13",
+    "expires": "2027-06-13"
+   }
   },
   {
    "name": "heck",
