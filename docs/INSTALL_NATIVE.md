@@ -41,11 +41,19 @@ a reboot of the machine; `uninstall`, a new installation on the same data, and
 `uninstall --purge`; and the built-in TLS with a certificate of a private test
 authority.
 
-**Not tested:** Debian 13; arm64 on a machine of that kind (the bundle is built
-on a runner of that architecture, and its programs are started during the
-build, but no installation was made on an arm64 server); the issuance of a
+The same day, the bundle that GitHub builds was installed on four real
+machines of a test host — Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Debian 13
+— with the command of section 2, from a private copy of the folder of a
+release. On each of the four: the services, the readiness of the console,
+signing in, the WebSocket pair, `doctor`, `backup --verify`, logrotate, and
+the installation coming up by itself after a reboot of the machine.
+
+**Not tested:** arm64 on a machine of that kind (the bundle is built on a
+runner of that architecture, and its programs are started during the build,
+but no installation was made on an arm64 server); the issuance of a
 certificate by Let's Encrypt through this way; a reverse proxy of one's own
-(`--tls proxy`) from end to end.
+(`--tls proxy`) from end to end; a session with a device on an installation
+made this way.
 
 The database is SQLite, in the data directory. This installer offers no
 MariaDB or MySQL; that choice exists in the installation with Docker.

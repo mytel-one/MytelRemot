@@ -926,6 +926,32 @@ replaced.
 - Regression test: none in the suite. Run instead, with the image built from the working tree after the change: containers published on the host ports 8090 and 8088 came up healthy, the readiness endpoint and the sign-in page answered 200, the WebSocket pair of the browser client was switched to the tunnel (101), a sign-in passed in a browser engine, and the console gave the web client the address with port 8080 in both
 - Status: **Resolved** (2026-12-13: corrected in the working tree before the first commit of the installation without a container)
 
+## DEF-076 — On a machine without logrotate, nothing turned over the log files
+
+- Severity: P3
+- Priority: 2
+- Component: Installer without a container (`native/install-native.sh`)
+- Environment: fresh machines of Debian 12 and Debian 13 (the cloud images of the maker, x86-64) on a test host
+- Expected: the log files of the installation are turned over on every system the guide names
+- Actual: the cloud images of Debian carry no logrotate. The installer installed its rule only where logrotate and its folder were present, so on these two machines it printed a warning and installed no rule; `doctor` warned that the log files grow
+- Root cause: the rule was written on Ubuntu, where logrotate is always present, while the guide named Debian from the start
+- Proposed solution: applied on 2026-12-13 (`a1092d1`): before the rule is installed, a machine that has `apt-get` and no logrotate gets the package with its own package manager, once, and once more after reading its package lists; when that fails, the installer warns and goes on. It is the one package the installer installs into the system, and the guide says so
+- Regression test: none in the suite. Run instead, on the two Debian machines, started again from their images: the installation printed "Adding logrotate", the rule is in `/etc/logrotate.d`, the timer of logrotate is active, and `doctor` reports the line as ok
+- Status: **Resolved** (2026-12-13)
+
+## DEF-077 — Eight lines still named the old product, and the English fallback of the browser client was behind its source
+
+- Severity: P3
+- Priority: 2
+- Component: Console / the catalogues of Hungarian and Slovak; browser client / the English fallback
+- Environment: `fc22f0a` on GitHub, the `ci` workflow (run 49096492856)
+- Expected: after `4e66a4b` every line of every catalogue names the product through its placeholder, the English fallback of the browser client equals its source, and `ci` is green
+- Actual: `ci` was red: six console tests and the translation check. Five lines of Hungarian held the old name with a suffix — Hungarian writes "to" the name as one word — which the search for the name as a whole word had not found; three lines of Slovak were not in step with their English lines; and the generated English fallback of the browser client (`webclient/src/i18n-en.json`) had not been written again after its source changed, so it held the old name in three lines
+- Root cause: the rename looked for the name between word boundaries. A generated file was not regenerated. Two tests compared the messages the browser client receives with the raw catalogue, while the server fills the placeholder before it sends them
+- Proposed solution: applied on 2026-12-13 (`6014813`): the eight lines, the fallback written again, and the two tests compare with the catalogue after its placeholder is filled
+- Regression test: the two tests changed (`LocaleTest`, `PersianLocaleTest`) and `lang:check`, which fails when the fallback differs from its source. Run in the local runner, on MariaDB and on MySQL: passed; "2522 keys, 15 languages, no drift"
+- Status: **Resolved** (2026-12-13: on the default branch with the merge that carries this entry; the `ci` run of that tree is the proof, not this line)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

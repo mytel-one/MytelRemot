@@ -5,8 +5,9 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-11 (no release; one private installation is live on the
-public name of the product). Until 2026-12-10 this line read "nothing
+Last updated: 2026-12-13 (no release; one private installation is live on the
+public name of the product; the installation without a container is on the
+default branch and in no release). Until 2026-12-10 this line read "nothing
 released, nothing deployed".
 
 ## Release state
@@ -31,6 +32,9 @@ released, nothing deployed".
   workflow published, and no image from a registry — neither published image,
   on GitHub Container Registry or on Docker Hub — was installed on it. No
   customer installation exists.
+- **The installation without a container is on the default branch and in no
+  release** (since `95e2c3d`, 2026-12-13). Its one command downloads the
+  files of a release of GitHub, and there is none.
 - Of 353 requirements, 54 are verified with recorded evidence
   (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
   blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
@@ -79,6 +83,33 @@ released, nothing deployed".
   seen** (the timer is enabled and active; the next run was announced for
   2026-12-12 02:33:17 UTC). A manual backup was made and tested first; backups
   stay on the server only.
+
+## The installation without a container
+
+The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
+(the update of 2026-12-13).
+
+- **Its one command does not work for a customer until a release is
+  published.** The bundles built on GitHub were installed on four fresh
+  x86-64 machines of a test host from a private copy of the folder of a
+  release, which has the names of a release but is not the public address.
+  The command against the public release is run when the first release
+  exists.
+- **Not tested:** the arm64 bundle on an arm64 machine (it is built, and its
+  programs are started during the build); the issuance of a certificate by
+  Let's Encrypt through this way; a reverse proxy of one's own (`--tls proxy`)
+  from end to end; a session with a device on an installation made this way.
+- **The database is SQLite** on this way. MariaDB and MySQL exist in the
+  installation with Docker only.
+- **One package can be installed into the system:** logrotate, when the
+  machine lacks it, as a Debian started from a cloud image does. The installer
+  adds it with the package manager of the machine, so the machine must reach
+  its package mirrors. When that fails, the installation ends with a warning
+  and the log files grow until something else removes them; `doctor` repeats
+  the warning.
+- **No test of the repository runs this installer on a real machine.** Its
+  unit tests run on GitHub (`ops-e2e`). The four machines were started,
+  installed and read by the session that wrote the installer.
 
 ## Native clients
 

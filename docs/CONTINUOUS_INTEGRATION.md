@@ -420,8 +420,12 @@ does not update these.
 
 Written on 2026-12-13. The jobs are part of the `image` workflow, because the
 bundle is cut out of the image that the `merge` job of the same run tags.
-Their first run on GitHub is the run of the commit that introduces them; what
-it showed is not recorded here yet.
+Their first runs on GitHub are those of `95e2c3d` (49094484679) and `fc22f0a`
+(49096492910): both bundles were built each time, every program of each bundle
+was started in the empty root, and the checksum of each archive was checked.
+The amd64 bundle is 66,547,892 bytes at `fc22f0a`, the arm64 bundle about
+64 MB. The `release` job had not run on GitHub when this was written: it needs
+a version tag.
 
 - `bundle` runs once per processor architecture, each on a runner of that
   architecture (`linux/amd64` on `ubuntu-latest`, `linux/arm64` on
@@ -461,8 +465,12 @@ docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg V
 
 The bundle was installed and run from that build on 2026-12-13 on fresh
 systems of Ubuntu 22.04, Ubuntu 24.04 and Debian 12 (x86-64, systemd), with
-every check of `mytel-remote-native doctor` passing; what was not tested is
-listed in `INSTALL_NATIVE.md`.
+every check of `mytel-remote-native doctor` passing. Later the same day the
+bundle that GitHub built for `fc22f0a` was installed on four real machines of
+a test host — Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Debian 13 — with a
+private copy of the folder of a release in the place of the release, and each
+was checked again after a reboot of the machine (`TEST_REPORT.md`, the update
+of 2026-12-13). What was not tested is listed in `INSTALL_NATIVE.md`.
 
 ## Release evidence
 
