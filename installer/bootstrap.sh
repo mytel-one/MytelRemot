@@ -1,7 +1,7 @@
 #!/bin/sh
 # MyTel Remote — bootstrap: the one command that installs the product.
 #
-#   curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sh
+#   curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sh
 #
 # It downloads the quick installer and the checksum published with it, checks
 # that the installer matches the checksum, and runs it. Everything the
@@ -17,19 +17,24 @@
 # a signature. To check authenticity, compare the checksum with the one in
 # the release notes, or download both files and verify by hand:
 #
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/install.sh
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/install.sha256
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install.sh
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install.sha256
 #   sha256sum --check install.sha256
 #   bash install.sh --help
 #
 # Environment: MYTEL_REMOTE_BOOTSTRAP_VERSION installs another version,
-# MYTEL_REMOTE_RELEASES_URL takes the files from another place (the address
-# of the directory that holds install.sh and install.sha256).
+# MYTEL_REMOTE_RELEASES_URL takes the files from another place: the address in
+# place of https://github.com/mytel-one/MytelRemot/releases/download (the
+# folder of the version is appended to it, as the other bootstrap appends it),
+# or the address of a folder that holds the files of this version itself. A
+# file is taken from the first of the two where it is.
 
 set -eu
 
-VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.0}"
-BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download/v$VERSION}"
+VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.1}"
+GIVEN="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
+GIVEN="${GIVEN%/}"
+BASE="$GIVEN/v$VERSION"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-install.XXXXXX")"
 # The directory goes when this ends, the installer included. A signal (Ctrl-C)
 # reaches the installer as well; it is waited for, then everything is removed.
@@ -52,13 +57,19 @@ fetch() {
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is needed to check the download (coreutils)." 11
 command -v bash >/dev/null 2>&1 || fail "bash is needed by the installer." 4
 
-fetch "$BASE/install.sh" "$WORK/install.sh" || fail "could not download the installer from $BASE/install.sh. Check the address and the network." 10
-fetch "$BASE/install.sha256" "$WORK/install.sha256" || fail "could not download the checksum from $BASE/install.sha256. Check the address and the network." 10
+# A file is taken from the folder of the version under the folder that was
+# given, and, when it is not there, from that folder itself.
+fetch_from() {
+    fetch "$BASE/$1" "$WORK/$1" 2>/dev/null && return 0
+    fetch "$GIVEN/$1" "$WORK/$1"
+}
+fetch_from install.sh || fail "could not download the installer, neither from $BASE/install.sh nor from $GIVEN/install.sh. Check the address and the network." 10
+fetch_from install.sha256 || fail "could not download the checksum, neither from $BASE/install.sha256 nor from $GIVEN/install.sha256. Check the address and the network." 10
 
 expected="$(awk 'NR == 1 { print $1 }' "$WORK/install.sha256")"
 actual="$(sha256sum "$WORK/install.sh" | awk '{ print $1 }')"
 [ -n "$expected" ] && [ "$expected" = "$actual" ] \
-    || fail "the installer does not match the checksum published with it ($actual, expected ${expected:-nothing}). Nothing was run; take both files again from $BASE." 11
+    || fail "the installer does not match the checksum published with it ($actual, expected ${expected:-nothing}). Nothing was run; take both files again from $BASE, or from $GIVEN." 11
 
 # The installer checks its own checksum again before it starts, so that what
 # was verified here is what runs. (It is started, not exec'd: the directory

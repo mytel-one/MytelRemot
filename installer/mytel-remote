@@ -174,7 +174,7 @@ cmd_update() {
     done
     require_installed
     if [ -z "$image" ]; then
-        [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.1, or update --image REPOSITORY:TAG"
+        [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.2, or update --image REPOSITORY:TAG"
         image="dashsaman/mytel-remote:$version"
     fi
     [ -n "$version" ] || version=unknown

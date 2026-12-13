@@ -18,8 +18,8 @@
 # a signature. To check authenticity, compare the checksum with the one in
 # the release notes, or download both files and verify by hand:
 #
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/install-native.sh
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/install-native.sha256
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install-native.sh
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install-native.sha256
 #   sha256sum --check install-native.sha256
 #   bash install-native.sh --help
 #
@@ -27,14 +27,17 @@
 # MYTEL_REMOTE_RELEASES_URL takes the files from another place, in the layout
 # of the releases (the address in place of
 # https://github.com/mytel-one/MytelRemot/releases/download; the folder of a
-# version is appended to it).
+# version is appended to it), or the address of the folder of the version
+# itself. The other bootstrap and both installers read it the same way.
 
 set -eu
 
-VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.0}"
+VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.1}"
 # The installer reads the same variable with the same meaning, and takes the
 # bundle of its version from there as well.
-BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}/v$VERSION"
+BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
+BASE="${BASE%/}"
+case "$BASE" in */v"$VERSION") ;; *) BASE="$BASE/v$VERSION" ;; esac
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-native-install.XXXXXX")"
 # The directory goes when this ends, the installer included. A signal (Ctrl-C)
 # reaches the installer as well; it is waited for, then everything is removed.

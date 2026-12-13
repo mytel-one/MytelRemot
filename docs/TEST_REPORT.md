@@ -30,6 +30,32 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the tag `v1.0.0`, and what the machines of the test host found in its files
+
+Written on 2026-12-13 (in the evening, time of the workstation), by the main
+session, from runs it made or read itself. A self-check, like the rest of this
+report. The tree of this update is `1.0.1`; `1.0.0` is the tag described
+below. A result that stands from an earlier update keeps its revision there.
+
+| What was run | Where | Result |
+|---|---|---|
+| `ci`, `security`, `image`, `ops-e2e` | GitHub, at `ebcb19b` (runs 49106185986, 49106185957, 49106185963 and, started by hand, 49106239992) | all four green. The console: 2321 passed, 20238 assertions, on MariaDB 10.6 and on MySQL 8.4; "2522 keys, 15 languages, no drift"; the browser client: 78 files, 791 tests, 1 skipped |
+| `image`, on the tag `v1.0.0` | GitHub, run 49108816708 | green: the image of both architectures (digest `sha256:56401421b48cf95f23111f1b431e8f5fa873533b22ac25c457cc7261b090725c`, tagged `1.0.0`, `1.0`, `latest`), the two bundles, the version gate, and a draft release with ten files |
+| `security`, on the tag `v1.0.0` | GitHub, run 49108816705 | green |
+| The copy to Docker Hub | GitHub, the manual job on the tag, run 49109113069 | green: `dashsaman/mytel-remote:1.0.0`, `1.0` and `latest` |
+| The files of the draft | the workstation, downloaded with the account of the project | the four checksum files hold; amd64 bundle 66,536,508 bytes, arm64 bundle 63,897,540 bytes |
+| The way without a container, with the files of the tag | four fresh machines of the test host (as in the update below), from a private copy of the folder of the release; the command of the guide | **2 of 2**: Ubuntu 24.04 (23 s) and Debian 12 (126 s, logrotate added), exit 0. On each: `MYTEL_REMOTE_VERSION=1.0.0`, the release `1.0.0-ebcb19b` on the disk, and the checks of the update below all passing |
+| The Docker way, with the files of the tag, on servers without Docker | the same round: Ubuntu 22.04 and Debian 13 | **0 of 2.** The installer stopped at "Installing Docker Engine and its Compose plugin", exit code 10, after 136 s and 108 s (DEF-079). A first attempt had given the bootstrap the address in the form the other bootstrap takes: exit code 10 at once (DEF-078) |
+| What the machines reach | the same machines, by curl | `download.docker.com` 200; the registry of Docker Hub 401 (as without a credential) and its token service 200; the registry of GitHub 401; `raw.githubusercontent.com` 200; the folder of the repository of Docker: `jammy`, `noble`, `bookworm`, `trixie` 200, and `22.04`, `24.04`, `12`, `13` 404 |
+| The unit tests of the installers, with the two corrections and `1.0.1` | workstation, in the local runner, Debian 12 and Ubuntu 24.04 | **408 + 76 + 322 checks, 0 failed** on each; 25 checks more than before (21 on the suite of the repository of Docker, 4 on the address of the files of a release) |
+| ShellCheck; the version gate of the release job | workstation, this tree | no finding; `stale=0` for 1.0.1 |
+
+The Docker way on a server without Docker was not run again with the
+correction when this was written; it is run on the files of the tag `v1.0.1`
+before that release is published, and its result is recorded in the update
+after this one. Nor were the two commands of the README run against a public
+release: none is published.
+
 ## Update of 2026-12-13 — the installation without a container, the name of the product in every language, and the tree it ends on
 
 Written on 2026-12-13 (in the afternoon, time of the workstation), by the

@@ -82,10 +82,10 @@ and logs stay on your machine.
 ### Quick install with Docker: one line
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sudo sh
 ```
 
-The command downloads the installer of version 1.0.0 with its published checksum, refuses to run when
+The command downloads the installer of version 1.0.1 with its published checksum, refuses to run when
 the two do not match, and installs Docker when the server does not have it. For a server without
 Docker, there is [a second way](#install-on-the-server-without-docker).
 
@@ -138,7 +138,7 @@ services. It needs the same systems and ports as above (Ubuntu 22.04 or 24.04, D
 or arm64).
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap-native.sh | sudo sh
 ```
 
 1. **Run the one line above**, as root. The installer shows what it will do and asks for confirmation.
@@ -167,8 +167,7 @@ not: [INSTALL_NATIVE.md](docs/INSTALL_NATIVE.md).
 
 ### Install with Docker
 
-This way needs no installer and works today, with the pre-release image. It needs Docker Engine with
-its Compose plugin.
+This way needs no installer. It needs Docker Engine with its Compose plugin.
 
 1. **Make a folder and download two files into it:**
 
@@ -183,10 +182,13 @@ its Compose plugin.
 2. **Edit `.env`** and set three values:
 
    ```sh
-   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:main
+   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.1
    MYTEL_REMOTE_ADMIN_USERNAME=admin
    MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
    ```
+
+   `1.0.1` is the published release. `main` is the image of the default branch, built at every
+   push and not a release.
 
    The password has at least 12 characters, with an upper-case letter, a lower-case letter and a
    number, and no spaces, quotes, `#` or `$` (they are hard to store safely in this file). This line
@@ -310,12 +312,12 @@ distribution of a version.
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sudo sh
 ```
 
 </div>
 
-این دستور نصب‌کنندهٔ نسخهٔ ۱٫۰٫۰ را همراه با جمع‌آزمایی منتشرشدهٔ آن دانلود می‌کند، اگر این دو با هم
+این دستور نصب‌کنندهٔ نسخهٔ ۱٫۰٫۱ را همراه با جمع‌آزمایی منتشرشدهٔ آن دانلود می‌کند، اگر این دو با هم
 نخوانند از اجرا سر باز می‌زند، و اگر داکر روی سرور نباشد آن را نصب می‌کند. برای سروری که داکر ندارد
 هم [راه دوم](#نصب-روی-سرور-بدون-داکر) هست.
 
@@ -378,7 +380,7 @@ mytel-remote backup --schedule
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap-native.sh | sudo sh
 ```
 
 </div>
@@ -420,8 +422,7 @@ mytel-remote-native doctor
 
 ### نصب با داکر
 
-این راه نصب‌کننده نمی‌خواهد و همین امروز با تصویر پیش از انتشار کار می‌کند. به موتور داکر و
-افزونهٔ Compose آن نیاز دارد.
+این راه نصب‌کننده نمی‌خواهد. به موتور داکر و افزونهٔ Compose آن نیاز دارد.
 
 ۱. **یک پوشه بسازید و دو فایل را در آن دانلود کنید:**
 
@@ -442,12 +443,15 @@ chmod 600 .env
 <div dir="ltr">
 
 ```sh
-MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:main
+MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.1
 MYTEL_REMOTE_ADMIN_USERNAME=admin
 MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
 ```
 
 </div>
+
+نسخهٔ ۱٫۰٫۱ همان انتشار منتشرشده است. برچسب <code dir="ltr">main</code> تصویر شاخهٔ اصلی است که با هر پوش
+ساخته می‌شود و انتشار نیست.
 
 گذرواژه دست‌کم ۱۲ نویسه دارد و در آن حرف بزرگ، حرف کوچک و عدد باشد؛ فاصله، گیومه، `#` و `$` در آن
 نباشد، چون نوشتن درستشان در این فایل سخت است. این دستور یک گذرواژهٔ سازگار با این قاعده می‌سازد:

@@ -952,6 +952,32 @@ replaced.
 - Regression test: the two tests changed (`LocaleTest`, `PersianLocaleTest`) and `lang:check`, which fails when the fallback differs from its source. Run in the local runner, on MariaDB and on MySQL: passed; "2522 keys, 15 languages, no drift". In the browser client: a new case of `i18n.test.ts` for `tl` and `tn`; type check and tests passed in a container of Node 24 (78 files, 791 tests, 1 skipped)
 - Status: **Resolved** (2026-12-13: on the default branch with the merges that carry this entry; the `ci` run of that tree is the proof, not this line)
 
+## DEF-078 — The two bootstraps read the address of the files of a release differently
+
+- Severity: P3
+- Priority: 3
+- Component: Installers / the two bootstrap scripts
+- Environment: four fresh machines of a test host, installed from a private copy of the folder of the release `v1.0.0`
+- Expected: `MYTEL_REMOTE_RELEASES_URL` means the same thing in both bootstraps and in both installers
+- Actual: the bootstrap of the Docker way took it as the address of the folder that holds the installer; that of the way without a container, and both installers, took it as the address in place of `…/releases/download` and appended the folder of the version. With one address given to both, one of the two looked in a folder that does not exist (exit code 10)
+- Root cause: the variable grew in the Docker way first; the second way was written with the layout of the releases in mind, and nothing compared the two
+- Proposed solution: applied on 2026-12-13: the folder of the version is appended in the four places; an address that ends with the folder of the version is taken as it is; and the bootstrap of the Docker way also takes a file from the folder that was given itself when the folder of the version is not there, as it did before
+- Regression test: four cases in `installer/tests/30-install.sh` (each bootstrap with the form of the other; a slash at the end). Run: 408, 76 and 322 checks, none failed
+- Status: **Resolved** (2026-12-13: in `1.0.1`; the files of the tag `v1.0.0` keep the two readings)
+
+## DEF-079 — The installer could not add the repository of Docker: it named the release by its number
+
+- Severity: P1
+- Priority: 1
+- Component: Installer (`installer/install.sh`, `pf_ensure_docker`)
+- Environment: fresh machines of Ubuntu 22.04 and Debian 13 (x86-64, the cloud images of the maker) on a test host, without Docker, installed from a private copy of the folder of the release `v1.0.0`
+- Expected: the one command of the Docker way installs Docker Engine and its Compose plugin on a server that has none, as the README says
+- Actual: the installer wrote the repository of Docker with the number of the release as its suite (`Suites: 22.04`, `Suites: 13`). The repository names its suites by code name only (`jammy`, `noble`, `bookworm`, `trixie`): read on 2026-12-13, `…/linux/ubuntu/dists/22.04` and `…/24.04`, and `…/linux/debian/dists/12` and `/13` answer 404, and the four code names 200. The package manager found no `Release` file, and the installer stopped with exit code 10 and a message that spoke of the network. Nothing else was installed. The one command did not work on any server without Docker; on a server that has Docker it did
+- Root cause: the suite was taken from `VERSION_ID`. No test reached the step: the unit tests stand in for Docker and never install it, and the end-to-end test runs on an engine that is there. The first installation on a real machine without Docker found it
+- Proposed solution: applied on 2026-12-13: the suite is `VERSION_CODENAME`; a system that names none is refused with the reason; the release of that suite is asked for on the repository before anything depends on it (404 names the system, anything else the network); a file written before by this installer under another suite is replaced; a source of the customer's own is left alone
+- Regression test: a group of 21 checks in `installer/tests/30-install.sh`, with the package manager and the network stood in for: the four supported systems write their code name; no code name; another system; a release the repository has none for; the repository not reachable; a file written before; a source of the customer's own. Run: 408, 76 and 322 checks, none failed, on Debian 12 and on Ubuntu 24.04. Not yet run on a real machine without Docker with this correction
+- Status: **Resolved in the tree, and open** (2026-12-13). It closes when an installation on a real machine without Docker has passed with the correction. For that reason the draft release of `v1.0.0` was not published: its tag, its image on the registries and its draft stay as they are, and the first published release is `1.0.1`
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

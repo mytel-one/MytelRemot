@@ -42,7 +42,7 @@
 # 5 disk · 6 memory · 7 port in use · 8 not this product, or a machine with
 # the container installation · 10 network · 11 checksum · 12 settings.
 
-MYTEL_REMOTE_VERSION="1.0.0"
+MYTEL_REMOTE_VERSION="1.0.1"
 MYTEL_REMOTE_RELEASES_URL_DEFAULT="https://github.com/mytel-one/MytelRemot/releases/download"
 
 PRODUCT=mytel-remote-native
@@ -590,7 +590,11 @@ installer_main() {
     [ "$PLAN_YES" = 1 ] || have_terminal || usage_error "there is no terminal to ask on: give every answer as an option and add --yes"
     early_checks
     ARCH="$(arch_name)"
-    PLAN_BASE="${MYTEL_REMOTE_RELEASES_URL:-$MYTEL_REMOTE_RELEASES_URL_DEFAULT}/v$PLAN_VERSION"
+    # MYTEL_REMOTE_RELEASES_URL is read as the bootstrap reads it: the folder
+    # that holds the folders of the versions, or the folder of this version.
+    PLAN_BASE="${MYTEL_REMOTE_RELEASES_URL:-$MYTEL_REMOTE_RELEASES_URL_DEFAULT}"
+    PLAN_BASE="${PLAN_BASE%/}"
+    case "$PLAN_BASE" in */v"$PLAN_VERSION") ;; *) PLAN_BASE="$PLAN_BASE/v$PLAN_VERSION" ;; esac
 
     # --- what is already on this machine ---
     if [ -e /opt/mytel-remote/.env ]; then

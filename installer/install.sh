@@ -31,8 +31,8 @@
 # 5 disk · 6 memory · 7 port in use · 8 Docker · 10 network · 11 checksum ·
 # 12 settings.
 
-MYTEL_REMOTE_VERSION="1.0.0"
-MYTEL_REMOTE_IMAGE="dashsaman/mytel-remote:1.0.0"
+MYTEL_REMOTE_VERSION="1.0.1"
+MYTEL_REMOTE_IMAGE="dashsaman/mytel-remote:1.0.1"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
@@ -106,26 +106,40 @@ docker_key_fingerprint() {
 # True when a key file is Docker's signing key.
 is_docker_signing_key() { [ "$(docker_key_fingerprint "$1")" = "$DOCKER_SIGNING_KEY_FINGERPRINT" ]; }
 
+# True when a source file of the repository (written in the deb822 way, as
+# this installer writes it) names the given suite among its suites.
+source_names_suite() {
+    local suites
+    suites="$(grep -hE '^Suites:' "$1" 2>/dev/null | tr -s ' \t' ' ' | tr '\n' ' ' || true)"
+    case " $suites" in *" $2 "*) return 0 ;; esac
+    return 1
+}
+
 # Installs Docker from Docker's own repository when it is missing. Only the
 # engine, its command line and the Compose plugin are installed, without
 # recommended extras; nothing else on the host is changed. The repository is
 # reached over HTTPS only, and its signing key is verified by fingerprint
-# before anything trusts it.
+# before anything trusts it. Its suite is the code name of the release of this
+# system (jammy, noble, bookworm, trixie): the repository knows no release by
+# its number. The two paths are those of the machine, unless the tests point
+# them elsewhere.
 pf_ensure_docker() {
-    local id version fingerprint
+    local id suite fingerprint mine code
+    local os_release="${MYTEL_INSTALL_OS_RELEASE:-/etc/os-release}" etc="${MYTEL_INSTALL_ETC:-/etc}"
     if command -v docker >/dev/null 2>&1 && [ -d /run/systemd/system ] && ! docker info >/dev/null 2>&1; then
         say "Docker is installed but not running; starting it."
         systemctl enable --now docker >/dev/null 2>&1 || true
     fi
     if docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then return 0; fi
     command -v apt-get >/dev/null 2>&1 || die 8 "Docker is not installed and this system has no apt. Install Docker Engine with its Compose plugin and run this again."
-    [ -r /etc/os-release ] || die 4 "this system has no /etc/os-release; it is not Ubuntu or Debian."
-    id="$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"')"
-    version="$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d '"')"
+    [ -r "$os_release" ] || die 4 "this system has no /etc/os-release; it is not Ubuntu or Debian."
+    id="$(sed -n 's/^ID=//p' "$os_release" | tr -d '"')"
+    suite="$(sed -n 's/^VERSION_CODENAME=//p' "$os_release" | tr -d '"')"
     case "$id" in
         ubuntu | debian) ;;
         *) die 4 "this installer is written for Ubuntu 22.04/24.04 and Debian 12/13; $id is neither. Install Docker yourself and use the Compose deployment (docs/DEPLOYMENT.md)." ;;
     esac
+    [ -n "$suite" ] || die 4 "this system ($id) does not name the code name of its release in /etc/os-release (VERSION_CODENAME), so the suite of Docker's repository is not known for it. Install Docker yourself and use the Compose deployment (docs/DEPLOYMENT.md)."
 
     say "Installing Docker Engine and its Compose plugin from https://download.docker.com ..."
     export DEBIAN_FRONTEND=noninteractive
@@ -133,21 +147,35 @@ pf_ensure_docker() {
     apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg >/dev/null ||
         die 10 "could not install ca-certificates, curl and gnupg, which are needed to add a repository. Check the network or the package mirror and run this again."
 
-    install -m 0755 -d /etc/apt/keyrings
-    curl -fsSL "https://download.docker.com/linux/$id/gpg" -o /etc/apt/keyrings/docker.asc.new ||
+    install -m 0755 -d "$etc/apt/keyrings"
+    curl -fsSL "https://download.docker.com/linux/$id/gpg" -o "$etc/apt/keyrings/docker.asc.new" ||
         die 10 "could not download Docker's signing key from https://download.docker.com."
-    fingerprint="$(docker_key_fingerprint /etc/apt/keyrings/docker.asc.new)"
+    fingerprint="$(docker_key_fingerprint "$etc/apt/keyrings/docker.asc.new")"
     if [ "$fingerprint" != "$DOCKER_SIGNING_KEY_FINGERPRINT" ]; then
-        rm -f /etc/apt/keyrings/docker.asc.new
+        rm -f "$etc/apt/keyrings/docker.asc.new"
         die 8 "the key downloaded as Docker's does not have the expected fingerprint 9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88 (it is ${fingerprint:-not a key}). Nothing was installed."
     fi
-    mv -f /etc/apt/keyrings/docker.asc.new /etc/apt/keyrings/docker.asc
-    chmod a+r /etc/apt/keyrings/docker.asc
+    mv -f "$etc/apt/keyrings/docker.asc.new" "$etc/apt/keyrings/docker.asc"
+    chmod a+r "$etc/apt/keyrings/docker.asc"
     # Docker's repository is the only place packages of this installation come
-    # from, and it is reached over HTTPS only.
-    if ! grep -rsq 'download.docker.com' /etc/apt/sources.list /etc/apt/sources.list.d/; then
-        printf 'Types: deb\nURIs: https://download.docker.com/linux/%s\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-By: /etc/apt/keyrings/docker.asc\n' \
-            "$id" "$version" "$(dpkg --print-architecture 2>/dev/null || uname -m)" > /etc/apt/sources.list.d/docker.sources
+    # from, and it is reached over HTTPS only. A source file written here
+    # before is kept only when it names the suite of this system; a source of
+    # the same repository that is not this installer's is left alone.
+    mine="$etc/apt/sources.list.d/docker.sources"
+    if [ -f "$mine" ] && ! source_names_suite "$mine" "$suite"; then rm -f "$mine"; fi
+    if [ ! -f "$mine" ] && ! grep -rsq 'download.docker.com' "$etc/apt/sources.list" "$etc/apt/sources.list.d" 2>/dev/null; then
+        # The suite is asked for before anything depends on it, so that a
+        # system the repository has no release for is named, and not the
+        # network.
+        code="$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://download.docker.com/linux/$id/dists/$suite/InRelease" || true)"
+        case "$code" in
+            200) ;;
+            404) die 4 "Docker's repository has no release for this system ($id, $suite). Install Docker yourself and use the Compose deployment (docs/DEPLOYMENT.md)." ;;
+            *) die 10 "could not read the release for $suite on https://download.docker.com (answer ${code:-none}). It is reached over HTTPS only: check the network, the clock and any proxy, then run this again." ;;
+        esac
+        install -m 0755 -d "$etc/apt/sources.list.d"
+        printf 'Types: deb\nURIs: https://download.docker.com/linux/%s\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-By: %s/apt/keyrings/docker.asc\n' \
+            "$id" "$suite" "$(dpkg --print-architecture 2>/dev/null || uname -m)" "$etc" > "$mine"
     fi
     apt-get update -qq || die 10 "could not read the package lists after adding Docker's repository. It is reached over HTTPS only: check the network, the clock and any proxy, then run this again."
     # Read first and judged afterwards: grep -q on a pipe stops reading early,
