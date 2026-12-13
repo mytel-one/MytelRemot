@@ -34,15 +34,17 @@ the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
 Written on 2026-12-13 (in the afternoon, time of the workstation), by the
 main session, from runs it made or read itself. A self-check, like the rest
-of this report. The tree holds four merges into the default branch since
+of this report. The tree holds five merges into the default branch since
 `72cb07a`: `95e2c3d` (the installation without a container, the `bundle` and
 `release` jobs, the guides and the READMEs), `4e66a4b` (the console and the
 browser client name the client by the product's own name in every language),
 `fc22f0a` (the version gate of the release job; the second bootstrap names its
-version to the installer), and the merge of this record, which carries two
-corrections that the runs below asked for: `6014813` (eight lines of Hungarian
-and Slovak, the English fallback of the browser client, two tests) and
-`a1092d1` (the installer adds logrotate to a machine that lacks it). A result
+version to the installer), `413f7c7` (the records, with two corrections that
+the runs below asked for: `6014813`, eight lines of Hungarian and Slovak, the
+English fallback of the browser client, two tests; and `a1092d1`, the
+installer adds logrotate to a machine that lacks it), and the merge of this
+record, which carries the correction of what `ci` found at `413f7c7` (DEF-077:
+the browser client fills the placeholder of the product name). A result
 that stands from an earlier update keeps its revision there; this part names
 its own.
 
@@ -54,7 +56,9 @@ its own.
 | Static analysis of the workflows (actionlint) and of the shell scripts (shellcheck) | workstation, the files of these merges | no finding |
 | `ci`, `security`, `image`, `ops-e2e` | GitHub, at `95e2c3d` (runs 49094484655, 49094484654, 49094484679 and 49094484648) | all four green. `image` built the image of both architectures and the first two bundles |
 | `image` | GitHub, at `fc22f0a`, run 49096492910 | green: the image and the two bundles |
-| `ci` | GitHub, at `fc22f0a`, run 49096492856 | **red**: six console tests and the translation check (DEF-077). Corrected by `6014813`, which is in this tree; the `ci` run of this tree is the proof. `security` (49096492857) and `ops-e2e` (49096492924) were green at that commit |
+| `ci` | GitHub, at `fc22f0a`, run 49096492856 | **red**: six console tests and the translation check (DEF-077). Corrected by `6014813`, which is in this tree; `security` (49096492857) and `ops-e2e` (49096492924) were green at that commit |
+| `ci` | GitHub, at `413f7c7`, run 49102940615 | **red on one test of the browser client**, which expected the old name in an English line (DEF-077). Corrected in this tree; the `ci` run of this tree is the proof. `ops-e2e` was started by hand at that commit (49103008214), because the push touched none of its paths |
+| Browser client: type check and tests | workstation, in a container of Node 24, this tree | **78 files passed; 791 tests passed, 1 skipped** (one test more than before: the placeholder of the product name in `tl` and `tn`) |
 | The installation without a container, on real machines | a test host of the owner: four machines with KVM, x86-64, each started from the cloud image of its maker with its checksum checked — Ubuntu 22.04.5, Ubuntu 24.04.5, Debian 12, Debian 13 | **4 of 4.** The bundle that GitHub built for `fc22f0a` (amd64), installed by the command of the guide, with a private copy of the folder of a release in the place of the release. From the bootstrap to the end: 25 s, 23 s, 142 s and 148 s (the two Debian machines had logrotate added first); exit 0 on each. On each: every unit active, readiness 200, sign-in page 200, the WebSocket pair 101, `POST /login` 302 and then the page "Overview \| MyTel Remote", `doctor` all checks passed, `backup --verify` of both databases, the rule of logrotate installed |
 | The old names on a machine installed without a container | the same four: the sign-in page, and the page after signing in | 0 on the sign-in page; 1 after signing in, the attribution of the licence, which is allowed |
 | A reboot of the machine | the same four | the installation came up by itself on the four (readiness 200 and sign-in page 200, read from the host); the checks of the two rows above, run inside each machine a few minutes after the restart, passed on 4 of 4. A check that the machines ran at the moment of the boot, while the unit of the first start was still running, found the services not active; it is not a result |

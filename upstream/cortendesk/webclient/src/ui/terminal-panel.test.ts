@@ -140,7 +140,8 @@ describe('terminal page mode (own login)', () => {
     expect(hooks.onLive).not.toHaveBeenCalled();
     expect(worker.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ c: 'terminalOpen' }));
     expect(hooks.onEnded).toHaveBeenCalledWith(
-      'This device has no remote terminal. It needs RustDesk 1.4.1 or later on Windows, macOS or Linux.', false,
+      // The name of the product is the neutral one: this page has no configuration of a console.
+      'This device has no remote terminal. It needs Remote Desktop 1.4.1 or later on Windows, macOS or Linux.', false,
     );
   });
 

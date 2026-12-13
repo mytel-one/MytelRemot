@@ -39,6 +39,11 @@ that is needed for Persian. `php artisan lang:webclient` rewrites
 `webclient/src/i18n-en.json` (the English fallback bundled in the build) from `lang/en/webclient.php`;
 rebuild the web client afterwards.
 
+A line may say `:product` where the name of the product belongs. The console fills it before it
+sends the messages of a page; the browser client fills it in the English fallback, in a page
+without messages and in the session worker, with the name the console injected
+(`window.__RD__.productName`) or a neutral name, so the placeholder never reaches the screen.
+
 ## 2. Rules for writing Persian
 
 - **Tone:** professional and plain. Buttons and menu items are infinitives («ذخیره», «افزودن»).
