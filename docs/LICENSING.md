@@ -77,7 +77,8 @@ Rules of the policy, all in `license_inventory.py`:
   licence the product relies on.
 - **An unverified runtime component fails the run** until it is replaced or the owner acknowledges
   it in `licenses/acknowledgements.json`: name, version, reason, approver, date, expiry. The file
-  is empty. Nobody but the owner writes an entry.
+  was empty until 2026-12-13 and holds one entry since (the state below). Nobody but the owner
+  writes an entry.
 
 **State on 2026-12-10: the check fails**, for `hbb_common` of section 6. That is the intended
 finding. The `security` workflow stays red on every revision that contains it. (`default_net`,
@@ -90,6 +91,14 @@ components: 598 allowed, 39 allowed with a note, 175 not distributed, 1 unverifi
 `Licence inventory` job failed on it, and the image scan failed as well: it read the lock evidence
 of the native clients inside the image (section 8, and ADR-009 in
 `docs/ARCHITECTURE_DECISIONS.md`).
+
+**State on 2026-12-13: the check passes.** The owner acknowledged `hbb_common 0.1.0` in
+`licenses/acknowledgements.json`, until 2027-06-13; on that day the check fails again unless the
+entry is renewed. The owner was told what the component is and that it states no licence, and
+left the assessment to the engineering assistant; the entry says so. `licenses/inventory.json` and
+`licenses/INVENTORY.md` were rewritten with `--write`: 598 allowed, 39 allowed with a note, 175 not
+distributed, 1 acknowledged as unverified. Run by hand on the tree of that day, the check printed
+"OK: every runtime component carries a licence that is verified and admitted."
 
 The native clients have an inventory of their own (section 8). `scripts/ci/client-licence-inventory.sh`
 runs `scripts/ci/client_licence_inventory.py` in the same image, and the `Licence inventory of the
@@ -157,7 +166,7 @@ changed entry is read again, the others are kept.
 
 | Point | Evidence | Owner |
 | --- | --- | --- |
-| `hbb_common` (submodule of the server tree, commit `229b9045`) states no licence: no licence file, no `license` field, none detected by GitHub | `licenses/packages.json`; read 2026-12-10 | Owner: confirm with the RustDesk project or counsel, acknowledge in `licenses/acknowledgements.json`, or replace the crate |
+| `hbb_common` (submodule of the server tree, commit `229b9045`) states no licence: no licence file, no `license` field, none detected by GitHub | `licenses/packages.json`; read 2026-12-10. **Acknowledged 2026-12-13**, until 2027-06-13, in `licenses/acknowledgements.json` | Owner: confirm with the RustDesk project or counsel, acknowledge in `licenses/acknowledgements.json`, or replace the crate |
 | `default_net` (git dependency at `78f8f70c`) stated no licence. **Closed 2026-12-10:** the patch `docker/patches/hbb_common/0001` removes it from the servers; `mac_address` (MIT) reads the hardware address instead. **Closed for the native clients on 2026-12-11:** `clients/mytel-remote/patches/hbb_common/0002` makes the same change in the client, and `patches/rustdesk/0011` takes the package out of the client's lock file (every client build is `--locked`). The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT in its manifest and carries its licence file. The dependency lists of the clients exist since 2026-12-11: `licenses/NATIVE_CLIENT.md` (section 8) | `THIRD_PARTY_NOTICES.md`, "Packages (Cargo)" | Native client workstream |
 | Copyright lines of the 528 crates of the servers are not collected | the lock file and the registries state none | Release: generate them from the crate sources at release time (for example with `cargo about`) and ship them |
 | The product image contained the AGPL text (`/app/LICENSE` of the console, the same bytes as the `LICENSE` of the repository) but not `THIRD_PARTY_NOTICES.md`, `licenses/` or the notices of the crates. **Closed in part on 2026-12-10 (`a47a8ee`):** the image file copies `THIRD_PARTY_NOTICES.md` and `licenses/` beside the licence text; `/app/licenses/` was read in an image by the scanner at `d214a04` (the findings of the image scan stood under that path) and again on 2026-12-11 in the running container of the installation, after its upgrade (CHG-011): the folder is there without the folder of the native client, beside the statement of modifications of the console. The notices file itself was not read in an image for this record. Since `825bda8` the dependency lists and the lock evidence of the native clients stay out of the build context. Still open: the copyright lines of the crates (two rows below) | `docker/Dockerfile:162` and `:164`; `docker/Dockerfile.dockerignore`; `docs/CONTINUOUS_INTEGRATION.md` | The copyright lines: release |

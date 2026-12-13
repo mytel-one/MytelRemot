@@ -196,7 +196,7 @@
     "by_verdict": {
      "allowed-with-note": 23,
      "allowed": 504,
-     "unverified": 1
+     "acknowledged-unverified": 1
     },
     "licences": {
      "AGPL-3.0-only": 1,
@@ -308,16 +308,15 @@
    }
   },
   "verdicts": {
+   "acknowledged-unverified": 1,
    "allowed": 598,
    "allowed-with-note": 39,
-   "not-distributed": 175,
-   "unverified": 1
+   "not-distributed": 175
   }
  },
- "problems": [
-  "id-relay-servers: hbb_common 0.1.0 is unverified: no licence statement, or not an SPDX expression. unverified: no licence statement. At commit 229b904508364c8997aad0fb5af57effac859f60 the tree has no file named like a licence (root: .gitignore, Cargo.toml, build.rs, examples, protos, src; nothing matching licen[cs]e, copying or notice anywhere in the tree), Cargo.toml has no license or license-file field (authors \"open-trade <info@opentradesolutions.com>\"), and the GitHub API reports no licence for the repository. It is compiled into hbbs, hbbr and cortendesk-utils and is distributed only as part of the AGPL-3.0 work. A risk to confirm with the owner before distribution."
- ],
+ "problems": [],
  "notices": [
+  "hbb_common 0.1.0: unverified, acknowledged by the owner of MyTel Remote (mytel-one) until 2027-06-13",
   "Debian GNU/Linux, official image the tag debian:12 as the sandbox Dockerfile names it (not resolved to a release): development, not distributed; its verdict would be unverified: no licence statement, or not an SPDX expression"
  ],
  "native_client": {
@@ -7811,7 +7810,7 @@
    "role": "runtime",
    "license_source": "the repository of the submodule, rustdesk/hbb_common, at the commit the server tree pins (licenses/packages.json, read 2026-12-10)",
    "relied_on": [],
-   "verdict": "unverified",
+   "verdict": "acknowledged-unverified",
    "reasons": [
     "no licence statement, or not an SPDX expression"
    ],
@@ -7823,6 +7822,14 @@
     "upstream/cortendesk-server/.gitmodules and the gitlink of upstream/cortendesk-server/libs/hbb_common",
     "upstream/cortendesk-server/NOTICE: \"libs/hbb_common is a git submodule of https://github.com/rustdesk/hbb_common and is used unmodified.\""
    ],
+   "acknowledged": {
+    "name": "hbb_common",
+    "version": "0.1.0",
+    "reason": "The protocol library the ID and relay servers are built with: a submodule of the server tree (rustdesk/hbb_common at commit 229b9045). Its folder has no licence file and its manifest no licence field, and that is the risk accepted. The project it belongs to, and the server tree that carries it, publish under AGPL-3.0, the licence of this product, which ships their notices and offers its corresponding source. On 2026-12-13 the owner was told what the component is and that it states no licence, and left the assessment to the engineering assistant. On expiry: read the submodule again, and replace the entry when its tree states a licence.",
+    "approved_by": "the owner of MyTel Remote (mytel-one)",
+    "date": "2026-12-13",
+    "expires": "2027-06-13"
+   },
    "unverified_evidence": true
   },
   {

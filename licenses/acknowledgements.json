@@ -1,4 +1,13 @@
 {
   "note": "The owner's acknowledgements of unverified licences. A runtime component whose licence cannot be verified fails scripts/ci/license-inventory.sh until it is replaced, or until the owner records here that the risk is accepted. An entry names the component (name and version as in licenses/inventory.json), the reason, who approved it, the date and the day it expires; on that day the check fails again unless it is renewed. Nobody else fills this file in, and no entry is valid without all six fields.",
-  "unverified": []
+  "unverified": [
+    {
+      "name": "hbb_common",
+      "version": "0.1.0",
+      "reason": "The protocol library the ID and relay servers are built with: a submodule of the server tree (rustdesk/hbb_common at commit 229b9045). Its folder has no licence file and its manifest no licence field, and that is the risk accepted. The project it belongs to, and the server tree that carries it, publish under AGPL-3.0, the licence of this product, which ships their notices and offers its corresponding source. On 2026-12-13 the owner was told what the component is and that it states no licence, and left the assessment to the engineering assistant. On expiry: read the submodule again, and replace the entry when its tree states a licence.",
+      "approved_by": "the owner of MyTel Remote (mytel-one)",
+      "date": "2026-12-13",
+      "expires": "2027-06-13"
+    }
+  ]
 }
