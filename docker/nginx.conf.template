@@ -1,7 +1,12 @@
-# MyTel Remote container nginx — rendered by docker/entrypoint.sh with envsubst
-# (only the ${...} variables listed there are substituted; $nginx_vars are
+# MyTel Remote nginx — rendered by docker/entrypoint.sh with envsubst (only
+# the ${...} variables listed there are substituted; $nginx_vars are
 # untouched). nginx runs as the unprivileged runtime user, so it listens on
-# 8080 and keeps its files in the runtime directory.
+# 8080 in a container and keeps its files in the runtime directory.
+#
+# The same file serves an installation without a container (native/): there
+# NGINX_LISTEN is the port the customer chose (loopback only behind Caddy),
+# and APP_DIR and NGINX_ETC are where that installation keeps the console and
+# the files of the web server (mime.types, fastcgi_params).
 #
 # Derived from the CortenDesk container nginx configuration
 # (github.com/marcpope/cortendesk, AGPL-3.0, Marc Pope and contributors).
@@ -19,7 +24,7 @@ worker_shutdown_timeout 20s;
 events { worker_connections ${NGINX_WORKER_CONNECTIONS}; }
 
 http {
-    include /etc/nginx/mime.types;
+    include ${NGINX_ETC}/mime.types;
     # Alpine's mime.types has no entry for the web client's manifest.
     types { application/manifest+json webmanifest; }
     default_type application/octet-stream;
@@ -84,9 +89,9 @@ http {
     include ${RUNTIME_DIR}/nginx-trusted-proxies.conf;
 
     server {
-        listen 8080;
+        listen ${NGINX_LISTEN};
         server_name _;
-        root /app/public;
+        root ${APP_DIR}/public;
         index index.php;
 
         # Hidden files stay hidden: .env, .htaccess, .git and anything else
@@ -144,7 +149,7 @@ http {
             # Buffered on the data volume, not in the container's own layer.
             client_body_temp_path ${CORTENDESK_UPLOAD_TMP}/nginx;
             fastcgi_pass 127.0.0.1:9000;
-            include /etc/nginx/fastcgi_params;
+            include ${NGINX_ETC}/fastcgi_params;
             fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
             fastcgi_param SCRIPT_NAME /index.php;
             fastcgi_param HTTPS $fcgi_https if_not_empty;
@@ -178,7 +183,7 @@ http {
             fastcgi_read_timeout 3600s;
             # Absolute: the configuration lives outside /etc/nginx, and a
             # relative include is resolved against its directory.
-            include /etc/nginx/fastcgi_params;
+            include ${NGINX_ETC}/fastcgi_params;
         }
     }
 }

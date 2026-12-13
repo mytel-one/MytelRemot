@@ -51,8 +51,11 @@ function fail(string $message, int $code = EXIT_FAILED): never
 
 function bootstrap_application(): void
 {
-    require '/app/vendor/autoload.php';
-    $app = require '/app/bootstrap/app.php';
+    // An installation without a container keeps the console below MYTEL_APP_DIR
+    // (its tool sets it); in the image it is /app.
+    $root = getenv('MYTEL_APP_DIR') ?: '/app';
+    require $root.'/vendor/autoload.php';
+    $app = require $root.'/bootstrap/app.php';
     $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 }
 

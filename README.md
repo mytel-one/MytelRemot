@@ -44,13 +44,14 @@
 ## English
 
 MyTel Remote is a self-hosted remote desktop and remote support platform under the **MyTel.one** brand.
-Everything runs on your own server, in one container: the web console, the ID and relay servers, and the
-browser client. Devices, address books and logs stay on your machine.
+Everything runs on your own server: in one container, or without a container on a server run by systemd.
+The web console, the ID and relay servers and the browser client all run there. Devices, address books
+and logs stay on your machine.
 
 > **Status: pre-release.** No version is published yet. The image of the default branch is on Docker Hub
 > under the tag `main` only, as a pre-release build, without a version tag or `latest`. The one-line
-> installer answers from the first published release on; until then the Docker way below works. Do not
-> use in production.
+> installers of both ways answer from the first published release on; until then the Docker way below
+> works. Do not use in production.
 
 - Website: <https://mytel.one>
 - Official service: <https://remot.mytel.one> (a pre-release build)
@@ -78,14 +79,15 @@ browser client. Devices, address books and logs stay on your machine.
   or FTP storage.
 - **One command** for the everyday work: `mytel-remote status`, `doctor`, `backup`, `update`, `rollback`.
 
-### Quick install: one line
+### Quick install with Docker: one line
 
 ```sh
 curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sudo sh
 ```
 
 The command downloads the installer of version 1.0.0 with its published checksum, refuses to run when
-the two do not match, and installs Docker when the server does not have it.
+the two do not match, and installs Docker when the server does not have it. For a server without
+Docker, there is [a second way](#install-on-the-server-without-docker).
 
 ### What the server needs
 
@@ -126,6 +128,42 @@ Nothing else has to be installed: no database server, no web server, no PHP.
    mytel-remote doctor
    mytel-remote backup --schedule
    ```
+
+### Install on the server without Docker
+
+For a server where Docker is not wanted or not available. One command, and nothing is installed into
+the system: no Docker, no PHP, no web server, no database server. The software of the product image
+comes in one bundle and runs from `/opt/mytel-remote-native` under a user of its own, as systemd
+services. It needs the same systems and ports as above (Ubuntu 22.04 or 24.04, Debian 12 or 13, x86-64
+or arm64).
+
+```sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap-native.sh | sudo sh
+```
+
+1. **Run the one line above**, as root. The installer shows what it will do and asks for confirmation.
+2. **Answer the questions**: the name (leave it empty to reach the console by the address of the server
+   only), TLS (with a name, the built-in TLS is recommended: a certificate is obtained and renewed for
+   you), the administrator and the port of the console.
+3. **Keep the administrator password.** It is generated and shown once, at the end. If it is lost
+   later, set a new one on the server:
+
+   ```sh
+   sudo mytel-remote-native reset-password
+   ```
+
+4. **Open the address the installer printed** and sign in as the administrator.
+5. **Check the installation:**
+
+   ```sh
+   mytel-remote-native status
+   mytel-remote-native doctor
+   ```
+
+The command here is `mytel-remote-native` (with Docker it is `mytel-remote`); it also makes backups,
+updates to another version and goes back, and removes the installation. The database is SQLite. The
+two ways cannot share a machine. Every option, the places on the disk, and what was tested and what was
+not: [INSTALL_NATIVE.md](docs/INSTALL_NATIVE.md).
 
 ### Install with Docker
 
@@ -200,6 +238,7 @@ connects straight to an ID. For the native clients, see [CLIENTS.md](docs/CLIENT
 
 - [Installation](docs/INSTALLATION.md): every option of the installer, its exit codes, and what to do
   when something does not work
+- [Installation without Docker](docs/INSTALL_NATIVE.md): the same product on a server with systemd
 - [Deployment](docs/DEPLOYMENT.md): the image, the variants (MariaDB, built-in TLS, own servers), a
   small host
 - [Networking](docs/NETWORKING.md): ports, firewall, reverse proxy, HTTPS
@@ -231,13 +270,14 @@ distribution of a version.
 ## فارسی
 
 مای‌تل ریموت یک سکوی خودمیزبان برای دسکتاپ از راه دور و پشتیبانی از راه دور است، با برند **MyTel.one**.
-همه‌چیز روی سرور خودتان و در یک کانتینر اجرا می‌شود: کنسول وب، سرورهای شناسه و رله، و کلاینت مرورگر.
+همه‌چیز روی سرور خودتان اجرا می‌شود: در یک کانتینر، یا بدون کانتینر روی سروری که systemd آن را
+راه می‌اندازد. کنسول وب، سرورهای شناسه و رله و کلاینت مرورگر همه همان‌جا کار می‌کنند.
 دستگاه‌ها، دفترچه‌های آدرس و گزارش‌ها روی ماشین خودتان می‌مانند.
 
 > **وضعیت: پیش از انتشار.** هنوز هیچ نسخه‌ای منتشر نشده است. تصویر شاخهٔ اصلی فقط با برچسب `main` و
 > به‌عنوان یک نسخهٔ پیش از انتشار روی Docker Hub قرار دارد و برچسب شمارهٔ نسخه و برچسب `latest` ندارد.
-> نصب‌کنندهٔ تک‌خطی از اولین نسخهٔ منتشرشده به بعد پاسخ می‌دهد؛ تا آن زمان راه داکر که پایین آمده
-> کار می‌کند. در محیط تولیدی استفاده نکنید.
+> نصب‌کننده‌های تک‌خطی هر دو راه از اولین نسخهٔ منتشرشده به بعد پاسخ می‌دهند؛ تا آن زمان راه داکر که
+> پایین آمده کار می‌کند. در محیط تولیدی استفاده نکنید.
 
 - وب‌سایت: <https://mytel.one>
 - سرویس رسمی: <https://remot.mytel.one> (نسخهٔ پیش از انتشار)
@@ -265,7 +305,7 @@ distribution of a version.
   و فضای FTP.
 - **یک فرمان** برای کارهای روزانه: `mytel-remote status`، `doctor`، `backup`، `update` و `rollback`.
 
-### نصب سریع در یک خط
+### نصب سریع با داکر در یک خط
 
 <div dir="ltr">
 
@@ -276,7 +316,8 @@ curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/boot
 </div>
 
 این دستور نصب‌کنندهٔ نسخهٔ ۱٫۰٫۰ را همراه با جمع‌آزمایی منتشرشدهٔ آن دانلود می‌کند، اگر این دو با هم
-نخوانند از اجرا سر باز می‌زند، و اگر داکر روی سرور نباشد آن را نصب می‌کند.
+نخوانند از اجرا سر باز می‌زند، و اگر داکر روی سرور نباشد آن را نصب می‌کند. برای سروری که داکر ندارد
+هم [راه دوم](#نصب-روی-سرور-بدون-داکر) هست.
 
 ### پیش‌نیازهای سرور
 
@@ -326,6 +367,56 @@ mytel-remote backup --schedule
 ```
 
 </div>
+
+### نصب روی سرور بدون داکر
+
+برای سروری که داکر را نمی‌خواهید یا روی آن در دسترس نیست. یک دستور کافی است و هیچ چیزی در سیستم نصب
+نمی‌شود: نه داکر، نه PHP، نه وب‌سرور، نه سرور پایگاه‌داده. نرم‌افزارِ تصویر محصول در یک بسته می‌آید و
+با یک کاربر مخصوص خودش، به‌شکل سرویس‌های systemd و از مسیر `/opt/mytel-remote-native` اجرا می‌شود. به
+همان سیستم‌ها و پورت‌های بالا نیاز دارد (اوبونتو ۲۲٫۰۴ یا ۲۴٫۰۴، دبیان ۱۲ یا ۱۳، پردازندهٔ x86-64 یا arm64).
+
+<div dir="ltr">
+
+```sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap-native.sh | sudo sh
+```
+
+</div>
+
+۱. **دستور تک‌خطی بالا را** با دسترسی ریشه اجرا کنید. نصب‌کننده پیش از هر کاری نشان می‌دهد چه کار خواهد
+   کرد و تأیید می‌خواهد.
+
+۲. **به پرسش‌ها پاسخ دهید:** نام (خالی بگذارید تا کنسول فقط با نشانی سرور در دسترس باشد)، TLS (اگر نام
+   دارید TLS داخلی را انتخاب کنید تا گواهی خودکار گرفته و تمدید شود)، مدیر و پورت کنسول.
+
+۳. **گذرواژهٔ مدیر را نگه دارید.** این گذرواژه ساخته می‌شود و فقط یک‌بار، در پایان، نمایش داده
+   می‌شود. اگر بعداً گم شد، روی سرور این فرمان را اجرا کنید تا گذرواژهٔ تازه بگذارید:
+
+<div dir="ltr">
+
+```sh
+sudo mytel-remote-native reset-password
+```
+
+</div>
+
+۴. **نشانی‌ای را که نصب‌کننده چاپ کرد** در مرورگر باز کنید و با حساب مدیر وارد شوید.
+
+۵. **نصب را بررسی کنید:**
+
+<div dir="ltr">
+
+```sh
+mytel-remote-native status
+mytel-remote-native doctor
+```
+
+</div>
+
+فرمان این راه `mytel-remote-native` است (در راه داکر `mytel-remote`)؛ با آن پشتیبان می‌گیرید، به نسخهٔ
+دیگری به‌روزرسانی می‌کنید یا به نسخهٔ قبل برمی‌گردید، و نصب را برمی‌دارید. پایگاه‌داده SQLite است. هر دو
+راه روی یک ماشین نمی‌گنجند. همهٔ گزینه‌ها، جای فایل‌ها روی دیسک، و آنچه آزمون شده و آنچه نه در
+راهنمای [INSTALL_NATIVE.md](docs/INSTALL_NATIVE.md) آمده است.
 
 ### نصب با داکر
 
@@ -424,6 +515,7 @@ docker compose -f compose.yml -f compose.tls.yml up -d
 
 - [راهنمای نصب](docs/INSTALLATION.md): همهٔ گزینه‌های نصب‌کننده، کدهای خروج، و کارهایی که وقتی چیزی
   درست پیش نمی‌رود باید انجام شود
+- [نصب بدون داکر](docs/INSTALL_NATIVE.md): همین محصول روی سروری با systemd
 - [استقرار](docs/DEPLOYMENT.md): تصویر، گونه‌های نصب (MariaDB، TLS داخلی، سرورهای خودتان)، سرور
   کوچک
 - [شبکه](docs/NETWORKING.md): پورت‌ها، فایروال، پروکسی معکوس و HTTPS

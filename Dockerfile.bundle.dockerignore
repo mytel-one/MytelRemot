@@ -1,0 +1,10 @@
+# The build context of native/Dockerfile.bundle is native/ alone.
+*
+!native
+native/*
+!native/make-bundle.sh
+!native/bin
+!native/cli
+!native/systemd
+!native/logrotate
+!native/caddy

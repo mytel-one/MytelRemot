@@ -913,6 +913,19 @@ replaced.
 - Regression test: none in the suite, as the change is documentation. Run instead: 300 of 300 passwords of the new line passed the rule; steps 1 to 4 of the page, with the commands taken from the README file itself, created the administrator and a sign-in in a browser passed; the HTTPS variant of the page, as written and with the name set to `localhost`, answered through HTTPS with the certificate checked against the local authority of the web server, and the plain port answered on the loopback interface only
 - Status: **Resolved** (2026-12-13: the README and `docker/.env.example` corrected, and the old line is gone from the page. The example file is copied into the image, so an image built before this change still carries the old advice in that one comment; the Docker way tells the reader to download the file from the default branch, where it is corrected. No code changes, and the image under `main` was not built again for it)
 
+## DEF-075 — Inside a container, the web console followed the customer's port instead of 8080
+
+- Severity: P2
+- Priority: 2
+- Component: Image / entry point (`docker/entrypoint.sh`)
+- Environment: an image built from the working tree of 2026-12-13, while the installation without a container was written. No published image carried it
+- Expected: a container of the image answers on 8080 whatever `MYTEL_REMOTE_HTTP_PORT` says, because the port of the customer is mapped onto 8080 from the host
+- Actual: the first form of the work on the installation without a container made nginx take its port from `MYTEL_REMOTE_HTTP_PORT` in a container too. With that setting at another value than 8080, the port the container publishes had no listener. Found by the regression of the Docker way, run with an image built from the working tree
+- Root cause: without a container nginx must listen on the customer's port itself, and that was made the rule for both ways
+- Proposed solution: applied on 2026-12-13, before anything was committed: the entry point keeps 8080 for a container and takes the customer's port only without a container (`CONSOLE_PORT`); the template of nginx listens on that value
+- Regression test: none in the suite. Run instead, with the image built from the working tree after the change: containers published on the host ports 8090 and 8088 came up healthy, the readiness endpoint and the sign-in page answered 200, the WebSocket pair of the browser client was switched to the tunnel (101), a sign-in passed in a browser engine, and the console gave the web client the address with port 8080 in both
+- Status: **Resolved** (2026-12-13: corrected in the working tree before the first commit of the installation without a container)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

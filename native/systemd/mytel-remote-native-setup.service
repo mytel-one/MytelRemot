@@ -1,0 +1,65 @@
+# MyTel Remote, installation without a container: the preparation that the
+# entry point of the container also does at every start — map the settings,
+# keep the secrets, migrate the database, render the configuration — written
+# for systemd instead of for supervisord.
+#
+# The entry point runs here as the service user with MYTEL_NATIVE=1 and the
+# paths of this installation. It starts from the environment the image gives a
+# container (image.env of the bundle) and then from the settings of the
+# customer. It ends by writing what it mapped to
+# /run/mytel-remote-native/service.env, which every other unit reads. The
+# runtime directory stays after this unit has finished (the services need
+# it) and is gone after a boot, like the directory itself.
+
+[Unit]
+Description=MyTel Remote: map the settings, keep the secrets, migrate the database, write the configuration of the services
+After=local-fs.target
+Before=mytel-remote-native-php-fpm.service mytel-remote-native-nginx.service mytel-remote-native-hbbs.service mytel-remote-native-hbbr.service mytel-remote-native-scheduler.service mytel-remote-native-caddy.service
+PartOf=mytel-remote-native.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=mytel-remote-native
+Group=mytel-remote-native
+Environment=MYTEL_NATIVE=1
+Environment=MYTEL_RUN_USER=mytel-remote-native
+Environment=MYTEL_APP_DIR=/opt/mytel-remote-native/current/app
+Environment=MYTEL_DATA_DIR=/var/lib/mytel-remote-native
+Environment=MYTEL_PHP_ETC=/opt/mytel-remote-native/current/runtime/usr/local/etc
+Environment=MYTEL_NGINX_ETC=/opt/mytel-remote-native/current/runtime/etc/nginx
+Environment=MYTEL_TEMPLATE_DIR=/opt/mytel-remote-native/current/templates
+Environment=MYTEL_RUNTIME_DIR=/run/mytel-remote-native
+Environment=MYTEL_LOG_DIR=/var/log/mytel-remote-native
+Environment=PATH=/opt/mytel-remote-native/current/bin:/opt/mytel-remote-native/current/runtime/usr/local/bin:/opt/mytel-remote-native/current/runtime/usr/local/sbin:/opt/mytel-remote-native/current/runtime/usr/sbin:/opt/mytel-remote-native/current/runtime/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=/opt/mytel-remote-native/current/image.env
+EnvironmentFile=/etc/mytel-remote-native/env
+RuntimeDirectory=mytel-remote-native
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=027
+LimitNOFILE=65536
+# The first start migrates an empty database in seconds; a large one on a slow
+# disk may take minutes.
+TimeoutStartSec=infinity
+ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/service-run setup /opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/entrypoint.sh
+
+# The service user needs no privilege and writes nothing outside its data,
+# its logs, the runtime directory and the two writable trees of the console.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=

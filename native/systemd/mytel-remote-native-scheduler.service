@@ -1,0 +1,53 @@
+# MyTel Remote, installation without a container: the scheduler of the console.
+#
+# `schedule:work` starts one child process per minute. Scheduled jobs run with
+# their output sent to /dev/null, and the audit log stream writes its lines to
+# fd 3 instead, which is this unit's error output (CORTENDESK_AUDIT_LOG_FD),
+# as in the container (docker/supervisord.conf.template). A stop reaches the
+# whole group, so no child is left behind.
+
+[Unit]
+Description=MyTel Remote: scheduler of the console
+Requires=mytel-remote-native-setup.service
+After=mytel-remote-native-setup.service mytel-remote-native-php-fpm.service
+PartOf=mytel-remote-native.target
+
+[Service]
+Type=simple
+User=mytel-remote-native
+Group=mytel-remote-native
+EnvironmentFile=/etc/mytel-remote-native/env
+EnvironmentFile=/run/mytel-remote-native/service.env
+Environment=MYTEL_LOG_DIR=/var/log/mytel-remote-native
+Environment=PATH=/opt/mytel-remote-native/current/bin:/opt/mytel-remote-native/current/runtime/usr/local/bin:/opt/mytel-remote-native/current/runtime/usr/local/sbin:/opt/mytel-remote-native/current/runtime/usr/sbin:/opt/mytel-remote-native/current/runtime/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=CORTENDESK_AUDIT_LOG_FD=3
+WorkingDirectory=/opt/mytel-remote-native/current/app
+UMask=027
+LimitNOFILE=65536
+ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/service-run scheduler /opt/mytel-remote-native/current/runtime/bin/busybox sh -c 'exec php /opt/mytel-remote-native/current/app/artisan schedule:work 3>&2'
+KillSignal=SIGTERM
+KillMode=control-group
+TimeoutStopSec=20
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=mytel-remote-native.target

@@ -1,0 +1,61 @@
+# MyTel Remote, installation without a container: the web server (nginx).
+#
+# nginx of the bundle in the foreground through the same run-nginx.sh as in
+# the container, with the configuration the entry point rendered
+# (/run/mytel-remote-native/nginx.conf). It listens on the port the customer
+# chose, or on loopback only when Caddy is in front (built-in TLS), so the
+# service user needs no privilege except, for a port below 1024, the one
+# capability to bind it.
+#
+# The command is a small pipeline (nginx and the filter of its error log), so
+# a stop reaches the whole group: SIGQUIT is nginx's graceful stop, bounded by
+# worker_shutdown_timeout in the configuration.
+
+[Unit]
+Description=MyTel Remote: web server (nginx) of the console
+Requires=mytel-remote-native-setup.service
+After=mytel-remote-native-setup.service mytel-remote-native-php-fpm.service
+PartOf=mytel-remote-native.target
+
+[Service]
+Type=simple
+User=mytel-remote-native
+Group=mytel-remote-native
+EnvironmentFile=/etc/mytel-remote-native/env
+EnvironmentFile=/run/mytel-remote-native/service.env
+Environment=MYTEL_RUNTIME_DIR=/run/mytel-remote-native
+Environment=MYTEL_LOG_DIR=/var/log/mytel-remote-native
+Environment=MYTEL_NGINX_BIN=/opt/mytel-remote-native/current/runtime/usr/sbin/nginx
+Environment=PATH=/opt/mytel-remote-native/current/bin:/opt/mytel-remote-native/current/runtime/usr/local/bin:/opt/mytel-remote-native/current/runtime/usr/local/sbin:/opt/mytel-remote-native/current/runtime/usr/sbin:/opt/mytel-remote-native/current/runtime/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+UMask=027
+LimitNOFILE=65536
+ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/service-run nginx /opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/templates/run-nginx.sh
+# The master keeps its process number in this file; $MAINPID is the shell of the pipeline.
+ExecReload=/bin/sh -c 'kill -HUP "$(cat /run/mytel-remote-native/nginx.pid)"'
+KillSignal=SIGQUIT
+KillMode=control-group
+TimeoutStopSec=25
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=mytel-remote-native.target

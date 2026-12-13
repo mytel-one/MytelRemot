@@ -138,6 +138,13 @@ reviewed any of it.
 - [ ] Wait until the `image` run of the tag is green. Its summary shows the
       published reference and digest: `ghcr.io/mytel-one/mytelremot@sha256:…`.
       Record that digest.
+- [ ] The same run built the bundle of the installation without a container
+      for both architectures (its `bundle` jobs) and attached the following to
+      a **draft** release of the tag (its `release` job): `bootstrap.sh`,
+      `install.sh`, `install.sha256`, `bootstrap-native.sh`,
+      `install-native.sh`, `install-native.sha256`,
+      `mytel-remote-native-<version>-amd64.tar.gz` and `-arm64.tar.gz` with
+      their `.sha256`. A release that is published already is left alone.
 - [ ] If the image must also be on the commercial registry (Docker Hub): run
       the `image` workflow by hand on the tag with the commercial registry
       option. It copies the published image by digest, so the digest is the
@@ -146,7 +153,8 @@ reviewed any of it.
       that day (run 48825489280, the image of `52b8b91`; run 48863689701, the
       image of `e87467f`, at 19:58 UTC); it fails with a
       message when one of them is not set.
-- [ ] Publish the GitHub release (not as a draft). Select "Set as a pre-release"
+- [ ] Publish the GitHub release (the draft the `image` run made, with the
+      release notes written into it; not as a draft any more). Select "Set as a pre-release"
       for a tag with a dash. Publishing starts the `release` workflow, and the
       `clients-*` workflows if they are set to run on a release.
 - [ ] Watch every run of the tagged commit. `release` waits for the other runs
@@ -161,8 +169,15 @@ release as it is now, then verifies again.
 ## 3. After publishing
 
 - [ ] The release has these assets, besides the client packages:
-      `SHA256SUMS`, `build-info.json`, `sbom-image-amd64.cdx.json`,
-      `sbom-image-arm64.cdx.json`.
+      `bootstrap.sh`, `install.sh`, `install.sha256` (the installation with
+      Docker), `bootstrap-native.sh`, `install-native.sh`,
+      `install-native.sha256` and the two bundles of the installation without
+      a container with their `.sha256`, `SHA256SUMS`, `build-info.json`,
+      `sbom-image-amd64.cdx.json`, `sbom-image-arm64.cdx.json`.
+- [ ] Both one-line installers of the README were run by hand from a clean
+      machine of each kind, with the assets of this release (the bundle was
+      installed on fresh systems before the tag, as `INSTALL_NATIVE.md`
+      records).
 - [ ] `build-info.json` names the right version, tag and source commit, and the
       image digest recorded in step 2.
 - [ ] Every other asset of the release is a line of `SHA256SUMS`.

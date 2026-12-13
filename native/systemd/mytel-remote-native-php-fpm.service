@@ -1,0 +1,54 @@
+# MyTel Remote, installation without a container: PHP of the console.
+#
+# php-fpm of the bundle, on 127.0.0.1:9000, started by nginx. The pool is the
+# one the entry point wrote (/run/mytel-remote-native/php-fpm.conf): as many
+# workers as the memory of this machine allows, the same as in a container.
+# SIGQUIT lets every worker finish the request it is serving; SIGUSR2 reloads
+# the configuration.
+
+[Unit]
+Description=MyTel Remote: PHP (php-fpm) of the console
+Requires=mytel-remote-native-setup.service
+After=mytel-remote-native-setup.service
+PartOf=mytel-remote-native.target
+
+[Service]
+Type=simple
+User=mytel-remote-native
+Group=mytel-remote-native
+EnvironmentFile=/etc/mytel-remote-native/env
+EnvironmentFile=/run/mytel-remote-native/service.env
+Environment=MYTEL_RUNTIME_DIR=/run/mytel-remote-native
+Environment=MYTEL_LOG_DIR=/var/log/mytel-remote-native
+Environment=PATH=/opt/mytel-remote-native/current/bin:/opt/mytel-remote-native/current/runtime/usr/local/bin:/opt/mytel-remote-native/current/runtime/usr/local/sbin:/opt/mytel-remote-native/current/runtime/usr/sbin:/opt/mytel-remote-native/current/runtime/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/opt/mytel-remote-native/current/app
+UMask=027
+LimitNOFILE=65536
+ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/service-run php-fpm /opt/mytel-remote-native/current/runtime/usr/local/sbin/php-fpm -F -y /run/mytel-remote-native/php-fpm.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+KillSignal=SIGQUIT
+KillMode=mixed
+TimeoutStopSec=35
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=mytel-remote-native.target

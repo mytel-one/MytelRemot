@@ -1,0 +1,803 @@
+#!/usr/bin/env bash
+# MyTel Remote — the command line tool of an installation without a container.
+#
+#   mytel-remote-native status | start | stop | restart | health | doctor | version
+#   mytel-remote-native logs [-f] [SERVICE]
+#   mytel-remote-native update --version V      rollback
+#   mytel-remote-native backup [--keep N] [--verify] [--list] [--output DIR]
+#   mytel-remote-native restore FILE [--yes]
+#   mytel-remote-native config | reset-password [USER] | uninstall [--purge] | help
+#
+# Everything it does addresses the systemd units "mytel-remote-native.*", the
+# program directory /opt/mytel-remote-native, the data directory
+# /var/lib/mytel-remote-native and the settings in /etc/mytel-remote-native,
+# and nothing else. (With Docker the product has its own tool, mytel-remote;
+# the two ways of installing cannot share a machine.)
+#
+# The file travels in the bundle (native/cli/ in the repository) and is
+# reached through the link /usr/local/bin/mytel-remote-native. It always works
+# on the release that "current" points to.
+
+set -euo pipefail
+umask 027
+
+PRODUCT=mytel-remote-native
+PREFIX=/opt/$PRODUCT
+DATA_DIR=/var/lib/$PRODUCT
+ETC_DIR=/etc/$PRODUCT
+LOG_DIR=/var/log/$PRODUCT
+RUNTIME_DIR=/run/$PRODUCT
+BACKUP_DIR=/var/backups/$PRODUCT
+RUN_USER=$PRODUCT
+BIN_PATH=/usr/local/bin/$PRODUCT
+SERVICES=(php-fpm nginx hbbs hbbr scheduler)
+TOOL_VERSION=1.0.0
+
+EXIT_ERROR=1 EXIT_USAGE=2 EXIT_NOT_INSTALLED=3 EXIT_UNHEALTHY=4
+
+LAST_AT='startup'
+ASSUME_YES=0
+cleanup() {
+    local rc=$?
+    [ -z "${BACKUP_WORK:-}" ] || rm -rf "$BACKUP_WORK"
+    [ -z "${STAGE_DIR:-}" ] || rm -rf "$STAGE_DIR"
+    if [ "$rc" -ne 0 ] && [ "${ERROR_REPORTED:-0}" != 1 ]; then
+        printf 'ERROR: stopped unexpectedly (exit code %s) at line %s of the tool.\n' "$rc" "$LAST_AT" >&2
+        printf 'Run it again; if this repeats, report the line above.\n' >&2
+    fi
+}
+trap cleanup EXIT
+
+say() { printf '%s\n' "$*"; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+die() { local code="$1"; shift; printf 'ERROR: %s\n' "$*" >&2; ERROR_REPORTED=1; exit "$code"; }
+usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit "$EXIT_USAGE"; }
+
+usage() {
+    cat <<EOF
+mytel-remote-native $TOOL_VERSION — manage the MyTel Remote installation without a container in $PREFIX
+
+  status                     what runs, and which release
+  start | stop | restart     start, stop, or restart (and wait until healthy)
+  logs [-f] [SERVICE]        the log files; SERVICE is setup, nginx, php-fpm,
+                             hbbs, hbbr, scheduler or caddy (default: all)
+  health                     is the console ready (exit code 0 when it is)
+  doctor                     check everything that can be wrong, and what to do
+  version                    versions of the tool and of the installation
+  update --version V         put version V in place: backup, download, switch
+      --yes                  do not ask; the answer is yes
+  rollback                   go back to the release before the last update
+  backup [options]           write a backup to $BACKUP_DIR
+      --output DIR             where to write it
+      --keep N                keep the newest N backups, remove older ones
+      --verify                 test the databases after writing it
+  backup --list              the backups there are
+  restore FILE [--yes]       put a backup back; the current data is moved
+                             aside first, not deleted. The settings stay.
+  config                     the settings, with every secret masked
+  reset-password [USER]      a new password for an administrator, shown once
+  uninstall [--purge]        remove the services and the program files;
+                             --purge also removes the settings, the data and
+                             the backups, and asks for the name of the product
+  help                       this text
+EOF
+}
+
+# ---- the installation ---------------------------------------------------------
+require_root() { [ "$(id -u)" -eq 0 ] || die "$EXIT_ERROR" "run this as root (sudo)."; }
+require_installed() {
+    { [ -L "$PREFIX/current" ] && [ -d "$PREFIX/current/" ] && [ -r "$ETC_DIR/env" ]; } \
+        || die "$EXIT_NOT_INSTALLED" "MyTel Remote is not installed without a container on this machine (nothing in $PREFIX). Install it with install-native.sh."
+}
+release() { sed -n "s/^$1=//p" "$PREFIX/current/VERSION" | head -n 1; }
+release_dir() { readlink -f "$PREFIX/current"; }
+
+# env_get NAME: one setting of the settings file.
+env_get() {
+    local line
+    line="$(sed -n "s/^$1=//p" "$ETC_DIR/env" 2>/dev/null | head -n 1)"
+    line="${line%\"}"
+    printf '%s' "${line#\"}"
+}
+
+# env_set NAME VALUE: the setting replaced, or added; the file is rewritten
+# whole and stays readable by root alone.
+env_set() {
+    local tmp
+    tmp="$(mktemp "$ETC_DIR/.env.XXXXXX")"
+    { { sed -e 's/\r$//' "$ETC_DIR/env" | grep -v "^$1=" || true; }; printf '%s=%s\n' "$1" "$2"; } > "$tmp"
+    chmod 600 "$tmp"
+    mv -f "$tmp" "$ETC_DIR/env"
+}
+
+console_port() {
+    local port
+    port="$(env_get MYTEL_REMOTE_HTTP_PORT)"
+    printf '%s\n' "${port:-8080}"
+}
+
+console_url() {
+    local tls domain ipv4 scheme host port
+    tls="$(env_get MYTEL_REMOTE_TLS)"
+    domain="$(env_get MYTEL_REMOTE_DOMAIN)"
+    ipv4="$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"
+    port="$(console_port)"
+    case "$tls" in '' | none) scheme=http ;; *) scheme=https ;; esac
+    if [ -n "$domain" ]; then
+        host="$domain"
+    elif [ -n "$ipv4" ]; then
+        host="$ipv4"
+    else
+        host="$(hostname -I 2>/dev/null | awk '{print $1}')"
+        host="${host:-<the address of this server>}"
+    fi
+    # With a proxy in front, the public port is the proxy's; the port below
+    # is the one of this machine only when nothing stands in front.
+    case "$scheme:$port" in
+        http:80 | https:443) printf '%s://%s\n' "$scheme" "$host" ;;
+        https:*) printf '%s://%s\n' "$scheme" "$host" ;;
+        *) printf '%s://%s:%s\n' "$scheme" "$host" "$port" ;;
+    esac
+}
+
+# http_code PATH: the status code of a plain GET to the console on loopback,
+# or 000 when nothing answers. bash's own /dev/tcp, so nothing has to be
+# installed.
+http_code() {
+    local port line code
+    port="$(console_port)"
+    { exec 3<>"/dev/tcp/127.0.0.1/$port"; } 2>/dev/null || { echo 000; return 0; }
+    printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n\r\n' "$1" >&3
+    IFS= read -r -t 5 line <&3 || line=''
+    exec 3>&- 3<&-
+    # The first line of the answer: HTTP/1.0 200 OK
+    read -r _ code _ <<<"$line"
+    echo "${code:-000}"
+}
+
+wait_healthy() {
+    local deadline=$((SECONDS + ${1:-180})) code
+    while :; do
+        code="$(http_code /health/ready)"
+        [ "$code" = 200 ] && return 0
+        [ "$SECONDS" -lt "$deadline" ] || return 1
+        sleep 2
+    done
+}
+
+# as_service COMMAND...: runs COMMAND as the service user with the environment
+# the setup unit wrote for the services — the one and only way this tool
+# touches the database or the users (app-tool.php). A transient unit of
+# systemd: --pipe hands standard input and output through.
+SERVICE_PATH="$PREFIX/current/bin:$PREFIX/current/runtime/usr/local/bin:$PREFIX/current/runtime/usr/local/sbin:$PREFIX/current/runtime/usr/sbin:$PREFIX/current/runtime/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+# as_service COMMAND...: runs COMMAND as the service user, from the folder of
+# the console, with the environment the setup unit wrote for the services —
+# the one and only way this tool touches the database or the users
+# (app-tool.php). Standard input and output go through; nothing else of the
+# environment of the administrator reaches the command. (It does not go
+# through systemd-run on purpose: that needs the bus of the machine, which a
+# small installation does not always have.)
+as_service() {
+    local line name value
+    local -a settings=()
+    [ -r "$RUNTIME_DIR/service.env" ] \
+        || die "$EXIT_ERROR" "the services have not been set up since the machine last started. Run: $BIN_PATH start"
+    # The file is in the form the unit manager reads: every value between
+    # double quotes, written by the entry point, where only a backslash and a
+    # quote are escaped. Read back here the same way.
+    while IFS= read -r line; do
+        case "$line" in
+            '' | '#'*) continue ;;
+            *=*) ;;
+            *) continue ;;
+        esac
+        name="${line%%=*}"
+        value="$(printf '%s' "${line#*=}" | sed -e 's/^"//' -e 's/"$//' -e 's/\\\(["\\]\)/\1/g')"
+        settings+=("$name=$value")
+    done < "$RUNTIME_DIR/service.env"
+    [ "${#settings[@]}" -gt 0 ] || die "$EXIT_ERROR" "$RUNTIME_DIR/service.env holds no setting. Run: $BIN_PATH restart"
+    (
+        cd "$PREFIX/current/app" || exit 1
+        exec runuser -u "$RUN_USER" -- env -i HOME="$DATA_DIR" PATH="$SERVICE_PATH" MYTEL_APP_DIR="$PREFIX/current/app" "${settings[@]}" "$@"
+    )
+}
+
+unit_state() { systemctl show "$PRODUCT-$1.service" -p ActiveState -p SubState --value 2>/dev/null | tr '\n' ' '; }
+unit_active() { [ "$(systemctl show "$PRODUCT-$1.service" -p ActiveState --value)" = active ]; }
+
+# administrators: the accounts that can do everything, read from the database
+# through app-tool.php. Nothing when it cannot be read (the services have not
+# been set up, or the database does not answer).
+administrators() {
+    as_service "$PREFIX/current/runtime/usr/local/bin/php" "$PREFIX/current/lib/app-tool.php" state 2>/dev/null \
+        | sed -n 's/.*"administrators":\[\([^]]*\)\].*/\1/p' | tr -d '"' | tr ',' ' '
+}
+
+show_setup_log() {
+    say "The last lines of $LOG_DIR/setup.log:" >&2
+    tail -n 20 "$LOG_DIR/setup.log" >&2 2>/dev/null || true
+}
+
+run_setup() { systemctl restart "$PRODUCT-setup.service" || { show_setup_log; die "$EXIT_ERROR" "the preparation of the installation failed (see above). Run: $BIN_PATH doctor"; }; }
+
+stop_all() { systemctl stop "$PRODUCT.target" >/dev/null 2>&1 || true; }
+
+start_all() {
+    systemctl start "$PRODUCT.target" || { die "$EXIT_ERROR" "the services could not be started. Run: systemctl status '$PRODUCT-*' and $BIN_PATH doctor"; }
+    wait_healthy || { show_setup_log; die "$EXIT_UNHEALTHY" "the console did not become ready within 180 seconds. Run: $BIN_PATH doctor"; }
+}
+
+confirm() {
+    local reply
+    [ "$ASSUME_YES" = 1 ] && return 0
+    [ -t 0 ] || die "$EXIT_USAGE" "there is no terminal to ask on; add --yes."
+    printf '%s [%s] ' "$1" "$([ "$2" = yes ] && printf 'Y/n' || printf 'y/N')"
+    IFS= read -r reply || reply=''
+    reply="${reply:-$2}"
+    case "$reply" in
+        [Yy] | [Yy][Ee][Ss]) return 0 ;;
+        [Nn] | [Nn][Oo]) return 1 ;;
+        *) usage_error "answer yes or no." ;;
+    esac
+}
+
+# fetch URL FILE: one file over the network, with curl or wget.
+fetch() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 3 --connect-timeout 20 -o "$2" "$1"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q --timeout=60 -O "$2" "$1"
+    else
+        return 10
+    fi
+}
+
+# ---- commands -----------------------------------------------------------------
+cmd_status() {
+    local u admins
+    require_installed
+    say "MyTel Remote $(release MYTEL_REMOTE_VERSION) ($(printf '%s' "$(release MYTEL_REMOTE_REVISION)" | cut -c1-7)), without a container, in $PREFIX"
+    say "   Console:      $(console_url)"
+    say "   Data:         $DATA_DIR"
+    say "   Settings:     $ETC_DIR/env"
+    say "   Logs:         $LOG_DIR"
+    admins="$(administrators || true)"
+    [ -z "$admins" ] || say "   Administrators: $admins"
+    if systemctl -q is-active "$PRODUCT.target"; then
+        say "   Running:      yes (the target $PRODUCT.target is active)"
+    else
+        say "   Running:      no. Start with: $BIN_PATH start"
+    fi
+    for u in setup "${SERVICES[@]}" caddy; do
+        printf '   %-9s %s\n' "$u" "$(unit_state "$u")"
+    done
+    cmd_health || true
+}
+
+cmd_start() { require_installed; start_all; say "MyTel Remote is running: $(console_url)"; }
+cmd_stop() { require_installed; stop_all; say "MyTel Remote is stopped. The data is kept."; }
+
+cmd_restart() {
+    require_installed
+    # In this order: the services stop, the preparation runs once more (a
+    # changed setting in the settings file is read there), then all start.
+    stop_all
+    run_setup
+    start_all
+    say "MyTel Remote is running again: $(console_url)"
+}
+
+cmd_logs() {
+    local -a follow=() files=() args=()
+    local lines=(--tail=200) service=all f
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -f | --follow) follow=(--follow=name) ;;
+            --tail=*) lines=("$1") ;;
+            -*) usage_error "unknown option '$1' for logs" ;;
+            *) service="$1" ;;
+        esac
+        shift
+    done
+    require_installed
+    case "$service" in
+        all) for f in setup nginx php-fpm hbbs hbbr scheduler caddy; do [ -e "$LOG_DIR/$f.log" ] && files+=("$LOG_DIR/$f.log"); done ;;
+        setup | nginx | php-fpm | hbbs | hbbr | scheduler | caddy) files=("$LOG_DIR/$service.log") ;;
+        *) usage_error "there is no service '$service': setup, nginx, php-fpm, hbbs, hbbr, scheduler or caddy." ;;
+    esac
+    [ "${#files[@]}" -gt 0 ] && [ -e "${files[0]}" ] || { say "There is no log file yet."; return 0; }
+    args=("${lines[@]}")
+    if [ ${#follow[@]} -gt 0 ]; then args+=("${follow[@]}"); fi
+    tail "${args[@]}" "${files[@]}"
+}
+
+cmd_health() {
+    local code
+    require_installed
+    code="$(http_code /health/ready)"
+    if [ "$code" = 200 ]; then
+        say "healthy: the console answers on port $(console_port)"
+        return 0
+    fi
+    say "unhealthy: the console does not answer with 200 (HTTP ${code:-none})"
+    ERROR_REPORTED=1
+    return 1
+}
+
+cmd_version() {
+    local previous
+    say "mytel-remote-native tool $TOOL_VERSION"
+    if [ -L "$PREFIX/current" ] && [ -d "$PREFIX/current/" ]; then
+        say "installed: $(release MYTEL_REMOTE_VERSION) (revision $(release MYTEL_REMOTE_REVISION), built $(release MYTEL_REMOTE_BUILT), console $(release MYTEL_REMOTE_CONSOLE_VERSION), servers $(release MYTEL_REMOTE_SERVER_VERSION))"
+        previous="$(cat "$PREFIX/previous" 2>/dev/null || true)"
+        [ -z "$previous" ] || say "previous:  $previous (rollback goes there)"
+    else
+        say "not installed in $PREFIX"
+    fi
+}
+
+# ---- doctor -------------------------------------------------------------------
+# doctor_check NAME OK(1|0) TEXT [WHAT TO DO]: one line of the doctor.
+doctor_check() {
+    if [ "$2" = 1 ]; then
+        printf 'ok    %s\n' "$3"
+    else
+        printf 'FAIL  %s\n' "$3"
+        [ -z "${4:-}" ] || printf '      %s\n' "$4"
+        DOCTOR_FAILED=1
+    fi
+}
+
+doctor_run() {
+    local u v owner mode mb free port listening='' udp='' missing='' built_in=0
+    require_installed
+    DOCTOR_FAILED=0
+    doctor_check release 1 "release $(release MYTEL_REMOTE_VERSION) in $(release_dir)"
+    v="$(systemctl -q is-enabled "$PRODUCT.target" && echo yes || echo no)"
+    doctor_check boot "$([ "$v" = yes ] && echo 1 || echo 0)" "the installation $([ "$v" = yes ] && echo starts || echo does not start) with the machine" "systemctl enable $PRODUCT.target"
+    for u in setup "${SERVICES[@]}"; do
+        v="$(unit_active "$u" && echo 1 || echo 0)"
+        doctor_check "unit:$u" "$v" "service $u: $(unit_state "$u")" "journalctl -u $PRODUCT-$u.service -n 30; $BIN_PATH logs $u"
+    done
+    [ "$(env_get MYTEL_REMOTE_TLS)" = builtin ] && built_in=1
+    if [ "$built_in" = 1 ]; then
+        v="$(unit_active caddy && echo 1 || echo 0)"
+        doctor_check 'unit:caddy' "$v" "service caddy: $(unit_state caddy)" "journalctl -u $PRODUCT-caddy.service -n 30; $BIN_PATH logs caddy"
+    fi
+    v="$(http_code /health/ready)"
+    doctor_check console "$([ "$v" = 200 ] && echo 1 || echo 0)" "the console answers on port $(console_port) (HTTP $v)" "$BIN_PATH logs setup; $BIN_PATH logs nginx"
+    v="$(administrators || true)"
+    doctor_check administrator "$([ -n "$v" ] && echo 1 || echo 0)" "${v:+administrators: }${v:-there is no administrator account}" "$BIN_PATH reset-password"
+    owner="$(stat -c %U "$DATA_DIR" 2>/dev/null || echo '?')"
+    doctor_check data "$([ "$owner" = "$RUN_USER" ] && echo 1 || echo 0)" "the data directory belongs to $owner" "chown -R $RUN_USER:$RUN_USER $DATA_DIR"
+    owner="$(stat -c %U "$PREFIX/current/app/storage" 2>/dev/null || echo '?')"
+    doctor_check storage "$([ "$owner" = "$RUN_USER" ] && echo 1 || echo 0)" "the console's storage belongs to $owner" "chown -R $RUN_USER:$RUN_USER $PREFIX/current/app/storage $PREFIX/current/app/bootstrap/cache"
+    mode="$(stat -c %a "$ETC_DIR/env" 2>/dev/null || echo '?')"
+    doctor_check settings "$([ "$mode" = 600 ] && echo 1 || echo 0)" "the settings file is readable by its owner only (mode $mode)" "chmod 600 $ETC_DIR/env"
+    free="$(df -Pk "$DATA_DIR" 2>/dev/null | awk 'NR == 2 { print int($4 / 1024) }')"
+    v=1
+    [ -n "$free" ] && [ "$free" -lt 1024 ] && v=0
+    doctor_check disk "$v" "${free:-?} MB free for the data" "free at least 1 GB under $DATA_DIR"
+    mb="$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)"
+    doctor_check memory "$([ "$mb" -ge 1024 ] && echo 1 || echo 0)" "${mb} MB of memory"
+    # The ports this installation must hold.
+    listening="$(ss -ltnH 2>/dev/null | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
+    udp="$(ss -lunH 2>/dev/null | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
+    for port in 21115 21116 21117 21118 21119 $(console_port); do
+        case " $listening " in *" $port "*) ;; *) missing="$missing tcp/$port" ;; esac
+    done
+    case " $udp " in *' 21116 '*) ;; *) missing="$missing udp/21116" ;; esac
+    if [ "$built_in" = 1 ]; then
+        for port in 80 443; do
+            case " $listening " in *" $port "*) ;; *) missing="$missing tcp/$port" ;; esac
+        done
+    fi
+    doctor_check ports "$([ -z "$missing" ] && echo 1 || echo 0)" "every port of the installation is listened on" "not listened on:$missing. Look at the services above, and at the firewall of this server for what is outside it."
+    v=0
+    { [ -f "/etc/logrotate.d/$PRODUCT" ] && command -v logrotate >/dev/null 2>&1; } && v=1
+    if [ "$v" = 1 ]; then
+        say "ok    the log files are rotated by logrotate"
+    else
+        warn "logrotate is not set up on this machine: the log files in $LOG_DIR grow. (apt-get install logrotate, then run the installer again.)"
+    fi
+    [ -z "$(cat "$PREFIX/previous" 2>/dev/null || true)" ] || say "ok    the release before the last update is kept ($(basename "$(cat "$PREFIX/previous")")); $BIN_PATH rollback goes there"
+    if [ "$DOCTOR_FAILED" -ne 0 ]; then
+        say
+        say "Something is wrong above: the line under a FAIL says what to do about it."
+        ERROR_REPORTED=1
+        return 1
+    fi
+    return 0
+}
+
+cmd_doctor() { doctor_run; }
+
+# ---- settings and the administrator ------------------------------------------
+cmd_config() {
+    require_installed
+    say "The settings in $ETC_DIR/env (secrets masked). Change one, then run: $BIN_PATH restart"
+    sed -e 's/\r$//' "$ETC_DIR/env" | grep -v -E '^[[:space:]]*(#|$)' \
+        | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*(PASSWORD|SECRET|KEY|TOKEN)[A-Za-z0-9_]*)=.*/\1=********/' \
+        | sort
+}
+
+# The password policy of the product (app-tool.php refuses anything else).
+password_problem() {
+    local pw="$1"
+    if [ "${#pw}" -lt 12 ]; then
+        say 'it is shorter than 12 characters'
+    elif ! grep -q '[A-Z]' <<<"$pw" || ! grep -q '[a-z]' <<<"$pw"; then
+        say 'it needs upper-case and lower-case letters'
+    elif ! grep -q '[0-9]' <<<"$pw"; then
+        say 'it needs a number'
+    elif LC_ALL=C grep -q "[^ -~]" <<<"$pw" || grep -q "[[:space:]\"'\`\\\\]" <<<"$pw"; then
+        # No backslash either: the settings file is read by systemd, where it
+        # would begin an escape sequence.
+        say 'it may only contain printable characters without accents, and no whitespace, quotes or backslash'
+    fi
+}
+
+# Ten lower-case letters, three upper-case ones and three digits: it always
+# satisfies the policy.
+# shellcheck disable=SC2018,SC2019
+new_password() {
+    { tr -dc 'a-z' </dev/urandom | head -c 10; tr -dc 'A-Z' </dev/urandom | head -c 3; tr -dc '0-9' </dev/urandom | head -c 3; } 2>/dev/null | tr -d '\n'
+    echo
+}
+
+cmd_reset_password() {
+    local username="${1:-}" password problem result
+    require_installed
+    [ -n "$username" ] || username="$(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
+    [ -n "$username" ] || usage_error "name the account: reset-password USERNAME"
+    # The password is shown once. Without a terminal to show it on, the
+    # account would be locked, so that is checked before anything changes.
+    { [ -t 1 ] || { { : </dev/tty; } 2>/dev/null && [ -w /dev/tty ]; }; } \
+        || die "$EXIT_USAGE" "run this on a terminal: the new password is shown once and is not stored anywhere else."
+    password="$(new_password)"
+    problem="$(password_problem "$password")"
+    [ -z "$problem" ] || die "$EXIT_ERROR" "a password could not be generated: $problem"
+    # The password travels on standard input and is echoed nowhere.
+    result="$(printf '%s\n' "$password" | as_service "$PREFIX/current/runtime/usr/local/bin/php" "$PREFIX/current/lib/app-tool.php" reset-password "$username" 2>&1)" \
+        || die "$EXIT_ERROR" "the password could not be set: ${result#ERROR: }"
+    if [ "$result" = 'ok created' ]; then
+        say "There was no administrator left: '$username' was created as administrator."
+    else
+        say "The password of '$username' was changed, and every session and client token of the account ended."
+    fi
+    # The setting is only read when the administrator account is first made,
+    # but it must not hold a password that no longer works.
+    env_set MYTEL_REMOTE_ADMIN_PASSWORD "$password"
+    printf '%s\n' "$password"
+    say "(the line above is the new password; it is not shown again)"
+}
+
+# ---- backups ------------------------------------------------------------------
+backup_list() {
+    local -a files=()
+    local f i
+    for f in "$BACKUP_DIR"/mytel-remote-native-*.tar.gz; do
+        if [ -e "$f" ]; then files+=("$f"); fi
+    done
+    if [ "${#files[@]}" -eq 0 ]; then
+        say "There is no backup in $BACKUP_DIR yet."
+        return 0
+    fi
+    # The names carry the time, so from the last to the first is from the newest.
+    for ((i = ${#files[@]} - 1; i >= 0; i--)); do
+        printf '%s\n' "${files[i]}"
+    done
+}
+
+# backup_prune KEEP: removes the backups beyond the newest KEEP.
+backup_prune() {
+    local -a files=()
+    local f i
+    grep -Eq '^[1-9][0-9]*$' <<<"$1" || usage_error "--keep needs a number such as 7"
+    for f in "$BACKUP_DIR"/mytel-remote-native-*.tar.gz; do
+        if [ -e "$f" ]; then files+=("$f"); fi
+    done
+    [ "${#files[@]}" -gt "$1" ] || return 0
+    for ((i = 0; i < ${#files[@]} - $1; i++)); do
+        rm -f "${files[i]}" "${files[i]}.sha256"
+        say "Removed an old backup: ${files[i]}"
+    done
+}
+
+backup_make() {
+    local work stamp file
+    require_installed
+    [ -r "$RUNTIME_DIR/service.env" ] || die "$EXIT_ERROR" "the services have not been set up since the machine last started; run: $BIN_PATH start"
+    if [ ! -d "$BACKUP_DIR" ]; then
+        mkdir -p "$BACKUP_DIR"
+        chmod 700 "$BACKUP_DIR"
+    fi
+    work="$(mktemp -d /var/tmp/mytel-remote-native-backup.XXXXXX)"
+    BACKUP_WORK="$work"
+    chmod 700 "$work"
+    mkdir -p "$work/data"
+    # Everything of the data except the two databases, which are copied apart
+    # below while the installation keeps running.
+    tar -C "$DATA_DIR" \
+        --exclude=./console.sqlite --exclude=./console.sqlite-wal --exclude=./console.sqlite-shm \
+        --exclude=./rustdesk/db_v2.sqlite3 --exclude=./rustdesk/db_v2.sqlite3-wal --exclude=./rustdesk/db_v2.sqlite3-shm \
+        -cf - . | tar -C "$work/data" -xf -
+    # Consistent copies of the two SQLite databases, made with SQLite's own
+    # backup by the service user (the copy is written into this directory,
+    # which is therefore its own until the copies exist).
+    chown -R "$RUN_USER:$RUN_USER" "$work"
+    if [ -f "$DATA_DIR/console.sqlite" ]; then
+        as_service "$PREFIX/current/runtime/usr/local/bin/php" "$PREFIX/current/lib/app-tool.php" db-snapshot "$DATA_DIR/console.sqlite" "$work/data/console.sqlite" >/dev/null
+    fi
+    if [ -f "$DATA_DIR/rustdesk/db_v2.sqlite3" ]; then
+        as_service "$PREFIX/current/runtime/usr/local/bin/php" "$PREFIX/current/lib/app-tool.php" db-snapshot "$DATA_DIR/rustdesk/db_v2.sqlite3" "$work/data/rustdesk/db_v2.sqlite3" >/dev/null
+    fi
+    chown -R root:root "$work"
+    install -m 600 "$ETC_DIR/env" "$work/settings.env"
+    {
+        printf 'created=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        printf 'version=%s\n' "$(release MYTEL_REMOTE_VERSION)"
+        printf 'revision=%s\n' "$(release MYTEL_REMOTE_REVISION)"
+    } > "$work/backup.info"
+    stamp="$(date +%Y%m%d-%H%M%S)"
+    file="$BACKUP_DIR/mytel-remote-native-$stamp.tar.gz"
+    tar -C "$work" -czf "$file.part" data settings.env backup.info
+    chmod 600 "$file.part"
+    mv -f "$file.part" "$file"
+    (cd "$BACKUP_DIR" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
+    rm -rf "$work"
+    BACKUP_WORK=''
+    BACKUP_MADE="$file"
+}
+
+backup_verify() {
+    local file="$1" listing
+    # The listing is read whole before it is judged: a search that stops at
+    # the first hit would cut the archive listing short under pipefail.
+    listing="$(tar -tzf "$file" 2>/dev/null)" || die "$EXIT_ERROR" "$file cannot be read as an archive."
+    case "$listing" in
+        *backup.info*) ;;
+        *) die "$EXIT_ERROR" "$file is not a backup of MyTel Remote (backup.info is missing in it)." ;;
+    esac
+    case "$listing" in *data/console.sqlite*) ;; *) say "   (the backup holds no console database)" ;; esac
+    [ ! -f "${file}.sha256" ] || { (cd "$(dirname "$file")" && sha256sum --check --quiet "$(basename "$file").sha256") || warn "the file does not match the checksum beside it; it was changed after it was written."; }
+}
+
+# backup_integrity: PRAGMA integrity_check on the databases of the running installation.
+backup_integrity() {
+    local -a files=()
+    [ -f "$DATA_DIR/console.sqlite" ] && files+=("$DATA_DIR/console.sqlite")
+    [ -f "$DATA_DIR/rustdesk/db_v2.sqlite3" ] && files+=("$DATA_DIR/rustdesk/db_v2.sqlite3")
+    [ "${#files[@]}" -gt 0 ] || return 0
+    as_service "$PREFIX/current/runtime/usr/local/bin/php" "$PREFIX/current/lib/app-tool.php" integrity-check "${files[@]}"
+}
+
+cmd_backup() {
+    local keep='' verify=0 list=0 output='' next
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --keep) [ $# -ge 2 ] || usage_error "--keep needs a number"; keep="$2"; shift ;;
+            --output) [ $# -ge 2 ] || usage_error "--output needs a directory"; output="$2"; shift ;;
+            --verify) verify=1 ;;
+            --list) list=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for backup" ;;
+        esac
+        shift
+    done
+    if [ "$list" = 1 ]; then
+        require_installed
+        backup_list
+        return 0
+    fi
+    [ -z "$output" ] || BACKUP_DIR="$output"
+    backup_now
+    next="$BACKUP_MADE"
+    if [ "$verify" = 1 ]; then
+        say "Testing it:"
+        backup_verify "$next"
+        backup_integrity
+    fi
+    [ -z "$keep" ] || backup_prune "$keep"
+}
+
+# backup_now: one backup, written and named. Before an update and a rollback.
+backup_now() {
+    backup_make
+    say "Backup written: $BACKUP_MADE"
+}
+
+backup_restore() {
+    local file="$1" work moved
+    # Unpacked and checked before anything is stopped.
+    work="$(mktemp -d /var/tmp/mytel-remote-native-restore.XXXXXX)"
+    STAGE_DIR="$work"
+    tar -C "$work" -xzf "$file" data || die "$EXIT_ERROR" "$file could not be unpacked; nothing was changed."
+    [ -d "$work/data" ] || die "$EXIT_ERROR" "$file holds no data directory; nothing was changed."
+    stop_all
+    moved="$DATA_DIR.before-restore-$(date +%Y%m%d-%H%M%S)"
+    mv "$DATA_DIR" "$moved" || { start_all; die "$EXIT_ERROR" "the data directory could not be moved aside; nothing was changed."; }
+    if ! cp -a "$work/data/." "$DATA_DIR/"; then
+        rm -rf "$DATA_DIR"
+        mv "$moved" "$DATA_DIR"
+        start_all
+        die "$EXIT_ERROR" "the backup could not be put in place; the previous data was put back and is running."
+    fi
+    rm -rf "$work"
+    STAGE_DIR=''
+    chown -R "$RUN_USER:$RUN_USER" "$DATA_DIR"
+    chmod 750 "$DATA_DIR"
+    run_setup
+    start_all
+    say "The backup is in place. What ran before is kept in $moved; delete it by hand when it is no longer needed."
+}
+
+cmd_restore() {
+    local file='' verify_only=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --verify-only) verify_only=1 ;;
+            --yes | -y) ASSUME_YES=1 ;;
+            -h | --help) usage; return 0 ;;
+            -*) usage_error "unknown option '$1' for restore" ;;
+            *) [ -z "$file" ] || usage_error "only one backup can be restored at a time"; file="$1" ;;
+        esac
+        shift
+    done
+    [ -n "$file" ] || usage_error "name the backup to restore: restore FILE"
+    [ -f "$file" ] || die "$EXIT_ERROR" "there is no file $file."
+    require_installed
+    backup_verify "$file"
+    if [ "$verify_only" = 1 ]; then
+        say "The backup can be read."
+        return 0
+    fi
+    say
+    say "Restoring puts the data of $(tar -xzOf "$file" backup.info 2>/dev/null | sed -n 's/^created=//p') back in place of what runs now."
+    warn "The settings in $ETC_DIR/env stay as they are. The current data is moved aside, not deleted."
+    confirm "Restore it?" no || { say "Cancelled. Nothing was changed."; return 0; }
+    backup_restore "$file"
+}
+
+# ---- update, rollback ---------------------------------------------------------
+switch_to() {   # switch_to RELEASE-DIRECTORY
+    local old
+    old="$(release_dir)"
+    if [ -n "$old" ] && [ "$old" != "$1" ] && [ -d "$old" ]; then
+        printf '%s\n' "$old" > "$PREFIX/previous"
+    fi
+    ln -sfn "$1" "$PREFIX/.current.new"
+    mv -Tf "$PREFIX/.current.new" "$PREFIX/current"
+}
+
+cmd_update() {
+    local version='' base work expected actual
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --version) [ $# -ge 2 ] || usage_error "--version needs a version"; version="$2"; shift ;;
+            --yes | -y) ASSUME_YES=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for update" ;;
+        esac
+        shift
+    done
+    require_installed
+    [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.1"
+    base="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}/v$version"
+    say "This replaces MyTel Remote $(release MYTEL_REMOTE_VERSION) with $version. A backup is made first."
+    confirm "Update now?" yes || { say "Cancelled."; return 0; }
+    backup_now
+    work="$(mktemp -d "${TMPDIR:-/tmp}/mytel-remote-native-update.XXXXXX")"
+    STAGE_DIR="$work"
+    chmod 700 "$work"
+    fetch "$base/install-native.sh" "$work/install-native.sh" || die "$EXIT_ERROR" "could not download the installer of version $version from $base/install-native.sh."
+    fetch "$base/install-native.sha256" "$work/install-native.sha256" || die "$EXIT_ERROR" "could not download the checksum of the installer from $base/install-native.sha256."
+    expected="$(awk 'NR == 1 { print $1 }' "$work/install-native.sha256")"
+    actual="$(sha256sum "$work/install-native.sh" | awk '{ print $1 }')"
+    [ -n "$expected" ] && [ "$expected" = "$actual" ] || die "$EXIT_ERROR" "the installer of version $version does not match its published checksum; nothing was changed."
+    MYTEL_REMOTE_INSTALL_SHA256="$actual" bash "$work/install-native.sh" --yes --version "$version" \
+        || die "$EXIT_ERROR" "the update did not finish. Run: $BIN_PATH status — and $BIN_PATH rollback when the installer said it had switched."
+    say "MyTel Remote $(release MYTEL_REMOTE_VERSION) is running: $(console_url)"
+}
+
+cmd_rollback() {
+    local previous current
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --yes | -y) ASSUME_YES=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for rollback" ;;
+        esac
+        shift
+    done
+    require_installed
+    current="$(release_dir)"
+    previous="$(cat "$PREFIX/previous" 2>/dev/null || true)"
+    { [ -n "$previous" ] && [ -d "$previous" ] && [ "$previous" != "$current" ]; } \
+        || die "$EXIT_ERROR" "no previous release is kept, so there is nothing to go back to."
+    say "This returns from $(basename "$current") to $(basename "$previous"). A backup is made first."
+    warn "The database is not rolled back. If the newer version changed it, restore the backup made before the update: $BIN_PATH restore FILE"
+    confirm "Go back now?" yes || { say "Cancelled."; return 0; }
+    backup_now
+    stop_all
+    switch_to "$previous"
+    env_set MYTEL_REMOTE_VERSION "$(release MYTEL_REMOTE_VERSION)"
+    run_setup
+    start_all
+    say "MyTel Remote $(release MYTEL_REMOTE_VERSION) is running: $(console_url)"
+}
+
+# ---- uninstall ----------------------------------------------------------------
+cmd_uninstall() {
+    local purge=0 answer u
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --purge) purge=1 ;;
+            --yes | -y) ASSUME_YES=1 ;;
+            -h | --help) usage; return 0 ;;
+            *) usage_error "unknown option '$1' for uninstall" ;;
+        esac
+        shift
+    done
+    require_installed
+    if [ "$purge" = 1 ]; then
+        # Deleting the data needs the name of the product, given back: typed
+        # on the terminal when there is one, otherwise on standard input.
+        say "Removing the installation together with its settings and all its data."
+        if [ -t 0 ]; then
+            printf 'Type the name of the product (%s) to delete everything: ' "$PRODUCT"
+            IFS= read -r answer || answer=''
+        else
+            IFS= read -r answer || answer=''
+        fi
+        [ "$answer" = "$PRODUCT" ] || die "$EXIT_USAGE" "that was not '$PRODUCT'; nothing was removed."
+    else
+        confirm "Remove MyTel Remote from this machine? The settings in $ETC_DIR and all data stay." no \
+            || { say "Cancelled. Nothing was changed."; return 0; }
+    fi
+    say "Stopping the services."
+    systemctl disable --now "$PRODUCT.target" >/dev/null 2>&1 || true
+    for u in "${SERVICES[@]}" caddy; do
+        systemctl disable "$PRODUCT-$u.service" >/dev/null 2>&1 || true
+        rm -f "/etc/systemd/system/$PRODUCT-$u.service"
+    done
+    rm -f "/etc/systemd/system/$PRODUCT-setup.service" "/etc/systemd/system/$PRODUCT.target" "/etc/logrotate.d/$PRODUCT"
+    systemctl daemon-reload
+    if [ -L "$BIN_PATH" ]; then
+        case "$(readlink -f "$BIN_PATH")" in
+            "$PREFIX"/*/cli/mytel-remote) rm -f "$BIN_PATH" ;;
+        esac
+    fi
+    rm -rf "$PREFIX" "$RUNTIME_DIR"
+    if [ "$purge" = 1 ]; then
+        say "Removing the data, the settings and the backups."
+        rm -rf "$DATA_DIR" "$ETC_DIR" "$LOG_DIR" "$BACKUP_DIR"
+        userdel "$RUN_USER" >/dev/null 2>&1 || true
+        getent group "$RUN_USER" >/dev/null && groupdel "$RUN_USER" >/dev/null 2>&1 || true
+    else
+        say "Kept, to reinstall or to restore from later:"
+        say "   the settings in $ETC_DIR"
+        say "   the data in $DATA_DIR"
+        say "   the backups in $BACKUP_DIR"
+        say "To delete them for good: rm -rf $ETC_DIR $DATA_DIR $LOG_DIR $BACKUP_DIR, and userdel $RUN_USER"
+    fi
+}
+
+cmd_main() {
+    local cmd="${1:-help}"
+    [ $# -eq 0 ] || shift
+    case "$cmd" in
+        help | -h | --help) usage ;;
+        version) cmd_version ;;
+        status | start | stop | restart | logs | health | doctor | update | rollback | backup | restore | config | reset-password | uninstall)
+            # From here on a failure without a message of its own names the
+            # line it happened at.
+            trap 'LAST_AT="$LINENO"' DEBUG
+            require_root
+            "cmd_${cmd//-/_}" "$@"
+            ;;
+        *) usage_error "there is no command '$cmd'." ;;
+    esac
+}
+
+cmd_main "$@"
