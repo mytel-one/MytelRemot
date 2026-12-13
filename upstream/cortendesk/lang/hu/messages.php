@@ -101,7 +101,7 @@ return [
     'section_admin_only' => 'Ez a rész csak rendszergazdák számára érhető el.',
     'section_restricted' => 'Ez a rész korlátozott.',
     'send_failed' => 'A küldés sikertelen: :error',
-    'signed_in_as' => 'Bejelentkezett :name néven. Bezárhatja ezt a lapot, és visszatérhet a RustDeskhez.',
+    'signed_in_as' => 'Bejelentkezett :name néven. Bezárhatja ezt a lapot, és visszatérhet a :product-hez.',
     'signin_session_expired' => 'A bejelentkezési munkamenete lejárt. Jelentkezzen be újra.',
     'signin_unavailable_mail' => 'A bejelentkezés átmenetileg nem érhető el: a konzol nem tud ellenőrző kódokat küldeni. Forduljon egy rendszergazdához.',
     'smtp_fields_required' => 'Az e-mail bekapcsolásához a kiszolgáló és a feladó címe is szükséges.',

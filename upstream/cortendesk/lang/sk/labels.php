@@ -193,7 +193,7 @@ return [
     'strategy_help_enable_remote_printer' => 'Iba Windows. Kontroluje sa pred každou tlačovou úlohou, preto platí aj počas relácie.',
     'strategy_help_ice_servers' => 'STUN a TURN servery pre WebRTC, oddelené čiarkou, napríklad stun:stun.example.com:3478, turn://user:password@turn.example.com:3478. STUN nahradí predvolené verejné servery; samostatný TURN ich ponechá. Heslo TURN dostane každé zariadenie stratégie. Vyžaduje :product 1.5.0 alebo novší.',
     'strategy_help_id_whitelist' => 'Povolené ID :product oddelené čiarkou; * nahrádza ľubovoľné znaky. Prázdna hodnota povoľuje všetkých. Vyžaduje :product 1.5.0 alebo novší, staršie verzie voľbu ignorujú. Preklep môže zablokovať každý prístup.',
-    'strategy_help_id_whitelist_groups' => 'ID zariadení z týchto skupín sa pridajú k ručne uvedeným ID. Zmena členstva sa doručí pri ďalšom hlásení. Prázdne skupiny zablokujú všetkých. Webový klient používa ID web- a číslo používateľa; na povolenie ho pridajte do zoznamu.',
+    'strategy_help_id_whitelist_groups' => ':product ID zariadení z týchto skupín sa pridajú k ručne uvedeným ID. Zmena členstva sa doručí pri ďalšom hlásení. Prázdne skupiny zablokujú všetkých. Webový klient používa ID web- a číslo používateľa; na povolenie ho pridajte do zoznamu.',
     'strategy_help_temporary_password_length' => 'Použije sa pri ďalšom vytvorení hesla, nie okamžite.',
     'strategy_help_whitelist' => 'Povolené IP adresy alebo CIDR siete oddelené čiarkou; prázdna hodnota povoľuje všetkých. Neplatná položka sa nikdy nezhoduje, preto môže preklep zablokovať celý prístup.',
     'strategy_opt_access_mode' => 'Režim prístupu',

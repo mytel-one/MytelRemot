@@ -22,7 +22,7 @@ return [
     'clipboard' => 'Vágólap',
     'close' => 'Bezárás',
     'confirm_new_password' => 'Új jelszó megerősítése',
-    'connect_with_rustdesk' => 'Kapcsolódás RustDeskkel',
+    'connect_with_rustdesk' => 'Kapcsolódás :product-kel',
     'connections' => 'Kapcsolatok',
     'console' => 'Konzol',
     'cortendesk' => ':product',

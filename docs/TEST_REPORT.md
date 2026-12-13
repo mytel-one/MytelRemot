@@ -30,6 +30,50 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the installation without a container, the name of the product in every language, and the tree it ends on
+
+Written on 2026-12-13 (in the afternoon, time of the workstation), by the
+main session, from runs it made or read itself. A self-check, like the rest
+of this report. The tree holds four merges into the default branch since
+`72cb07a`: `95e2c3d` (the installation without a container, the `bundle` and
+`release` jobs, the guides and the READMEs), `4e66a4b` (the console and the
+browser client name the client by the product's own name in every language),
+`fc22f0a` (the version gate of the release job; the second bootstrap names its
+version to the installer), and the merge of this record, which carries two
+corrections that the runs below asked for: `6014813` (eight lines of Hungarian
+and Slovak, the English fallback of the browser client, two tests) and
+`a1092d1` (the installer adds logrotate to a machine that lacks it). A result
+that stands from an earlier update keeps its revision there; this part names
+its own.
+
+| What was run | Where | Result |
+|---|---|---|
+| Installer: unit tests (both installers, both bootstraps) | workstation, the tree of `7466f00` | 408 + 76 + 297 checks, 0 failed. Not run again by hand after `a1092d1`, which adds one function to the installer without a container; that function ran for real on the two Debian machines below |
+| The Docker way, end to end, from an image of the working tree | workstation, `debian:12` with systemd | 249 checks, 1 failed: the one that compares the version in the label of the image, which names a test build of the workstation and not a release. Not a fault of the product: `ops-e2e` passed on GitHub at `95e2c3d` |
+| Console (PHP, Pest) and `lang:check` | workstation, the tree of `6014813`, MariaDB 10.6 and MySQL 8 | both passed on both; **2522 keys, 15 languages, no drift**. The count of tests of these runs was not kept; the count on GitHub is in the `ci` run of this tree |
+| Static analysis of the workflows (actionlint) and of the shell scripts (shellcheck) | workstation, the files of these merges | no finding |
+| `ci`, `security`, `image`, `ops-e2e` | GitHub, at `95e2c3d` (runs 49094484655, 49094484654, 49094484679 and 49094484648) | all four green. `image` built the image of both architectures and the first two bundles |
+| `image` | GitHub, at `fc22f0a`, run 49096492910 | green: the image and the two bundles |
+| `ci` | GitHub, at `fc22f0a`, run 49096492856 | **red**: six console tests and the translation check (DEF-077). Corrected by `6014813`, which is in this tree; the `ci` run of this tree is the proof. `security` (49096492857) and `ops-e2e` (49096492924) were green at that commit |
+| The installation without a container, on real machines | a test host of the owner: four machines with KVM, x86-64, each started from the cloud image of its maker with its checksum checked — Ubuntu 22.04.5, Ubuntu 24.04.5, Debian 12, Debian 13 | **4 of 4.** The bundle that GitHub built for `fc22f0a` (amd64), installed by the command of the guide, with a private copy of the folder of a release in the place of the release. From the bootstrap to the end: 25 s, 23 s, 142 s and 148 s (the two Debian machines had logrotate added first); exit 0 on each. On each: every unit active, readiness 200, sign-in page 200, the WebSocket pair 101, `POST /login` 302 and then the page "Overview \| MyTel Remote", `doctor` all checks passed, `backup --verify` of both databases, the rule of logrotate installed |
+| The old names on a machine installed without a container | the same four: the sign-in page, and the page after signing in | 0 on the sign-in page; 1 after signing in, the attribution of the licence, which is allowed |
+| A reboot of the machine | the same four | the installation came up by itself on the four (readiness 200 and sign-in page 200, read from the host); the checks of the two rows above, run inside each machine a few minutes after the restart, passed on 4 of 4. A check that the machines ran at the moment of the boot, while the unit of the first start was still running, found the services not active; it is not a result |
+| Secret scan | before each push | the tree: 0 lines; the history (gitleaks): no leak |
+
+The bundles on GitHub: amd64 66,546,693 bytes at `95e2c3d` and 66,547,892
+bytes at `fc22f0a` (sha256 `90bbfb28821b1e56351e3b25a6d6458ef3ad347a62c96aa38c92816b93884da6`);
+arm64 about 64 MB. In each of these builds every program of the bundle was
+started in an empty root, and the checksum of the archive was checked.
+
+Not run for this tree: the installer's unit tests by hand after `a1092d1`
+(above; `ops-e2e` of this tree runs them on GitHub); the arm64 bundle on a
+machine of that kind; the issuance of a certificate by Let's Encrypt through
+the installation without a container; a reverse proxy of one's own (`--tls
+proxy`) from end to end; a session with a device on an installation made that
+way; and the two commands of the README against a release, because no release
+exists at this revision — the files they download are attached to the release
+of a tag.
+
 ## Update of 2026-12-13 — the ninth fix, and the tree it ends on
 
 Written on 2026-12-13 (in the morning of the time of the workstation), by the

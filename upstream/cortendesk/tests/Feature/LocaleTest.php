@@ -8,6 +8,7 @@ use App\Mail\TestMessage;
 use App\Mail\UserInvitation;
 use App\Models\Invitation;
 use App\Models\User;
+use App\Support\ProductName;
 use Livewire\Livewire;
 
 /*
@@ -98,10 +99,18 @@ it('localizes validation field names and flash messages in Turkish', function ()
 
 it('passes the complete Turkish catalog to the web client', function () {
     $user = User::factory()->create(['locale' => 'tr']);
+    // The lines as the page hands them out: the placeholder of the product is
+    // filled on the way, as it is on every page.
+    $catalog = require lang_path('tr/webclient.php');
+    array_walk_recursive($catalog, function (&$line): void {
+        if (is_string($line)) {
+            $line = (string) preg_replace('/:product\b/', ProductName::for('tr'), $line);
+        }
+    });
     $this->actingAs($user)->get('/webclient')->assertOk()
         ->assertSee('<html lang="tr"', false)
         ->assertSee('<title>Web istemcisi | '.config('brand.name').'</title>', false)
-        ->assertViewHas('messages', fn (array $messages) => $messages === require lang_path('tr/webclient.php'));
+        ->assertViewHas('messages', fn (array $messages) => $messages === $catalog);
 });
 
 it('renders Turkish email bodies, subjects and language metadata', function () {

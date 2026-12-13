@@ -161,7 +161,7 @@ return [
     'settings_were' => 'Nastavenia boli',
     'sign_in_with_sso' => 'Prihlásiť cez SSO',
     'sign_out_of_provider_too' => 'Odhlásiť aj od poskytovateľa',
-    'signed_in_users_without_2fa' => 'Používatelia bez 2FA musia dokončiť nastavenie, kým budú môcť používať konzolu.',
+    'signed_in_users_without_2fa' => 'Používatelia bez 2FA musia dokončiť nastavenie, kým budú môcť používať konzolu. Klient :product im dovtedy odmietne prihlásenie heslom.',
     'single_sign_on_oidc' => 'Jednotné prihlásenie (OIDC)',
     'smtp_host' => 'Hostiteľ SMTP',
     'smtp_skip_cert_check' => 'Preskočiť kontrolu certifikátu',
