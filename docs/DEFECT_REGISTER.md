@@ -5,7 +5,7 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ## DEF-006 — Browser client chrome has no right-to-left rules
 
@@ -626,6 +626,266 @@ replaced.
 - Proposed solution: applied in `5c400c4`: each line is a place to rest (`scroll-snap-type: y proximity`, measured in Chromium: 138, 225 and 181 after three turns of the wheel, each on an edge); the script of the shell puts the scroll it makes itself on the edge below, and gives the list the room under its last line that puts the end of the scroll on an edge. The shade at the top of a scrolled menu is shorter, so that it ends above the label of a whole entry
 - Regression test: `SeventhReadingTest` (the rules of the theme and the two functions of the shell)
 - Status: **Resolved** (2026-12-13: measured and seen on a development sample in both languages, at 768, at 1100 and at 1200 of height, and in the drawer of a phone; seen on the official installation. Not verified: the snap of a scroll made by hand in Firefox and in Safari, where only the script's part is known to run)
+
+## DEF-053 — A reset link that is no good painted the field of the username in the red of an error
+
+- Severity: P3
+- Priority: 3
+- Component: Console / sign-in (the card after a link of the password reset)
+- Environment: the mail pages of the seventh pass, four variants at 1366 by 768
+- Expected: a message about the link marks no field; the field of the username is as it was
+- Actual: the field was empty and untouched, and stood in the red of a field in error, under a banner about the link
+- Root cause: `PasswordResetController` filed the message under the key `username`, and the card gives the mark of an error to the field whose key has one
+- Proposed solution: applied in `c65422d`: the message is filed under a key of its own (`reset_link`), for the link that is invalid, the link that was used and the case without a relay
+- Regression test: `EighthReadingTest` (the key of the session, and the card that follows the redirect)
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages and in both themes, and on the installation through its own address of a false link)
+
+## DEF-054 — "Request a new one" was the end of a sentence, not a link
+
+- Severity: P3
+- Priority: 3
+- Component: Console / sign-in and mail (the message of an invalid link)
+- Environment: the same pages
+- Expected: the words that ask for the action can be pressed, and go to the form that asks for a link
+- Actual: "That reset link is invalid or has expired. Request a new one." stood as plain text in the colour and the weight of the message
+- Root cause: the call to action was the second sentence of one string in fifteen languages
+- Proposed solution: applied in `c65422d`: the string is split where its sentence always was; the second part (`reset_request_new`) is a link to the request form, drawn in all fifteen languages from the words each already had. Where no relay can deliver the link, no link is offered
+- Regression test: `EighthReadingTest` (the link on the card; the two parts in every catalog)
+- Status: **Resolved** (2026-12-13: seen on a development sample with the mail setting on, in both languages; on the installation, which has no relay, the card offers none, as before)
+
+## DEF-055 — Three marks that point with the flow were not mirrored in Persian
+
+- Severity: P4
+- Priority: 4
+- Component: Console / right-to-left (the icons of the theme)
+- Environment: the mail pages and the dialogs, Persian
+- Expected: a mark that shows a movement points the way the page is read
+- Actual: the mail with its lines of speed kept its lines on the left, as in English: a movement to the right on a page read from right to left
+- Root cause: the list of the mirrored icons in `mytel-rtl.css` named the arrows and not the mail
+- Proposed solution: applied in `c65422d`: `ri-mail-send-line`, `ri-logout-box-line` and `ri-user-follow-line` join the list
+- Regression test: `EighthReadingTest` (the rule of the sheet)
+- Status: **Resolved** (2026-12-13: seen on a development sample, the button of the request form and the button of an invitation in Persian)
+
+## DEF-056 — The two cards of the security tab ended at two places
+
+- Severity: P4
+- Priority: 4
+- Component: Console / settings (the security tab)
+- Environment: the settings pages of the seventh pass, 1366 by 768
+- Expected: the cards of one tab are a stack of one width
+- Actual: the card of the two factors ended at 892 px and the list of the tokens under it at 1330 px: the first had seven twelfths of the row with the last five empty
+- Root cause: the list was given the whole width in the seventh pass and the card above it kept the column of a form
+- Proposed solution: applied in `c65422d`: the card of the two factors takes the whole width too
+- Regression test: `EighthReadingTest`, and the seventh reading follows the wider card
+- Status: **Resolved** (2026-12-13: seen on a development sample in both languages and in both themes)
+
+## DEF-057 — The two columns of the backups tab did not step with each other
+
+- Severity: P4
+- Priority: 4
+- Component: Console / settings (the backups tab)
+- Environment: the settings pages of the seventh pass, 1366 by 768
+- Expected: the cards of the first row end together and the cards of the second begin together
+- Actual: the card of the backups ended 8 px lower than the card of the schedule, and the restore form began 8 px lower than the off-site copy
+- Root cause: two columns of stacked cards, each card the height of its own content; the two settings share one form, so the rows could not be made in the markup
+- Proposed solution: applied in `c65422d`: from lg up the row takes the lines of a grid and each column shares them (`rd-stepcols`). Measured before: the first cards end at 528.3 and at 520.6 px; after, the two cards of each row end on one line in the shot. A browser without lines of a grid keeps the two columns
+- Regression test: `EighthReadingTest` (the markup and the rules)
+- Status: **Resolved** (2026-12-13: measured and seen on a development sample. Not verified: a browser without the lines of a grid, which keeps the look of before)
+
+## DEF-058 — The chip of the account stood 10 px past the edge of the content
+
+- Severity: P4
+- Priority: 4
+- Component: Console / shell (the top bar)
+- Environment: every page with a top bar at 1366 by 768
+- Expected: the last control of the bar ends where the head of the page and the cards end
+- Actual: the chip ended at 1342 px and the content at 1332 px; on the start side the button of the menu stood within 3 px
+- Root cause: the bar kept 24 px at its end and the content 34 (the line of the page and the gutter of its column)
+- Proposed solution: applied in `c65422d`: the bar keeps the room of the line at its end too
+- Regression test: `EighthReadingTest` (the rule)
+- Status: **Resolved** (2026-12-13: measured on a development sample in both languages before, seen in the shots after)
+
+## DEF-059 — A piece of code was not a chip that could be seen in the dark theme
+
+- Severity: P4
+- Priority: 4
+- Component: Console / theme (the chip of code)
+- Environment: the security tab, English dark
+- Expected: the padding of the chip reads as the padding of a chip
+- Actual: "( /api/v1/… ). … See docs/admin-api.md ." read as spaces set inside a bracket and before a full stop
+- Root cause: the ground of the chip in the dark theme is the colour of the card it stands on
+- Proposed solution: applied in `c65422d`: in the dark theme a piece of code takes a little light
+- Regression test: `EighthReadingTest` (the rule)
+- Status: **Resolved** (2026-12-13: seen on a development sample and on the installation, English dark)
+
+## DEF-060 — In Persian the column "in force on" carried the word of the tag "enforced"
+
+- Severity: P4
+- Priority: 4
+- Component: Console / localization (the list of the strategies)
+- Environment: the strategies page, Persian dark
+- Expected: two things of one row that mean different things are not named with one word
+- Actual: the row had the tag «لازم‌الاجرا» beside its name, and the cell of the column «لازم‌الاجرا بر» showed a dash
+- Root cause: two strings translated with the same word: "Enforced" and "In force on"
+- Proposed solution: applied in `c65422d`: the column reads «اعمال‌شده روی»
+- Regression test: `EighthReadingTest` (the two strings in Persian)
+- Status: **Resolved** (2026-12-13: the strings read in the test; not seen on a page with a strategy)
+
+## DEF-061 — The colour control of a tag was the raw control of the browser
+
+- Severity: P3
+- Priority: 3
+- Component: Console / address books (the dialog of a tag)
+- Environment: the dialogs of the seventh pass, English dark
+- Expected: the field that takes any other colour is one of the swatches
+- Actual: a wide blue pill in a bordered box of its own stood at the head of eight round swatches, and drew the colour of the first of them a second time
+- Root cause: `<input type="color">` with the class of a field and a width of its own
+- Proposed solution: applied in `c65422d`: the field is inside the last round swatch, in a ring of every colour; a colour that is not of the palette is marked on that swatch
+- Regression test: `EighthReadingTest` (the order of the swatches and the field, the mark of a colour of its own); `PickersAndDecisionsTest` keeps its counts
+- Status: **Resolved** (2026-12-13: seen on a development sample, English dark. Not verified: the picker of the system that the swatch opens, on a device)
+
+## DEF-062 — The groups of an invitation were a list of bare lines
+
+- Severity: P3
+- Priority: 3
+- Component: Console / users (the dialog of an invitation)
+- Environment: the dialogs of the seventh pass, English dark and Persian light
+- Expected: it can be seen whether the groups are given or to be picked
+- Actual: two names as plain lines in an empty box; in Persian their boxes were outside the box of the list
+- Root cause: a `<select multiple>` of the browser, which draws its options as lines until one is chosen
+- Proposed solution: applied in `c65422d`: a box of check boxes, as in the form of a user, for the groups of users and of devices
+- Regression test: `EighthReadingTest` (the markup)
+- Status: **Resolved** (2026-12-13: seen on a development sample and on the installation, in both languages)
+
+## DEF-063 — A deletion was confirmed with the button of every safe action
+
+- Severity: P3
+- Priority: 3
+- Component: Console / dialogs (the one confirmation)
+- Environment: the dialogs and the phone states of the seventh pass, four variants
+- Expected: a confirmation of a deletion is drawn as one, and unlike a save
+- Actual: the deletion of a user was asked under "Please confirm" with an orange "Confirm", while the dialogs that delete a device name the action and offer a red "Delete"
+- Root cause: the shared dialog had one state, and the dialog of a device was made apart
+- Proposed solution: applied in `c65422d`: a button that destroys something carries `data-rd-confirm="delete"`; the shared dialog then names the action in its title and offers a red "Delete". The 29 buttons of the 14 lists that delete carry it
+- Regression test: `EighthReadingTest` (the dialog, the buttons of the users list, and a sweep of every list)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian dark. Not verified: the dialog after a click on the installation, which has no row to delete; the three questions that remove something from a book keep the plain state)
+
+## DEF-064 — The widest dialog cut the name of the brand in the side menu in two
+
+- Severity: P4
+- Priority: 4
+- Component: Console / theme (the widest dialogs)
+- Environment: the dialogs of the seventh pass, Persian dark at 1366 by 768: the dialog of a role
+- Expected: a dialog does not slice a word of the menu under it
+- Actual: the dialog (1140 px) was centred on the whole window and its edge fell inside the lock-up: the mark and one word were seen, the other was under the dialog
+- Root cause: the dialog takes the width of the window, the menu included
+- Proposed solution: applied in `c65422d`: from 1280 px up, with the menu open, the widest dialog is centred on the part of the window beside the menu
+- Regression test: `EighthReadingTest` (the rule)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian dark, at 1366. Not verified: a condensed menu, where the dialog stays clear of the bar by its own width)
+
+## DEF-065 — The mark of the RustDesk button stood at the end of its name
+
+- Severity: P4
+- Priority: 4
+- Component: Console / right-to-left (the head of a device)
+- Environment: the page of a device, Persian dark
+- Expected: a mark stands at the start of the name of its button, as on the buttons beside it
+- Actual: the name of this button is Latin in every language, and as one run of text the mark stood after it
+- Root cause: the order of a mark and its name was left to the algorithm of the two directions; it holds while the name is Persian
+- Proposed solution: applied in `c65422d`: the button is a box in the direction of the page. A scan of every button and link that begins with a mark found no other whose Persian name is Latin
+- Regression test: `EighthReadingTest` (the markup)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian dark)
+
+## DEF-066 — A name stood over the tags of an entry where the book had none
+
+- Severity: P4
+- Priority: 4
+- Component: Console / address books (the dialog of an entry)
+- Environment: the dialogs of the seventh pass, Persian light
+- Expected: no name of a field stands without its control
+- Actual: "Tags" and under it only the sentence that says the book has no tag
+- Root cause: the name was written before the list, apart from its case of emptiness
+- Proposed solution: applied in `c65422d`: the name is written only where there is a tag to choose
+- Regression test: `EighthReadingTest` (the markup)
+- Status: **Resolved** (2026-12-13: seen on a development sample and on the installation, Persian light)
+
+## DEF-067 — The names of the columns of a compliance broke on a phone
+
+- Severity: P4
+- Priority: 4
+- Component: Console / strategies (the dialog of the compliance)
+- Environment: the phone states of the seventh pass, Persian light at 390
+- Expected: a name of a column keeps one line, or the table scrolls in its box
+- Actual: «آخرین بار» stood on two lines above four names on one, and the last name stood on the edge of the table
+- Root cause: five columns in 339 px, and the names allowed to break
+- Proposed solution: applied in `c65422d`: the names keep one line (`rd-nowrap-head`); the table then scrolls in its box
+- Regression test: `EighthReadingTest` (the class and the rule)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian light at 390, with a strategy made for it. Not seen on the installation, which has no strategy)
+
+## DEF-068 — The switch of a strategy hung below its title on a phone
+
+- Severity: P4
+- Priority: 4
+- Component: Console / strategies (the card of a phone)
+- Environment: the phone states of the seventh pass, Persian light at 390
+- Expected: the switch stands in the middle of the title and the note beside it
+- Actual: its middle was 17 to 19 px lower than theirs: it began on the line of the note
+- Root cause: the label around the track keeps a padding for the finger, and the row sets its children from the top
+- Proposed solution: applied in `c65422d`: the padding is taken out of the place of the label and the label stands in the middle of the row
+- Regression test: `EighthReadingTest` (the markup)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian light at 390)
+
+## DEF-069 — The box that clears a search stood glued to a query in Latin letters
+
+- Severity: P3
+- Priority: 3
+- Component: Console / right-to-left (the field of a search)
+- Environment: the after-states of the seventh pass, Persian light at 1366 and at 390
+- Expected: the box that clears the field stands at the end of the field, apart from what was typed
+- Actual: "×zzzz-no-device" read as one string at the far end of the field from its icon
+- Root cause: the field took the direction of its first strong letter like a note; a query in Latin letters went to the other end, where the page draws the box that clears
+- Proposed solution: applied in `c65422d`: a search keeps the direction of the page
+- Regression test: `EighthReadingTest` (the rule of the sheet)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian light at 1366 and at 390)
+
+## DEF-070 — The card of an address book put its chip and its buttons at the start on a phone
+
+- Severity: P4
+- Priority: 4
+- Component: Console / address books (the card of a book)
+- Environment: the phone states of the seventh pass, Persian light at 390
+- Expected: the chip of the status and the row of actions stand at the end of the card, as on the cards of the other lists
+- Actual: the chip stood beside the title at the start, and the two buttons at the start with the rest of the row empty
+- Root cause: the actions wrap under the title on a phone, and a line that holds one thing puts it at the start
+- Proposed solution: applied in `c65422d`: the block of the title takes the line on a phone, its chip goes to the end of it, and the buttons keep themselves at the end
+- Regression test: `EighthReadingTest` (the markup and the rules)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian light at 390)
+
+## DEF-071 — The chip of a book was laid out from the left with a name in Latin letters
+
+- Severity: P4
+- Priority: 4
+- Component: Console / devices (the card of the address books of a device)
+- Environment: the phone states of the seventh pass, Persian light at 390
+- Expected: the mark of a chip and its button that removes stand where the page starts and where it ends, whatever the script of its name
+- Actual: with "Support queue" the mark stood at the left end and the button at the right; with a name in Persian, the other way round
+- Root cause: the three parts of the chip are one run of text, and the glyphs of the marks count as left-to-right letters: with a name in Latin letters the whole run reads from the left
+- Proposed solution: applied in `c65422d`: the chip is a box in the direction of the page, and the name an island of its own
+- Regression test: `EighthReadingTest` (the markup)
+- Status: **Resolved** (2026-12-13: seen on a development sample, Persian light at 390)
+
+## DEF-072 — The apostrophe was written two ways in the English strings
+
+- Severity: P4
+- Priority: 4
+- Component: Console / localization (the English catalog)
+- Environment: the settings pages of the seventh pass, English dark
+- Expected: one form in one language
+- Actual: two sentences of the catalog carried the curved form among hundreds that carry the straight one (the rest of what the reader saw as curved is the straight form drawn small)
+- Root cause: two strings typed apart from the others
+- Proposed solution: applied in `c65422d`: the two take the straight form; the generated strings of the browser client follow their source
+- Regression test: `EighthReadingTest` (no curved apostrophe in the English catalog); `lang:check` sees the strings of the browser client in date
+- Status: **Resolved** (2026-12-13: read in the files and in the run of the suite)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 
