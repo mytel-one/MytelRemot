@@ -323,7 +323,7 @@ return [
     'share_ended' => 'Ez a megosztási link véget ért.',
     'share_help' => 'Meghívták erre a képernyőre. Az eszköznél ülő személy fogadja el a kapcsolatot. Nyomja meg a nyilat az újracsatlakozáshoz.',
     'share_refused' => 'Az eszköz nem engedte be. Kérje meg az eszköznél ülő személyt, hogy fogadja el a kapcsolatot.',
-    'share_waiting_long' => 'Még nincs elfogadva. Ha az eszköznél senki sem lát kérést, valószínűleg csak jelszót fogad el: a RustDeskben a Beállítások → Biztonság alatt engedélyezze a munkamenetek kattintással történő elfogadását.',
+    'share_waiting_long' => 'Még nincs elfogadva. Ha az eszköznél senki sem lát kérést, valószínűleg csak jelszót fogad el: a :product-ben a Beállítások → Biztonság alatt engedélyezze a munkamenetek kattintással történő elfogadását.',
     'show_hidden_files' => 'Rejtett fájlok megjelenítése',
     'show_hide_on_screen_keyboard' => 'Képernyő-billentyűzet megjelenítése vagy elrejtése — a beírt szöveg a távoli eszközre kerül',
     'show_remote_cursor' => 'Távoli kurzor megjelenítése',

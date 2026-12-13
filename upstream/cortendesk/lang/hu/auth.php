@@ -34,7 +34,7 @@ return [
     'sign_in_failed_2' => 'A bejelentkezés sikertelen',
     'sign_in_only_works_over' => 'A bejelentkezés itt csak HTTPS-en működik (:setting), ez az oldal viszont HTTP-n nyílt meg. Nyissa meg a konzol :address címét, vagy törölje a(z) :remove beállítást, hogy HTTP-n is be lehessen jelentkezni.',
     'signed_in' => 'Bejelentkezve',
-    'signed_in_to_rustdesk' => 'Bejelentkezve a RustDeskbe',
+    'signed_in_to_rustdesk' => 'Bejelentkezve a :product-be',
     'this_browser_is_new_to' => 'Ez a böngésző még új a konzolon, ezért 6 számjegyű kódot küldtünk a(z) :address címre. Adja meg lent.',
     'this_browser_is_new_to_2' => 'Ez a böngésző még új a konzolon, ezért 6 számjegyű kódot küldtünk e-mailben. Adja meg lent.',
     'this_link_can_be_used' => 'Ez a hivatkozás egyszer használható. Mentéskor a máshol megnyitott bejelentkezések megszűnnek.',

@@ -13,7 +13,7 @@ return [
     'do_this_later' => 'Urobiť neskôr',
     'finish_setup' => 'Dokončiť nastavenie',
     'first' => 'najskôr.',
-    'first_run_setup' => 'Nastavte prvé zariadenie :product',
+    'first_run_setup' => 'Nastavenie pri prvom spustení',
     'hold_new_devices_for_review' => 'Skontrolujte nové zariadenia skôr, než sa zobrazia medzi ostatnými.',
     'in_rustdesk_open' => 'V :product otvorte',
     'one_or_more_of_those' => 'Jedna alebo viac hodnôt ešte nie je nastavených.',

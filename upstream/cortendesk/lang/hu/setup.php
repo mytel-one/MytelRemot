@@ -15,7 +15,7 @@ return [
     'first' => 'előbb.',
     'first_run_setup' => 'Első indítási beállítás',
     'hold_new_devices_for_review' => 'Az új eszközök visszatartása jóváhagyásig, mielőtt megjelennek a flottában.',
-    'in_rustdesk_open' => 'A RustDeskben nyissa meg a',
+    'in_rustdesk_open' => 'A :product-ben nyissa meg a',
     'one_or_more_of_those' => 'Ezek közül egy vagy több érték még nincs beállítva.',
     'protect_console_access_with_authenticato' => 'Védje a konzolhozzáférést hitelesítő alkalmazással és helyreállítási kódokkal.',
     'review_security_settings' => 'Biztonsági beállítások áttekintése',
