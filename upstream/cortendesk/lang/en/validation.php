@@ -128,7 +128,7 @@ return [
         'emailTrustedDeviceDays' => 'trusted browser days',
         'entryAlias' => 'alias',
         'entryNote' => 'note',
-        'entryRustdeskId' => 'RustDesk ID',
+        'entryRustdeskId' => ':product ID',
         'expiresDays' => 'expiry (days)',
         'file' => 'file',
         'formConfirmationTimeout' => 'confirmation timeout',

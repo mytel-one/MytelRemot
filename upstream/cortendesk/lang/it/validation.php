@@ -127,7 +127,7 @@ return [
         'emailTrustedDeviceDays' => 'giorni browser attendibile',
         'entryAlias' => 'alias',
         'entryNote' => 'nota',
-        'entryRustdeskId' => 'ID RustDesk',
+        'entryRustdeskId' => 'ID :product',
         'expiresDays' => 'scadenza (giorni)',
         'file' => 'file',
         'formConfirmationTimeout' => 'timeout di conferma',

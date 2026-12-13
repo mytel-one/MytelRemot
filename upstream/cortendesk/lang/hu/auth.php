@@ -24,7 +24,7 @@ return [
     'remember_me' => 'Emlékezzen rám',
     'repeat_password' => 'Jelszó ismét',
     'reset_password' => 'Jelszó visszaállítása',
-    'return_to_rustdesk_client_and' => 'Térjen vissza a RustDesk-klienshez, és próbálja újra, vagy forduljon a rendszergazdához.',
+    'return_to_rustdesk_client_and' => 'Térjen vissza a :product-klienshez, és próbálja újra, vagy forduljon a rendszergazdához.',
     'send_new_code' => 'Új kód küldése',
     'send_reset_link' => 'Visszaállítási hivatkozás küldése',
     'set_password' => 'Jelszó beállítása',

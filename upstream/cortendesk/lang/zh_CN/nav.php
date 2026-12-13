@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'v:version 的发行说明',
     'about_released' => '发布于 :date',
     'about_version' => '版本 :version',
-    'auth_footer' => '©:year :product。兼容 RustDesk Pro 的开源控制台',
+    'auth_footer' => '©:year :product。兼容 :product Pro 的开源控制台',
     'close_menu' => '关闭菜单',
     'cortendesk_compares_running_version_agai' => ':product 会将当前运行的版本与最新发布的版本进行比较。',
     'diagnostics' => '诊断',

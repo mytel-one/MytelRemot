@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'Notas de la versión v:version',
     'about_released' => 'Publicada el :date',
     'about_version' => 'Versión :version',
-    'auth_footer' => '©:year :product. Una consola de código abierto compatible con RustDesk Pro',
+    'auth_footer' => '©:year :product. Una consola de código abierto compatible con :product Pro',
     'close_menu' => 'Cerrar menú',
     'cortendesk_compares_running_version_agai' => ':product compara la versión en ejecución con la última versión publicada.',
     'diagnostics' => 'Diagnóstico',

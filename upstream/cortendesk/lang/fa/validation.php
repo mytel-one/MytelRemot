@@ -128,7 +128,7 @@ return [
         'emailTrustedDeviceDays' => 'روزهای اعتماد به مرورگر',
         'entryAlias' => 'نام مستعار',
         'entryNote' => 'یادداشت',
-        'entryRustdeskId' => 'شناسه‌ی RustDesk',
+        'entryRustdeskId' => 'شناسه‌ی :product',
         'expiresDays' => 'مدت اعتبار (روز)',
         'file' => 'فایل',
         'formConfirmationTimeout' => 'مهلت تأیید',

@@ -44,7 +44,7 @@ return [
     'path_relay_short' => 'Through your relay server',
     'path_unknown_short' => 'Not reported by the client',
     'pct_of_fleet' => ':pct% of the fleet',
-    'platform_mix_appears_once_rustdesk' => 'The platform mix appears once a RustDesk client checks in.',
+    'platform_mix_appears_once_rustdesk' => 'The platform mix appears once a :product client checks in.',
     // The English reading of the Persian label: the chart keeps "14D" in every other language.
     'range_days' => ':count days',
     'reported_on_each_heartbeat' => 'Reported on each heartbeat',
@@ -54,7 +54,7 @@ return [
     'sessions_last_days' => 'Sessions · last :days days',
     'sessions_per_day_by_type' => 'Sessions per day by type · last :days days',
     'set_up_smtp' => 'Set up SMTP',
-    'setup_guide_provides_exact_rustdesk' => 'The setup guide provides the exact RustDesk network values and confirms the first heartbeat.',
+    'setup_guide_provides_exact_rustdesk' => 'The setup guide provides the exact :product network values and confirms the first heartbeat.',
     'share_of_count_device' => 'Share of :count device|Share of :count devices',
     'started' => 'Started',
     'top_versions_in_use' => 'Top :count in use',

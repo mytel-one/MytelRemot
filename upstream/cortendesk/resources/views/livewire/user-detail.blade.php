@@ -169,7 +169,7 @@
                                     @elseif ($log->client === 'sso')
                                         Console (SSO)
                                     @else
-                                        RustDesk {{ $log->client }}@if ($log->device_id) · {{ \App\Support\Locale::identifier($log->device_id) }}@endif
+                                        {{ __('common.cortendesk') }} {{ $log->client }}@if ($log->device_id) · {{ \App\Support\Locale::identifier($log->device_id) }}@endif
                                     @endif
                                     <span class="text-muted">· {{ \App\Support\Locale::identifier($log->ip ?: '—') }}</span>
                                 </dt>

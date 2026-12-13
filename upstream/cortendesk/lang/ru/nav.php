@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'Примечания к выпуску v:version',
     'about_released' => 'Выпущена :date',
     'about_version' => 'Версия :version',
-    'auth_footer' => '©:year :product. Консоль с открытым исходным кодом, совместимая с RustDesk Pro',
+    'auth_footer' => '©:year :product. Консоль с открытым исходным кодом, совместимая с :product Pro',
     'close_menu' => 'Закрыть меню',
     'cortendesk_compares_running_version_agai' => ':product сравнивает работающую версию с последним опубликованным релизом.',
     'diagnostics' => 'Диагностика',

@@ -8,7 +8,7 @@ return [
     'about_release_notes_for' => 'A v:version kiadási jegyzetei',
     'about_released' => 'Megjelent: :date',
     'about_version' => 'Verzió: :version',
-    'auth_footer' => '©:year :product. Nyílt forráskódú, RustDesk Pro-kompatibilis konzol',
+    'auth_footer' => '©:year :product. Nyílt forráskódú, :product Pro-kompatibilis konzol',
     'close_menu' => 'Menü bezárása',
     'cortendesk_compares_running_version_agai' => 'A :product összeveti a futó verziót a legutóbbi közzétett kiadással.',
     'diagnostics' => 'Diagnosztika',

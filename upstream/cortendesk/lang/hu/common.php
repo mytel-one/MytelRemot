@@ -77,7 +77,7 @@ return [
     'revoke' => 'Visszavonás',
     'role' => 'Szerepkör',
     'roles' => 'Szerepkörök',
-    'rustdesk_id' => 'RustDesk-azonosító',
+    'rustdesk_id' => ':product-azonosító',
     'rustdesk_network_path' => 'Beállítások → Hálózat → ID/Továbbító-kiszolgáló',
     'save' => 'Mentés',
     'save_assignment' => 'Hozzárendelés mentése',
