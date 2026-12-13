@@ -5,12 +5,13 @@ quick installer, what it needs, what it changes, and how an installation is
 removed. The day-to-day commands (`status`, `backup`, `update`, `doctor`, ...)
 are described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-> **No release is published yet (state of 2026-12-11).** The addresses on this
-> page are the ones the first release will have. Until it exists they answer
-> 404, and nothing can be installed from them. The source on the default
-> branch builds, and its image and installer pass their tests, but it is not a
-> release: [releases](https://github.com/mytel-one/MytelRemot/releases) lists
-> what there is.
+> **The release `1.0.2` is published, since 2026-12-13, as a pre-release.**
+> The addresses on this page are its addresses, and the one command of the
+> Docker way was run from them, as it stands, on fresh machines of Ubuntu 22.04
+> and Debian 13 that had no Docker. The list of what there is:
+> [releases](https://github.com/mytel-one/MytelRemot/releases). (Until
+> 2026-12-13 this said that no release was published and that the addresses
+> answered 404.)
 
 ## 1. What the server needs
 

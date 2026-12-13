@@ -30,6 +30,76 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the release `1.0.2`: both one-line installers from the public release, and the evidence of the release
+
+Written on 2026-12-13 (at night, time of the workstation), by the main
+session, from runs it made or read itself. A self-check, like the rest of this
+report. The release is the tag `v1.0.2` on `cdc1ada`. A result that stands
+from an earlier update keeps its revision there.
+
+| What was run | Where | Result |
+|---|---|---|
+| `ci`, `security`, `image`, `ops-e2e` | GitHub, at `cdc1ada` (runs 49127579449, 49127579464, 49127579447 and 49127579519) | all four green at the first attempt. The console: 2321 passed, 20238 assertions, on MariaDB 10.6 and on MySQL 8.4; "2522 keys, 15 languages, no drift"; the browser client: 78 files, 791 passed, 1 skipped. In the two build jobs the label of version was written as the installers name it |
+| `image`, on the tag `v1.0.2` | GitHub, run 49130153869 | green: the image of both architectures, digest `sha256:db3960f4b83dc38d1fd95193771fea1b06a7a12f7b259eba9c55cd4727d6a973` (tags `1.0.2`, `1.0`, `latest`), the two bundles, and the draft release. The new step of the `release` job read the label on the published image before it attached anything: `linux/amd64 1.0.2` and `linux/arm64 1.0.2` |
+| `security`, on the tag `v1.0.2` | GitHub, run 49130153938 | green |
+| The copy to Docker Hub | GitHub, the manual job on the tag, run 49132216657 | green. Read from the workstation without a credential: `dashsaman/mytel-remote:1.0.2` and `:latest` have the digest above, and on both architectures the label of version is `1.0.2` and the revision `cdc1ada5acef0f8e2109cbb2464a6da79415bc80` |
+| The files of the draft | the workstation | the four scripts of the release are, byte for byte, the files of the tag; the four checksum files hold (66,546,798 bytes for the amd64 bundle, 63,897,342 for arm64) |
+| Round 1 of the lab: both installers with the files of the release, from a private copy that has the names of the release, and the image the workflow published | four fresh machines, started again from their cloud images: Ubuntu 22.04, Ubuntu 24.04, Debian 12, Debian 13 | **4 of 4 installations, each in one run.** The Docker way on the two servers that had no Docker: exit code 0 after 637 s (Ubuntu 22.04, the address in place of the folder of the releases) and 589 s (Debian 13, the address of the folder of the version). The way without a container: after 24 s and 161 s. **4 of 4 checks.** On the Docker way the container runs `dashsaman/mytel-remote:1.0.2` and the revision above, `doctor` passed every check with the one warning that no address is set, and a backup was made and verified. Without a container: the release `1.0.2-cdc1ada`, every service active, every check of `doctor` ok |
+| The publication | GitHub, 2026-12-13 at 16:25 UTC | the release `v1.0.2` is published, marked as a pre-release, with ten files |
+| `release`, its first run, on the event of the publication | GitHub, run 49133937909 | **red** in its first job (DEF-081). Nothing was attached |
+| `release`, by hand, from the default branch at `ed277fc` | GitHub, run 49135362554 | green: the first job; the console suite on MariaDB 10.6 and on MySQL 8.4 and the browser client (the jobs of `ci`); `SHA256SUMS`, `build-info.json` and the two SBOMs attached; the verification download from the public addresses |
+| The release as a customer reads it | the workstation, with no credential, from the public addresses | 14 assets. The 13 lines of `SHA256SUMS` all hold. `build-info.json`: version `1.0.2`, tag `v1.0.2`, `prerelease: true`, the source commit and the image digest above, "no release artifact is signed" |
+| Round 2 of the lab: the two commands of the README as they stand, from the public release, with no variable set | four fresh machines, started again from their cloud images | **4 of 4 installations:** exit code 0 after 986 s (Ubuntu 22.04, no Docker before), 916 s (Debian 13, no Docker before), 334 s (Ubuntu 24.04) and 531 s (Debian 12). **The checks after them:** version `1.0.2` on the four, every service and container up, `doctor` passed every check. On two machines one request of the sign-in step of the check passed its 15 seconds (the observation below) |
+| `ci`, `security`, `image` | GitHub, at `ed277fc` (runs 49135344389, 49135344394 and 49135344416) | green |
+| The official installation, updated to the published image (CHG-020) | the installation of the owner, 2026-12-13 at 17:08 UTC | `dashsaman/mytel-remote:1.0.2` pulled from Docker Hub with the digest above; a backup made by hand and verified before it; the container of the console made again; healthy; `doctor`: all checks passed, 0 warnings; over the public name: readiness 200, the sign-in page 200, one `Strict-Transport-Security` header, plain HTTP 308 |
+
+**An observation of round 2, and what it is.** In the checks after the public
+commands, the sign-in of the administrator did not finish in the 15 seconds
+the check allows, on two machines: on Ubuntu 24.04 the page after the
+sign-in, on Debian 13 the request of the sign-in itself. The installations
+were well. The same four machines were then asked again:
+
+- The sign-in itself, `POST /login`: 0.35 s to 0.42 s, 24 times out of 24, on
+  the four machines. It is one bcrypt check, of the 12 rounds the
+  environment of the product names; nothing on that path waits for anything
+  else (read in the code: `AuthController::login`).
+- The page after it: 0.06 s to 0.08 s. Readiness: 0.013 s to 0.03 s.
+- The sign-in page, `GET /login`: 10 s to 14 s on the four machines at four
+  requests made at the same moment, and 0.05 s to 0.08 s right after; 1.4 s
+  and 0.7 s at another minute, after eighty seconds of quiet. So it is not
+  one costly thing that is kept for a while: the machines are slow together,
+  at some minutes.
+- Why together: the host of the lab is itself a virtual machine, and these
+  four run inside it. Since it started, the host lost 10 % of its time to
+  its own host. Since the machines started, each had spent 14 % to 24 % of
+  its time waiting for the disk, and in single seconds of the readings made
+  then 9 % to 65 %, with a process blocked and the processors idle (all read
+  with `vmstat`).
+  The wait is inside the serving of the page, not in front of it: on the
+  Docker way the time the client sees is the time the web server reports. In
+  a quiet three minutes, a request every fifteen seconds and no wait for the
+  disk, all of 24 requests took 0.04 s to 0.07 s. What waits for the disk in
+  a slow minute was not captured.
+- On the official installation, which is not on that host: the sign-in page
+  in 0.32 s to 0.46 s, five times in a hundred seconds, and in 0.74 s to
+  0.80 s over the public name after its update.
+
+Nothing was changed in the product for it. One question of the product on a
+slow disk stays open, and it is not measured: the console commits to its
+database with the full synchronisation of SQLite (`busy_timeout`,
+`journal_mode` and `synchronous` are not set in its configuration, so the
+defaults hold), and the cache of the compiled pages of PHP is cold at every
+start of the console (OPcache is on and does not look at the files again;
+there is no file cache and no preload). It is among the next actions of the
+project.
+
+What this update does not show: the bundle for arm64 on a machine of that
+architecture; a certificate from Let's Encrypt through the way without a
+container; a session with a device on an installation made from this release
+(the list is in `INSTALL_NATIVE.md`); and the `release` workflow on the event
+of a publication. Its first run on that event failed (DEF-081); the
+correction has run by hand only, and runs on the event at the next release.
+
 ## Update of 2026-12-13 — the tag `v1.0.1`: the Docker way on real machines, and the version the published image names
 
 Written on 2026-12-13 (at night, time of the workstation), by the main session,
