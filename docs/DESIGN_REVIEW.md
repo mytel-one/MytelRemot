@@ -586,7 +586,7 @@ tab; the Jalali date filter; the second line of a device; the accent as text a
 step darker in the light theme (4.9:1 on the peach tint of a badge). The list
 of each finding and of each change is in the message of its commit.
 
-## 10. The audit of 2026-12-12 — the last three passes, and what is left to the owner
+## 10. The audit of 2026-12-12 — the last four passes, and what is left to the owner
 
 **The third pass (`9bf7485`).** A word of English on a Persian page that was
 not the customer's own data: a personal address book nobody has named, an owner
@@ -794,6 +794,99 @@ English dark pages and of the 20 mail pages, none. **Still not read by anyone:**
 the 20 mail pages, the 8 English dark settings pages, 42 of the 48 English dark
 dialogs, and the dialogs of the other variants beyond spot checks.
 
+**The eighth pass (`c65422d`; merged in `482e61e`): what six second readers
+found in the shots of the seventh pass.** The gaps above were given to six
+readers, one folder of shots each: the 20 pages of the sign-in and its mail,
+the 19 settings pages of the English dark theme, the 48 English dark dialogs,
+the 48 Persian light dialogs, the 48 Persian dark dialogs and the 48 Persian
+light states of a phone — 231 images, each opened whole and enlarged where it
+left a doubt. They wrote 36 findings: 25 pointed at faults of the page, which
+are twenty distinct faults (three of them were written up by more than one
+reader); 10 did not hold; and 1 is a note for the owner. Two remarks that the
+readers set apart as not counted do not hold, and two others are notes for the
+owner. (The message of `c65422d` says
+"thirteen did not hold, three are notes": counted by finding it is ten and
+one.) Each finding was read against the code, measured on the running sample,
+or read again in the reader's own crop before it was taken up or set aside.
+
+*Twenty faults of the page* (DEF-053 to DEF-072, resolved; 25 of the findings):
+
+- *The sign-in card.* A reset link that is no good painted the field of the
+  username in the red of an error: the message was filed under the name of
+  that field. It is filed under a key of its own. "Request a new one" was the
+  last words of the message and nothing to click: it is a link to the request
+  form, in the fifteen languages, each from the words it already had. The mail
+  with its lines of speed was not mirrored in Persian, where the arrows are;
+  it, the door of a sign-out and the following user are. Two sentences of
+  English carried a curved apostrophe among hundreds of straight ones.
+- *The settings tabs.* The card of the two factors and the list of the tokens
+  under it ended at two places 438 px apart: both take the whole width now. The
+  two columns of the backups tab did not step with each other: from lg up they
+  share the lines of a grid. The chip of the account stood 10 px past the edge
+  of the content. A piece of code was not a chip that could be seen in the dark
+  theme. In Persian the column "in force on" carried the word of the tag
+  "enforced".
+- *The dialogs.* The field that takes any other colour was the raw control of
+  the browser, a wide pill at the head of the round swatches: it is the last of
+  them now, in a ring of every colour. The groups of an invitation were a list
+  of bare lines: a box of check boxes, as in the form of a user. A deletion was
+  confirmed under "Please confirm" with the orange button of every safe action:
+  the 29 buttons of the 14 lists that delete open the shared dialog in the
+  state that names the action and offers a red "Delete", as the dialog of a
+  device does. The widest dialog cut the name of the brand in the side menu in
+  two: from 1280 px up it is centred beside the menu. The mark of the RustDesk
+  button stood at the end of its name. A name stood over the tags of an entry
+  where the book had none.
+- *The phone.* The names of the columns of a compliance broke over two lines in
+  339 px. The switch of a strategy hung 17 to 19 px below its title. The box
+  that clears a search stood glued to a query in Latin letters: a search keeps
+  the direction of the page now. The card of an address book put its chip and
+  its buttons at the start where the cards of the other lists put them at the
+  end. The chip of a book was laid out from the left when its name was in Latin
+  letters, and its button that removes changed side with the script of the
+  name.
+
+*Ten findings did not hold, and two remarks that were not counted:*
+
+- the layer that dims the page behind a dialog stops at the top bar and the
+  side menu (two findings, by two readers in two variants): measured on the
+  running sample with three dialogs of two kinds, in the light theme and in the
+  dark one — the top bar, the menu and the page lose the same share of their
+  light (0.50 to 0.55; the menu, navy, 0.61 to 0.69), and at the point of every
+  control of the bar the dialog stands first;
+- a typeface of the system in the dialog that assigns devices: every text of
+  it takes the body face of the console, as in the dialog that adds a user; the
+  helper it was set beside is the same face in a heavier weight;
+- two outlines of focus in one dialog, in the dialog of a sharing rule and in
+  the invitation: with a click of the pointer no field of either carries the
+  outline, and in the shot itself the border of both fields is the colour of a
+  field at rest;
+- the pill of an offline device in the colours of an online one: slate on grey
+  beside teal on green, measured;
+- the field of a password named "Groups": it is named with the word for the
+  password, in the reader's own crop;
+- the primary button of a strategy dialog reading "Lower": it reads "Review
+  impact", in the crop;
+- the arrow of "Back to devices" on two sides: on the same side on both pages,
+  in both crops;
+- a single check box at the end of its sentence: at the start, on the sign-in
+  card and in the dialog that deletes a device, measured and seen;
+- the head of the column of areas reading "Write": it reads "Area", in the
+  crop;
+- an address in Persian digits (a remark not counted): in Latin digits, in the
+  crop;
+- the mark of a banner at the end of its text (a remark not counted): at the
+  start, beside the first word, measured.
+
+*Three notes are left for the owner* (items 19 to 21 of the list below).
+
+*Where it was seen.* The fixes were read on the development sample of the
+branch, in eight variants (185 shots), and after the update on the
+installation, with an account made for it and removed at once (109 shots in
+five variants: English dark; Persian light and dark; laptop and phone). The
+installation is empty, so what needs a row of a list was read on the sample
+only. The numbers of these runs are in `docs/TEST_REPORT.md`.
+
 **Left as it is, for the owner.** None is entered in the register; each is for
 the owner to accept, change or enter.
 
@@ -857,6 +950,19 @@ the owner to accept, change or enter.
     then reuse them without asking; this is the rule of the browsers as it is
     written, not a measurement. The assets carry the number of a version in
     their address (`?v=`), which the passes did not change.
+19. **The hint of a search field is cut on a phone.** It lists the fields the
+    search reads ("Search ID, alias, hostname, user, IP…"), and at 390 px more
+    than half of it is gone on the devices page, where the button of the
+    filters takes a third of the row. The browser ends it with an ellipsis. A
+    shorter word ("Search…") would fit and would say less: ten strings of the
+    two required languages and a line of script, or a shorter hint everywhere.
+20. **The primary button of the dialog that creates a strategy reads "Review
+    impact",** not "Add strategy": it is the first step of a save in two steps
+    (the impact is computed, then confirmed). A reader took the word for
+    "Lower". Whether the step is kept, or the button named for what it begins,
+    is the owner's call.
+21. **The dialog that creates a strategy has two fields of a note,** "Note"
+    and "Change note (kept in the version history)", one under the other.
 
 ## 11. Sources
 

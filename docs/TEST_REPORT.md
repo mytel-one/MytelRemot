@@ -30,6 +30,61 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the eighth design pass, and the tree it ends on
+
+Written on 2026-12-13 (in the morning of the time of the workstation), by the
+coordinator, from runs it made or read itself. A self-check, like the rest of
+this report. The tree is `482e61e`, the merge of the eighth design pass
+(`docs/DESIGN_REVIEW.md`, section 10): twenty faults that six second readers
+found in the shots of the seventh pass. Its product tree is that of `c65422d`.
+A result that stands from an earlier update keeps its revision below; this
+part names its own.
+
+| What was run | Where | Result |
+|---|---|---|
+| Console (PHP, Pest), the local runner | workstation, MariaDB 10.6, the tree of `c65422d` (the same as the product tree of `482e61e`) | **2317 passed, 20168 assertions** (151 s); 19 tests are new in this pass (`EighthReadingTest`), and one test of the seventh pass was rewritten for the card of the two-factor settings, which is no longer narrow |
+| Console (PHP, Pest), the `ci` workflow | GitHub, run 49055275600, read in its log | 2317 passed, 20168 assertions (the line of MariaDB 10.6, and the same on MySQL 8.4) |
+| Browser client; ID and relay servers; static analysis; translation check | the same run, and the local runner | 78 files passed and 1 skipped (upstream's skipped test); 105 passed; no errors; 2521 keys, 15 languages, no drift |
+| Formatting; static analysis | workstation, the tree of the branch | 418 files, nothing to change; no errors |
+| `ci`, `image`, `security` | GitHub, at `482e61e` (runs 49055275600, 49055275605 and 49055275564) | `ci` and `image` green; `security` red on the licence inventory alone (`hbb_common 0.1.0` unverified: runtime 528, allowed 504, allowed-with-note 23, unverified 1), its five other jobs green (among them the scan of the history for secrets and the scan of the image built from this commit) and two skipped by design |
+| Secret scan | before each push | the tree: 0 lines; the history (gitleaks): no leak (at the push of this record the repository has 360 commits, of which the tool reports 279 scanned) |
+| Image | workstation, a clone with Linux line endings, `docker/Dockerfile`, target `runtime` | 390,895,620 bytes, id `sha256:18983611e625b0f7e5d83d43b0d1928f23b14d1c03ac7938a0f80591cbd9f3ca`, revision `482e61e770cf7510155e9c2638b7baa1ebc06302`, built in 110 s; carried to the host as an archive of 88,627,271 bytes (sha256 `a64be91a0f53883cc87d6ee8c4af48d0b7882540510ab916be15c5b80d8ca223`), whose sum and image id were checked there before anything changed |
+| Image: Compose smoke test | workstation, four variants (sqlite, mariadb, external, tls) | **113 checks, 0 failed**, exit 0 (399 s) |
+| The installer's commands on the installation | `8ea4d09` to `482e61e` (02:29 UTC of 2026-12-13) | one update, exit 0, with a backup made first; after it: doctor all checks passed (0 warnings), readiness true for the database, the ID server and the relay server, the 12 linked files served, the style sheet, the right-to-left sheet and the script of the shell served with the rules and the names of the pass, one Strict-Transport-Security header, 13 archives of backup with 13 checksum files |
+| Capture of the places the pass changed | development sample of the branch, `c65422d` | 185 shots in eight variants (two languages, light and dark, laptop and phone: 34 at the laptop and 6 at the phone in each of three variants, and 34 with 31 in Persian light, where the readers of the phone had looked), opened at each place a reader had named and enlarged where a doubt was left. Measured besides: the layer that dims the page behind a dialog (the top bar and the page keep 0.50 to 0.55 of their light, the menu 0.61 to 0.69, in both themes), and the border of the two fields a reader took for outlined twice (the colour of a field at rest) |
+| Capture of the installation | a temporary account, removed at once | 109 shots on `482e61e` in five variants (English dark; Persian light and dark; laptop and phone): no page wider than its window, no text under 12 px, no line cut with an ellipsis, no broken image; the 10 actions that failed are the two dialogs of the address book page that need a book to press on, its rule and its rename, on an installation without one |
+
+Two things in the measurements of the installation are said here so that
+they are not read as faults. The list of low contrast of the tool names the
+links of the side menu (1.7 and 1.8 as it computes them): the tool does not
+resolve the navy behind them; measured from the shots, the links are 9.78 to 1
+on the navy of the menu, in the light theme and in the dark one. The Latin-only
+texts of the Persian pages are the name of the temporary account and the name
+of its role, addresses and codes in the fields of the settings, and the
+examples of two fields that are identifiers (the scheme of a client, a key of
+a notification service).
+
+Not run on `482e61e`: the installer's unit tests and its end-to-end test (not
+started by hand, and `ops-e2e` did not run for these pushes); the test from an
+external network; a session with a device; the clients on a device; anything
+in Firefox or in Safari (only Chromium is installed on the workstation); a
+browser without the sub-grid rules of the style sheet, which the page of the
+backups uses to align its two columns (Firefox has them since version 71, and
+Safari since 16); the window of the colour picker of the system, which the
+button "Other color…" of the address book opens (the control was measured in
+its page, not in its window); on the installation, the confirmation of a
+deletion after a click (the account was temporary, and the dialogs were opened
+without confirming) and the states of the strategies (the installation has
+none). The copy of the image to Docker Hub was made from `482e61e` before
+this record was written: the manual job ran as the project account (run
+49057888874), and the tag `main`, read from the workstation without a
+credential, holds the manifest list
+`sha256:0e33035f60ef759468c5a811590feaa477baebc394b4363216f5098fd7549b9b`,
+linux/amd64 and linux/arm64, both with the label of the revision `482e61e`.
+Not run: a pull and a test of that image on the installation. The default
+branch is one record ahead of that revision when this report is pushed, which
+changes no file of the product. At the push of this record the scans were run again: the tree 0 lines, the history without a leak.
+
 ## Update of 2026-12-13 — the seventh design pass, and the tree it ends on
 
 Written on 2026-12-13 (in the night of the time of the workstation; the evening
