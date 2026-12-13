@@ -4,7 +4,8 @@
 #   scripts/ci/release-attest.sh TAG
 #
 # 1. Waits until the other workflow runs of the tagged commit are complete,
-#    and fails if one of them failed.
+#    and fails if one of them failed. The runs this workflow made before are
+#    not among them: a run by hand replaces them.
 # 2. Writes build-info.json (version, source commit, image digest, and the
 #    locked PHP and npm dependencies) and a CycloneDX SBOM of the image for
 #    each platform.
@@ -37,11 +38,14 @@ release_json() {
     gh api "repos/${GITHUB_REPOSITORY:?}/releases/tags/$tag"
 }
 
-# Every workflow run of a commit except the current one.
+# Every workflow run of a commit except the current one, and except the runs
+# this workflow made before: a run by hand replaces them, and it does the
+# whole work again.
 sibling_runs() {
     gh run list --repo "$GITHUB_REPOSITORY" --commit "$1" --limit 100 \
         --json databaseId,status,conclusion,name \
-        | jq --arg run "${GITHUB_RUN_ID:-}" '[.[] | select((.databaseId | tostring) != $run)]'
+        | jq --arg run "${GITHUB_RUN_ID:-}" --arg workflow "${GITHUB_WORKFLOW:-}" \
+            '[.[] | select((.databaseId | tostring) != $run and .name != $workflow)]'
 }
 
 wait_for_sibling_runs() {
@@ -113,9 +117,6 @@ main() {
     local tag="${1:?usage: release-attest.sh TAG}"
     [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "$tag is not a version tag (v1.2.3 or v1.2.3-rc.1)"
     local version="${tag#v}"
-    local prerelease=false
-    # A pre-release version carries a suffix: 1.1.0-rc.1.
-    [[ "$version" == *-* ]] && prerelease=true
 
     : "${GH_TOKEN:?GH_TOKEN is required}"
     for tool in gh jq docker curl sha256sum composer php; do
@@ -132,6 +133,14 @@ main() {
 
     echo "== Release $tag, commit $source_commit"
     release_json > "$work/release.json" || fail "there is no published release $tag"
+    # The release itself says whether it is a pre-release: one can be marked
+    # as such although its version carries no suffix.
+    local prerelease
+    prerelease="$(jq -r '.prerelease' "$work/release.json")"
+    case "$prerelease" in
+        true | false) ;;
+        *) fail "the release $tag does not say whether it is a pre-release" ;;
+    esac
 
     echo "== Waiting for the other workflow runs of the commit"
     wait_for_sibling_runs "$source_commit"

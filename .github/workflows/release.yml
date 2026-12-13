@@ -46,6 +46,9 @@ jobs:
       - name: The tag names a version and the release is published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # This job checks out nothing, so the command that reads the release
+          # is told the repository instead of looking for it in a checkout.
+          GH_REPO: ${{ github.repository }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
               echo "Not a version tag: $RELEASE_TAG" >&2
@@ -165,6 +168,16 @@ jobs:
         with:
           ref: ${{ env.RELEASE_TAG }}
           persist-credentials: false
+      # The workflow and its scripts come from the ref this run was started on:
+      # the tag when a release is published, the default branch when the run is
+      # made by hand after a correction. The sources of the product, and the
+      # image, stay those of the tag.
+      - name: Check out the tree this workflow runs from
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          path: workflow-tree
+          persist-credentials: false
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -179,4 +192,5 @@ jobs:
       - name: Write and verify the release evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: scripts/ci/release-attest.sh "$RELEASE_TAG"
+          CI_ROOT: ${{ github.workspace }} # the tag; the script comes from workflow-tree
+        run: workflow-tree/scripts/ci/release-attest.sh "$RELEASE_TAG"

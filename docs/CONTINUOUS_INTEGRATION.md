@@ -515,8 +515,22 @@ checks the checksums, and fails when an asset is not listed.
 The script behind it, `scripts/ci/release-attest.sh TAG`, waits until the
 other workflow runs of the tagged commit are complete and fails when one of
 them failed, so the image and the client packages are in place before the
-checksums are written. After adding an asset, run `release` again by hand for
-the tag: it rewrites the three files and verifies the release.
+checksums are written. The runs `release` made before for that commit are
+not among them: a run by hand replaces them. The workflow and its scripts
+are taken from the ref the run was started on — the tag when a release is
+published, the default branch when the run is made by hand — and the sources
+and the image stay those of the tag. After adding an asset, or after a run
+that failed for a reason since corrected on the default branch, run `release`
+again by hand on the default branch, with the tag as the input: it rewrites
+the three files and verifies the release.
+
+The first real run was the one of the release `v1.0.2` (2026-12-13, run
+49133937909). It failed in its first job, which reads the release: that job
+checks out nothing, and its command looked for the repository in a checkout
+(DEF-081). Read after it: the same run would have stopped in the last job on
+its own first run, which it counted among the failed runs of the commit
+(DEF-082). Both are corrected; the run by hand that followed is recorded in
+`TEST_REPORT.md`.
 
 The container image carries an SBOM and a build provenance attestation in the
 registry. Neither is signed, and neither is a release artifact.
@@ -535,8 +549,9 @@ These are settings for the owner; a workflow cannot set them.
 
 - The workflows run on GitHub since 2026-12-10: `ci`, `security` and `image` on
   every push to `main`; `ops-e2e` on a push that changes `docker/` or
-  `installer/`, weekly and by hand. `release` has not run yet: there is no
-  release.
+  `installer/`, weekly and by hand. `release` ran for the first
+  time on 2026-12-13, for `v1.0.2`: its first run failed in its first job
+  (DEF-081, DEF-082; the section on release evidence).
 - No pull request from a fork can publish anything, and none is meant to.
 - `composer audit` reports two advisories for `laravel/framework` that do not
   affect the locked release; `scripts/ci/composer-audit.sh` leaves them out

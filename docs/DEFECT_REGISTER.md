@@ -989,7 +989,34 @@ replaced.
 - Root cause: `docker/metadata-action` writes the label from the name of the tag, with its "v"; the Dockerfile writes it from `VERSION`, without it. No test read the label of a published image: the unit tests stand in for Docker and write the label themselves, and the end-to-end test builds its own image with `--build-arg VERSION`. The files of a tag were run on real machines only after the image of the tag existed, and the release job attaches the files without reading the image
 - Proposed solution: applied on 2026-12-13, on three sides: the workflow writes the label of version the way the installers name a version (the name of the tag without its "v"; the name of the branch on a branch); the installer reads the label without a "v" that stands before the version, so an image with the old form is installed too; and from a tag of a version, before the `release` job attaches anything, it reads the label on the published image of both architectures and fails when it is not the version of the tag
 - Regression test: a check in `installer/tests/30-install.sh` (an image whose label has the "v": installed, and the version written is the one of the installer). Run with `1.0.2`: 408, 76 and 324 checks, none failed, on Debian 12 and on Ubuntu 24.04. The step of the release job runs on the next tag. Meanwhile, on the two machines, the published image `dashsaman/mytel-remote:1.0.1` with one label written on top of it (nothing else changed) was installed by the installer of `v1.0.1`: exit code 0 after 20 s and 21 s, and every check after it passed (ready, sign-in, the page after sign-in, `doctor`: all checks passed, with the one warning that no address is set for clients)
-- Status: **Resolved in the tree, and open** (2026-12-13). It closes when the release job of the next tag has read the label on the published image, and an installation with that image has passed on a real machine. The tags `v1.0.0` and `v1.0.1` stay as they are, their drafts are not published, and the installer files of those two tags should not be used
+- Status: **Resolved** (2026-12-13, on the next tag; the line after this one says what it showed). The tags `v1.0.0` and `v1.0.1` stay as they are, their drafts are not published, and the installer files of those two tags should not be used
+- Closed: 2026-12-13, on the tag `v1.0.2` (`cdc1ada`). Its `image` run (49130153869) read the label on the published image before it attached anything: `linux/amd64 1.0.2` and `linux/arm64 1.0.2`. With the files and that image, on four fresh machines of the test host, each in one run: the Docker way installed on Ubuntu 22.04 and on Debian 13, two servers that had no Docker (exit code 0 after 637 s and 589 s), and the way without a container on Ubuntu 24.04 and on Debian 12; every check after the installations passed (`TEST_REPORT.md`)
+
+## DEF-081 — The first job of the release workflow could not read the release: it named no repository
+
+- Severity: P2
+- Priority: 1
+- Component: Release / the `release` workflow (`.github/workflows/release.yml`, job `check`)
+- Environment: the publication of `v1.0.2` on 2026-12-13 (run 49133937909)
+- Expected: when a release is published, the workflow reads the release, runs the tests of the tagged commit and attaches `SHA256SUMS`, `build-info.json` and the two SBOMs
+- Actual: the first job failed at once ("failed to run git: fatal: not a git repository", exit code 1). The tests were not run and the three files were not attached. The files of the release itself were in place, and this workflow does not touch them
+- Root cause: the job has no checkout, and `gh release view TAG` looks for the repository in a checkout when none is named. The workflow had never run: there was no release before
+- Proposed solution: applied on 2026-12-13: the job names the repository to the command (`GH_REPO`). The run is made again by hand, on the default branch, with the tag as the input
+- Regression test: the command as the job runs it, from a folder that is not a checkout, with `GH_REPO` set: `draft=false published=true`
+- Status: **Resolved in the tree** (2026-12-13). It closes when the run by hand has attached the three files to `v1.0.2`; that result is in the test report
+
+## DEF-082 — A run of the release workflow by hand was blocked by the run that failed before it
+
+- Severity: P3
+- Priority: 2
+- Component: Release / `scripts/ci/release-attest.sh` (`sibling_runs`); the `attest` job of the workflow
+- Environment: read on 2026-12-13 after DEF-081, before the run by hand of `v1.0.2`
+- Expected: after a run that failed for a reason since corrected, the run by hand does the whole work again and passes
+- Actual: found by reading, not by a run. Before it writes the files, the script waits for the other workflow runs of the commit and fails when one failed. It left out the current run only, so the run that failed before it (49133937909: the same workflow, the same commit) would have stopped the run by hand with "other workflow runs … failed: release". The guide of the workflow asks for exactly that run by hand
+- Root cause: the runs of a commit were read as those of every workflow alike. That the workflow would meet its own earlier runs was not thought of, because the workflow had never run
+- Proposed solution: applied on 2026-12-13: the runs of this workflow are left out of the list. And the workflow takes itself and its scripts from the ref the run was started on (the default branch when the run is made by hand), while the sources and the image stay those of the tag; without that, a correction of the script could not reach the run by hand for a tag already cut
+- Regression test: none in the suite. The filter was run on the real list of the runs of `cdc1ada`, from the workstation: with the old filter it holds `release:failure`, with the new one nothing failed; the run by hand is recorded in the test report
+- Status: **Resolved in the tree** (2026-12-13); it closes with DEF-081
 
 ## DEF-001 — Docker Hub publication credential unavailable
 
