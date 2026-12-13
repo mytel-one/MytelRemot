@@ -34,10 +34,11 @@ Last updated: 2026-12-13.
   commercial registry. Its credential was given on 2026-12-11 (DEF-001), and
   the first copy was made the same day: one tag, `main`. A copy under `main`
   is a pre-release build, not a release; a version tag goes there with the
-  release, and `latest` only when a stable build exists. (The workflow has
-  moved `latest` on every tag of a version since the first tag, so `latest` is
-  today the image of `1.0.2`, a pre-release. Whether the workflow or this
-  rule changes is for the owner; `RELEASE_CHECKLIST.md`.)
+  release, and `latest` only when a stable build exists. (The workflow moves
+  `latest` on every tag of a version. `1.0.2` was marked as a pre-release for
+  some hours and is a full release by the decision of the owner of
+  2026-12-13, so `latest` is well placed; what the workflow does with it on a
+  tag of a pre-release has not been exercised.)
 - `docs/RELEASE_CHECKLIST.md` lists the gates; `docs/acceptance/status.txt`
   holds the verified requirements.
 
@@ -374,12 +375,15 @@ published because the installer files of each failed on fresh machines of a
 test host; and `v1.0.2` on `cdc1ada`, published at 16:25 UTC as a
 pre-release, after both one-line installers had installed on four fresh
 machines with the files and the image of the tag. Each tag's image was copied
-to Docker Hub by the manual job (49109113069, 49122594530, 49132216657). The
-evidence of `v1.0.2` was attached by a run of the `release` workflow made by
-hand from the default branch (49135362554), after the run on the event of the
+to Docker Hub by the manual job (49109113069, 49122594530, 49132216657). It
+was published at 16:25 UTC marked as a pre-release; the same night the owner
+made it a full release, and the evidence of the release was written again by
+a run made by hand (49148429834). The
+evidence of `v1.0.2` had been attached by a run of the `release` workflow made
+by hand from the default branch (49135362554), after the run on the event of the
 publication had failed. Both secret scans ran before every push and found
-nothing. One rule of section 2 was not followed by the workflow, as said
-there: `latest` moved before any stable build exists.
+nothing. `latest` moved before the release was made a full one; since then
+it is on a full release, as section 2 says.
 
 ## 6. How to add an entry
 

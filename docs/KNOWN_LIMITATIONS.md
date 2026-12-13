@@ -5,14 +5,15 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-13 (the release `1.0.2` is published, as a pre-release;
+Last updated: 2026-12-13 (the release `1.0.2` is published;
 the tags `v1.0.0` and `v1.0.1` before it were withdrawn before publication;
 one private installation is live on the public name of the product). Until
 2026-12-10 this line read "nothing released, nothing deployed".
 
 ## Release state
 
-- **The first published release is `1.0.2`, and it is a pre-release.** There
+- **The first published release is `1.0.2`.** It was marked as a pre-release
+  for some hours, until the owner made it a full release on 2026-12-13. There
   is no signed package, and no client release. The release progression is
   alpha, beta, release candidate, stable. The tag `v1.0.2` is on `cdc1ada`,
   pushed and published on 2026-12-13; its image of both architectures is on
@@ -30,11 +31,11 @@ one private installation is live on the public name of the product). Until
   run. The package on GitHub Container Registry is private: the public pulls
   the image from Docker Hub. (Until the night of 2026-12-13 this said that no
   release was published.)
-- **`latest` points at a pre-release.** The `image` workflow moves `latest` on
-  every tag of a version, and `1.0.2` is a pre-release. The rule that `latest`
-  points at a stable build only (`CHANGE_MANAGEMENT.md`, section 2) is not
-  what the workflow does, and whether it should is for the owner to decide.
-  The installer never uses `latest`: it names the version.
+- **`latest` is the image of `1.0.2`.** The `image` workflow moves `latest` on
+  every tag of a version. Since `1.0.2` is a full release, that is what
+  `CHANGE_MANAGEMENT.md` asks in its section 2; what the workflow does with
+  `latest` on a tag of a pre-release has not been exercised. The installer
+  never uses `latest`: it names the version.
 - **The evidence of the release was attached by a run by hand.** The `release`
   workflow failed on the event of the publication, in its first job (DEF-081),
   and ran again from the default branch after the correction (DEF-082). So

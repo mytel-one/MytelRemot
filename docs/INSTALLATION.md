@@ -5,7 +5,7 @@ quick installer, what it needs, what it changes, and how an installation is
 removed. The day-to-day commands (`status`, `backup`, `update`, `doctor`, ...)
 are described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-> **The release `1.0.2` is published, since 2026-12-13, as a pre-release.**
+> **The release `1.0.2` is published, since 2026-12-13.**
 > The addresses on this page are its addresses, and the one command of the
 > Docker way was run from them, as it stands, on fresh machines of Ubuntu 22.04
 > and Debian 13 that had no Docker. The list of what there is:
