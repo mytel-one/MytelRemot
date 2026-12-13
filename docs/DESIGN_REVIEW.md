@@ -586,7 +586,7 @@ tab; the Jalali date filter; the second line of a device; the accent as text a
 step darker in the light theme (4.9:1 on the peach tint of a badge). The list
 of each finding and of each change is in the message of its commit.
 
-## 10. The audit of 2026-12-12 — the last four passes, and what is left to the owner
+## 10. The audit of 2026-12-12 — the last four passes, a ninth fix, and what is left to the owner
 
 **The third pass (`9bf7485`).** A word of English on a Persian page that was
 not the customer's own data: a personal address book nobody has named, an owner
@@ -878,7 +878,9 @@ or read again in the reader's own crop before it was taken up or set aside.
 - the mark of a banner at the end of its text (a remark not counted): at the
   start, beside the first word, measured.
 
-*Three notes are left for the owner* (items 19 to 21 of the list below).
+*Three notes were left for the owner* (items 19 to 21 of the list as this
+pass left it; the first did not wait and is the ninth fix below, and the two
+others are items 19 and 20 of the list now).
 
 *Where it was seen.* The fixes were read on the development sample of the
 branch, in eight variants (185 shots), and after the update on the
@@ -886,6 +888,30 @@ installation, with an account made for it and removed at once (109 shots in
 five variants: English dark; Persian light and dark; laptop and phone). The
 installation is empty, so what needs a row of a list was read on the sample
 only. The numbers of these runs are in `docs/TEST_REPORT.md`.
+
+**The ninth fix (`106c7ea`; merged in `72cb07a`).** Found by the reader of the
+Persian states of a phone, and left above as a note for the owner. It is a
+fault of the page like the others, so it was fixed: the hint of a search
+field, which lists what the search reads, was cut with an ellipsis where the
+field had no room for it — on the page of the devices at 390 px in both
+languages, on one page of the logs in each, in the dialog that assigns devices
+in Persian, and, measured for the fix, on the page of the devices at 1366 px
+in Persian too (276 px of text in a field with 213). The shell script measures
+the hint against its field now and stands the short word of the page in where
+the whole hint does not fit; where it fits, the whole hint stays (DEF-073,
+resolved). Measured on the development sample at 390 px and at 1366 px, in
+four variants, on fourteen pages and in the dialog that assigns devices: the
+short word on five fields, the whole hint on every other, and each kept after
+a query was typed. No tool of the audit measures the hint of a field, which is
+why the passes before read every text and not this one.
+
+*Where the ninth fix was seen on the installation.* After its update to
+`72cb07a` (03:49 UTC of 2026-12-13), with an account made for the read and
+removed at once: the hint of 52 search fields on 13 pages, in four variants
+(Persian light and English dark, at 390 px and at 1366 px) — the whole hint
+on 47, the short word on the same five fields as on the sample, none cut, and
+none changed after a query was typed. The dialog that assigns devices was not
+opened there: it needs a row, and the installation has none.
 
 **Left as it is, for the owner.** None is entered in the register; each is for
 the owner to accept, change or enter.
@@ -950,18 +976,12 @@ the owner to accept, change or enter.
     then reuse them without asking; this is the rule of the browsers as it is
     written, not a measurement. The assets carry the number of a version in
     their address (`?v=`), which the passes did not change.
-19. **The hint of a search field is cut on a phone.** It lists the fields the
-    search reads ("Search ID, alias, hostname, user, IP…"), and at 390 px more
-    than half of it is gone on the devices page, where the button of the
-    filters takes a third of the row. The browser ends it with an ellipsis. A
-    shorter word ("Search…") would fit and would say less: ten strings of the
-    two required languages and a line of script, or a shorter hint everywhere.
-20. **The primary button of the dialog that creates a strategy reads "Review
+19. **The primary button of the dialog that creates a strategy reads "Review
     impact",** not "Add strategy": it is the first step of a save in two steps
     (the impact is computed, then confirmed). A reader took the word for
     "Lower". Whether the step is kept, or the button named for what it begins,
     is the owner's call.
-21. **The dialog that creates a strategy has two fields of a note,** "Note"
+20. **The dialog that creates a strategy has two fields of a note,** "Note"
     and "Change note (kept in the version history)", one under the other.
 
 ## 11. Sources
