@@ -424,8 +424,19 @@ Their first runs on GitHub are those of `95e2c3d` (49094484679) and `fc22f0a`
 (49096492910): both bundles were built each time, every program of each bundle
 was started in the empty root, and the checksum of each archive was checked.
 The amd64 bundle is 66,547,892 bytes at `fc22f0a`, the arm64 bundle about
-64 MB. The `release` job had not run on GitHub when this was written: it needs
-a version tag.
+64 MB.
+
+The first run of the `release` job was the run of the tag `v1.0.0`
+(49108816708, on `ebcb19b`): the version gate passed, the checksum files were
+written, and a draft release was made with ten files (the two bootstraps, the
+two installers and their checksum files, the two bundles and their checksum
+files). The image of that run is `ghcr.io/mytel-one/mytelremot:1.0.0`, digest
+`sha256:56401421b48cf95f23111f1b431e8f5fa873533b22ac25c457cc7261b090725c`,
+also tagged `1.0` and `latest`; the manual job copied it to Docker Hub
+(49109113069). **That draft was not published:** the files of the tag failed on
+a server without Docker (DEF-079), and the first published release is `1.0.1`.
+The bundle is 66,536,508 bytes (amd64) and 63,897,540 bytes (arm64) at that
+commit.
 
 - `bundle` runs once per processor architecture, each on a runner of that
   architecture (`linux/amd64` on `ubuntu-latest`, `linux/arm64` on
@@ -459,7 +470,7 @@ a version tag.
 The same build runs locally, with the product image of the working tree:
 
 ```sh
-docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.0 \
+docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.1 \
   --output type=local,dest=dist .
 ```
 

@@ -5,21 +5,28 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-13 (no release; one private installation is live on the
-public name of the product; the installation without a container is on the
-default branch and in no release). Until 2026-12-10 this line read "nothing
-released, nothing deployed".
+Last updated: 2026-12-13 (no release published yet; the tag `v1.0.0` exists
+and its release was withdrawn before publication; one private installation is
+live on the public name of the product). Until 2026-12-10 this line read
+"nothing released, nothing deployed".
 
 ## Release state
 
-- **No release exists.** There is no tag, no published release, no signed
-  package. The version is `1.0.0` in preparation only. The release progression
-  is alpha, beta, release candidate, stable. The `image` workflow publishes an
-  image of every push to the default branch to GitHub Container Registry, but
-  that package is private: the public cannot pull it. Since 2026-12-11 a copy
-  of the image of the default branch is on Docker Hub, under the tag `main`
-  only (see Infrastructure). (On 2026-12-10 this said there was no published
-  image on either registry.)
+- **No release is published.** There is no signed package, and no client
+  release. The release progression is alpha, beta, release candidate, stable;
+  the first published release, `1.0.1`, is meant to be a pre-release. On
+  2026-12-13 the tag `v1.0.0` was pushed on `ebcb19b`: its image of both
+  architectures is on GitHub Container Registry and on Docker Hub (`1.0.0`,
+  `1.0`, `latest` at that hour), and a draft release holds the files of the two
+  ways. **That draft was not published:** on a server without Docker the one
+  command of the Docker way could not add the repository of Docker (DEF-079),
+  and the two bootstraps read the address of a private copy of a release
+  differently (DEF-078). Both are corrected in `1.0.1`. The image `1.0.0` is
+  the image of `ebcb19b` and works; the installer files of the tag `v1.0.0`
+  should not be used. The `image` workflow publishes an image of every push to
+  the default branch to GitHub Container Registry, but that package is
+  private: the public cannot pull it. (On 2026-12-10 this said there was no
+  published image on either registry.)
 - **One installation runs, and it is the owner's.** Nothing was deployed until
   2026-12-10. Since 2026-12-11 a private installation is live on the public
   name of the product, made with the product's installer from a locally built
@@ -33,8 +40,8 @@ released, nothing deployed".
   on GitHub Container Registry or on Docker Hub — was installed on it. No
   customer installation exists.
 - **The installation without a container is on the default branch and in no
-  release** (since `95e2c3d`, 2026-12-13). Its one command downloads the
-  files of a release of GitHub, and there is none.
+  published release** (since `95e2c3d`, 2026-12-13). Its one command downloads
+  the files of a release of GitHub; it works for a customer from `1.0.1` on.
 - Of 353 requirements, 54 are verified with recorded evidence
   (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
   blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
@@ -42,11 +49,13 @@ released, nothing deployed".
 
 ## Infrastructure
 
-- **The image is on Docker Hub under the tag `main` only** (since 2026-12-11,
-  run 48825489280; DEF-001 closed). That is a pre-release build: there is no
-  version tag and no `latest`, the documentation does not name the image yet,
-  and it has not been pulled and installed on the installation of the owner.
-  That copy was the image
+- **The image is on Docker Hub under the tag `main`, and since 2026-12-13
+  under the tags of `v1.0.0`** (`1.0.0`, `1.0`, `latest`; run 49109113069 on
+  the tag — see the release state above for why that version has no
+  published release). `main` is a pre-release build. (Until 2026-12-11
+  there was `main` only, run 48825489280; DEF-001 closed. The documentation
+  did not name the image then, and it had not been pulled and installed on
+  the installation of the owner.) That copy was the image
   of `52b8b91` until 19:58 UTC of that day; since then it is the image the
   `image` workflow built from `e87467f`, copied by the manual job (run
   48863689701). Its architectures were not read again from the workstation:
@@ -89,12 +98,13 @@ released, nothing deployed".
 The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
 (the update of 2026-12-13).
 
-- **Its one command does not work for a customer until a release is
+- **Its one command does not work for a customer until the release `1.0.1` is
   published.** The bundles built on GitHub were installed on four fresh
   x86-64 machines of a test host from a private copy of the folder of a
-  release, which has the names of a release but is not the public address.
-  The command against the public release is run when the first release
-  exists.
+  release, which has the names of a release but is not the public address;
+  the same was done with the files of the tag `v1.0.0` on two of them
+  (`TEST_REPORT.md`). The command against the public release is run when the
+  release exists.
 - **Not tested:** the arm64 bundle on an arm64 machine (it is built, and its
   programs are started during the build); the issuance of a certificate by
   Let's Encrypt through this way; a reverse proxy of one's own (`--tls proxy`)

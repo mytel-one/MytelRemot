@@ -7,7 +7,7 @@
 #   scripts/dev/compose-smoke.sh --variants sqlite     some of them
 #   scripts/dev/compose-smoke.sh --build               build the image first
 #   scripts/dev/compose-smoke.sh --image REF           the image to test
-#       (default mytel-remote:1.0.0; --build makes it)
+#       (default mytel-remote:1.0.1; --build makes it)
 #   Options: --variants sqlite,mariadb,external,tls   --keep   -h
 #
 # It needs an engine where the ports of the product are free (80, 443, 8080
@@ -23,7 +23,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-IMAGE=mytel-remote:1.0.0
+IMAGE=mytel-remote:1.0.1
 VARIANTS=sqlite,mariadb,external,tls
 BUILD=0
 KEEP=0
@@ -97,7 +97,7 @@ new_password() {
 
 if [ "$BUILD" = 1 ]; then
     say "Building the image ..."
-    docker build -q -f "$ROOT/docker/Dockerfile" --build-arg VERSION=1.0.0 -t "$IMAGE" "$ROOT" >/dev/null || { say "the build failed."; exit 1; }
+    docker build -q -f "$ROOT/docker/Dockerfile" --build-arg VERSION=1.0.1 -t "$IMAGE" "$ROOT" >/dev/null || { say "the build failed."; exit 1; }
 fi
 docker image inspect "$IMAGE" >/dev/null 2>&1 || { say "the image $IMAGE is not on the engine."; exit 2; }
 

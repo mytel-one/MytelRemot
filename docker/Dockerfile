@@ -8,9 +8,9 @@
 # Build from the repository root — the build context is the whole repository:
 #
 #   docker build -f docker/Dockerfile \
-#     --build-arg VERSION=1.0.0 \
+#     --build-arg VERSION=1.0.1 \
 #     --build-arg VCS_REF="$(git rev-parse HEAD)" \
-#     -t mytel-remote:1.0.0 .
+#     -t mytel-remote:1.0.1 .
 #
 # No secret enters an image layer: every per-installation secret (application
 # key, server-link secret, Ed25519 key pair) is generated at first start into
@@ -218,7 +218,7 @@ ENTRYPOINT ["/entrypoint.sh"]
 # image they belong to.
 FROM core AS runtime
 
-ARG VERSION=1.0.0
+ARG VERSION=1.0.1
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 ARG SERVER_VERSION=1.5.1
