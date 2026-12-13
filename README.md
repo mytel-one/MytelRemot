@@ -3,71 +3,386 @@
     <source media="(prefers-color-scheme: dark)" srcset="branding/svg/mytel-remote-lockup-dark.svg">
     <img src="branding/svg/mytel-remote-lockup-light.svg" alt="MyTel Remote" width="360">
   </picture>
+
+**Remote desktop and remote support on your own servers, in Persian and in English.**
+
+[English](#english) · [فارسی](#فارسی)
+
 </div>
 
-# MyTel Remote
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-en-1440x758.webp">
+    <img src="docs/images/dashboard-light-en-1440x758.webp" alt="The Overview page of the console in English" width="100%">
+  </picture>
+</p>
 
-**Remote desktop and remote support on your own servers, in Persian and English.**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-fa-1440x758.webp">
+    <img src="docs/images/dashboard-light-fa-1440x758.webp" alt="The Overview page of the console in Persian" width="49.4%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/devices-dark-en-1440x758.webp">
+    <img src="docs/images/devices-light-en-1440x758.webp" alt="The Devices page of the console in English" width="49.4%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/devices-dark-fa-1440x758.webp">
+    <img src="docs/images/devices-light-fa-1440x758.webp" alt="The Devices page of the console in Persian" width="49.4%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark-fa-1440x844.webp">
+    <img src="docs/images/login-light-fa-1440x844.webp" alt="The sign-in page in Persian" width="49.4%">
+  </picture>
+</p>
+
+*The pictures were taken from a console installed for development on a local machine; what they show is its demonstration data. Each of them exists in a dark and in a light theme.*
+
+## English
 
 MyTel Remote is a self-hosted remote desktop and remote support platform under the **MyTel.one** brand.
-It is built on the open-source [CortenDesk](https://github.com/marcpope/cortendesk) and
-[RustDesk](https://github.com/rustdesk/rustdesk) ecosystems and stays compatible with official RustDesk clients.
+Everything runs on your own server, in one container: the web console, the ID and relay servers, and the
+browser client. Devices, address books and logs stay on your machine.
 
-> **Status: work in progress toward v1.0.0 Stable.** No version has been released yet: there is no published
-> installer and no client package. A container image of the default branch is on Docker Hub under the tag `main`
-> only, as a pre-release build: it has no version tag and no `latest` tag. The official service runs a pre-release
-> build. Do not use in production.
+> **Status: pre-release.** No version is published yet. The image of the default branch is on Docker Hub
+> under the tag `main` only, as a pre-release build, without a version tag or `latest`. The one-line
+> installer answers from the first published release on; until then the Docker way below works. Do not
+> use in production.
 
 - Website: <https://mytel.one>
 - Official service: <https://remot.mytel.one> (a pre-release build)
 - Languages: Persian (fa-IR) and English (en-US)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-en-1440x758.webp">
-  <img src="docs/images/dashboard-light-en-1440x758.webp" alt="The Overview page of the console in English">
-</picture>
+### Features
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark-fa-1176x688.webp">
-    <img src="docs/images/dashboard-light-fa-1176x688.webp" alt="The Overview page of the console in Persian" width="49%">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark-fa-1440x844.webp">
-    <img src="docs/images/login-light-fa-1440x844.webp" alt="The sign-in page in Persian" width="49%">
-  </picture>
-</p>
+- **Bilingual by design**: every page, message and mail of the console in Persian and in English. The
+  Persian pages are right to left and set in a Persian typeface.
+- **Light and dark themes**, remembered for each account.
+- **Browser client**: connect to a device from a browser, with nothing to install, or share a screen
+  with a link.
+- **Native clients** for Windows, Linux and Android (not published yet).
+- **Address books** with tags and rules: the ID and the password of a device in one place, shared with
+  a team.
+- **Strategies**: a set of client options (permissions and defaults) that the server pushes to devices,
+  so that a fleet stays as it was set.
+- **Organizations, teams, departments and customers**: each organization sees only its own devices,
+  users and address books.
+- **Roles and permissions, two-factor authentication** (a code from an authenticator app, with
+  recovery codes) **and single sign-on** with an OpenID Connect provider.
+- **API tokens** with a scope of their own, and **webhooks**.
+- **Logs**: connections, file transfers, alarms, sign-ins and every change made in the console.
+- **Backups** on a daily schedule, encrypted when wanted, kept on the server or copied to S3-compatible
+  or FTP storage.
+- **One command** for the everyday work: `mytel-remote status`, `doctor`, `backup`, `update`, `rollback`.
 
-*The pictures were taken from a console installed for development on a local machine; what they show is its demo data. Each of them exists in a dark and in a light theme.*
+### Quick install: one line
 
-## Project tracking
+```sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sudo sh
+```
 
-- [Project status](docs/PROJECT_STATUS.md)
-- [Task register](docs/TASK_REGISTER.md)
-- [Defect register](docs/DEFECT_REGISTER.md)
-- [Acceptance matrix](docs/ACCEPTANCE_MATRIX.md) — progress is computed from verified requirements, never estimated
-- [Known limitations](docs/KNOWN_LIMITATIONS.md)
-- [Dependency graph](docs/DEPENDENCY_GRAPH.md)
-- [Change management](docs/CHANGE_MANAGEMENT.md) and [lessons learned](docs/LESSONS_LEARNED.md)
+The command downloads the installer of version 1.0.0 with its published checksum, refuses to run when
+the two do not match, and installs Docker when the server does not have it.
 
-## License
+### What the server needs
 
-The upstream components are licensed under the GNU Affero General Public License v3.0:
-the console and the browser client come from
-[CortenDesk](https://github.com/marcpope/cortendesk) by Marc Pope and contributors, the ID and relay servers from
-[CortenDesk Server](https://github.com/marcpope/cortendesk-server), a fork of
-[RustDesk Server](https://github.com/rustdesk/rustdesk-server), and the native clients from
-[RustDesk](https://github.com/rustdesk/rustdesk), which Purslane Tech Pte. Ltd. publishes.
-MyTel Remote is licensed under the same license; the text is in [LICENSE](LICENSE).
+- Ubuntu 22.04 or 24.04, Debian 12 or 13, on x86-64 or arm64
+- 2 processors, 1 GiB of memory (2 GiB gives room for MariaDB and more simultaneous sessions),
+  10 GB of free disk
+- Access as root (`sudo`)
+- These ports free on the host:
+
+| Port | Used for |
+|---|---|
+| TCP 8080 | the web console (80 and 443 instead, when HTTPS is built in) |
+| TCP 21115 to 21119 | the ID server, the relay, and the WebSocket pair of the browser client |
+| UDP 21116 | registration and rendezvous |
+
+Nothing else has to be installed: no database server, no web server, no PHP.
+
+### Installation, step by step
+
+1. **Point the name at the server.** If you have a domain name for the console (for example
+   `remote.example.com`), create its address record. Without a name, the console answers on the
+   address of the server.
+2. **Run the one line above**, as root.
+3. **Answer the questions**: the name, TLS, the administrator, the database, the ports and the data
+   directory. The defaults of the database, the ports and the data directory are right to start with.
+   With a name, choose the built-in TLS: a certificate is obtained and renewed for you.
+4. **Keep the administrator password.** It is generated and shown once, at the end. If it is lost
+   later, set a new one on the server with `sudo mytel-remote reset-password`.
+5. **Open the address the installer printed** and sign in as the administrator.
+6. **Check the installation and turn on the daily backup:**
+
+   ```sh
+   mytel-remote status
+   mytel-remote doctor
+   mytel-remote backup --schedule
+   ```
+
+### Install with Docker
+
+This way needs no installer and works today, with the pre-release image. It needs Docker Engine with
+its Compose plugin.
+
+1. **Make a folder and download two files into it:**
+
+   ```sh
+   mkdir mytel-remote && cd mytel-remote
+   curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/compose.yml
+   curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/.env.example
+   cp .env.example .env
+   chmod 600 .env
+   ```
+
+2. **Edit `.env`** and set three values:
+
+   ```sh
+   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:main
+   MYTEL_REMOTE_ADMIN_USERNAME=admin
+   MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
+   ```
+
+   The password has at least 12 characters, with upper-case letters, lower-case letters and a number,
+   and no spaces, quotes, `#` or `$`. `openssl rand -hex 16` makes one. The administrator is created
+   at the first start only; no account with a built-in password ever exists.
+3. **Start, and wait for `healthy`:**
+
+   ```sh
+   docker compose up -d
+   docker compose ps
+   ```
+
+4. **Open `http://<address of the server>:8080`** and sign in.
+
+For HTTPS with your own name, download `docker/compose.tls.yml` and `docker/Caddyfile` next to the
+other files, set `MYTEL_REMOTE_DOMAIN=remote.example.com` and `MYTEL_REMOTE_TLS=builtin` in `.env`,
+and start with `docker compose -f compose.yml -f compose.tls.yml up -d`. Ports 80 and 443 must reach
+the server from the Internet. Without the installer there is no `mytel-remote` command: `docker compose`,
+run in that folder, stops and starts the stack, and backups are made by hand
+([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
+
+### Connect to a device
+
+Sign in, open **Devices**, and choose a device: the browser client opens and asks the device for
+permission, or signs in with its password when nobody is at it. The field at the top of every page
+connects straight to an ID. For the native clients, see [CLIENTS.md](docs/CLIENTS.md).
+
+### Documentation
+
+- [Installation](docs/INSTALLATION.md): every option of the installer, its exit codes, and what to do
+  when something does not work
+- [Deployment](docs/DEPLOYMENT.md): the image, the variants (MariaDB, built-in TLS, own servers), a
+  small host
+- [Networking](docs/NETWORKING.md): ports, firewall, reverse proxy, HTTPS
+- [Backups and restore](docs/BACKUP_RESTORE.md)
+- [Update and rollback](docs/UPGRADE_ROLLBACK.md)
+- [The REST API](docs/API.md)
+- [Project status](docs/PROJECT_STATUS.md), [known limitations](docs/KNOWN_LIMITATIONS.md),
+  [the defect register](docs/DEFECT_REGISTER.md)
+
+### License
+
+MyTel Remote is free software under the **GNU Affero General Public License v3.0**; the text is in
+[LICENSE](LICENSE). It contains free software components that others published under the same
+license: their copyright notices and attribution are preserved in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the inventory of every component and its license is
+in [licenses/INVENTORY.md](licenses/INVENTORY.md), and what it obliges is in
+[docs/LICENSING.md](docs/LICENSING.md).
+
 Nothing has been distributed yet. When a build is published, its corresponding source is this
-repository at the tagged commit together with the pinned upstream revisions, and the About box
+repository at the tagged commit together with the pinned revisions of its components; the About box
 of the console and the [releases page](https://github.com/mytel-one/MytelRemot/releases) link to it.
-The container image under the tag `main` is a pre-release build of the default branch, not a
+The container image under the tag `main` is a pre-release build of the default branch, not the
 distribution of a version.
-Upstream copyright notices and attribution are preserved in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the inventory of every component and its licence is in
-[licenses/INVENTORY.md](licenses/INVENTORY.md) and what it obliges is in [docs/LICENSING.md](docs/LICENSING.md).
 
-## فهرست فارسی
+---
 
-[فارسی](README.fa.md)
+<div dir="rtl">
+
+## فارسی
+
+مای‌تل ریموت یک سکوی خودمیزبان برای دسکتاپ از راه دور و پشتیبانی از راه دور است، با برند **MyTel.one**.
+همه‌چیز روی سرور خودتان و در یک کانتینر اجرا می‌شود: کنسول وب، سرورهای شناسه و رله، و کلاینت مرورگر.
+دستگاه‌ها، دفترچه‌های آدرس و گزارش‌ها روی ماشین خودتان می‌مانند.
+
+> **وضعیت: پیش از انتشار.** هنوز هیچ نسخه‌ای منتشر نشده است. تصویر شاخهٔ اصلی فقط با برچسب `main` و
+> به‌عنوان یک نسخهٔ پیش از انتشار روی Docker Hub قرار دارد و برچسب شمارهٔ نسخه و برچسب `latest` ندارد.
+> نصب‌کنندهٔ تک‌خطی از اولین نسخهٔ منتشرشده به بعد پاسخ می‌دهد؛ تا آن زمان راه داکر که پایین آمده
+> کار می‌کند. در محیط تولیدی استفاده نکنید.
+
+- وب‌سایت: <https://mytel.one>
+- سرویس رسمی: <https://remot.mytel.one> (نسخهٔ پیش از انتشار)
+- زبان‌ها: فارسی و انگلیسی
+
+### امکانات
+
+- **دوزبانه از پایه:** همهٔ صفحه‌ها، پیام‌ها و ایمیل‌های کنسول به فارسی و به انگلیسی. صفحه‌های
+  فارسی راست‌به‌چپ هستند و با قلم فارسی نوشته می‌شوند.
+- **تم روشن و تاریک** که برای هر حساب نگه داشته می‌شود.
+- **کلاینت وب:** بدون نصب هیچ چیزی از مرورگر به دستگاه وصل شوید، یا صفحهٔ دستگاه را با یک لینک
+  به اشتراک بگذارید.
+- **کلاینت بومی** برای ویندوز، لینوکس و اندروید (هنوز منتشر نشده).
+- **دفترچه‌های آدرس** با برچسب و قاعده: شناسه و گذرواژهٔ هر دستگاه در یک جا، برای به‌اشتراک‌گذاری
+  با تیم.
+- **راهبردها:** مجموعه‌ای از تنظیمات کلاینت (مجوزها و مقدارهای پیش‌فرض) که سرور به دستگاه‌ها
+  می‌فرستد تا ناوگان همان‌طور که تنظیم شده بماند.
+- **سازمان‌ها، تیم‌ها، بخش‌ها و مشتریان:** هر سازمان فقط دستگاه‌ها، کاربران و دفترچه‌های آدرس
+  خودش را می‌بیند.
+- **نقش‌ها و مجوزها، تأیید هویت دومرحله‌ای** (کد از برنامهٔ تأییدگر، همراه با کدهای بازیابی) **و
+  ورود واحد** با یک فراهم‌کنندهٔ OpenID Connect.
+- **توکن‌های API** با محدودهٔ خودشان، و **وب‌هوک‌ها**.
+- **گزارش‌ها:** اتصال‌ها، انتقال فایل‌ها، هشدارها، ورودها و هر تغییری که در کنسول داده می‌شود.
+- **پشتیبان‌گیری** روزانه و خودکار، با امکان رمزگذاری؛ روی همان سرور، یا روی فضای سازگار با S3
+  و فضای FTP.
+- **یک فرمان** برای کارهای روزانه: `mytel-remote status`، `doctor`، `backup`، `update` و `rollback`.
+
+### نصب سریع در یک خط
+
+<div dir="ltr">
+
+```sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.0/bootstrap.sh | sudo sh
+```
+
+</div>
+
+این دستور نصب‌کنندهٔ نسخهٔ ۱٫۰٫۰ را همراه با جمع‌آزمایی منتشرشدهٔ آن دانلود می‌کند، اگر این دو با هم
+نخوانند از اجرا سر باز می‌زند، و اگر داکر روی سرور نباشد آن را نصب می‌کند.
+
+### پیش‌نیازهای سرور
+
+- اوبونتو ۲۲٫۰۴ یا ۲۴٫۰۴، یا دبیان ۱۲ یا ۱۳، روی پردازندهٔ x86-64 یا arm64
+- دو پردازنده، ۱ گیگابایت رم (۲ گیگابایت جا برای MariaDB و نشست‌های همزمان بیشتر می‌دهد) و
+  ۱۰ گیگابایت جای خالی دیسک
+- دسترسی ریشه (sudo)
+- آزاد بودن این پورت‌ها روی سرور:
+  - کنسول وب روی TCP پورت ۸۰۸۰ (با HTTPS داخلی به‌جای آن پورت‌های ۸۰ و ۴۴۳)
+  - سرور شناسه، رله و جفت WebSocket کلاینت وب روی TCP پورت‌های ۲۱۱۱۵ تا ۲۱۱۹
+  - ثبت‌نام و ملاقات روی UDP پورت ۲۱۱۱۶
+
+چیز دیگری لازم نیست نصب شود: نه سرور پایگاه‌داده، نه وب‌سرور، نه PHP.
+
+### نصب گام‌به‌گام
+
+۱. **نام را به سرور بدهید.** اگر برای کنسول یک نام دامنه دارید (مثلاً `remote.example.com`)، نشانی
+   آن را در DNS تنظیم کنید. بدون نام هم کنسول روی نشانی سرور پاسخ می‌دهد.
+
+۲. **دستور تک‌خطی بالا را** با دسترسی ریشه اجرا کنید.
+
+۳. **به پرسش‌ها پاسخ دهید:** نام، TLS، مدیر، پایگاه‌داده، پورت‌ها و پوشهٔ داده. مقدار پیش‌فرض
+   پایگاه‌داده، پورت‌ها و پوشهٔ داده برای شروع درست است. اگر نام دارید، TLS داخلی را انتخاب کنید
+   تا گواهی خودکار گرفته و تمدید شود.
+
+۴. **گذرواژهٔ مدیر را نگه دارید.** این گذرواژه ساخته می‌شود و فقط یک‌بار، در پایان، نمایش داده
+   می‌شود. اگر بعداً گم شد، روی سرور با `sudo mytel-remote reset-password` گذرواژهٔ تازه بگذارید.
+
+۵. **نشانی‌ای را که نصب‌کننده چاپ کرد** در مرورگر باز کنید و با حساب مدیر وارد شوید.
+
+۶. **نصب را بررسی کنید و پشتیبان روزانه را روشن کنید:**
+
+<div dir="ltr">
+
+```sh
+mytel-remote status
+mytel-remote doctor
+mytel-remote backup --schedule
+```
+
+</div>
+
+### نصب با داکر
+
+این راه نصب‌کننده نمی‌خواهد و همین امروز با تصویر پیش از انتشار کار می‌کند. به موتور داکر و
+افزونهٔ Compose آن نیاز دارد.
+
+۱. **یک پوشه بسازید و دو فایل را در آن دانلود کنید:**
+
+<div dir="ltr">
+
+```sh
+mkdir mytel-remote && cd mytel-remote
+curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/compose.yml
+curl -fsSLO https://raw.githubusercontent.com/mytel-one/MytelRemot/main/docker/.env.example
+cp .env.example .env
+chmod 600 .env
+```
+
+</div>
+
+۲. **فایل `.env` را ویرایش کنید** و سه مقدار را بگذارید:
+
+<div dir="ltr">
+
+```sh
+MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:main
+MYTEL_REMOTE_ADMIN_USERNAME=admin
+MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
+```
+
+</div>
+
+گذرواژه دست‌کم ۱۲ نویسه دارد و حروف بزرگ، حروف کوچک و عدد را دارد؛ فاصله، گیومه، `#` و `$` در آن
+نباشد. با `openssl rand -hex 16` می‌توانید یکی بسازید. حساب مدیر فقط در نخستین راه‌اندازی ساخته
+می‌شود؛ هیچ حسابی با گذرواژهٔ از پیش تعیین‌شده وجود ندارد.
+
+۳. **راه‌اندازی کنید و صبر کنید تا وضعیت `healthy` شود:**
+
+<div dir="ltr">
+
+```sh
+docker compose up -d
+docker compose ps
+```
+
+</div>
+
+۴. نشانی `http://<نشانی سرور>:8080` را باز کنید و وارد شوید.
+
+برای HTTPS با نام خودتان، دو فایل `docker/compose.tls.yml` و `docker/Caddyfile` را کنار بقیه دانلود
+کنید، در `.env` مقدار `MYTEL_REMOTE_DOMAIN=remote.example.com` و `MYTEL_REMOTE_TLS=builtin` را بگذارید
+و با `docker compose -f compose.yml -f compose.tls.yml up -d` راه‌اندازی کنید. پورت‌های ۸۰ و ۴۴۳ باید
+از اینترنت به سرور برسند. در این راه فرمان `mytel-remote` وجود ندارد: `docker compose` در همان پوشه
+سرویس‌ها را متوقف و دوباره راه می‌اندازد، و پشتیبان‌گیری با دست انجام می‌شود
+([BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)).
+
+### اتصال به یک دستگاه
+
+وارد شوید، **دستگاه‌ها** را باز کنید و یک دستگاه را انتخاب کنید: کلاینت مرورگر باز می‌شود و از دستگاه
+اجازه می‌خواهد، یا وقتی کسی جلوی دستگاه نیست با گذرواژهٔ آن وارد می‌شود. کادر «شناسه دستگاه» بالای
+همهٔ صفحه‌ها مستقیم به یک شناسه وصل می‌شود. برای کلاینت‌های بومی [CLIENTS.md](docs/CLIENTS.md) را
+ببینید.
+
+### مستندات
+
+- [راهنمای نصب](docs/INSTALLATION.md): همهٔ گزینه‌های نصب‌کننده، کدهای خروج، و کارهایی که وقتی چیزی
+  درست پیش نمی‌رود باید انجام شود
+- [استقرار](docs/DEPLOYMENT.md): تصویر، گونه‌های نصب (MariaDB، TLS داخلی، سرورهای خودتان)، سرور
+  کوچک
+- [شبکه](docs/NETWORKING.md): پورت‌ها، فایروال، پروکسی معکوس و HTTPS
+- [پشتیبان‌گیری و بازگردانی](docs/BACKUP_RESTORE.md)
+- [به‌روزرسانی و بازگشت](docs/UPGRADE_ROLLBACK.md)
+- [رابط برنامه‌نویسی](docs/API.md) با REST
+- [وضعیت پروژه](docs/PROJECT_STATUS.md)، [محدودیت‌های شناخته‌شده](docs/KNOWN_LIMITATIONS.md)،
+  [دفتر نقص‌ها](docs/DEFECT_REGISTER.md)
+
+### مجوز
+
+مای‌تل ریموت نرم‌افزار آزاد است و با مجوز **GNU Affero General Public License نسخهٔ ۳** منتشر می‌شود؛
+متن مجوز در فایل [LICENSE](LICENSE) آمده است. این محصول اجزای نرم‌افزار آزادی دارد که دیگران با همین
+مجوز منتشر کرده‌اند؛ اعلان‌های حق نسخه‌برداری و ارجاع به سازندگان آن‌ها در
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) حفظ شده است. فهرست همهٔ اجزا و مجوز هرکدام در
+[licenses/INVENTORY.md](licenses/INVENTORY.md) و الزامات آن‌ها در [docs/LICENSING.md](docs/LICENSING.md)
+آمده است.
+
+هنوز چیزی توزیع نشده است. با انتشار هر نسخه، متن منبع متناظرِ آن همین مخزن در کامیت برچسب‌خورده است،
+همراه با نسخه‌های ثابت‌شدهٔ اجزا؛ از بخش «درباره» در کنسول و
+[صفحهٔ انتشارها](https://github.com/mytel-one/MytelRemot/releases) به آن پیوند داده می‌شود. تصویر
+کانتینری با برچسب `main` یک نسخهٔ پیش از انتشار از شاخهٔ اصلی است و توزیع یک نسخه به‌شمار نمی‌آید.
+
+[English](#english)
+
+</div>
