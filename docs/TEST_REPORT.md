@@ -30,6 +30,44 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-13 — the tag `v1.0.1`: the Docker way on real machines, and the version the published image names
+
+Written on 2026-12-13 (at night, time of the workstation), by the main session,
+from runs it made or read itself. A self-check, like the rest of this report.
+The tree of this update is `1.0.2`; `v1.0.1` is the tag described below, and it
+is not published either. A result that stands from an earlier update keeps its
+revision there.
+
+| What was run | Where | Result |
+|---|---|---|
+| `ci`, `security`, `image`, `ops-e2e` | GitHub, at `94625b6` (runs 49119352981, 49119352905, 49119352916 and 49119352924) | all four green at the first attempt. The console: 2321 passed, 20238 assertions, on MariaDB 10.6 and on MySQL 8.4; "2522 keys, 15 languages, no drift"; the browser client: 78 files, 791 passed, 1 skipped |
+| `ops-e2e`, before that | GitHub, at `65ecbfc` (run 49115803564, two attempts) | red. First attempt: the variant with TLS of the Compose test did not bring the stack up (the container of the proxy stayed "created"); the run was made again and that job passed. Second attempt: the end-to-end test still compared with `1.0.0`, which it held as a fixed string. `5695d49` deals with both: the test reads the version from the tree, and the Compose test prints the last lines of Compose when the stack does not start. The failure of the TLS variant was seen once and is not explained |
+| `image`, on the tag `v1.0.1` | GitHub, run 49122313735 | green: the image of both architectures (digest `sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c`, tagged `1.0.1`, `1.0`, `latest`), the two bundles, the version gate, and a draft release with ten files. **Not published:** DEF-080 |
+| `security`, on the tag `v1.0.1` | GitHub, run 49122313675 | green |
+| The copy to Docker Hub | GitHub, the manual job on the tag, run 49122594530 | green: `dashsaman/mytel-remote:1.0.1`, `1.0` and `latest` |
+| The way without a container, with the files of `v1.0.1` | four fresh machines of the test host, started again from their images, from a private copy of the folder of the release; Ubuntu 24.04 and Debian 12 | **2 of 2**: exit 0 after 28 s and 181 s (logrotate added on Debian 12); `MYTEL_REMOTE_VERSION=1.0.1` and the release `1.0.1-94625b6` on each; the checks of the update below all passing |
+| The Docker way, with the files of `v1.0.1`, on servers without Docker | the same round: Ubuntu 22.04 and Debian 13, "docker before: none" | **0 of 2**, and the correction of DEF-079 did its part on both: the installer added the repository of Docker under the code name, installed Docker Engine and its Compose plugin from `download.docker.com`, and pulled the image. Then it refused the image, exit code 8 after 682 s and 659 s: "reports version v1.0.1, not 1.0.1" (DEF-080). Nothing was installed |
+| The version the published image names | the same machines, `docker image inspect` on `dashsaman/mytel-remote:1.0.1` | `v1.0.1`; the revision on the image is `94625b6f24595dd124a5e24ed3dd5ddf22985539` |
+| The same image with its label written as the installer names a version (one label on top of it, nothing else), installed by the installer of `v1.0.1` | the same two machines | **2 of 2**: exit code 0 after 20 s and 21 s, "The console is up and healthy" |
+| The checks after that installation | the same two machines | ready 200, sign-in 200, the WebSocket 101; `POST /login` 302 and the page after it 200, "Overview \| MyTel Remote"; the old name on no page but once, in the attribution of the licence; `doctor`: "All checks passed (1 warning)", the one being that no address is set for clients; a backup made and verified ("The backup can be restored."); Docker 29.10.2 with Compose 5.8.1; the container runs the revision above, console 1.24.0, server 1.5.1 |
+| The unit tests of the installers, with the correction of the label and `1.0.2` | workstation, in the local runner, Debian 12 and Ubuntu 24.04 | **408 + 76 + 324 checks, 0 failed** on each |
+| ShellCheck; actionlint; the version gate of the release job | workstation, this tree | 49 scripts, no finding; the two workflow files, no finding; `stale=0` for 1.0.2 |
+
+One job of the round is not in the table, because it says nothing about
+the product: job 003 gave the bootstrap no address while it fetched the
+bootstrap itself from the private copy, so the bootstrap asked GitHub for
+the files of a draft and stopped with exit code 10. It was a mistake of the
+round, made right in the job after it.
+
+What this update does not show: the Docker way in one run from a machine
+without Docker to the end (on the two machines the installer of `v1.0.1`
+did the first part, and a corrected label the rest); the label the
+workflow writes after its correction (the workflow changed in the tree and
+has not run on a tag since); and the two commands of the README against a
+public release (none is published). The three are run with the files of
+`v1.0.2` before that release is published, and recorded in the update
+after this one.
+
 ## Update of 2026-12-13 — the tag `v1.0.0`, and what the machines of the test host found in its files
 
 Written on 2026-12-13 (in the evening, time of the workstation), by the main

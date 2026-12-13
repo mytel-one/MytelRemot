@@ -1,7 +1,7 @@
 #!/bin/sh
 # MyTel Remote — bootstrap: the one command that installs the product.
 #
-#   curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap.sh | sh
+#   curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sh
 #
 # It downloads the quick installer and the checksum published with it, checks
 # that the installer matches the checksum, and runs it. Everything the
@@ -17,8 +17,8 @@
 # a signature. To check authenticity, compare the checksum with the one in
 # the release notes, or download both files and verify by hand:
 #
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install.sh
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/install.sha256
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/install.sh
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/install.sha256
 #   sha256sum --check install.sha256
 #   bash install.sh --help
 #
@@ -31,7 +31,7 @@
 
 set -eu
 
-VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.1}"
+VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.2}"
 GIVEN="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
 GIVEN="${GIVEN%/}"
 BASE="$GIVEN/v$VERSION"

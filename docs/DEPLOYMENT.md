@@ -34,7 +34,7 @@ from any directory.
 
 ## 2. The image
 
-One image (`dashsaman/mytel-remote:1.0.1`, 385 MB uncompressed) holds
+One image (`dashsaman/mytel-remote:1.0.2`, 385 MB uncompressed) holds
 the whole product: the web console (nginx and PHP-FPM), the ID server (`hbbs`)
 and the relay (`hbbr`), the browser client, and under `/opt/mytel-remote/` the
 Compose files and the management command that belong to exactly this image.
@@ -57,10 +57,10 @@ From the root of a checkout:
 
 ```
 docker build --target runtime -f docker/Dockerfile \
-    --build-arg VERSION=1.0.1 \
+    --build-arg VERSION=1.0.2 \
     --build-arg VCS_REF="$(git rev-parse HEAD)" \
     --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    -t mytel-remote:1.0.1 .
+    -t mytel-remote:1.0.2 .
 ```
 
 Five stages: the servers (Rust), the console's dependencies (Composer), the
@@ -94,17 +94,17 @@ the build itself was run with the `docker build` above).
 The image is one file. On a machine that has it (same processor architecture):
 
 ```
-docker pull dashsaman/mytel-remote:1.0.1
-docker save dashsaman/mytel-remote:1.0.1 | gzip -1 > mytel-remote-1.0.1.tar.gz
-sha256sum mytel-remote-1.0.1.tar.gz > mytel-remote-1.0.1.tar.gz.sha256
+docker pull dashsaman/mytel-remote:1.0.2
+docker save dashsaman/mytel-remote:1.0.2 | gzip -1 > mytel-remote-1.0.2.tar.gz
+sha256sum mytel-remote-1.0.2.tar.gz > mytel-remote-1.0.2.tar.gz.sha256
 ```
 
-Copy both files to the server (the compressed archive is 87 MB for 1.0.1), and
+Copy both files to the server (the compressed archive is 87 MB for 1.0.2), and
 there:
 
 ```
-sha256sum --check mytel-remote-1.0.1.tar.gz.sha256
-gunzip -c mytel-remote-1.0.1.tar.gz | docker load
+sha256sum --check mytel-remote-1.0.2.tar.gz.sha256
+gunzip -c mytel-remote-1.0.2.tar.gz | docker load
 ```
 
 `docker load` took 4 to 14 seconds on the test engine. The installer and the
@@ -276,7 +276,7 @@ memory the system needs. What a remote session adds on top was not measured
 | Test | What it does | Result |
 |---|---|---|
 | `scripts/dev/test-installer.sh` | the unit tests of the installer and the command, with a stand-in for Docker | 773 checks on Debian 12 and 773 on Ubuntu 24.04, 0 failed; among them the daily backup schedule as the guide writes it, with a stand-in for systemctl (DEFECT_REGISTER.md, DEF-024) |
-| `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.1` | installs for real in a container that is the host, against the engine of the machine or the one named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS (a setting exported to `start` is named and lasts one start), servers of one's own, a port that is taken; the installer names a setting exported to it, without its value; nothing of another project touched; no password in the output | 249 checks, 0 failed, with an image that carries the kit of this tree (DEFECT_REGISTER.md, DEF-022, says how it was made) |
+| `scripts/dev/test-installer.sh --e2e mytel-remote:1.0.2` | installs for real in a container that is the host, against the engine of the machine or the one named by `DOCKER_HOST`: sign-in, restart, stop and start, limits, backup, verify, restore, encrypted backups, retention, update, rollback, a new password, reinstall, purge, MariaDB, reverse proxy, built-in TLS (a setting exported to `start` is named and lasts one start), servers of one's own, a port that is taken; the installer names a setting exported to it, without its value; nothing of another project touched; no password in the output | 249 checks, 0 failed, with an image that carries the kit of this tree (DEFECT_REGISTER.md, DEF-022, says how it was made) |
 | `scripts/dev/compose-smoke.sh` | every variant started with the Compose files, checked from the container, from the engine host and through the published ports: readiness, pages, the WebSocket bridge, the key of an ID server of one's own, the user of the processes, file modes, log rotation, restart policy, memory, stop | 100 checks, 0 failed |
 
 The real runs were what found these; none of them shows in a test with a

@@ -434,7 +434,18 @@ files). The image of that run is `ghcr.io/mytel-one/mytelremot:1.0.0`, digest
 `sha256:56401421b48cf95f23111f1b431e8f5fa873533b22ac25c457cc7261b090725c`,
 also tagged `1.0` and `latest`; the manual job copied it to Docker Hub
 (49109113069). **That draft was not published:** the files of the tag failed on
-a server without Docker (DEF-079), and the first published release is `1.0.1`.
+a server without Docker (DEF-079). The second run was that of the tag
+`v1.0.1` (49122313735, on `94625b6`; the image has the digest
+`sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c`, and
+the manual job copied it to Docker Hub, 49122594530). **That draft was not
+published either:** the label of version on the published image read
+`v1.0.1`, and the installer of the tag refused the image (DEF-080). Since
+then the `build` job writes that label the way the installers name a version
+(the name of the tag without its "v"; the name of the branch on a branch),
+and from a tag of a version the `release` job reads the label on the
+published image of both architectures before it attaches anything. Neither
+has run on a tag at the time of writing; the first tag after the change is
+`v1.0.2`.
 The bundle is 66,536,508 bytes (amd64) and 63,897,540 bytes (arm64) at that
 commit.
 
@@ -453,6 +464,10 @@ commit.
   `native/` by `Dockerfile.bundle.dockerignore`; the archive is an artifact of
   the run, kept 14 days.
 - `release` runs from a version tag only, after both bundles. It first
+  reads the label of version on the image the `merge` job published for the
+  tag, on each architecture, and fails when one is not the version of the
+  tag, or when fewer than two architectures were read: the installer refuses
+  such an image, and the files it attaches are meant to install it. Then it
   checks that the files of the release name the version of the tag (the two
   bootstrap scripts, the two installers and `docker/Dockerfile`; a pre-release
   tag is not checked). Then it writes the
@@ -470,7 +485,7 @@ commit.
 The same build runs locally, with the product image of the working tree:
 
 ```sh
-docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.1 \
+docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.2 \
   --output type=local,dest=dist .
 ```
 

@@ -61,12 +61,12 @@ MariaDB or MySQL; that choice exists in the installation with Docker.
 ## 2. One command
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.1/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap-native.sh | sudo sh
 ```
 
-The command downloads the installer of version 1.0.1 and the checksum published
+The command downloads the installer of version 1.0.2 and the checksum published
 with it, refuses to run when the two do not match, and runs the installer.
-Another version: `MYTEL_REMOTE_BOOTSTRAP_VERSION=1.0.2` in front of the command.
+Another version: `MYTEL_REMOTE_BOOTSTRAP_VERSION=1.0.3` in front of the command.
 
 The installer then downloads the bundle of this version for the processor of
 the machine (about 65 MB) with its checksum, and refuses it when the two do not
@@ -153,8 +153,8 @@ Download the bundle of your processor architecture and its checksum from the
 machine, and copy both next to the installer:
 
 ```sh
-sha256sum --check --strict mytel-remote-native-1.0.1-amd64.tar.gz.sha256
-sudo bash install-native.sh --bundle mytel-remote-native-1.0.1-amd64.tar.gz
+sha256sum --check --strict mytel-remote-native-1.0.2-amd64.tar.gz.sha256
+sudo bash install-native.sh --bundle mytel-remote-native-1.0.2-amd64.tar.gz
 ```
 
 The installer and its checksum (`install-native.sh`, `install-native.sha256`)
@@ -183,7 +183,7 @@ A setting that the image knows can be written into the settings file, one
 ## 8. Update and rollback
 
 ```sh
-sudo mytel-remote-native update --version 1.0.2
+sudo mytel-remote-native update --version 1.0.3
 sudo mytel-remote-native rollback
 ```
 
