@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs one service of an installation without a container in the foreground,
+# with everything it prints kept in one file: $MYTEL_LOG_DIR/<name>.log
+#
+#   service-run NAME COMMAND...
+#
+# Under systemd the output of a service is a socket to the journal. nginx and
+# php-fpm open their log by name (/dev/stdout, /proc/self/fd/2), and a socket
+# cannot be opened that way; a file can, when the service owns it. The file is
+# made here by the service user and is rotated by logrotate. The files of the
+# services: mytel-remote-native logs shows them.
+set -eu
+
+[ "$#" -ge 2 ] || { echo "usage: service-run NAME COMMAND..." >&2; exit 2; }
+: "${MYTEL_LOG_DIR:?MYTEL_LOG_DIR must be set}"
+name="$1"
+shift
+log="$MYTEL_LOG_DIR/$name.log"
+touch "$log" 2>/dev/null || { echo "service-run: cannot write $log" >&2; exit 1; }
+chmod 640 "$log" 2>/dev/null || true
+exec "$@" >>"$log" 2>&1

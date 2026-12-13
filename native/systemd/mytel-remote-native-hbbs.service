@@ -1,0 +1,52 @@
+# MyTel Remote, installation without a container: the ID server (hbbs).
+#
+# The same server, with the same arguments, as docker/rustdesk-server.conf
+# starts in the container; see the notes there. It runs from the data
+# directory, where the key pair and the peer database are. The relay address
+# and the proxies trusted for the WebSocket bridge come from the environment
+# the entry point wrote. RELAY-SERVERS and DB_URL are given through env
+# because the servers read any variable as configuration: a RELAY-SERVERS or
+# DB_URL of the environment must not become theirs by accident.
+
+[Unit]
+Description=MyTel Remote: ID server (hbbs)
+Requires=mytel-remote-native-setup.service
+After=mytel-remote-native-setup.service network.target
+PartOf=mytel-remote-native.target
+
+[Service]
+Type=simple
+User=mytel-remote-native
+Group=mytel-remote-native
+EnvironmentFile=/etc/mytel-remote-native/env
+EnvironmentFile=/run/mytel-remote-native/service.env
+Environment=MYTEL_LOG_DIR=/var/log/mytel-remote-native
+WorkingDirectory=/var/lib/mytel-remote-native/rustdesk
+UMask=027
+LimitNOFILE=65536
+ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-remote-native/current/bin/service-run hbbs /usr/bin/env RELAY-SERVERS=${RUSTDESK_RELAY_ADVERTISED} DB_URL=./db_v2.sqlite3 /opt/mytel-remote-native/current/bin/hbbs -p 21116 -k _ --trusted-proxies=${CORTENDESK_WS_TRUSTED_PROXIES}
+KillSignal=SIGTERM
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=mytel-remote-native.target

@@ -1,0 +1,18 @@
+# MyTel Remote, installation without a container: the log files of the
+# services, one per service, in /var/log/mytel-remote-native. They are written
+# by the service user (service-run opens them), so logrotate must switch to
+# that user for this directory. copytruncate: nothing has to be told that its
+# file was moved (nginx, php-fpm and the servers write through a descriptor
+# they keep); the price is a line that may be lost at the moment of the copy.
+# Installed by the installer when logrotate is on the machine.
+
+/var/log/mytel-remote-native/*.log {
+	daily
+	rotate 14
+	compress
+	delaycompress
+	missingok
+	notifempty
+	copytruncate
+	su mytel-remote-native mytel-remote-native
+}

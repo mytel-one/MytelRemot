@@ -1,0 +1,41 @@
+# MyTel Remote — the bundle of an installation without a container.
+#
+# Everything the bundle holds comes out of the product image (and, for the
+# built-in TLS, out of the Caddy image the Compose deployment uses too): the
+# bundle is the software of the container without the container. Build from
+# the repository root, with the image of the release:
+#
+#   docker build -f native/Dockerfile.bundle \
+#     --build-arg IMAGE=dashsaman/mytel-remote:1.0.0 \
+#     --build-arg VERSION=1.0.0 --build-arg REVISION="$(git rev-parse HEAD)" \
+#     --output type=local,dest=dist/native-amd64 .
+#
+# For arm64 build the same with --platform linux/arm64 (on an arm64 machine or
+# runner, or emulated). The result is two files: the archive and its .sha256.
+# Dockerfile.bundle.dockerignore limits the context to native/.
+
+ARG IMAGE=dashsaman/mytel-remote:main
+ARG CADDY_IMAGE=caddy:2.11-alpine
+
+FROM ${CADDY_IMAGE} AS caddy
+
+FROM ${IMAGE} AS bundle
+ARG VERSION=unknown
+ARG REVISION=unknown
+ARG BUILT=unknown
+ARG CONSOLE_VERSION=unknown
+ARG SERVER_VERSION=unknown
+ENV VERSION="$VERSION" \
+    REVISION="$REVISION" \
+    BUILT="$BUILT" \
+    CONSOLE_VERSION="$CONSOLE_VERSION" \
+    SERVER_VERSION="$SERVER_VERSION"
+# patchelf writes into each program of the bundle where this installation
+# keeps its loader and libraries (native/make-bundle.sh).
+RUN apk add --no-cache patchelf
+COPY --from=caddy /usr/bin/caddy /caddy-bin/caddy
+COPY native/ /bundle/
+RUN sh /bundle/make-bundle.sh
+
+FROM scratch
+COPY --from=bundle /out/ /

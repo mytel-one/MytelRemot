@@ -1,0 +1,17 @@
+# MyTel Remote, installation without a container: one target for the whole
+# installation.
+#
+#   systemctl start | stop | restart | status mytel-remote-native.target
+#
+# The tool mytel-remote-native does the same and waits until the console
+# answers. At every start the setup unit runs first: the services are wanted
+# by this target and require that unit, so none of them starts before it has
+# succeeded, and stopping this target stops them all.
+
+[Unit]
+Description=MyTel Remote
+Wants=mytel-remote-native-setup.service
+After=mytel-remote-native-setup.service
+
+[Install]
+WantedBy=multi-user.target

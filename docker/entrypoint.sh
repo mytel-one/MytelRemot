@@ -17,14 +17,26 @@
 # volume that user can write. Any argument is run as a command instead of the
 # services, with the settings already mapped (the management CLI uses this).
 #
+# An installation without a container (systemd; see native/) runs the same
+# second phase from its setup unit, as its own service user, with
+# MYTEL_NATIVE=1 and the paths of that installation in MYTEL_APP_DIR,
+# MYTEL_DATA_DIR, MYTEL_PHP_ETC, MYTEL_NGINX_ETC, MYTEL_TEMPLATE_DIR and
+# MYTEL_RUN_USER. It ends where the container starts supervisord: what was
+# mapped is written to $RUNTIME_DIR/service.env for the units of the services.
+#
 # Derived from the CortenDesk container entry point
 # (github.com/marcpope/cortendesk, AGPL-3.0, Marc Pope and contributors).
 set -eu
 
 TAG="[mytel-remote]"
-RUN_USER=www-data
+NATIVE="${MYTEL_NATIVE:-}"
+RUN_USER="${MYTEL_RUN_USER:-www-data}"
 RUNTIME_DIR=/run/mytel-remote
-DATA_DIR=/data
+DATA_DIR="${MYTEL_DATA_DIR:-/data}"
+APP_DIR="${MYTEL_APP_DIR:-/app}"
+PHP_ETC="${MYTEL_PHP_ETC:-/usr/local/etc}"
+NGINX_ETC="${MYTEL_NGINX_ETC:-/etc/nginx}"
+TEMPLATE_DIR="${MYTEL_TEMPLATE_DIR:-/etc/mytel-remote}"
 HTTP_PORT=8080
 # Proxies whose forwarded headers are honoured: loopback and the private
 # ranges (container networks and a proxy on the same host).
@@ -42,6 +54,35 @@ lower() { printf '%s\n' "$1" | tr 'A-Z' 'a-z'; }
 # A setting that came from an edited .env may carry a trailing carriage return
 # or padding spaces. Passwords are never cleaned: they are passed on untouched.
 clean() { printf '%s\n' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+
+# ---- the service environment (an installation without a container) ------------
+# Under systemd every service is started by its own unit and nothing inherits
+# this process's environment, so what was mapped here is written once for all
+# of them. The file stands in the runtime directory, which belongs to the
+# runtime user alone and is not kept over a boot. A value is written between
+# double quotes with the two characters that would end or change it escaped,
+# which is the form the unit manager reads; one with a line break cannot be
+# written that way and is left out with a line in the log.
+write_service_environment() {
+    _out="$RUNTIME_DIR/service.env"
+    (umask 077; : > "$_out") || die "cannot write $_out."
+    export -p | sed -n 's/^export \([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' | while IFS= read -r _name; do
+        case "$_name" in
+            PATH|HOME|PWD|OLDPWD|SHLVL|IFS|PS1|PS2|PS4|OPTIND|TAG|RUN_UID|RUN_GID|FD_LIMIT|_) continue ;;
+            INVOCATION_ID|JOURNAL_STREAM|SYSTEMD_EXEC_PID|MYTEL_NATIVE) continue ;;
+            # Where this installation keeps its files: the units name them
+            # themselves, and a path is not a setting of the services.
+            MYTEL_APP_DIR|MYTEL_DATA_DIR|MYTEL_PHP_ETC|MYTEL_NGINX_ETC|MYTEL_TEMPLATE_DIR) continue ;;
+            MYTEL_RUN_USER|MYTEL_RUNTIME_DIR|MYTEL_LOG_DIR|MYTEL_NGINX_BIN) continue ;;
+        esac
+        eval "_value=\${$_name}"
+        case "$_value" in *'
+'*) warn "$_name holds a line break; it is not passed on to the services. Put it in the settings in one line." ; continue ;; esac
+        printf '%s=%s\n' "$_name" "\"$(printf '%s' "$_value" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')\"" >> "$_out"
+    done
+    [ -s "$_out" ] || die "nothing was written to $_out."
+    say "wrote the environment of the services to $_out ($(wc -l < "$_out") settings)"
+}
 
 # Many Docker hosts start containers with a soft limit of 1024 open files and a
 # much higher hard limit. 1024 is too few once a few hundred devices connect:
@@ -116,17 +157,27 @@ if [ "${1:-}" = "--unprivileged" ]; then shift; fi
 
 RUN_UID="$(id -u "$RUN_USER")"
 RUN_GID="$(id -g "$RUN_USER")"
-[ "$(id -u)" -eq "$RUN_UID" ] || die "this container runs as uid $(id -u). Start it as root (the entry point
-    switches to $RUN_USER itself) or with --user $RUN_UID:$RUN_GID."
+if [ -n "$NATIVE" ]; then
+    [ "$(id -u)" -eq "$RUN_UID" ] || die "the setup of this installation must run as $RUN_USER (uid $RUN_UID), not as uid $(id -u)."
+else
+    [ "$(id -u)" -eq "$RUN_UID" ] || die "this container runs as uid $(id -u). Start it as root (the entry point
+switches to $RUN_USER itself) or with --user $RUN_UID:$RUN_GID."
+fi
 
 raise_fd_limit
 RUNTIME_DIR="${MYTEL_RUNTIME_DIR:-$RUNTIME_DIR}"
-if ! mkdir -p "$RUNTIME_DIR/php-conf.d" "$RUNTIME_DIR/supervisor.d" "$RUNTIME_DIR/nginx" 2>/dev/null; then
+if [ -n "$NATIVE" ]; then
+    # The unit of this installation owns the directory, and the other units
+    # read what is mapped here from exactly there: a second one in /tmp would
+    # not be seen by them.
+    mkdir -p "$RUNTIME_DIR/php-conf.d" "$RUNTIME_DIR/supervisor.d" "$RUNTIME_DIR/nginx" \
+        || die "cannot create the runtime directory $RUNTIME_DIR."
+elif ! mkdir -p "$RUNTIME_DIR/php-conf.d" "$RUNTIME_DIR/supervisor.d" "$RUNTIME_DIR/nginx" 2>/dev/null; then
     RUNTIME_DIR=/tmp/mytel-remote-run
     mkdir -p "$RUNTIME_DIR/php-conf.d" "$RUNTIME_DIR/supervisor.d" "$RUNTIME_DIR/nginx" \
         || die "cannot create the runtime directory $RUNTIME_DIR."
 fi
-export MYTEL_RUNTIME_DIR="$RUNTIME_DIR" PHP_INI_SCAN_DIR="/usr/local/etc/php/conf.d:$RUNTIME_DIR/php-conf.d"
+export MYTEL_RUNTIME_DIR="$RUNTIME_DIR" PHP_INI_SCAN_DIR="$PHP_ETC/php/conf.d:$RUNTIME_DIR/php-conf.d"
 
 # supervisord, nginx and php-fpm reach the container log by opening
 # /dev/stdout and /dev/stderr, which reopens /proc/self/fd/N — allowed only on
@@ -134,8 +185,9 @@ export MYTEL_RUNTIME_DIR="$RUNTIME_DIR" PHP_INI_SCAN_DIR="/usr/local/etc/php/con
 # Docker as files owned by root. In that case the runtime user gets streams of
 # its own (FIFOs in the runtime directory) and two relays copy them to the real
 # ones. The relays run as the same user and stay children of this process,
-# which later becomes PID 1; nothing is left running as root.
-if ! { [ -w /dev/stdout ] && [ -w /dev/stderr ]; }; then
+# which later becomes PID 1; nothing is left running as root. An installation
+# without a container writes to the journal of its unit, which it owns.
+if [ -z "$NATIVE" ] && ! { [ -w /dev/stdout ] && [ -w /dev/stderr ]; }; then
     rm -f "$RUNTIME_DIR/stdout.fifo" "$RUNTIME_DIR/stderr.fifo"
     mkfifo "$RUNTIME_DIR/stdout.fifo" "$RUNTIME_DIR/stderr.fifo" \
         || die "cannot create the log streams in $RUNTIME_DIR."
@@ -148,7 +200,7 @@ fi
     || die "the data volume $DATA_DIR is not writable by $RUN_USER (uid $RUN_UID). With a host
     directory, run: chown -R $RUN_UID:$RUN_GID <directory>"
 
-cd /app
+cd "$APP_DIR"
 
 # --- customer settings -> application settings ---------------------------------
 TLS="$(lower "$(clean "${MYTEL_REMOTE_TLS:-none}")")"
@@ -174,6 +226,11 @@ HTTP_PORT="$(clean "${MYTEL_REMOTE_HTTP_PORT:-8080}")"
 if ! is_uint "$HTTP_PORT" || [ "$HTTP_PORT" -lt 1 ] || [ "$HTTP_PORT" -gt 65535 ]; then
     die "MYTEL_REMOTE_HTTP_PORT='$HTTP_PORT' is not a port (1-65535)."
 fi
+# The port nginx listens on here. In a container that is always 8080: the
+# customer's port is mapped onto it from the host. Without a container nginx
+# listens on the customer's port itself.
+CONSOLE_PORT=8080
+[ -z "$NATIVE" ] || CONSOLE_PORT="$HTTP_PORT"
 
 DB_KIND="$(lower "$(clean "${MYTEL_REMOTE_DB:-sqlite}")")"
 case "$DB_KIND" in
@@ -231,6 +288,12 @@ export APP_URL
 case "$DB_KIND" in
     sqlite)
         export DB_CONNECTION=sqlite
+        # A container of this image keeps the database in /data. An installation
+        # without a container starts from the same environment and keeps its
+        # data elsewhere: there /data is only the default, not a choice.
+        if [ -n "$NATIVE" ] && [ "${DB_DATABASE:-/data/console.sqlite}" = /data/console.sqlite ]; then
+            unset DB_DATABASE
+        fi
         export DB_DATABASE="${DB_DATABASE:-$DATA_DIR/console.sqlite}"
         ;;
     *)
@@ -332,8 +395,8 @@ fi
 # installation a missing one stops the container instead. "Initialized" means
 # the volume holds anything this product wrote to it.
 RD_DIR="$DATA_DIR/rustdesk"
-BACKUPS_DIR="${CORTENDESK_BACKUPS_PATH:-/data/backups}"
-DOWNLOADS_DIR="${CORTENDESK_DOWNLOADS_PATH:-/data/downloads}"
+BACKUPS_DIR="${CORTENDESK_BACKUPS_PATH:-$DATA_DIR/backups}"
+DOWNLOADS_DIR="${CORTENDESK_DOWNLOADS_PATH:-$DATA_DIR/downloads}"
 
 mkdir -p "$DATA_DIR"
 fresh=1
@@ -486,7 +549,7 @@ if [ "$EMBEDDED" = 1 ]; then
     export CORTENDESK_RELAY_SERVER="${CORTENDESK_RELAY_SERVER:-$server_host:21117}"
     export RUSTDESK_RELAY_ADVERTISED="$CORTENDESK_RELAY_SERVER"
     # hbbs reaches the console over loopback through nginx.
-    export CORTENDESK_CONSOLE_URL="${CORTENDESK_CONSOLE_URL:-http://127.0.0.1:$HTTP_PORT}"
+    export CORTENDESK_CONSOLE_URL="${CORTENDESK_CONSOLE_URL:-http://127.0.0.1:$CONSOLE_PORT}"
     # Whose X-Forwarded-For hbbs and hbbr believe for a WebSocket client: this
     # container's nginx, which bridges /ws/id and /ws/relay over loopback.
     export CORTENDESK_WS_TRUSTED_PROXIES="${CORTENDESK_WS_TRUSTED_PROXIES:-127.0.0.1/32}"
@@ -569,6 +632,11 @@ for _f in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory/memory.limit_in_bytes;
         break
     fi
 done
+# Without a container there is no memory limit to read; the machine's own
+# memory sizes the pool instead, so a small server does not start a full one.
+if [ -z "$_mem_mb" ] && [ -n "$NATIVE" ] && [ -r /proc/meminfo ]; then
+    _mem_mb="$(awk '$1 == "MemTotal:" && $2 ~ /^[0-9]+$/ { printf "%d", $2 / 1024; exit }' /proc/meminfo)"
+fi
 _fpm_default=24
 if is_uint "$_mem_mb" && [ "$_mem_mb" -gt 0 ]; then
     _fpm_default=$((_mem_mb / 2 / 40))
@@ -593,7 +661,7 @@ cat > "$RUNTIME_DIR/php-fpm.conf" <<EOF
 pid = $RUNTIME_DIR/php-fpm.pid
 ; Let workers finish their request on a reload or stop instead of being killed.
 process_control_timeout = 10s
-include = /usr/local/etc/php-fpm.d/*.conf
+include = $PHP_ETC/php-fpm.d/*.conf
 
 [www]
 ; Only nginx in this container talks to php-fpm. The base image listens on
@@ -614,8 +682,11 @@ EOF
 
 # --- the ID server and relay ----------------------------------------------------
 # hbbs and hbbr run in this container unless external servers are configured.
+# Without a container their own units start them; nothing is staged here.
 rm -f "$RUNTIME_DIR/supervisor.d/"*.conf
-if [ "$EMBEDDED" = 1 ]; then
+if [ -n "$NATIVE" ]; then
+    [ "$EMBEDDED" = 1 ] || say "the embedded ID server and relay are off: external servers are configured"
+elif [ "$EMBEDDED" = 1 ]; then
     cp /etc/mytel-remote/rustdesk-server.conf "$RUNTIME_DIR/supervisor.d/rustdesk-server.conf"
 else
     say "the embedded ID server and relay are off: external servers are configured"
@@ -671,15 +742,26 @@ for _cidr in $TRUSTED_PROXIES; do
 done
 IFS="$_oifs"; set +f
 
+# What nginx listens on: 8080 in a container. Without a container it is the
+# customer's port, and with built-in TLS the loopback interface only, since the
+# web server in front (Caddy) is then the only way in.
+NGINX_LISTEN=8080
+if [ -n "$NATIVE" ]; then
+    NGINX_LISTEN="$HTTP_PORT"
+    if [ "$TLS" = builtin ]; then NGINX_LISTEN="127.0.0.1:$HTTP_PORT"; fi
+fi
+
 # envsubst only replaces exported variables.
-export RUNTIME_DIR
+export RUNTIME_DIR APP_DIR NGINX_ETC NGINX_LISTEN
 # Each list names the variables envsubst may replace. It is on purpose in
 # single quotes, where this shell expands nothing.
 # shellcheck disable=SC2016
-envsubst '${RUNTIME_DIR} ${RUSTDESK_WS_HOST} ${NGINX_RESOLVER} ${NGINX_WORKER_CONNECTIONS} ${NGINX_WORKER_RLIMIT_NOFILE} ${CORTENDESK_UPLOAD_BODY_MB} ${CORTENDESK_UPLOAD_TMP} ${CORTENDESK_DOWNLOADS_PATH}' \
-    < /etc/mytel-remote/nginx.conf.template > "$RUNTIME_DIR/nginx.conf"
-# shellcheck disable=SC2016
-envsubst '${RUNTIME_DIR}' < /etc/mytel-remote/supervisord.conf.template > "$RUNTIME_DIR/supervisord.conf"
+envsubst '${RUNTIME_DIR} ${RUSTDESK_WS_HOST} ${NGINX_RESOLVER} ${NGINX_WORKER_CONNECTIONS} ${NGINX_WORKER_RLIMIT_NOFILE} ${CORTENDESK_UPLOAD_BODY_MB} ${CORTENDESK_UPLOAD_TMP} ${CORTENDESK_DOWNLOADS_PATH} ${APP_DIR} ${NGINX_ETC} ${NGINX_LISTEN}' \
+    < "$TEMPLATE_DIR/nginx.conf.template" > "$RUNTIME_DIR/nginx.conf"
+if [ -z "$NATIVE" ]; then
+    # shellcheck disable=SC2016
+    envsubst '${RUNTIME_DIR}' < "$TEMPLATE_DIR/supervisord.conf.template" > "$RUNTIME_DIR/supervisord.conf"
+fi
 # Test both configurations before anything is started. -e: where nginx reports
 # startup problems before it has read its configuration (Alpine's compiled-in
 # default is not writable by the runtime user).
@@ -703,17 +785,17 @@ php artisan config:clear --no-interaction -q 2>/dev/null || true
 
 # Wait for an external database to accept connections (MySQL, MariaDB).
 tries=0
-until php artisan migrate --force --no-interaction 2>/tmp/migrate.err; do
+until php artisan migrate --force --no-interaction 2>"$RUNTIME_DIR/migrate.err"; do
     tries=$((tries + 1))
     if [ "$tries" -ge 30 ]; then
         echo "$TAG ERROR: the database did not answer within 150s:" >&2
-        cat /tmp/migrate.err >&2
+        cat "$RUNTIME_DIR/migrate.err" >&2
         exit 1
     fi
     say "waiting for the database... ($tries)"
     sleep 5
 done
-rm -f /tmp/migrate.err
+rm -f "$RUNTIME_DIR/migrate.err"
 
 # First start: create the administrator (a no-op once any user exists).
 php artisan db:seed --class=Database\\Seeders\\DockerSeeder --force --no-interaction
@@ -743,6 +825,11 @@ else
     say "ID server $ID_SERVER, key $CORTENDESK_PUBLIC_KEY"
 fi
 say "php-fpm $_fpm_max workers, nginx $NGINX_WORKER_CONNECTIONS connections per worker, $FD_LIMIT open files"
+
+if [ -n "$NATIVE" ]; then
+    write_service_environment
+    exit 0
+fi
 
 # supervisord is PID 1 and receives the stop signal.
 exec supervisord -c "$RUNTIME_DIR/supervisord.conf"
