@@ -20,6 +20,13 @@
 # repository secret DOCKERHUB_TOKEN or the account name DOCKERHUB_USERNAME
 # (secret or variable) is not set. See docs/CONTINUOUS_INTEGRATION.md.
 #
+# The installation without a container: after the tags are set, the bundle
+# job cuts the bundle of each processor architecture out of the published
+# image (native/Dockerfile.bundle, native/make-bundle.sh). From a version tag
+# the release job then attaches the two bundles, the installers of both ways
+# and their checksums to a draft release of that tag, which is published by
+# hand; a release that is published already is left as it is.
+#
 # Third-party actions are pinned to full commit SHAs (the tag is in the
 # trailing comment). Bump them by hand and verify the new SHA with:
 #   gh api repos/<owner>/<repo>/commits/<sha>
@@ -294,3 +301,172 @@ jobs:
         run: |
           source_name="ghcr.io/${GITHUB_REPOSITORY,,}"
           scripts/ci/image-promote.sh "$source_name" "docker.io/${DOCKERHUB_USERNAME,,}/mytel-remote"
+
+  bundle:
+    name: Bundle without a container, ${{ matrix.name }}
+    needs: [plan, merge]
+    if: needs.plan.outputs.publishable == 'true' && inputs.commercial_registry != true
+    # The bundle of the installation without a container is cut out of the
+    # image the merge job tagged a moment ago, so that both ways of installing
+    # run the same console, the same servers and the same PHP. One job per
+    # processor architecture, each on a runner of that architecture (the
+    # programs of the bundle are started in the build as a proof).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - name: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: The published image and the versions it names
+        id: image
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          # The tag the merge job put on the image of both architectures.
+          if [ "$REF_TYPE" = "tag" ]; then version="${REF_NAME#v}"; else version="$REF_NAME"; fi
+          reference="ghcr.io/${REPOSITORY,,}:$version"
+          # The versions are read from the labels of the image of this architecture.
+          # One line per architecture; the line of this one is taken out.
+          # shellcheck disable=SC2016  # the template is Go's, the shell must leave it as it is
+          template='{{range $k, $v := .Image}}{{$k}} {{index $v.Config.Labels "com.mytel.remote.console.version"}} {{index $v.Config.Labels "com.mytel.remote.server.version"}}{{"\n"}}{{end}}'
+          line="$(docker buildx imagetools inspect "$reference" --format "$template" | grep -F "$PLATFORM " || true)"
+          read -r _ console server <<< "$line"
+          if [ -z "${console:-}" ] || [ -z "${server:-}" ]; then
+              echo "The labels of $reference for $PLATFORM could not be read: '${line}'" >&2
+              exit 1
+          fi
+          {
+              echo "reference=$reference"
+              echo "version=$version"
+              echo "console=$console"
+              echo "server=$server"
+              echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+      - name: Cut the bundle out of the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: native/Dockerfile.bundle
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            IMAGE=${{ steps.image.outputs.reference }}
+            VERSION=${{ steps.image.outputs.version }}
+            REVISION=${{ github.sha }}
+            BUILT=${{ steps.image.outputs.built }}
+            CONSOLE_VERSION=${{ steps.image.outputs.console }}
+            SERVER_VERSION=${{ steps.image.outputs.server }}
+          outputs: type=local,dest=dist
+          provenance: false
+          sbom: false
+      # The exporter writes as root; the runner works as a user of its own.
+      - name: Hand the output of the build to the runner's user
+        run: sudo chown -R "$(id -u):$(id -g)" dist
+      - name: The archive matches the checksum next to it
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          ls -la
+          sha256sum --check --strict ./*.sha256
+      - name: Upload the bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Release assets of the version tag (a draft release)
+    needs: [plan, bundle]
+    if: needs.plan.outputs.publishable == 'true' && inputs.commercial_registry != true && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the draft release of the tag and its assets
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the bundles of both architectures
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: bundle-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums of the installers of both ways
+        working-directory: installer
+        run: |
+          set -euo pipefail
+          # The bootstrap scripts compare the installer with the first line of
+          # this file before anything runs.
+          sha256sum install.sh > install.sha256
+          sha256sum install-native.sh > install-native.sha256
+          cat install.sha256 install-native.sha256
+      - name: Attach everything to the draft release of the tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          # Nothing of a published release is replaced: the checksum file of a
+          # publication must keep meaning what it meant.
+          state=""
+          gh release view "$TAG" --json isDraft,publishedAt --jq '"draft=\(.isDraft) published=\(.publishedAt != null)"' > /tmp/release-state 2>/dev/null || true
+          [ ! -s /tmp/release-state ] || state="$(cat /tmp/release-state)"
+          if [ -z "$state" ]; then
+              # Made as a draft: it is published by hand, after the release
+              # notes are written and the checks of docs/RELEASE_CHECKLIST.md.
+              notes="$(mktemp)"
+              {
+                  echo "MyTel Remote $version"
+                  echo
+                  echo "Draft made by the \`image\` workflow from commit ${GITHUB_SHA}. It holds the two ways of installing:"
+                  echo
+                  echo "- with a container: \`bootstrap.sh\` (the guide \"Install with Docker\" in the README);"
+                  echo "- without a container: \`bootstrap-native.sh\` (the guide \"Install on the server without Docker\"), for x86-64 (\`amd64\`) and ARM64 (\`arm64\`)."
+                  echo
+                  echo "The release notes are written before this draft is published. Nothing in this release is signed."
+              } > "$notes"
+              gh release create "$TAG" --draft --verify-tag --title "MyTel Remote $version" --notes-file "$notes"
+          elif [ "$state" != "draft=true published=false" ]; then
+              echo "::notice title=Release not touched::$TAG is published already; its assets are left as they are."
+              exit 0
+          fi
+          expected="mytel-remote-native-$version-amd64.tar.gz mytel-remote-native-$version-arm64.tar.gz"
+          for name in $expected; do
+              [ -s "dist/$name" ] && [ -s "dist/$name.sha256" ] || { echo "dist/$name is missing." >&2; exit 1; }
+          done
+          gh release upload "$TAG" --clobber \
+              dist/* \
+              installer/bootstrap.sh installer/install.sh installer/install.sha256 \
+              installer/bootstrap-native.sh installer/install-native.sh installer/install-native.sha256
+          echo "Attached to the draft release $TAG:"
+          gh release view "$TAG" --json assets --jq '.assets[].name'

@@ -174,7 +174,10 @@ inventory` job serves LIC-001, which is not met yet: see `docs/LICENSING.md`.
 ## Rules every workflow follows
 
 - **Permissions.** Workflow level is `contents: read`. Only these jobs have
-  more: `build` and `merge` in `image` (`packages: write`), `attest` in `release`
+  more: `build` and `merge` in `image` (`packages: write`), the `bundle` jobs
+  in `image` (`packages: read`, to pull the published image) and its `release`
+  job (`contents: write`, for the draft release of a version tag and its
+  assets), `attest` in `release`
   (`contents: write` to attach files, `actions: read` to list the runs of the
   commit, `packages: read` to pull the image), the `commercial-registry` job
   in `image` and the weekly scan of the published image (`packages: read`).
@@ -195,7 +198,9 @@ inventory` job serves LIC-001, which is not met yet: see `docs/LICENSING.md`.
   cancel.)
 - **Timeouts** on every job, from 5 to 150 minutes.
 - **Nothing deploys.** No workflow reaches a server. `image` publishes a
-  container image, `release` attaches files to the GitHub release.
+  container image and, from a version tag, attaches the installers and the
+  bundles to a draft release; `release` attaches files to the published GitHub
+  release.
 
 ## Known state on 2026-12-10
 
@@ -410,6 +415,51 @@ does not update these.
 | actionlint | 1.7.12 | `scripts/ci/actionlint.sh` |
 | Python | 3.12.16 | `scripts/ci/license-inventory.sh`, `scripts/ci/client-licence-inventory.sh` |
 | bash | 3.2.57 | `scripts/ci/kit-bash32.sh` |
+
+## The installation without a container: the `bundle` and `release` jobs
+
+Written on 2026-12-13. The jobs are part of the `image` workflow, because the
+bundle is cut out of the image that the `merge` job of the same run tags.
+Their first run on GitHub is the run of the commit that introduces them; what
+it showed is not recorded here yet.
+
+- `bundle` runs once per processor architecture, each on a runner of that
+  architecture (`linux/amd64` on `ubuntu-latest`, `linux/arm64` on
+  `ubuntu-24.04-arm`). It reads the versions of the console and of the servers
+  from the labels of the published image, and builds `native/Dockerfile.bundle`
+  for that platform: `native/make-bundle.sh` copies the console, the servers,
+  the entry point and the PHP, nginx, envsubst, BusyBox and Caddy of the image
+  into one directory, tells every program where its loader and its libraries
+  are (`patchelf`), and starts each of them in an empty root (`chroot`) before
+  the archive is written. The build fails when one of them does not start, or
+  when the PHP of the bundle does not load the same extensions as the PHP of
+  the image. What leaves: `mytel-remote-native-<version>-<amd64|arm64>.tar.gz`
+  (about 65 MB) and its `.sha256`. The build context is the repository, cut to
+  `native/` by `Dockerfile.bundle.dockerignore`; the archive is an artifact of
+  the run, kept 14 days.
+- `release` runs from a version tag only, after both bundles. It writes the
+  checksums of the two installers (`install.sha256`, `install-native.sha256`)
+  and attaches them, the two bootstrap scripts, the two installers and the four
+  bundle files to the release of the tag. When the tag has no release, it
+  makes a **draft** with a first text; the release notes are written into that
+  draft by hand and the draft is published by hand (section 2 of
+  `RELEASE_CHECKLIST.md`). When the release is published already, the job
+  changes nothing: a checksum file that was published must keep its meaning.
+- `SHA256SUMS` is not written here. The `release` workflow writes it over
+  every asset of the published release (next section), the installers and the
+  bundles included.
+
+The same build runs locally, with the product image of the working tree:
+
+```sh
+docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.0 \
+  --output type=local,dest=dist .
+```
+
+The bundle was installed and run from that build on 2026-12-13 on fresh
+systems of Ubuntu 22.04, Ubuntu 24.04 and Debian 12 (x86-64, systemd), with
+every check of `mytel-remote-native doctor` passing; what was not tested is
+listed in `INSTALL_NATIVE.md`.
 
 ## Release evidence
 
