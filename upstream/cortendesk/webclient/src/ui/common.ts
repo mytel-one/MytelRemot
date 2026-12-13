@@ -237,6 +237,7 @@ export function buildSessionConfig(
     savedHashHex,
     ...(addressBook ? { addressBook } : {}),
     ...(connType ? { connType } : {}),
+    ...(g.productName?.trim() ? { productName: g.productName } : {}),
     ...(g.webrtc && webRtcAvailable() ? { webrtc: { iceServers: iceServersFor(g.webrtc.iceServers), ...relayHold() } } : {}),
   };
 }

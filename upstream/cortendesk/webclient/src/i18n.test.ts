@@ -60,4 +60,18 @@ describe('lookup', () => {
     expect(tn('n', 1)).toBe('1 file');
     expect(tn('n', 3)).toBe('3 files');
   });
+
+  it('names the product where a line says ":product", so the placeholder never reaches the screen', () => {
+    const line = 'This device has no remote terminal. It needs Remote Desktop 1.4.1 or later on Windows, macOS or Linux.';
+    expect(tl('terminal_not_supported')).toBe(line);
+    // The page reads the name the console injected.
+    (globalThis as { __RD__?: { productName?: string } }).__RD__ = { productName: ' Example Remote ' };
+    expect(tl('terminal_not_supported')).toBe(line.replace('Remote Desktop', 'Example Remote'));
+    delete (globalThis as { __RD__?: unknown }).__RD__;
+    // The worker has no window: it is given the name with the table.
+    setCatalog({}, 'Example Remote');
+    expect(tl('terminal_not_supported')).toContain('It needs Example Remote 1.4.1');
+    setCatalog({ n: 'one :product|two :product' }, 'Example Remote');
+    expect(tn('n', 2)).toBe('two Example Remote');
+  });
 });

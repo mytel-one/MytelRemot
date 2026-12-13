@@ -227,12 +227,12 @@ export class WorkerHost {
   handle(cmd: UiCommand): void {
     switch (cmd.c) {
       case 'connect':
-        setCatalog(cmd.config.messages);
+        setCatalog(cmd.config.messages, cmd.config.productName);
         void this.connect(cmd.config, cmd.canvas);
         return;
       case 'connectFile':
       case 'connectTerminal':
-        setCatalog(cmd.config.messages);
+        setCatalog(cmd.config.messages, cmd.config.productName);
         void this.connect(cmd.config, undefined);
         return;
       case 'auth2fa':

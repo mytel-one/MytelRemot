@@ -23,10 +23,15 @@ export type Catalog = Record<string, string>;
 export type Params = Record<string, string | number>;
 
 let workerCatalog: Catalog | undefined;
+let workerProduct: string | undefined;
 
-/** Use this table instead of window.__RD__.messages (session worker). */
-export function setCatalog(catalog: Catalog | undefined): void {
+/**
+ * Use this table instead of window.__RD__.messages (session worker), and
+ * this name of the product in place of the one the page would read.
+ */
+export function setCatalog(catalog: Catalog | undefined, product?: string): void {
   workerCatalog = catalog;
+  workerProduct = product;
 }
 
 function catalog(): Catalog {
@@ -48,6 +53,17 @@ function text(key: string): string {
   return catalog()[key] ?? EN[key] ?? key;
 }
 
+// ":product" in a line is the name of the product. The console gives it
+// (window.__RD__.productName) and the worker receives it with the table; the
+// English fallback keeps the placeholder, as the catalogue has it, so no line
+// reaches the screen with it.
+function product(): string {
+  const given = workerProduct?.trim();
+  if (given) return given;
+  const rd = (globalThis as { __RD__?: { productName?: string } }).__RD__;
+  return rd?.productName?.trim() || 'Remote Desktop';
+}
+
 /** Whether the key has text in the page's language or in English. */
 export function hasText(key: string): boolean {
   return key in catalog() || key in EN;
@@ -55,7 +71,7 @@ export function hasText(key: string): boolean {
 
 /** The translation for a key, falling back to English, then to the key. */
 export function tl(key: string, params?: Params): string {
-  return fill(text(key), params);
+  return fill(text(key), { product: product(), ...params });
 }
 
 export function pageLang(): string {
@@ -167,7 +183,7 @@ export function tn(key: string, count: number, params?: Params): string {
   const forms = text(key).split('|');
   const form = forms[pluralIndex(pageLang(), count)] ?? forms[0];
   // The count itself is written in the digits of the page's language.
-  const all: Params = { count, ...params };
+  const all: Params = { product: product(), count, ...params };
   if (isPersian() && typeof all.count === 'number') all.count = countText(all.count);
 
   return fill(form, all);
