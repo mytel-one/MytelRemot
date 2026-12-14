@@ -27,7 +27,7 @@
     "zstddec": "^0.3.4"
   },
   "devDependencies": {
-    "@bufbuild/buf": "^1.50.0",
+    "@bufbuild/buf": "^1.76.0",
     "@types/libsodium-wrappers": "^0.7.14",
     "@types/node": "^26.6.11",
     "@types/ws": "^8.5.13",
