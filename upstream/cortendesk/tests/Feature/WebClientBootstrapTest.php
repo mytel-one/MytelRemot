@@ -1,8 +1,10 @@
 <?php
 
+use App\Livewire\SettingsPage;
 use App\Models\AddressBook;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\IceServers;
 
 it('serves the webclient bootstrap script without auth', function () {
     $this->get('/webclient-config/index.js')
@@ -181,16 +183,31 @@ it('hands the web client its WebRTC settings', function () {
         ->assertSee('webrtc: null', false);
 });
 
+// Non-hairpinning NAT networks go to the page with the ICE servers; bad entries are dropped.
+it('hands the web client the non-hairpinning networks', function () {
+    config(['cortendesk.webrtc_hairpin_cidrs' => ' 203.0.113.0/24, nonsense, 198.51.100.7 ,2001:DB8::/33, 10.0.0.0/40']);
+
+    expect(IceServers::hairpinCidrs())->toBe(['203.0.113.0/24', '198.51.100.7/32', '2001:db8::/33'])
+        ->and(IceServers::forWebClient()['hairpinCidrs'])->toBe(['203.0.113.0/24', '198.51.100.7/32', '2001:db8::/33'])
+        ->and(IceServers::forShareViewer()['hairpinCidrs'])->toBe(['203.0.113.0/24', '198.51.100.7/32', '2001:db8::/33']);
+
+    $this->actingAs(User::factory()->create())->get('/webclient')->assertOk()
+        ->assertSee('"hairpinCidrs":[', false);
+
+    config(['cortendesk.webrtc_hairpin_cidrs' => '']);
+    expect(IceServers::forWebClient())->toBe(['iceServers' => '']);
+});
+
 it('saves the web client WebRTC settings and refuses an ICE server the client cannot use', function () {
     $this->actingAs(User::factory()->admin()->create());
 
-    Livewire\Livewire::test(App\Livewire\SettingsPage::class)
+    Livewire\Livewire::test(SettingsPage::class)
         ->set('webClientIceServers', 'turn:turn.example.com')
         ->call('save')
         ->assertHasErrors('webClientIceServers');
     expect(Setting::get('webclient_ice_servers'))->toBeNull();
 
-    Livewire\Livewire::test(App\Livewire\SettingsPage::class)
+    Livewire\Livewire::test(SettingsPage::class)
         ->set('webClientWebRtc', false)
         ->set('webClientIceServers', ' STUN:stun.example.com , turn://rd:pw@turn.example.com ')
         ->call('save')

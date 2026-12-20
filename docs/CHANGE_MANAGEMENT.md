@@ -385,6 +385,34 @@ publication had failed. Both secret scans ran before every push and found
 nothing. `latest` moved before the release was made a full one; since then
 it is on a full release, as section 2 says.
 
+**2026-12-21: the console brought to CortenDesk `v1.24.2` (prepared on the
+branch `wp/upstream-sync`; not on the default branch when this was written,
+and no merge revision to name yet).** The upstream tree `upstream/cortendesk`
+was taken from `v1.24.0` (`af723feb`) to `v1.24.2` (`1c11379`) with a
+subtree merge, and every change of this project was kept
+(`docs/UPSTREAM_SYNC.md`, the console section; `docs/DEPENDENCY_GRAPH.md`,
+section 4.3). What it brings: the security updates of the PHP packages —
+the lock of the console held 30 advisories in nine packages (Guzzle,
+Livewire, six Symfony components, `vlucas/phpdotenv`), and
+`composer audit --locked` reports none on the new lock —; sign-in with a
+username in any letter case on every database; the relay server of the
+environment probed again by the fleet diagnostics; the default password of an
+address book for an entry without one, in the browser client; WebRTC on the
+same network behind a NAT that does not hairpin, off until the internal
+setting `CORTENDESK_WEBRTC_HAIRPIN_CIDRS` is set; and a custom scale on
+touch screens. The product version stays `1.0.2`: what names the version of
+the console moved (`CONSOLE_VERSION` in `docker/Dockerfile`, the pins of the
+documents, the licence inventory). Checked on the work tree by the agent that
+made the change (self-checks; `docs/TEST_REPORT.md`, the update of
+2026-12-21): the whole console suite on MariaDB and on MySQL, `lang:check`,
+PHPStan, Pint on the PHP files the merge touches, the type check and the
+unit tests of the browser client, the unit tests of the installer, the
+version gate and ShellCheck. Nothing was committed, tagged, pushed, built
+into an image or installed. **The installation of the owner still runs the
+image of the release 1.0.2 (CHG-020), whose console was built from the lock
+file with those 30 advisories** (the same lock file as the default branch
+before this change); it keeps them until a release that carries this change.
+
 ## 6. How to add an entry
 
 Give the change the next identifier of its target, write the sanitized row

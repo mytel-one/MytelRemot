@@ -274,6 +274,19 @@ The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
   observations, not defects that were fixed (`PERFORMANCE_REPORT.md`). In the
   bundle that runs since the first upgrade, built again in `8b7f53a`, the
   worker is 1,124,364 B; its weight with gzip was not measured.
+- The browser client can use WebRTC between two parties who are on the same
+  network behind a NAT that does not hairpin since the sync with CortenDesk
+  `v1.24.2` (2026-12-21), but only where the networks are named in the
+  internal setting `CORTENDESK_WEBRTC_HAIRPIN_CIDRS`. It is empty by default,
+  so there the browser client behaves as before; no variable of the product
+  maps to it, the installers have no option for it, and it is not in
+  `docs/CONFIGURATION_CONTRACT.md`, which lists no internal name. It is set by
+  putting the line into `.env` by hand, or into the settings file of an
+  installation without a container (`docs/UPSTREAM_SYNC.md`, the console
+  section). Not verified: a session between two parties on one such network.
+  What was run: the tests of upstream for it and a reading of the cached
+  configuration in the PHP container (`docs/TEST_REPORT.md`, update of
+  2026-12-21).
 
 ## The ID and relay servers
 

@@ -5,7 +5,9 @@ GNU Affero General Public License. It names every area in which MyTel Remote
 changed the original work, with the date of the change and where to read it.
 
 **Base:** [CortenDesk](https://github.com/marcpope/cortendesk) release `1.24.0`,
-up to commit `af723feb`, imported in commit `09bb4b9` on 2026-12-10. Copyright
+up to commit `af723feb`, imported in commit `09bb4b9` on 2026-12-10; brought
+to release `1.24.2` (commit `1c11379`) on 2026-12-21. The updates taken from
+upstream are listed under "Updates from upstream" below. Copyright
 of the original work remains with its authors; see LICENSE and NOTICE.
 
 The complete record is the history of this directory since the import:
@@ -16,8 +18,10 @@ its date. No licence text and no copyright line was changed or removed.
 
 ## Changes made by the MyTel Remote project
 
-All of them between 2026-12-10 and 2026-12-13. Files that are not named here
-and are not in that history are the files of the original work, unchanged.
+All of them between 2026-12-10 and 2026-12-13, and the formatting of two
+files on 2026-12-21 (under Packaging and tools). Files that are not named
+here and are not in that history are the files of the original work,
+unchanged.
 
 ### Identity
 
@@ -108,3 +112,48 @@ and are not in that history are the files of the original work, unchanged.
 - `tests/Feature/MyTel/` (`Api`, `Design`, `Localization`, `Security`, `Tenancy`)
   and the other test files that were added or changed: the tests of all of the
   above.
+- `app/Services/OidcUserResolver.php`, `tests/Feature/WebClientBootstrapTest.php`
+  (2026-12-21): formatted with Laravel Pint — two `return` arrays written on
+  one line each, and fully qualified names of the test replaced by two `use`
+  lines — because the continuous integration of this repository requires a
+  file it touches to pass Pint. No change of behaviour.
+
+---
+
+## Updates from upstream
+
+On 2026-12-21 the console was brought from CortenDesk `1.24.0` to `1.24.2`
+(commits `fb10953` and `1c11379` of the upstream repository). These are the
+changes of the original work, taken as they are, not modifications of this
+project; every change of this project made before that day is kept. In short:
+
+- **PHP packages** (`composer.lock`): security updates to Laravel 13.46.0,
+  Guzzle 7.19.1, Livewire 4.4.13, the Symfony components (8.1.15 and 8.1.14;
+  8.2.2 for the four this repository kept on the 8.2 line) and
+  `vlucas/phpdotenv` 5.8.1, and what depends on them. The lock was made again
+  from the lock of this repository, so its development packages are as they
+  were.
+- **Usernames in any letter case** (`app/Models/User.php` and the places that
+  look an account up: sign-in, the client API, password reset, invitations,
+  the user lists, the two-factor reset command, single sign-on): `Admin`
+  finds `admin` on every database; a name that fits two accounts that differ
+  in case only signs in to neither; a new account or invitation is refused
+  when the name exists in another case.
+- **Fleet diagnostics** (`app/Services/FleetDiagnostics.php`,
+  `app/Models/Setting.php`): the relay server of the environment is probed
+  again when the saved setting holds the same address.
+- **Browser client, address books**
+  (`app/Services/WebClientAddressBookPassword.php`): an entry without a
+  password of its own signs in with the default password of its book.
+- **Browser client, sessions** (`webclient/src/core/webrtc.ts`, `session.ts`,
+  `webclient/src/input/view-transform.ts`, `webclient/src/ui/`): WebRTC
+  between two parties on the same network behind a NAT that does not
+  hairpin, with the setting `CORTENDESK_WEBRTC_HAIRPIN_CIDRS`
+  (`config/cortendesk.php`, `app/Support/IceServers.php`), empty by default;
+  a custom scale on touch screens.
+- **Packages of the browser client** (`webclient/package-lock.json`): the
+  development packages upstream moved (`vite` 8.4.4, `rolldown` 1.5.1 and
+  what goes with them), taken onto the lock of this repository, whose runtime
+  packages are newer than upstream's and stay.
+- `VERSION` (`1.24.2`), `RELEASED` (`2026-12-19`), `README.md`, `.env.example`
+  and the tests of the above.

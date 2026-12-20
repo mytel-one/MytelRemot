@@ -6,13 +6,13 @@ packages. Read it with `docs/ARCHITECTURE_DECISIONS.md` (why the pins are what
 they are), `docs/UPSTREAM_SYNC.md` (how an upstream change is taken) and
 `THIRD_PARTY_NOTICES.md` (licences; `docs/LICENSING.md` says what they oblige).
 
-Last updated: 2026-12-11. Nothing here describes the owner's own installation.
+Last updated: 2026-12-21. Nothing here describes the owner's own installation.
 
 ## 1. Upstream sources
 
 | Tree of this repository | Taken from | Pinned revision | Used for |
 | --- | --- | --- | --- |
-| `upstream/cortendesk` | `marcpope/cortendesk` | `v1.24.0`, tag `upstream/cortendesk-v1.24.0` | the console (Laravel, Livewire, Blade) and the browser client (`webclient/`) |
+| `upstream/cortendesk` | `marcpope/cortendesk` | `v1.24.2` (`1c11379`), tag `upstream/cortendesk-v1.24.2` on the subtree commit of the release (`UPSTREAM_SYNC.md`, the console section); first imported at `v1.24.0` (`af723feb`, tag `upstream/cortendesk-v1.24.0`), brought to `v1.24.2` on 2026-12-21 | the console (Laravel, Livewire, Blade) and the browser client (`webclient/`) |
 | `upstream/cortendesk-server` | `marcpope/cortendesk-server` | `v1.5.1` | the ID server (`hbbs`) and the relay server (`hbbr`) |
 | `upstream/cortendesk-server/libs/hbb_common` | `rustdesk/hbb_common` | submodule, commit `229b9045` | the protocol types both servers are built with |
 | `clients/mytel-remote/patches` | applied to a fresh clone of `rustdesk/rustdesk` | `1.5.5` (with `libs/hbb_common` at `4aa4ed2`) | the native clients (Windows, Linux, macOS, Android, iOS; macOS and iOS are left out of the release since 2026-12-11, ADR-010); 2 patches for `libs/hbb_common` and 12 for the repository |
@@ -83,8 +83,8 @@ Livewire components of the organizations pages).
 
 | Component | Lock file | Direct dependencies |
 | --- | --- | --- |
-| Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision. Since the update of 2026-12-11 (section 4.1) the development packages — Pest 5.4.0 and what it brings — need PHP 8.4.1 or newer; the packages a production installation installs do not |
-| Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws. On 2026-12-11, after the updates of section 4.1: `jmuxer` 2.1.4, `zstddec` 0.3.4, Vitest 5.1.2, ts-proto 2.24.2, `@types/node` 26.6.11 |
+| Console | `upstream/cortendesk/composer.lock` | `laravel/framework` 13.46, `livewire/livewire` 4.4.13, `guzzlehttp/guzzle` 7.19.1, `firebase/php-jwt`, `bacon/bacon-qr-code`, `spomky-labs/otphp`, PHP 8.3 or newer (8.5 in continuous integration); development: Pest, PHPStan and Larastan, Pint, Faker, Mockery, Collision. Since the update of 2026-12-11 (section 4.1) the development packages — Pest 5.4.0 and what it brings — need PHP 8.4.1 or newer; the packages a production installation installs do not. Since the sync of 2026-12-21 (section 4.3) the Symfony components are on 8.1.15 and 8.1.14, and on 8.2.2 where the lock was on the 8.2 line (`console`, `finder`, `process`, `string`) |
+| Browser client | `upstream/cortendesk/webclient/package-lock.json` | runtime: `@xterm/xterm`, `@xterm/addon-fit`, `jmuxer`, `libsodium-wrappers`, `tweetnacl`, `zstddec`; development: TypeScript, esbuild, Vitest, happy-dom, ts-proto, Buf, ws. On 2026-12-11, after the updates of section 4.1: `jmuxer` 2.1.4, `zstddec` 0.3.4, Vitest 5.1.2, ts-proto 2.24.2, `@types/node` 26.6.11. On 2026-12-21, with the sync of section 4.3: `vite` 8.4.4, `rolldown` 1.5.1, `postcss` 8.5.35 (development only) |
 | ID and relay servers | `upstream/cortendesk-server/Cargo.lock` | `hbb_common`, tokio with tungstenite, sqlx (SQLite), serde, sodiumoxide and the rest of the Rust tree; 7 dependencies come from git repositories (7 forks of the RustDesk organisation and `open-trade/async-speed-limit`); the patch `docker/patches/hbb_common/0001` drops `default_net`, and `hbb_common` (a submodule) states no licence. Twelve vulnerabilities were found on this lock on 2026-12-11; the lock update of `74e0ab1` closed six, and six are accepted with their reason (section 4.2) |
 | Native clients | `Cargo.lock`, `pubspec.lock` and `vcpkg.json` of the applied RustDesk tree | since `aba61ee` (2026-12-11): `Cargo.lock` holds 1024 packages, all still reached from the workspace; since the lock update of 2026-12-11 (`clients/mytel-remote/patches/rustdesk/0012`) it holds 1028. The package `default_net`, which stated no licence, is gone (`clients/mytel-remote/patches/hbb_common/0002` and `patches/rustdesk/0011`); the hardware address is read with `mac_address` only. The crate of a similar name that the client keeps, `default-net` from `rustdesk-org/netdev` at `cda9ab9d`, states MIT. Since `cc4856d` (2026-12-11) the dependency lists exist: `licenses/NATIVE_CLIENT.md` and `licenses/native-client.json`, 1028 Rust crates and 213 Flutter and Dart packages, with the findings that wait for the owner (`LICENSING.md`, section 8); the advisories of RustSec that stay open in the lock file, with the reason of each, are in `licenses/native-client/advisories-accepted.txt` (`SECURITY_AUDIT.md`, section 7). The two lock files of the applied tree are kept as evidence under `licenses/native-client/locks/` (the copy of `Cargo.lock` has 1028 package entries); they are not in the product image since `825bda8` |
 | Website plugin | none (no dependency of its own) | — |
@@ -285,6 +285,90 @@ from `52b8b91` (run 48824724127), `15ef64a` (48832743908), `758c7e4`
 (48843237071) and `215b06a` (48846547769): no vulnerability of high or critical
 severity with a fix. The job does not look at the medium and low severities,
 nor at those without a fix.
+
+### 4.3 The sync of the console with CortenDesk v1.24.2 (2026-12-21)
+
+The console was brought from `v1.24.0` to `v1.24.2`
+(`docs/UPSTREAM_SYNC.md`, the console section). Upstream changed no manifest:
+`composer.json` and `webclient/package.json` of `v1.24.2` are those of
+`v1.24.0`, and ours differ from them only by the development packages we add
+(`larastan/larastan`, `phpstan/phpstan`) and by the five ranges of the
+dependency updater (section 4.1).
+
+**What our lock held before.** `laravel/framework` 13.46.0 and
+`guzzlehttp/guzzle` 7.17.5 since 2026-12-10, `livewire/livewire` 4.4.8, the
+Symfony components on 8.1.10 to 8.1.12 and four of them on the 8.2 line
+(`console`, `finder`, `process`, `string`: 8.2.1). `composer audit --locked`
+on that lock, run on 2026-12-21 in the development image (Composer 2.11.3),
+found **30 advisories in nine packages**:
+
+| Package | Ours | Advisories | Fixed in |
+| --- | --- | --- | --- |
+| `guzzlehttp/guzzle` | 7.17.5 | 1 (high) | 7.19.1 |
+| `livewire/livewire` | 4.4.8 | 1 (medium) | 4.4.9 |
+| `symfony/error-handler` | 8.1.10 | 1 (medium) | 8.1.15 |
+| `symfony/http-foundation` | 8.1.12 | 8: 3 high, 4 medium, 1 low | 8.1.15 |
+| `symfony/http-kernel` | 8.1.12 | 7: 1 high, 6 medium | 8.1.15 |
+| `symfony/mailer` | 8.1.12 | 2: 1 medium, 1 low | 8.1.15 |
+| `symfony/mime` | 8.1.12 | 5: 3 high, 1 medium, 1 low | 8.1.15 |
+| `symfony/routing` | 8.1.12 | 3: 2 medium, 1 low | 8.1.15 |
+| `vlucas/phpdotenv` | 5.7.0 | 2 (low) | 5.8.1 |
+
+Most of them are the Symfony advisories reported on 2026-12-16; on the 8.2
+line the same fixes are in 8.2.2.
+
+**What the sync changed in `composer.lock`.** Our lock stayed the base. In
+the PHP test container `composer update` moved the packages upstream had
+bumped, each held to the version upstream locks (`--with
+<package>:<version>`): 20 moved, nothing was added or removed, and the lock
+has 135 entries before and after. Our development packages are as they were.
+
+| Package | Was | Is |
+| --- | --- | --- |
+| `guzzlehttp/guzzle` | 7.17.5 | 7.19.1 |
+| `guzzlehttp/psr7` | 2.13.7 | 2.13.8 |
+| `league/commonmark` | 2.10.11 | 2.10.12 |
+| `livewire/livewire` | 4.4.8 | 4.4.13 |
+| `symfony/console`, `symfony/finder`, `symfony/process`, `symfony/string` | 8.2.1 | **8.2.2** (upstream: 8.1.15) |
+| `symfony/css-selector` | 8.1.10 | 8.1.14 |
+| `symfony/error-handler`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mailer`, `symfony/mime`, `symfony/routing`, `symfony/translation` | 8.1.10 to 8.1.12 | 8.1.15 |
+| `symfony/uid`, `symfony/var-dumper` | 8.1.9, 8.1.12 | 8.1.14 |
+| `symfony/polyfill-php86` | 1.43.0 | 1.44.1 |
+| `vlucas/phpdotenv` | 5.7.0 | 5.8.1 |
+
+Seven of the 27 packages upstream bumped were already at that version in our
+lock (`laravel/framework`, `laravel/pint`, `guzzlehttp/promises`,
+`nesbot/carbon`, `spomky-labs/otphp` and two polyfills). The four Symfony
+components on the 8.2 line stay there, on the release that carries the fix;
+that is the one place where our lock is not on the version upstream names.
+A first attempt without the `--with` options was discarded: it took the
+newest version allowed by the constraints, which brought `guzzlehttp/guzzle`
+8.8.1, `brick/math` 1.0.0 and `laravel/framework` 13.48.0, three steps
+beyond what the sync is for.
+
+After the change, in the same image: `composer validate --strict` — `./composer.json is valid`;
+`composer audit --locked` — `No security vulnerability advisories found.` The
+two entries for `laravel/framework` that `scripts/ci/composer-audit.sh`
+leaves out were not listed that day; the exception in the script stays as it
+is and counts again only if they are.
+
+**The lock of the browser client.** Upstream's `package-lock.json` of
+`v1.24.2` was not taken: it holds the versions before the five updates of
+section 4.1 (`jmuxer` 2.1.1, `zstddec` 0.1.0, Vitest 5.0.3, ts-proto
+2.12.0, `@types/node` 22.20.5 and their satellites), and `npm ci` refuses it
+against our `package.json` (`EUSAGE`: eight entries out of sync). Our lock
+stayed the base, and `npm update` of the packages upstream had moved
+brought exactly the 21 changes of version upstream made, all in packages
+used to build and test: `rolldown` 1.3.4 → 1.5.1 and its sixteen bindings,
+`@rolldown/pluginutils`
+1.1.1 → 1.1.2, `@oxc-project/types` 0.160.0 → 0.163.0, `postcss` 8.5.34 →
+8.5.35 and `vite` 8.4.1 → 8.4.4. The runtime packages (`jmuxer` 2.1.4,
+`zstddec` 0.3.4 and the rest) did not move, so the four chunks of the built
+client are byte for byte those of before. `npm audit`: 0 vulnerabilities.
+
+The checks that were run on the new lock files, the whole console suite on
+MariaDB and on MySQL among them, are in `TEST_REPORT.md` (update of
+2026-12-21).
 
 ## 5. Tools the build depends on
 
