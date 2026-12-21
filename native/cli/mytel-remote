@@ -51,7 +51,9 @@ trap cleanup EXIT
 say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 die() { local code="$1"; shift; printf 'ERROR: %s\n' "$*" >&2; ERROR_REPORTED=1; exit "$code"; }
-usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; exit "$EXIT_USAGE"; }
+# A usage error says what is wrong and is complete; without the mark the trap at
+# the exit added the two lines of an unexpected stop after it (DEF-089).
+usage_error() { printf 'ERROR: %s\n\nRun with --help for usage.\n' "$*" >&2; ERROR_REPORTED=1; exit "$EXIT_USAGE"; }
 
 usage() {
     cat <<EOF
@@ -59,8 +61,10 @@ mytel-remote-native $TOOL_VERSION — manage the MyTel Remote installation witho
 
   status                     what runs, and which release
   start | stop | restart     start, stop, or restart (and wait until healthy)
-  logs [-f] [SERVICE]        the log files; SERVICE is setup, nginx, php-fpm,
-                             hbbs, hbbr, scheduler or caddy (default: all)
+  logs [-f] [--tail N] [SERVICE]
+                             the last N lines of the log files (200 unless said);
+                             SERVICE is setup, nginx, php-fpm, hbbs, hbbr,
+                             scheduler or caddy (default: all)
   health                     is the console ready (exit code 0 when it is)
   doctor                     check everything that can be wrong, and what to do
   version                    versions of the tool and of the installation
@@ -220,7 +224,26 @@ show_setup_log() {
 
 run_setup() { systemctl restart "$PRODUCT-setup.service" || { show_setup_log; die "$EXIT_ERROR" "the preparation of the installation failed (see above). Run: $BIN_PATH doctor"; }; }
 
-stop_all() { systemctl stop "$PRODUCT.target" >/dev/null 2>&1 || true; }
+# The services stop, and this waits until every one of them has. Stopping the target
+# alone returns at once, while its services are still ending; a restore moves the
+# data directory after a stop, so nothing may be writing to it by then (DEF-085).
+stop_all() {
+    local unit state i
+    systemctl stop "$PRODUCT.target" >/dev/null 2>&1 || true
+    for unit in setup "${SERVICES[@]}" caddy; do
+        systemctl stop "$PRODUCT-$unit.service" >/dev/null 2>&1 || true
+    done
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        state=0
+        for unit in setup "${SERVICES[@]}" caddy; do
+            case "$(systemctl show "$PRODUCT-$unit.service" -p ActiveState --value 2>/dev/null)" in
+                active | activating | deactivating | reloading) state=1 ;;
+            esac
+        done
+        [ "$state" = 0 ] && return 0
+        sleep 1
+    done
+}
 
 start_all() {
     systemctl start "$PRODUCT.target" || { die "$EXIT_ERROR" "the services could not be started. Run: systemctl status '$PRODUCT-*' and $BIN_PATH doctor"; }
@@ -289,16 +312,20 @@ cmd_restart() {
 
 cmd_logs() {
     local -a follow=() files=() args=()
-    local lines=(--tail=200) service=all f
+    local tail=200 service=all f
     while [ $# -gt 0 ]; do
         case "$1" in
             -f | --follow) follow=(--follow=name) ;;
-            --tail=*) lines=("$1") ;;
+            # The number of lines, written either way: `--tail 50` or `--tail=50`.
+            --tail=*) tail="${1#--tail=}" ;;
+            --tail | -n) [ $# -ge 2 ] || usage_error "$1 needs a number of lines"; tail="$2"; shift ;;
+            -n[0-9]*) tail="${1#-n}" ;;
             -*) usage_error "unknown option '$1' for logs" ;;
             *) service="$1" ;;
         esac
         shift
     done
+    grep -Eq '^[0-9]+$' <<<"$tail" || usage_error "the number of lines must be a whole number, such as 200"
     require_installed
     case "$service" in
         all) for f in setup nginx php-fpm hbbs hbbr scheduler caddy; do [ -e "$LOG_DIR/$f.log" ] && files+=("$LOG_DIR/$f.log"); done ;;
@@ -306,9 +333,14 @@ cmd_logs() {
         *) usage_error "there is no service '$service': setup, nginx, php-fpm, hbbs, hbbr, scheduler or caddy." ;;
     esac
     [ "${#files[@]}" -gt 0 ] && [ -e "${files[0]}" ] || { say "There is no log file yet."; return 0; }
-    args=("${lines[@]}")
+    args=(-n "$tail")
     if [ ${#follow[@]} -gt 0 ]; then args+=("${follow[@]}"); fi
-    tail "${args[@]}" "${files[@]}"
+    # tail says why it failed; the line of an unexpected stop would only add noise.
+    # The exit code is kept.
+    local rc=0
+    tail "${args[@]}" "${files[@]}" || rc=$?
+    [ "$rc" = 0 ] || ERROR_REPORTED=1
+    return "$rc"
 }
 
 cmd_health() {
@@ -590,6 +622,9 @@ cmd_backup() {
         backup_list
         return 0
     fi
+    # Checked before anything is made, not only when old backups are removed: a wrong
+    # value used to write the backup and then stop with an error (DEF-083).
+    [ -z "$keep" ] || grep -Eq '^[1-9][0-9]*$' <<<"$keep" || usage_error "--keep needs a number such as 7"
     [ -z "$output" ] || BACKUP_DIR="$output"
     backup_now
     next="$BACKUP_MADE"

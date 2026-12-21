@@ -33,6 +33,11 @@ ExecStart=/opt/mytel-remote-native/current/runtime/bin/busybox sh /opt/mytel-rem
 # The master keeps its process number in this file; $MAINPID is the shell of the pipeline.
 ExecReload=/bin/sh -c 'kill -HUP "$(cat /run/mytel-remote-native/nginx.pid)"'
 KillSignal=SIGQUIT
+# The command is a pipeline under a shell, and on the stop signal that shell ends
+# with the exit code 128 + 3 instead of dying from the signal. systemd counts only
+# the signal itself as a clean stop, so without this line every stop and every
+# restart left this service in the state "failed" (DEF-086).
+SuccessExitStatus=131
 KillMode=control-group
 TimeoutStopSec=25
 Restart=on-failure

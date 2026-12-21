@@ -17,8 +17,8 @@ pf_architecture() {
     esac
 }
 
-# Prints "<distribution> <version>". Written and tested for Ubuntu 22.04 and
-# 24.04 and Debian 12 and 13; other versions of the same two are allowed with
+# Prints "<distribution> <version>". Written and tested for Ubuntu 22.04, 24.04
+# and 26.04 and Debian 12 and 13; other versions of the same two are allowed with
 # a warning, anything else is refused. (MYTEL_REMOTE_CLI_OS_RELEASE lets a
 # test present another system.)
 pf_distribution() (
@@ -29,8 +29,8 @@ pf_distribution() (
     case "${ID:-}" in
         ubuntu)
             case "${VERSION_ID:-}" in
-                22.04 | 24.04) ;;
-                *) warn "Ubuntu ${VERSION_ID:-?} was not tested; only 22.04 and 24.04 were." ;;
+                22.04 | 24.04 | 26.04) ;;
+                *) warn "Ubuntu ${VERSION_ID:-?} was not tested; only 22.04, 24.04 and 26.04 were." ;;
             esac
             ;;
         debian)
@@ -40,7 +40,7 @@ pf_distribution() (
             esac
             ;;
         *)
-            die "$EXIT_UNSUPPORTED" "this installer is written for Ubuntu 22.04/24.04 and Debian 12/13; ${PRETTY_NAME:-${ID:-this system}} is none of them. Install Docker yourself and use the Compose deployment (docs/DEPLOYMENT.md)."
+            die "$EXIT_UNSUPPORTED" "this installer is written for Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13; ${PRETTY_NAME:-${ID:-this system}} is none of them. Install Docker yourself and use the Compose deployment (docs/DEPLOYMENT.md)."
             ;;
     esac
     say "${ID} ${VERSION_ID:-}"

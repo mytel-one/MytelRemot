@@ -1018,6 +1018,97 @@ replaced.
 - Regression test: none in the suite. The filter was run on the real list of the runs of `cdc1ada`, from the workstation: with the old filter it holds `release:failure`, with the new one nothing failed; the run by hand is recorded in the test report
 - Status: **Resolved** (2026-12-13, with DEF-081: the same run by hand passed the step that waits for the other runs, with the failed run of the workflow in the list)
 
+## DEF-083 — A retention that is not a number was taken, and the backup was made anyway
+
+- Severity: P3
+- Priority: 2
+- Component: Operations / `backup --keep` of both tools (`installer/mytel-remote`, `native/cli/mytel-remote`)
+- Environment: found on 2026-12-21 by running the tool on real installations of 1.0.2 (Ubuntu 22.04, 24.04 and 26.04 with Docker; Ubuntu 24.04 without)
+- Expected: `--keep` takes a whole number from 1 up; anything else is refused with a message, before anything is written
+- Actual: with Docker, `--keep abc` and `--keep 1.5` wrote the backup, printed an error of the shell (`[: abc: integer expression expected`) and ended with the exit code 0; `--keep 0` and `--keep -1` were taken silently and kept everything. Without Docker every wrong value wrote the backup first and stopped with an error afterwards. Only the schedule checked the value (DEF-024), and only when old backups were removed
+- Root cause: the value was checked where it was used, late, and only on one of the two ways to it
+- Proposed solution: applied on 2026-12-21: both parsers check the value right after the options are read, before a backup is made
+- Regression test: `installer/tests/30-install.sh`, "a wrong retention or a wrong time is refused before anything happens" and "the tool of the installation without a container"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-084 — A time of day that is no time of day left two unit files behind
+
+- Severity: P3
+- Priority: 2
+- Component: Operations / `backup --schedule --daily` (`installer/lib/backup.sh`, `backup_schedule`)
+- Environment: found on 2026-12-21 on the machines of DEF-083
+- Expected: `--daily 25:00` is refused with a message, and nothing is written
+- Actual: the shape of the time was checked only (`[0-9]{1,2}:[0-9]{2}`), the two unit files were written, and systemd then refused the timer: "the timer could not be enabled. See: systemctl status mytel-remote-backup.timer" — and `mytel-remote-backup.service` and `.timer` stayed on the disk as a timer that never runs
+- Root cause: the range of the hour and of the minute was not checked, and the failure of the enable kept what was written before it
+- Proposed solution: applied on 2026-12-21: the time is checked as a time of day in one place, before any unit file is written; when the enable fails, the two files are removed again and the disk is told, and the message says so
+- Regression test: the same group of `installer/tests/30-install.sh`: "a time of day that is no time of day is refused", "so is a minute past 59", "a timer that cannot be enabled ends with an error", "the unit files are gone"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-085 — `stop` of the installation without a container returned before the services stopped
+
+- Severity: P2
+- Priority: 1
+- Component: Operations / `mytel-remote-native stop`, `restart` and `restore` (`stop_all`)
+- Environment: found on 2026-12-21 on Ubuntu 24.04 without Docker, installation of 1.0.2
+- Expected: `stop` returns when every service has ended, and says "stopped" only then
+- Actual: `stop` took 0 seconds and printed "MyTel Remote is stopped" while the web server was still stopping and PHP was still running; two seconds later all were gone. A restore stops the services and then moves the data directory: what writes to it at that moment is not waited for
+- Root cause: stopping a systemd target only enqueues the stop of its members; `systemctl stop` of the target itself returns at once
+- Proposed solution: applied on 2026-12-21: the target is stopped, then every unit by name (which waits), and the state of each is asked before `stop_all` returns
+- Regression test: `installer/tests/30-install.sh`, "the tool of the installation without a container": "the target and the seven units are stopped", "the state of each unit is asked once", "the target first"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-086 — The web server of the installation without a container was "failed" after every stop
+
+- Severity: P3
+- Priority: 2
+- Component: Installation without a container / `native/systemd/mytel-remote-native-nginx.service`
+- Environment: found on 2026-12-21 on Ubuntu 24.04 without Docker, installation of 1.0.2
+- Expected: after a stop or a restart `systemctl --failed` lists nothing of the product
+- Actual: after every stop the unit of nginx was in the state "failed" (`Main process exited, code=exited, status=131`), and stayed so until the next start or a `systemctl reset-failed`
+- Root cause: the service is a pipeline under a shell. On the stop signal (SIGQUIT, nginx's graceful stop) that shell ends with the exit code 128 + 3 instead of dying from the signal, and systemd counts only the signal as a clean stop
+- Proposed solution: applied on 2026-12-21: the unit says `SuccessExitStatus=131`
+- Regression test: `installer/tests/30-install.sh`: "the unit of the web server counts its stop as a clean one"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-087 — `logs` of the installation without a container could not show a line
+
+- Severity: P2
+- Priority: 1
+- Component: Operations / `logs` of both tools
+- Environment: found on 2026-12-21 on Ubuntu 24.04 without Docker and on Ubuntu 22.04 with Docker, installations of 1.0.2
+- Expected: `logs [SERVICE]` shows the last lines of the log, and `--tail N` (the way the usage of the container engine writes it) sets their number
+- Actual: without Docker every `logs` ended at once with `tail: unrecognized option '--tail=200'` and exit code 1, for every service: the command was unusable. With Docker `--tail 50` was refused ("unknown option '--tail' for logs"); only `--tail=50` was taken. After a failed call both tools printed the two lines of an unexpected stop after the message of Docker or of tail
+- Root cause: the option of Compose was given to tail unchanged; the number was not read in both of its forms; a failed call was not marked as one that said why
+- Proposed solution: applied on 2026-12-21: both tools read `--tail N` and `--tail=N` (and `-n N` without Docker), check that it is a whole number, and give the engine or tail what each takes; the usage names the option; a failed call keeps its exit code and prints its own message only
+- Regression test: `installer/tests/30-install.sh`, "logs: the number of lines is written either way" and, in the group of the tool without a container, "the default shows the last 200 lines", "written with a space", "written with an equals sign"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-088 — Two tests of the console failed by chance
+
+- Severity: P4
+- Priority: 3
+- Component: Tests / `DeviceDetailTest`, `LogScreensTest`
+- Environment: seen on 2026-12-21 in the first whole run on MySQL 8.4 of the tree of the sync to v1.24.2; passed in the three other whole runs
+- Expected: a test passes every time the product is right
+- Actual: "writes the length of a session in words" looked for `4m` in the whole page, the random state of the Livewire components in their `wire:` attributes included; when that held the letters `4m` (about once in two hundred runs) the test failed
+- Root cause: the assertion read the markup, not what the page says
+- Proposed solution: applied on 2026-12-21: the attributes of Livewire are removed from the rendered page before the text is looked for
+- Regression test: the two tests themselves; each run again on MariaDB on 2026-12-21 (36 and 9 tests passed)
+- Status: **Resolved** (2026-12-21)
+
+## DEF-089 — Every usage error of the tool without a container ended with "stopped unexpectedly"
+
+- Severity: P3
+- Priority: 2
+- Component: Operations / `usage_error` in `native/cli/mytel-remote`
+- Environment: found on 2026-12-21 on Ubuntu 24.04 without Docker, installation of 1.0.2
+- Expected: a wrong command or a missing value prints its message and "Run with --help for usage."
+- Actual: after every such message two more lines followed: "ERROR: stopped unexpectedly (exit code 2) at line 800 of the tool." and "Run it again; if this repeats, report the line above." — an unknown command, a missing version, a missing file, a wrong retention, a wrong service. The tool with Docker printed them not
+- Root cause: `usage_error` of this tool did not set the mark that tells the trap at the exit that the failure was said
+- Proposed solution: applied on 2026-12-21: the mark is set
+- Regression test: `installer/tests/30-install.sh`, the group of the tool without a container: "and without the trailer of an unexpected stop" (twice) and "with the message only"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

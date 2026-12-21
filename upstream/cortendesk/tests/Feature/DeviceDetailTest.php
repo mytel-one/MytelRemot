@@ -472,11 +472,16 @@ it('writes the length of a session in words, not in the short units of the libra
     ]);
 
     // "4m" reads as a length.
-    Livewire::actingAs(User::factory()->admin()->create())
+    // "4m" is looked for in what the page says, not in its markup: the page carries
+    // the state of its Livewire components in wire: attributes, random text in which
+    // "4m" turned up about once in two hundred runs (DEF-088).
+    $component = Livewire::actingAs(User::factory()->admin()->create())
         ->test(DeviceDetail::class, ['deviceId' => $device->id])
         ->call('setTab', 'connections')
-        ->assertSee('4 minutes')
-        ->assertDontSee('4m');
+        ->assertSee('4 minutes');
+
+    $html = (string) preg_replace('/ wire:[a-z]+="[^"]*"/', '', $component->html());
+    expect(strip_tags($html))->not->toContain('4m');
 });
 
 it('maps recent sessions into incoming and outgoing peers, busiest first', function () {

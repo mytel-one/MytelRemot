@@ -276,7 +276,11 @@ backup_verify() {
         plain="$BACKUP_WORK/decrypted.tar.gz"
         backup_decrypt "$file" "$plain"
     fi
-    tar -tzf "$plain" >/dev/null 2>&1 || die "$EXIT_CHECKSUM" "$(basename "$file") is not a readable backup archive."
+    tar -tzf "$plain" >/dev/null 2>&1 || die "$EXIT_CHECKSUM" "$(basename "$file") is not a readable backup archive.$(
+        case "$(basename "$file")" in
+            *-backup-*.tar*) printf ' It has the name of a backup the console makes itself on its backup page; those are put back from there, and this tool reads the ones it wrote itself.' ;;
+            *) printf '' ;;
+        esac)"
     # A backup is input like any other: nothing in it may point outside the
     # directory it is unpacked into, and it may contain no link at all.
     while read -r type name; do
@@ -426,6 +430,17 @@ database_import() {
     fi
 }
 
+# The time of day of the schedule: of the right shape, and a time of day. A time of
+# the right shape that is none (25:00, 12:71) is refused before any unit file is
+# written: systemd refused it later, and two unit files stayed on the disk (DEF-084).
+backup_check_time() {
+    local time="${BACKUP_TIME:-02:30}"
+    printf '%s' "$time" | grep -Eq '^[0-9]{1,2}:[0-9]{2}$' || usage_error "--daily takes a time such as 02:30"
+    if [ "$((10#${time%%:*}))" -gt 23 ] || [ "$((10#${time##*:}))" -gt 59 ]; then
+        usage_error "--daily takes a time of day from 00:00 to 23:59, not $time"
+    fi
+}
+
 # Installs or removes the daily backup timer. mode: on|off. Settings:
 # BACKUP_TIME (HH:MM), BACKUP_KEEP, BACKUP_RECIPIENT.
 backup_schedule() {
@@ -433,7 +448,7 @@ backup_schedule() {
     # expanded under `set -u` by every shell the kit runs on.
     local mode="$1" unit=/etc/systemd/system/mytel-remote-backup time="${BACKUP_TIME:-02:30}"
     local schedule_options=''
-    printf '%s' "$time" | grep -Eq '^[0-9]{1,2}:[0-9]{2}$' || usage_error "--daily takes a time such as 02:30"
+    backup_check_time
     [ -z "${BACKUP_KEEP:-}" ] || schedule_options="$schedule_options --keep $BACKUP_KEEP"
     if [ -n "${BACKUP_RECIPIENT:-}" ]; then
         [ -r "$BACKUP_RECIPIENT" ] || usage_error "cannot read the key file $BACKUP_RECIPIENT"
@@ -475,7 +490,13 @@ Persistent=true
 WantedBy=timers.target
 EOF
     systemctl daemon-reload
-    systemctl enable --now mytel-remote-backup.timer >/dev/null 2>&1 || die "$EXIT_ERROR" "the timer could not be enabled. See: systemctl status mytel-remote-backup.timer"
+    if ! systemctl enable --now mytel-remote-backup.timer >/dev/null 2>&1; then
+        # The two files were written a moment ago; a timer that cannot be enabled
+        # would stay on the disk as a unit that never runs.
+        rm -f "$unit.timer" "$unit.service"
+        systemctl daemon-reload
+        die "$EXIT_ERROR" "the timer could not be enabled, so no backup is scheduled now. Its unit files were removed; nothing was left behind."
+    fi
     say "A backup is made every day around $time."
     systemctl list-timers mytel-remote-backup.timer --no-pager 2>/dev/null | sed -n '2p' | sed 's/^/   Next run: /'
 }
