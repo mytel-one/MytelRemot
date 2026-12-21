@@ -232,6 +232,7 @@ return [
     'peer_toggled' => 'Karşı taraf :what için durumu :state olarak değiştirdi',
     'peer_version' => 'Karşı tarafın sürümü',
     'platform' => 'Platform',
+    'plain_http_no_h264' => 'Bu sayfa düz HTTP üzerinden açıldı; bu nedenle yalnızca H.264 görüntü gönderen cihazları gösterebilir ve bu cihaz başka bir biçim gönderiyor. Konsolu HTTPS üzerinden (sertifikalı bir alan adıyla) açın ya da masaüstü veya mobil uygulamayı kullanın.',
     'pointer' => 'İşaretçi',
     'pointer_mode_touch_acts_as' => 'İşaretçi modu; dokunma basılı düğme gibi davranır',
     'privacy_disabling' => 'Gizlilik modu kapatılıyor…',

@@ -124,6 +124,8 @@ export interface SessionLike {
 
 export interface VideoPipelineLike {
   onNeedReadvertise: ((disabled: EncodedCase) => void) | null;
+  /** Plain-HTTP fallback only: the device keeps sending a codec MSE cannot play. */
+  onUndecodable?: ((codec: string) => void) | null;
   onDebug?: ((what: string, data: Record<string, unknown>) => void) | null;
   disabledCodecs(): EncodedCase[];
   pushFrame(vf: VideoFrame): void;
@@ -511,6 +513,7 @@ export class WorkerHost {
             );
         video.onNeedReadvertise = () => this.readvertise();
         video.onDebug = (what, data) => this.deps.post({ t: 'debug', tag: 'video', data: { what, ...data } });
+        video.onUndecodable = () => this.failUndecodable();
         this.video = video;
 
         const audio = this.deps.createAudioPipeline();
@@ -720,6 +723,18 @@ export class WorkerHost {
     }
     this.session.setSupportedDecoding(sd);
     this.deps.post({ t: 'codecSupport', codecs: codecNames(sd) });
+  }
+
+  /**
+   * Plain-HTTP fallback: the device has no H.264 encoder, so it keeps sending
+   * a codec Media Source cannot play. Nothing this page can do would show it.
+   * End the session with the reason, instead of a black screen and a device
+   * encoding a key frame every second for nothing.
+   */
+  private failUndecodable(): void {
+    if (this.tornDown) return;
+    this.deps.post({ t: 'state', state: 'error', detail: tl('plain_http_no_h264') });
+    this.teardown();
   }
 
   private postStats(p: Partial<SessionStats>): void {

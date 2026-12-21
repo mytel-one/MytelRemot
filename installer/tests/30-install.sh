@@ -71,8 +71,8 @@ fill_image() {
 docker_ready_with_image() {
     touch "$SHIM_DIR/docker-up"
     fill_image
-    printf '1.0.2\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
-    printf 'mytel-remote-app running healthy mytel-remote:1.0.2\n' > "$SHIM_DIR/inspect"
+    printf '1.0.3\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
+    printf 'mytel-remote-app running healthy mytel-remote:1.0.3\n' > "$SHIM_DIR/inspect"
 }
 # The installer, run without a terminal, as a script would run it.
 #   run_installer arguments...     output in T_OUT, exit code in T_RC
@@ -192,7 +192,7 @@ t_has "says why" "$T_OUT" "cannot be used: it is shorter than 12 characters"
 t_installer "a password file that cannot be read" 2 --yes --admin-password-file "$T_WORK/no-such-file"
 try bash "$INSTALLER" --version
 t_eq "--version: exit code" "$T_RC" 0
-t_has "names the version" "$T_OUT" "1.0.2"
+t_has "names the version" "$T_OUT" "1.0.3"
 try bash "$INSTALLER" --help
 t_eq "--help: exit code" "$T_RC" 0
 t_has "shows the options" "$T_OUT" "--admin-password-file"
@@ -224,7 +224,7 @@ docker_log_reset
 t_installer "without Docker on the machine" 0 --yes --dry-run
 t_has "says Docker would be installed" "$T_OUT" "download.docker.com"
 t_has "says it is a dry run" "$T_OUT" "Dry run"
-t_has "the plan: image" "$T_OUT" "dashsaman/mytel-remote:1.0.2"
+t_has "the plan: image" "$T_OUT" "dashsaman/mytel-remote:1.0.3"
 t_has "the plan: database" "$T_OUT" "sqlite"
 t_has "the plan: data directory" "$T_OUT" "/var/lib/mytel-remote"
 t_has "the plan: password" "$T_OUT" "generated, shown once"
@@ -236,7 +236,7 @@ t_installer "with a name and built-in TLS" 0 --yes --dry-run --domain remote.exa
 t_has "the name in the plan" "$T_OUT" "remote.example.com"
 docker_ready_with_image
 t_installer "with Docker and the image there, the checks of the image run too" 0 --yes --dry-run --data-dir "$T_WORK/data"
-t_has "the libraries were taken out of the image" "$(docker_log)" "<run> <--rm> <--network> <none> <--user> <82:82> <--entrypoint> <tar> <dashsaman/mytel-remote:1.0.2> <-C> </opt/mytel-remote> <-cf> <-> <cli>"
+t_has "the libraries were taken out of the image" "$(docker_log)" "<run> <--rm> <--network> <none> <--user> <82:82> <--entrypoint> <tar> <dashsaman/mytel-remote:1.0.3> <-C> </opt/mytel-remote> <-cf> <-> <cli>"
 t_lacks "the image is there: nothing is downloaded" "$(docker_log)" "<pull>"
 t_eq "still no installation directory" "$(install_dir_there)" 0
 
@@ -263,11 +263,11 @@ t_installer "a name and an address together are allowed" 0 --yes --dry-run --dom
 t_lacks "the plan has no address line there either" "$T_OUT" "address:"
 # Without Docker and without the image, the installer shows its first plan and
 # returns before the libraries of the image are there: the address is found there too.
-rm -f "$SHIM_DIR/docker-up" "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+rm -f "$SHIM_DIR/docker-up" "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
 t_installer "the first plan, without Docker and the image" 0 --yes --dry-run
 t_has "names the address found" "$T_OUT" "address:       203.0.113.7"
 touch "$SHIM_DIR/docker-up"
-printf '1.0.2\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+printf '1.0.3\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
 
 t_group "a whole installation, against the stand-in"
 docker_ready_with_image
@@ -289,16 +289,16 @@ password="$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)"
 t_matches "a password was generated for the administrator" "$password" '^[A-Za-z0-9]{20}$'
 t_count
 if grep -qF -- "$password" <<<"$out"; then t_fail "the password is not in the output"; else t_pass "the password is not in the output"; fi
-t_eq "settings: version" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.2
+t_eq "settings: version" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.3
 t_eq "settings: the address apps are told" "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" 203.0.113.7
-t_eq "settings: image" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.2
+t_eq "settings: image" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.3
 t_eq "settings: database" "$(env_get MYTEL_REMOTE_DB)" sqlite
 t_eq "settings: TLS" "$(env_get MYTEL_REMOTE_TLS)" none
 t_eq "settings: port" "$(env_get MYTEL_REMOTE_HTTP_PORT)" 8080
 t_eq "settings: data directory" "$(env_get MYTEL_REMOTE_DATA_DIR)" "$T_WORK/data"
 t_lacks "APP_NAME is not set anywhere" "$(cat "$T_WORK/install/.env")" "APP_NAME"
 t_eq "compose.files" "$(cat "$T_WORK/install/compose.files")" compose.yml
-t_eq "the state records the version" "$(state_get MYTEL_REMOTE_INSTALLED_VERSION)" 1.0.2
+t_eq "the state records the version" "$(state_get MYTEL_REMOTE_INSTALLED_VERSION)" 1.0.3
 for f in $DEPLOY_FILES; do t_eq "$f is installed" "$(test -f "$T_WORK/install/$f" && echo yes)" yes; done
 t_eq "the tool is installed, executable" "$(test -x "$T_WORK/bin/mytel-remote" && echo yes)" yes
 t_eq "the libraries are installed next to it" "$(entry_names "$T_WORK/lib")" "app-tool.php common.sh deploy.sh preflight.sh "
@@ -309,17 +309,17 @@ t_eq "nothing of the stages is left" "$(count_existing "${TMPDIR:-/tmp}"/mytel-r
 t_group "running the installer again over an installation: .env and data stay"
 old_password="$password"
 sed -i 's/version one/version two/' "$SHIM_DIR/run-tar-from/deploy/compose.yml"
-printf '1.0.3\n' > "$SHIM_DIR/label-mytel-remote_1.0.3"
-printf 'mytel-remote-app running healthy mytel-remote:1.0.3\n' > "$SHIM_DIR/inspect"
+printf '1.0.4\n' > "$SHIM_DIR/label-mytel-remote_1.0.4"
+printf 'mytel-remote-app running healthy mytel-remote:1.0.4\n' > "$SHIM_DIR/inspect"
 printf 'Fitting-Passw0rdFromFile\n' > "$T_WORK/password-file"
 docker_log_reset
-run_installer --yes --image mytel-remote:1.0.3 --http-port 9090 --admin-username operator --admin-password-file "$T_WORK/password-file" --data-dir "$T_WORK/data"
+run_installer --yes --image mytel-remote:1.0.4 --http-port 9090 --admin-username operator --admin-password-file "$T_WORK/password-file" --data-dir "$T_WORK/data"
 out="$T_OUT"
 t_eq "exit code" "$T_RC" 0
 t_has "says it is installed already" "$out" "already installed"
 t_has "and that .env and the data are kept" "$out" "keeps .env and the data"
-t_has "shows the version change" "$out" "1.0.2 -> 1.0.3"
-t_has "shows the image change" "$out" "dashsaman/mytel-remote:1.0.2 -> mytel-remote:1.0.3"
+t_has "shows the version change" "$out" "1.0.3 -> 1.0.4"
+t_has "shows the image change" "$out" "dashsaman/mytel-remote:1.0.3 -> mytel-remote:1.0.4"
 t_has "shows what changes in the files" "$out" "+# version two"
 t_has "says the password file was not used" "$out" "was not used"
 t_has "and how a password is changed" "$out" "reset-password USER"
@@ -328,8 +328,8 @@ if grep -qF -- "Fitting-Passw0rdFromFile" <<<"$out"; then t_fail "the password o
 t_eq "the administrator's password is the one of the first installation" "$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)" "$old_password"
 t_eq "the administrator's name is kept" "$(env_get MYTEL_REMOTE_ADMIN_USERNAME)" admin
 t_lacks "nothing is exported, so nothing is named as not kept" "$out" "in .env:"
-t_eq "the image is the new one" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.3
-t_eq "the version is the one the image reports" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.3
+t_eq "the image is the new one" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.4
+t_eq "the version is the one the image reports" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.4
 t_eq "the port was changed, as given" "$(env_get MYTEL_REMOTE_HTTP_PORT)" 9090
 t_eq "the previous file is kept" "$(cat "$T_WORK/install/previous/compose.yml")" "# version one"
 t_installer "another database is refused: exit code 12" 12 --yes --db mariadb --data-dir "$T_WORK/data"
@@ -347,18 +347,18 @@ t_has "and that clients from other networks need the public address" "$out" "add
 
 t_group "the version the image reports"
 fresh_install_dir
-printf '1.9.0\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+printf '1.9.0\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
 docker_log_reset
 t_installer "the released image under another version than this installer: exit code 8" 8 --yes --data-dir "$T_WORK/data"
-t_has "names both" "$T_OUT" "reports version 1.9.0, not 1.0.2"
+t_has "names both" "$T_OUT" "reports version 1.9.0, not 1.0.3"
 t_has "says nothing was changed" "$T_OUT" "nothing was changed"
 t_eq "nothing was installed" "$(install_dir_there)" 0
 t_eq "and nothing was started" "$(grep -c -- '--remove-orphans' "$SHIM_LOG")" 0
 # The "v" a tag carries is not part of the version: a label that has it is read without it.
 docker_ready_with_image
-printf 'v1.0.2\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+printf 'v1.0.3\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
 t_installer "the released image with a 'v' before its version in its label: installed" 0 --yes --data-dir "$T_WORK/data"
-t_eq "with the version of this installer" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.2
+t_eq "with the version of this installer" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.3
 fresh_install_dir
 printf '2.0.0\n' > "$SHIM_DIR/label-mytel-remote_2.0.0"
 docker_ready_with_image
@@ -367,7 +367,7 @@ t_eq "with its own version" "$(env_get MYTEL_REMOTE_VERSION)" 2.0.0
 fresh_install_dir
 docker_ready_with_image
 # The image is not on this machine, and it cannot be downloaded.
-rm -f "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+rm -f "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.3"
 touch "$SHIM_DIR/pull-fails"
 docker_log_reset
 t_installer "the image cannot be downloaded: exit code 10" 10 --yes --data-dir "$T_WORK/data"
@@ -550,18 +550,18 @@ t_has "the directory comes from --data-dir only, so the exported one is named" "
 t_eq "and the one given is in .env" "$(env_get MYTEL_REMOTE_DATA_DIR)" "$T_WORK/data"
 
 fresh_install_dir
-printf '1.0.3\n' > "$SHIM_DIR/label-mytel-remote_1.0.3"
+printf '1.0.4\n' > "$SHIM_DIR/label-mytel-remote_1.0.4"
 # The installer as a script of its own, with the released image and version
 # exported: it assigns both its own values before anything reads them (an
 # exported name stays exported), and writes those into .env.
-try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.3 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" </dev/null
+try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.4 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" </dev/null
 t_eq "no image given: the installer's own image is installed (exit code)" "$T_RC" 0
-t_eq "and written into .env" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.2
+t_eq "and written into .env" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.3
 t_lacks "the environment and .env agree, so nothing is named" "$T_OUT" "in .env:"
-try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.3 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" --image mytel-remote:1.0.3 </dev/null
+try env MYTEL_REMOTE_IMAGE=mytel-remote:1.0.4 MYTEL_REMOTE_VERSION=9.9.9 bash "$INSTALLER" --yes --data-dir "$T_WORK/data" --image mytel-remote:1.0.4 </dev/null
 t_eq "an image given: installed (exit code)" "$T_RC" 0
 t_has "the exported values are not what was written, so both are named" "$T_OUT" "another value than in .env: MYTEL_REMOTE_IMAGE MYTEL_REMOTE_VERSION"
-t_eq "and .env holds what was given" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.3
+t_eq "and .env holds what was given" "$(env_get MYTEL_REMOTE_IMAGE)" mytel-remote:1.0.4
 fresh_install_dir
 
 t_group "Docker is installed under the code name of the release of this system"
@@ -660,7 +660,7 @@ t_has "names the file" "$out" "install.sha256"
 ( cd "$rel" && sha256sum install.sh > install.sha256 )
 out="$(MYTEL_REMOTE_RELEASES_URL="file://$rel" sh "$TESTS_DIR/../bootstrap.sh" --version 2>&1 </dev/null)"
 t_eq "with it: the installer runs" "$?" 0
-t_has "and answers" "$out" "1.0.2"
+t_has "and answers" "$out" "1.0.3"
 printf '%s  install.sh\n' 2222222222222222222222222222222222222222222222222222222222222222222 > "$rel/install.sha256"
 out="$(MYTEL_REMOTE_RELEASES_URL="file://$rel" sh "$TESTS_DIR/../bootstrap.sh" --version 2>&1 </dev/null)"
 t_eq "a changed installer: exit code 11" "$?" 11
@@ -733,8 +733,13 @@ out="$(awk '
     /dc up -d --remove-orphans/ { if (!named) print FILENAME ":" FNR ": " fn }
 ' "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote)"
 t_eq "in every function that starts the whole stack, the note comes first" "$out" ''
-t_eq "the whole stack is started in four places: the installer, update and rollback, restore, start" \
-    "$(cat "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote | grep -c -E '^[^#]*dc up -d --remove-orphans')" 4
+# (DEF-095) `restart` used to restart the containers, which keeps the settings
+# they were made with: a changed settings file never reached them. It makes
+# them again now, as a start does.
+t_eq "the whole stack is started in five places: the installer, update and rollback, restore, start and restart" \
+    "$(cat "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote | grep -c -E '^[^#]*dc up -d --remove-orphans')" 5
+t_eq "and the containers are never merely restarted" \
+    "$(cat "$TESTS_DIR"/../lib/deploy.sh "$TESTS_DIR"/../lib/backup.sh "$TESTS_DIR"/../mytel-remote | grep -c -E '^[^#]*dc restart')" 0
 
 t_group "the daily backup schedule is written the way the guide writes it"
 # (DEF-024) `backup --schedule --daily 02:30 --keep 7` is the command of the guide and of the
@@ -876,7 +881,7 @@ doctor_env() {
     printf '%s\n' compose.yml compose.tls.yml > "$T_WORK/install/compose.files"
     printf 'services: {}\n' > "$T_WORK/install/compose.yml"
     printf '# stand-in\n' > "$T_WORK/install/Caddyfile"
-    printf '%s\n' 'MYTEL_REMOTE_VERSION=1.0.2' 'MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2' \
+    printf '%s\n' 'MYTEL_REMOTE_VERSION=1.0.3' 'MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.3' \
         "MYTEL_REMOTE_DOMAIN=${1-remote.test}" "MYTEL_REMOTE_TLS=${2:-builtin}" 'MYTEL_REMOTE_DB=sqlite' \
         'MYTEL_REMOTE_HTTP_PORT=8080' "MYTEL_REMOTE_DATA_DIR=$T_WORK/doctor-data" \
         "MYTEL_REMOTE_PUBLIC_IPV4=${3-}" 'MYTEL_REMOTE_ADMIN_USERNAME=admin' "MYTEL_REMOTE_ADMIN_PASSWORD=$(new_password)" \

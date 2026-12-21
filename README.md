@@ -117,7 +117,7 @@
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap.sh | sudo sh
 ```
 
 </div>
@@ -178,7 +178,7 @@ sudo sh get-docker.sh
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap.sh | sudo sh
 ```
 
 </div>
@@ -210,7 +210,7 @@ chmod 600 .env
 <div dir="ltr">
 
 ```sh
-MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2
+MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.3
 MYTEL_REMOTE_ADMIN_USERNAME=admin
 MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
 ```
@@ -274,7 +274,7 @@ docker compose ps
 <div dir="ltr">
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap-native.sh | sudo sh
 ```
 
 </div>
@@ -321,7 +321,7 @@ mytel-remote-native doctor
 <div dir="ltr">
 
 ```sh
-sudo mytel-remote update --version 1.0.3   # the Docker way
+sudo mytel-remote update --version 1.0.4   # the Docker way
 sudo mytel-remote rollback                  # back to the previous image
 ```
 
@@ -332,7 +332,7 @@ sudo mytel-remote rollback                  # back to the previous image
 <div dir="ltr">
 
 ```sh
-sudo mytel-remote-native update --version 1.0.3
+sudo mytel-remote-native update --version 1.0.4
 sudo mytel-remote-native rollback
 ```
 
@@ -429,7 +429,7 @@ docker compose -f compose.yml -f compose.tls.yml up -d
 آمده است.
 
 نسخهٔ ۱٫۰٫۲ از همین مخزن، در کامیتِ برچسب
-[v1.0.2](https://github.com/mytel-one/MytelRemot/releases/tag/v1.0.2)، منتشر شده است؛ متن منبعِ
+[v1.0.3](https://github.com/mytel-one/MytelRemot/releases/tag/v1.0.3)، منتشر شده است؛ متن منبعِ
 متناظر آن همین کامیت است، همراه با نسخه‌های ثابت‌شدهٔ اجزا، و از بخش «درباره» در کنسول و
 [صفحهٔ انتشارها](https://github.com/mytel-one/MytelRemot/releases) به آن پیوند داده می‌شود. تصویر
 کانتینری با برچسب <code dir="ltr">main</code> ساختِ روزِ شاخهٔ اصلی است و توزیع یک نسخه به‌شمار
@@ -447,7 +447,7 @@ MyTel Remote is a self-hosted remote desktop and remote support platform under t
 Everything runs on your own server: the web console, the ID and relay servers and the browser client.
 Devices, address books and logs stay on your machine.
 
-> 💡 **Release 1.0.2 is published.** Both one-line installers below answer from it, and the image of
+> 💡 **Release 1.0.3 is published.** Both one-line installers below answer from it, and the image of
 > that version is on Docker Hub. Before a production use, read the
 > [known limitations](docs/KNOWN_LIMITATIONS.md).
 
@@ -484,7 +484,7 @@ There are three ways to install, and each starts with one command:
 | 🔧 **First Docker, then MyTel Remote** | when you want to put Docker on the server yourself | two commands, one after the other |
 | 🧱 **Without Docker, one line** | a server that does not want Docker | systemd services, no container |
 
-Both one-line commands download the installer of version 1.0.2 together with its published checksum,
+Both one-line commands download the installer of version 1.0.3 together with its published checksum,
 and refuse to run when the two do not match.
 
 ### 📦 What the server needs
@@ -507,7 +507,7 @@ Nothing else has to be installed: no database server, no web server, no PHP.
 ### 🐳 Install with Docker, one line
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap.sh | sudo sh
 ```
 
 This one line does everything; **when the server has no Docker, the installer installs Docker Engine
@@ -550,7 +550,7 @@ Then run the same one line of MyTel Remote; the installer sees the Docker that i
 from it:
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap.sh | sudo sh
 ```
 
 > ⚠️ Docker's own documentation says this way is meant for testing and development, and for
@@ -575,12 +575,12 @@ This way needs no installer, but it needs Docker Engine with its Compose plugin.
 2. **Edit `.env`** and set three values:
 
    ```sh
-   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2
+   MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.3
    MYTEL_REMOTE_ADMIN_USERNAME=admin
    MYTEL_REMOTE_ADMIN_PASSWORD=a-password-of-your-own
    ```
 
-   `1.0.2` is the published release. `main` is the image of the default branch, built at every push
+   `1.0.3` is the published release. `main` is the image of the default branch, built at every push
    and not a release.
 
    The password has at least 12 characters, with an upper-case letter, a lower-case letter and a
@@ -622,7 +622,7 @@ The only exception is logrotate: on a machine that lacks it, the installer insta
 with the system's package manager.
 
 ```sh
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.2/bootstrap-native.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/bootstrap-native.sh | sudo sh
 ```
 
 1. **Run the one line above**, as root. The installer shows what it will do and asks for
@@ -653,17 +653,17 @@ was tested and what was not: [INSTALL_NATIVE.md](docs/INSTALL_NATIVE.md).
 
 With the command that the installer put on the server, updating and going back are one command each.
 Before every change, the command makes a backup of its own. Put the number of the new version in the
-place of 1.0.3:
+place of 1.0.4:
 
 ```sh
-sudo mytel-remote update --version 1.0.3   # the Docker way
+sudo mytel-remote update --version 1.0.4   # the Docker way
 sudo mytel-remote rollback                  # back to the previous image
 ```
 
 In the way without a container, the same commands are run with `mytel-remote-native`:
 
 ```sh
-sudo mytel-remote-native update --version 1.0.3
+sudo mytel-remote-native update --version 1.0.4
 sudo mytel-remote-native rollback
 ```
 
@@ -752,8 +752,8 @@ license: their copyright notices and attribution are preserved in
 in [licenses/INVENTORY.md](licenses/INVENTORY.md), and what it obliges is in
 [docs/LICENSING.md](docs/LICENSING.md).
 
-Release 1.0.2 is published from this repository, at the commit of the tag
-[v1.0.2](https://github.com/mytel-one/MytelRemot/releases/tag/v1.0.2); its corresponding source is
+Release 1.0.3 is published from this repository, at the commit of the tag
+[v1.0.3](https://github.com/mytel-one/MytelRemot/releases/tag/v1.0.3); its corresponding source is
 that commit, together with the pinned revisions of its components, and the About box of the console
 and the [releases page](https://github.com/mytel-one/MytelRemot/releases) link to it. The container
 image under the tag `main` is a build of the day of the default branch, not the distribution of a

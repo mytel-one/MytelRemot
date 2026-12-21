@@ -287,6 +287,17 @@ The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
   What was run: the tests of upstream for it and a reading of the cached
   configuration in the PHP container (`docs/TEST_REPORT.md`, update of
   2026-12-21).
+- The browser client shows **H.264 video only on a page opened over plain
+  HTTP**, which is what an installation with an address and no name serves:
+  without HTTPS the browser gives the page no WebCodecs, and the client falls
+  back to Media Source playback, which plays H.264 alone. A device that cannot
+  encode H.264 (a Linux desktop without hardware encoding, for one) cannot be
+  shown there; since 2026-12-21 the session ends with the reason and what to do
+  (DEF-096), where before it stayed black without a word. Seen on that day over
+  a real connection from outside the network: the same device showed its screen
+  on a secure page. Over HTTPS every codec is available as before. The doctor of
+  both installations says it when there is no name. Not tested: such a page with
+  a device that has an H.264 encoder.
 
 ## The ID and relay servers
 

@@ -68,6 +68,9 @@ dr_settings() {
         elif ipv4_private "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"; then
             dr_warn "MYTEL_REMOTE_PUBLIC_IPV4 is $(env_get MYTEL_REMOTE_PUBLIC_IPV4), an address of a private network: apps outside that network (through address translation or a port forward) cannot reach the servers. Set it to the public address in .env and restart, or give the installation a name (MYTEL_REMOTE_DOMAIN)."
         fi
+        # Without HTTPS the browser client has no WebCodecs and shows only
+        # devices that send H.264 video.
+        dr_warn "The console is served over plain HTTP (no MYTEL_REMOTE_DOMAIN): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
     fi
 }
 

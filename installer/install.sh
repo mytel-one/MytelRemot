@@ -33,8 +33,8 @@
 # 5 disk · 6 memory · 7 port in use · 8 Docker · 10 network · 11 checksum ·
 # 12 settings.
 
-MYTEL_REMOTE_VERSION="1.0.2"
-MYTEL_REMOTE_IMAGE="dashsaman/mytel-remote:1.0.2"
+MYTEL_REMOTE_VERSION="1.0.3"
+MYTEL_REMOTE_IMAGE="dashsaman/mytel-remote:1.0.3"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }

@@ -110,7 +110,7 @@ it('writes numbers in Persian digits except for technical values', function () {
         'settings.contents_of_id_ed25519_pub', 'settings.e_g_hbbs_example_com', 'settings.e_g_hbbs_example_com_2',
         'settings.implicit_tls_ssl_usually_port', 'settings.needs_cortendesk_server_1_1', 'settings.send_that_times_out_cannot',
         'settings.servers_ed25519_public_key_clients', 'settings.starttls_usually_port_587', 'settings.webclient_webrtc_help',
-        'validation.ipv4', 'validation.ipv6', 'webclient.no_decoder_error', 'webclient.terminal_not_supported',
+        'validation.ipv4', 'validation.ipv6', 'webclient.no_decoder_error', 'webclient.plain_http_no_h264', 'webclient.terminal_not_supported',
     ]);
 });
 

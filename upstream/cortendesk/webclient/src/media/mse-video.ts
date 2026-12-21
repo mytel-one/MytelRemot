@@ -18,17 +18,37 @@ import type { EncodedVideoFrame, VideoFrame as ProtoVideoFrame } from '../gen/me
 import type { EncodedCase } from './video';
 
 /**
+ * How long frames may keep arriving in a codec this path cannot show before the
+ * session is given up on.
+ *
+ * The device picks its encoder from what we advertised, so a short run in
+ * another codec is normal while it switches over. A stream that never becomes
+ * H.264 means the device has no H.264 encoder (a Linux desktop without hardware
+ * encoding, for instance). Asking for a fresh key frame then only makes the
+ * device encode one every second for nothing, while the operator sits in front
+ * of a black screen with no word why.
+ */
+export const UNDECODABLE_MS = 4000;
+
+/**
  * Worker side: implements the same shape as VideoPipeline but decodes nothing.
  *
  * Non-H.264 frames are dropped rather than queued. The probe advertises H.264
  * alone in this mode, so anything else means the peer ignored the advertisement
- * — worth a refresh request, not worth buffering.
+ * — worth a refresh request, not worth buffering. If it goes on past
+ * UNDECODABLE_MS the device cannot do better, and `onUndecodable` says so.
  */
 export class ForwardingVideoPipeline {
   onNeedReadvertise: ((disabled: EncodedCase) => void) | null = null;
+  // Fires once, with the oneof case the device kept sending, when frames in a
+  // codec this path cannot show outlast UNDECODABLE_MS. Nothing is refreshed
+  // after that.
+  onUndecodable: ((codec: string) => void) | null = null;
 
   private closed = false;
   private seenKey = false;
+  private otherSinceMs: number | null = null;
+  private undecodable = false;
 
   constructor(
     private readonly emit: (data: Uint8Array, key: boolean) => void,
@@ -46,9 +66,18 @@ export class ForwardingVideoPipeline {
     const u = vf.union;
     if (!u) return;
     if (u.$case !== 'h264s') {
+      const now = Date.now();
+      this.otherSinceMs ??= now;
+      if (this.undecodable) return;
+      if (now - this.otherSinceMs >= UNDECODABLE_MS) {
+        this.undecodable = true;
+        this.onUndecodable?.(u.$case);
+        return;
+      }
       this.onNeedRefresh();
       return;
     }
+    this.otherSinceMs = null;
     for (const f of u.h264s.frames as EncodedVideoFrame[]) {
       // A decoder cannot start mid-GOP; hold until the first key frame so the
       // muxer is never handed a delta with no reference.
