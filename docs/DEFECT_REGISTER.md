@@ -1003,7 +1003,7 @@ replaced.
 - Root cause: the job has no checkout, and `gh release view TAG` looks for the repository in a checkout when none is named. The workflow had never run: there was no release before
 - Proposed solution: applied on 2026-12-13: the job names the repository to the command (`GH_REPO`). The run is made again by hand, on the default branch, with the tag as the input
 - Regression test: the command as the job runs it, from a folder that is not a checkout, with `GH_REPO` set: `draft=false published=true`
-- Status: **Resolved** (2026-12-13: the run by hand from the default branch, 49135362554, attached `SHA256SUMS`, `build-info.json` and the two SBOMs to `v1.0.2` and verified them; read again from the public addresses with no credential, 13 of 13 checksums holding). The workflow runs on the event of a publication at the next release
+- Status: **Resolved** (2026-12-13: the run by hand from the default branch, 49135362554, attached `SHA256SUMS`, `build-info.json` and the two SBOMs to `v1.0.2` and verified them; read again from the public addresses with no credential, 13 of 13 checksums holding). The workflow runs on the event of a publication at the next release — and it did: on the publication of `v1.0.3` (2026-12-21, run 50859229908) it ran on the event, its five jobs green, and attached the four files; read again with no credential, 13 of 13 checksums holding (`TEST_REPORT.md`, section 12)
 
 ## DEF-082 — A run of the release workflow by hand was blocked by the run that failed before it
 
@@ -1184,7 +1184,7 @@ replaced.
 - Root cause: the command ran `docker compose restart`, which does not read the settings file again
 - Proposed solution: applied on 2026-12-21: `restart` makes the containers again with the settings as they stand (`up -d --remove-orphans --force-recreate`), after the note about settings exported in the environment of the command
 - Regression test: `installer/tests/30-install.sh`, "the whole stack is started in five places: the installer, update and rollback, restore, start and restart" and "and the containers are never merely restarted"; the end-to-end test runs `restart` on a real installation
-- Status: **Resolved** (2026-12-21 in the sources; the tool on an installation is replaced by the next update)
+- Status: **Resolved** (2026-12-21 in the sources, and seen on the tool of the release `1.0.3`: on five fresh machines `restart` after a setting was written makes the container again, and with the one command of the README from the public release the container was made again with the new value — read from the container itself — and with the old one when the setting was taken out; `TEST_REPORT.md`, section 12. The tool on an older installation is replaced by the next update)
 
 ## DEF-096 — The browser client on a page without HTTPS showed a black screen when the device sends no H.264
 

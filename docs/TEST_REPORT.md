@@ -24,6 +24,12 @@ lines of the `ci` runs of `f1eb810`, `74e0ab1` and `e87467f`; and the three resu
 the coordinator wrote in the night (the last with its final part). The author of this report ran no test; this is a record of the runs of
 others. Where the revision of a run was not recorded, this report says so.
 
+**Update of 2026-12-21 for `a6fea97`, the commit of the tag `v1.0.3`.** Section 12
+holds what was run for the release `1.0.3`: the workflows on GitHub, five fresh
+machines of the test lab with the files of the tag and the published image, and
+the sessions of the browser client, among them one from a network outside. The
+sections before it stand as they were written on 2026-12-11 and 2026-12-13.
+
 **This is not an independent review.** The runs were made by the engineering
 agents and by the main session, each on its own work (self-checks), and by the
 workflows of the repository on GitHub. The owner ended the independent review
@@ -995,5 +1001,166 @@ directive; the task for them (T-025) is pending.
     CHG-016, CHG-018 and CHG-019, the comparison of the proxy's file measured
     in three cases, and the look at the pages in a browser were made by the
     coordinator and written down in a fact sheet and in result files;
-    this report repeats them. What the workflows of GitHub said was read for
-    this report.
+   this report repeats them. What the workflows of GitHub said was read for
+   this report.
+
+## 12. The release 1.0.3 — what was run, and on what (2026-12-21)
+
+The commit of the tag `v1.0.3` is `a6fea97`, on the default branch. Everything in
+this section was made by whoever built the release: a self-check, on the machines of
+a private lab and on the workflows of the repository. Nothing was reviewed by a second
+party. The times are UTC. Private addresses and the files of evidence are not in the
+tree; a reader has this section's word for what only they can show.
+
+### 12.1 On GitHub
+
+| Workflow | Ref | Run | Result |
+| --- | --- | --- | --- |
+| `ci` | `a6fea97` (main) | 50845465815 | green, ten jobs. Read in its log: the console suite 2367 passed with 20627 assertions on MariaDB 10.6 and the same on MySQL 8.4; 2535 keys, 15 languages, no drift; the browser client 79 files, 810 passed, 1 skipped; the ID and relay servers 105 passed in 14 test binaries; ShellCheck, actionlint, Pint, PHPStan with Larastan, the build kit on bash 3.2 and the licence inventory of the native clients |
+| `security` | `a6fea97` (main) | 50845465806 | green |
+| `image` | `a6fea97` (main) | 50845465930 | green |
+| `ops-e2e` | `a6fea97` (main), by hand | 50845610965 | green, four jobs: the unit tests of the installer, the image built from `docker/Dockerfile`, the Compose deployments on a real engine, a real installation and the `mytel-remote` command |
+| `image` | tag `v1.0.3` | 50850272671 | green: the image for linux/amd64 and linux/arm64, and the draft of the release with its ten files |
+| `security` | tag `v1.0.3` | 50850272717 | green |
+| `image`, the manual job with the commercial registry | tag `v1.0.3` | 50852629609 | green: the copy on Docker Hub |
+| `image`, the manual job with the commercial registry | `a6fea97` (main) | 50853413019 | green: the tag `main` on Docker Hub |
+| `release` | on the event of the publication | 50859229908 | green, five jobs: the tag, the browser client, the console on MySQL 8.4 and on MariaDB 10.6, and checksums, SBOM and build information |
+
+Before each push the two private scans ran on the tree: the secret scan over the
+whole history of the ref found no leak, and the scan for the addresses and names of the
+owner's network found nothing.
+
+### 12.2 The release
+
+- Published on 2026-12-21 at 17:34 as a full release: not a draft, not a pre-release.
+- Fourteen assets. Ten were made by the `image` workflow on the tag: `bootstrap.sh`,
+  `install.sh` and `install.sha256`; `bootstrap-native.sh`, `install-native.sh` and
+  `install-native.sha256`; the two bundles of the installation without a container,
+  amd64 (66,606,354 bytes) and arm64 (63,975,264 bytes), each with its `.sha256`. Four
+  were attached by the `release` workflow on the event of the publication: `SHA256SUMS`
+  (13 lines), `build-info.json` and the two SBOMs of the image.
+- Before publication the ten files of the draft were compared with the files of the
+  tag: every file of the release is the file of the tag, and every checksum holds.
+- After publication the fourteen assets were downloaded from a workstation with no
+  credential: the thirteen files of `SHA256SUMS` all check; `build-info.json` names
+  version 1.0.3, the tag `v1.0.3`, `prerelease: false`, the source commit and
+  `signing: none`.
+- Nothing is signed. The image carries an SBOM and a build provenance attestation
+  made by the workflow, and neither is signed.
+
+### 12.3 The image
+
+`dashsaman/mytel-remote:1.0.3`, `1.0` and `latest` hold one manifest list
+(`sha256:6a4bd41529a8b5f3c8c63ecca2d5894267efc0cc1ad2605ec62085c1ed610596`), for
+linux/amd64 and linux/arm64, read without a credential. The tag `main` holds the image
+built from `a6fea97`
+(`sha256:5028a7389a9a0e2908c4de2de5817c783704e218da261a382fccc3341187b45c`). The
+image was pulled from Docker Hub by the installer on five fresh machines and run there,
+on x86-64 only.
+
+### 12.4 The lab: the files of the tag, on five fresh machines
+
+Each machine was made again from its cloud image before the round (x86-64, two
+processors, 2 GB of memory, a private network of the test host, no Docker on it). The
+ten files of the release were put on a private mirror and checked there against the
+tag, file by file and by their checksums; the image came from Docker Hub.
+
+| System | With Docker: fresh | the tool | removal | 1.0.2 → 1.0.3 → back | with MariaDB | Without Docker: fresh | the tool | removal | 1.0.2 → 1.0.3 → back |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ubuntu 22.04 | 532 s | ok | ok | 179 s / 16 s | ok | 11 s | — | ok | 10 s / 6 s |
+| Ubuntu 24.04 | 553 s | ok | ok | — | — | 16 s | ok | ok | 12 s / 8 s |
+| Ubuntu 26.04 | 535 s | ok | ok | — | — | 14 s | ok | — | — |
+| Debian 12 | 523 s | ok | ok | 168 s / 17 s | — | 20 s | — | — | — |
+| Debian 13 | 567 s | ok | ok | — | ok | 16 s | — | ok | 9 s / 7 s |
+
+What each column holds:
+
+- **Fresh, with Docker.** The installer put Docker on the machine, pulled the image
+  from Docker Hub, wrote the address of the machine for the desktop and mobile apps,
+  and the container came up healthy.
+- **The tool, with Docker** (the same steps on each): `version` names 1.0.3 and the
+  image; the administrator signs in and 24 pages of the console answer 200; the link
+  to the site and the brand images are on the home page; the page of the browser
+  client dials no `localhost`; the settings page names the switch of the product and
+  no variable of the upstream; `doctor` passes every check and names two warnings (an
+  address of a private network; a console served over plain HTTP); a backup is
+  verified; stop and start; restart; a new password for the administrator.
+- **Removal.** `purge` with the name of the project on the input: with Docker no
+  container, no file of the tool, no setting, no data and no image is left, and the
+  backups are kept on purpose and said so; without Docker the releases, the tool, the
+  settings, the data, the backups and the three folders are gone, and the port does
+  not answer.
+- **From 1.0.2 up and back.** The published one command of 1.0.2, then the update to
+  1.0.3 with a backup made first, a backup of the new version verified, the rollback,
+  and after each step the administrator signed in and the pages answered. With Docker
+  the update carries the download of the image (179 and 168 seconds) and the rollback
+  took 16 and 17 seconds. Without Docker the update took 9 to 12 seconds. The
+  rollback of the first chain was not made: the job did not give the option that a
+  machine without a terminal needs, and the tool refused as it should (exit 2); a
+  second job made it on each of the three systems (6 to 8 seconds, signed in again on
+  1.0.2), then the update again (11 seconds).
+- **With MariaDB.** After a removal, a fresh installation with MariaDB (355 seconds
+  on Ubuntu 22.04, 391 on Debian 13); a backup whose SQL dump is complete, verified;
+  a restore of it: `doctor` with no failed check, the administrator signed in.
+- **Fresh, without Docker.** The bundle of the release in 11 to 20 seconds; the
+  address of the machine written; the console answers on its port; `doctor` with no
+  failed check; a backup verified; the firewall of the machine not changed.
+- **The tool, without Docker.** Sign-in with the password of the file and the refusal
+  of a wrong one; the secrets masked by `config`; `doctor`; `health`; the password
+  reset and its two refusals; backups; a restore that undoes a change of the
+  password, and the refusal of a file that is not an archive; stop, start and
+  restart; the logs and their rotation; wrong input (an update to a version that does
+  not exist changes nothing).
+
+Read on two of the machines: the page of the browser client names the address of the
+machine in its two sockets, and `localhost` stands only inside the catalog of the
+page; the home page shows `v1.0.3` and the line that names CortenDesk.
+
+### 12.5 The two commands of the README, from the public release
+
+After the publication, two machines were made again, and the one command of the README
+of each way was run as it stands, from the public release, with the answers given as
+options because no terminal asks.
+
+- **Ubuntu 22.04, with Docker** (no Docker on the machine): installed in 356 seconds,
+  the container `dashsaman/mytel-remote:1.0.3` healthy, the address of the machine
+  written. Then the tool, with the steps of the lab, and the proof of DEF-095: a
+  setting was written and `restart` ran; the container was made again with the new
+  value (read from the container itself), and again with the old one when the setting
+  was taken out; signed in after each. Then the removal.
+- **Ubuntu 24.04, without Docker**: installed in 160 seconds (the download of the
+  bundle from GitHub included); the tool names the revision `a6fea97`, console
+  `1.24.2`. Then the tool, with the steps of the lab, and the removal.
+- **Ubuntu 24.04, without Docker, from 1.0.2 up and back with nothing but public
+  files**: the published one command of 1.0.2 from GitHub (170 seconds), then
+  `mytel-remote-native update --version 1.0.3` with no address given — the tool went to
+  GitHub by itself (134 seconds with the download of the bundle): `doctor` names the
+  release `a6fea97`, the administrator signs in; a backup verified; the rollback
+  (6 seconds) put 1.0.2 back, signed in again; the update again (133 seconds).
+
+### 12.6 Sessions of the browser client
+
+- On a console built from the sources of the release, with a Linux desktop that has
+  no H.264 encoder as the device: on a page without HTTPS, in English and in Persian,
+  the session ended at once with the reason and what to do — one connection, no new
+  attempt, and the device stopped sending; on a page over HTTPS the screen of the
+  device was drawn, the keyboard reached it, and the transport was the relay (the
+  session tool wrote `ok: true`, `screenDrawn: true`).
+- From a network outside that of the installation, through a production router, to a
+  device behind two address translations: over the public relay servers, the screen
+  (1280x800) was drawn, and three commands typed in the browser stand in the terminal
+  of the device. The temporary path on the router and on the test server was removed
+  by its own timers (`CHANGE_MANAGEMENT.md`, CHG-021).
+
+### 12.7 What was not tested
+
+- The image and the bundle of arm64 on a machine of that architecture.
+- A certificate of Let's Encrypt through the installation without a container; a
+  page without HTTPS with a device that has an H.264 encoder; a session that ends
+  with the Disconnect button, and the pointer; a direct session with a picture on
+  this code (two direct sessions were established, on a page that could not show
+  them).
+- The Android, Windows and Linux clients: they are not in the release.
+- The owner's installation: its server did not answer on 2026-12-21, so it still
+  runs `1.0.2`.
+- Other browsers, a real phone, a screen reader, any load.
