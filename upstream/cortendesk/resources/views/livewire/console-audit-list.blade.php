@@ -81,7 +81,12 @@
                 </thead>
                 <tbody>
                 @forelse ($audits as $audit)
-                    @php $targetName = $targetNames[str_replace('-', '_', (string) $audit->target_type)] ?? $audit->target_type; @endphp
+                    @php
+                        $targetName = $targetNames[str_replace('-', '_', (string) $audit->target_type)] ?? $audit->target_type;
+                        // The name of the action in the language of the console (the filter's
+                        // catalogue); a code it does not know is written as it is.
+                        $actionName = \App\Support\Label::get('audit_action', $audit->action, $audit->action);
+                    @endphp
                     {{-- One line each: "demo-admin" broke at its hyphen and the times over
                          two lines, while the Details column had room to spare. --}}
                     <tr wire:key="a{{ $audit->id }}">
@@ -95,7 +100,8 @@
                             </span>
                         </td>
                         <td>
-                            <span class="badge bg-secondary-subtle text-secondary">{{ $audit->action }}</span>
+                            {{-- The code stays as the hint: it is what the exports write. --}}
+                            <span class="badge bg-secondary-subtle text-secondary" title="{{ $audit->action }}">{{ $actionName }}</span>
                         </td>
                         <td>
                             @if ($audit->target_type || $audit->target_id)
@@ -131,14 +137,17 @@
         {{-- Mobile card list (below md) --}}
         <div class="d-md-none rd-cardlist">
             @forelse ($audits as $audit)
-                @php $targetName = $targetNames[str_replace('-', '_', (string) $audit->target_type)] ?? $audit->target_type; @endphp
+                @php
+                    $targetName = $targetNames[str_replace('-', '_', (string) $audit->target_type)] ?? $audit->target_type;
+                    $actionName = \App\Support\Label::get('audit_action', $audit->action, $audit->action);
+                @endphp
                 <div class="rd-mini" wire:key="ma{{ $audit->id }}">
                     <div class="rd-mini-head">
                         <div class="min-width-0">
                             <span class="rd-mini-title">{{ $audit->username }}</span>
                             <span class="rd-mini-sub"><bdi dir="ltr">{{ $audit->summary }}</bdi></span>
                         </div>
-                        <span class="badge bg-secondary-subtle text-secondary">{{ $audit->action }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary" title="{{ $audit->action }}">{{ $actionName }}</span>
                     </div>
                     <div class="rd-mini-foot">
                         <span class="rd-mini-sub">

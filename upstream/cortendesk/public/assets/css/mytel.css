@@ -734,9 +734,12 @@ html[data-bs-theme="light"] .form-select {
 }
 
 /* A secret meant to be typed by hand (the two-step key): a block that wraps in
-   the field's own frame, in groups of four, and its copy button beside it. It
-   takes the direction of nothing: a run of Latin letters reads left to right
-   inside a right-to-left page, from the edge its label is on. */
+   the field's own frame, in groups of four, and its copy button beside it. The
+   key is an island of the left-to-right page, like a code chip: its lines start
+   at the left and the short last line stands under the first group, where the
+   reading began. Laid out as a paragraph of a right-to-left page, flush to the
+   end of the line, it asked to be read from the right and its groups were typed
+   in reverse. The button stays where the page puts the end of a line. */
 .rd-secret {
     display: flex;
     align-items: center;
@@ -753,6 +756,9 @@ html[data-bs-theme="light"] .form-select {
     font-size: var(--mytel-text-md);
     line-height: 1.6;
     color: var(--mytel-text);
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
 }
 
 .rd-secret-copy {
@@ -3021,6 +3027,80 @@ html[lang="fa"] .rd-auth-title {
 
     .rd-mini-acts > .text-danger:not(:first-child) {
         margin-inline-start: 0.25rem;
+    }
+
+    /* The tap targets of the interface pass of 2026-12-21. A sheet (::before, ::after)
+       stands out around a small control and is part of it for a tap: the control keeps
+       its look and its place, and only where a thumb lands grows. */
+
+    /* The box that selects a device in the cards is 17 px. Its label stands 13 px
+       out around it, a sheet of 43 px, inside the padding of the row and short of
+       the links beside it. */
+    .rd-check-hit {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+    }
+
+    .rd-check-hit::before {
+        content: "";
+        position: absolute;
+        inset: -13px;
+    }
+
+    /* The links of a row (the identifier and the name of a device, a user) were
+       lines of 18 px, one on top of the other: a sheet around one would have taken
+       the half of the other. Each takes 12 px of air above and below its text
+       instead, two lines of 41 px that a thumb hits one at a time. */
+    .rd-mini a.rd-mini-title,
+    .rd-mini a.rd-mini-sub {
+        padding-block: 0.75rem;
+    }
+
+    /* The lock-up of the brand in the top bar is 28 px high. Its sheet stands 8 px
+       out above and below it, inside the padding of its box: a link of 44 px. */
+    .rd-topbar-logo .mytel-brand {
+        position: relative;
+    }
+
+    .rd-topbar-logo .mytel-brand::after {
+        content: "";
+        position: absolute;
+        inset-block: -8px;
+        inset-inline: 0;
+    }
+
+    /* The close of a dialog is 31 px and the close of the drawer 22 px wide. Their
+       sheets stand 7 px and 11 px out, inside the padding of the header and short
+       of the mark of the brand; the headers keep their height. */
+    .modal-header .btn-close {
+        position: relative;
+    }
+
+    .modal-header .btn-close::before {
+        content: "";
+        position: absolute;
+        inset: -7px;
+    }
+
+    .rd-sidebar-close::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline: -11px;
+    }
+
+    /* The items of the menus of the top bar (the languages, the account) were lines
+       of 38 to 40 px. On a phone each is 44 px, and the longest of them, the
+       languages, scrolls instead of running off the end of a short screen. */
+    .rd-topbar .dropdown-menu {
+        max-height: calc(100vh - 10rem);
+        max-height: calc(100dvh - 10rem);
+        overflow-y: auto;
+    }
+
+    .rd-topbar .dropdown-menu .dropdown-item {
+        min-height: 44px;
     }
 }
 

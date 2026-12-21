@@ -454,10 +454,15 @@
                     <div class="rd-mini-head">
                         <div class="d-flex align-items-center gap-2 min-width-0">
                             {{-- Left, where a checkbox is expected; it used to float
-                                 between the name and the badge (issue #161). --}}
+                                 between the name and the badge (issue #161). The box is 17 px,
+                                 so it sits in a label whose sheet stands out around it on a
+                                 phone (rd-check-hit): a thumb finds 43 px and the row keeps
+                                 its size. --}}
                             @unless ($trashed)
-                                <input type="checkbox" class="form-check-input flex-shrink-0 m-0" value="{{ $device->id }}"
-                                       wire:model.live="selected" aria-label="{{ __('devices.select_device_id', ['id' => $device->rustdesk_id]) }}">
+                                <label class="rd-check-hit">
+                                    <input type="checkbox" class="form-check-input m-0" value="{{ $device->id }}"
+                                           wire:model.live="selected" aria-label="{{ __('devices.select_device_id', ['id' => $device->rustdesk_id]) }}">
+                                </label>
                             @endunless
                             <x-platform-icon :platform="$device->platform()" size="fs-22"/>
                             <div class="min-width-0">

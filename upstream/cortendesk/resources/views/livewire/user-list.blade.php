@@ -277,11 +277,15 @@
                         </div>
                         <div class="modal-body">
                             <div class="row g-3">
+                                {{-- The two required fields are bound live on blur: the form is sent as a
+                                     whole, so the mark of an error stayed under a field after it had
+                                     been filled until the next submit. Left with a value, the field
+                                     drops it (UserList::updatedUsername and updatedPassword). --}}
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label" for="ul-username">{{ __('common.username') }} <span class="text-danger">*</span></label>
                                         <input type="text" id="ul-username" class="form-control @error('username') is-invalid @enderror"
-                                               wire:model="username" autocomplete="off">
+                                               wire:model.live.blur="username" autocomplete="off">
                                         @error('username') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     </div>
                                     <div class="mb-3">
@@ -306,7 +310,7 @@
                                             @endif
                                         </label>
                                         <input type="password" id="ul-password" class="form-control @error('password') is-invalid @enderror"
-                                               wire:model="password" autocomplete="new-password">
+                                               wire:model.live.blur="password" autocomplete="new-password">
                                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     </div>
                                     @if ($isSuperAdmin)

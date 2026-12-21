@@ -345,7 +345,7 @@ class StrategyList extends Component
             'formNote' => ['nullable', 'string', 'max:500'],
             'formConfirmationTimeout' => ['required', 'integer', 'min:1', 'max:10080'],
             'revisionNote' => ['nullable', 'string', 'max:500'],
-        ], [], ['formName' => 'name', 'formNote' => 'note']);
+        ]);
 
         $options = $this->validatedOptions();
         if ($this->getErrorBag()->isNotEmpty()) {

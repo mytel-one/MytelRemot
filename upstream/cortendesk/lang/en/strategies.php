@@ -56,6 +56,7 @@ return [
     'last_online' => 'Last online',
     'name_compliance' => ':name compliance',
     'name_revision_history' => ':name revision history',
+    'no' => 'No',
     'no_default_strategy_devices_with' => 'No default strategy. Devices with no assignment of their own keep whatever settings they already have.',
     'no_device_groups_yet' => 'No device groups yet.',
     'no_devices_in_this_state' => 'No devices in this state.',

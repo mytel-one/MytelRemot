@@ -544,10 +544,12 @@ class Strategy extends Model
     {
         $device->loadMissing(['user', 'group']);
 
+        // The labels are looked up in labels.php: the list is read by an operator, in
+        // the language of the console.
         $candidates = [
-            [self::LEVEL_DEVICE, 'This device', $device->rustdesk_id, $device->getKey()],
-            [self::LEVEL_USER, 'Owner', $device->user?->username, $device->user_id],
-            [self::LEVEL_DEVICE_GROUP, 'Device group', $device->group?->name, $device->device_group_id],
+            [self::LEVEL_DEVICE, __('labels.strategy_level_device'), $device->rustdesk_id, $device->getKey()],
+            [self::LEVEL_USER, __('labels.strategy_level_user'), $device->user?->username, $device->user_id],
+            [self::LEVEL_DEVICE_GROUP, __('labels.strategy_level_device_group'), $device->group?->name, $device->device_group_id],
         ];
 
         $steps = [];

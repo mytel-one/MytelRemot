@@ -104,10 +104,13 @@
                     </div>
                     <div class="col-md-7">
                         {{-- The key is read and typed by hand: it wraps in groups of four instead
-                             of being cut off in a one-line field. --}}
+                             of being cut off in a one-line field. It is an island of the
+                             left-to-right page whatever the language: flush to the end of the
+                             line on a Persian page, it asked to be read from the right, and the
+                             groups were typed in reverse. --}}
                         <label class="form-label fs-13 text-muted mb-1" for="tf-secret">{{ __('account.cant_scan_enter_this_key') }}</label>
                         <div class="rd-secret mb-3">
-                            <span class="rd-mono rd-secret-text" id="tf-secret">{{ trim(chunk_split($secret, 4, ' ')) }}</span>
+                            <span class="rd-mono rd-secret-text" id="tf-secret" dir="ltr">{{ trim(chunk_split($secret, 4, ' ')) }}</span>
                             <button type="button" class="btn btn-sm btn-light rd-secret-copy" title="{{ __('common.copy') }}" aria-label="{{ __('common.copy') }}"
                                     onclick="rdCopy(this.previousElementSibling.textContent.replace(/\s+/g, ''), this)">
                                 <i class="ri-file-copy-line" aria-hidden="true"></i>

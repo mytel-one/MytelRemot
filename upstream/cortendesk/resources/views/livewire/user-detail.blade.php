@@ -197,7 +197,9 @@
                         @forelse ($actions as $a)
                             <div class="rd-def">
                                 <dt class="fw-normal min-width-0">
-                                    <span class="badge bg-secondary-subtle text-secondary me-1">{{ $a->action }}</span>
+                                    {{-- The name of the action in the language of the console; the code
+                                         stays as the hint. --}}
+                                    <span class="badge bg-secondary-subtle text-secondary me-1" title="{{ $a->action }}">{{ \App\Support\Label::get('audit_action', $a->action, $a->action) }}</span>
                                     {{ $a->summary }}
                                 </dt>
                                 <dd class="text-end text-muted mb-0 text-nowrap"><span title="{{ \App\Support\Locale::title($a->created_at) }}">{{ $a->created_at->diffForHumans() }}</span></dd>
