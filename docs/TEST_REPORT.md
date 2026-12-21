@@ -1045,8 +1045,15 @@ owner's network found nothing.
   credential: the thirteen files of `SHA256SUMS` all check; `build-info.json` names
   version 1.0.3, the tag `v1.0.3`, `prerelease: false`, the source commit and
   `signing: none`.
-- Nothing is signed. The image carries an SBOM and a build provenance attestation
-  made by the workflow, and neither is signed.
+- Not signed: the image (it carries an SBOM and a build provenance attestation made
+  by the workflow, and neither is signed), the installer files and bundles on their
+  own, and every client package.
+- On 2026-12-21, after the publication, the four files made by the `release` workflow
+  were signed with the OpenPGP key of the project; the four signatures and the public
+  key were added to the release (nineteen assets), and the signatures were verified
+  again from the public addresses with no credential, in a fresh key ring that held
+  the public key file only: four of four good, the fingerprint the one named in
+  `RELEASE_SIGNING.md`. The fourteen files of the publication were not replaced.
 
 ### 12.3 The image
 
