@@ -1270,6 +1270,9 @@ code {
     --bs-alert-border-color: transparent;
     font-size: var(--mytel-text-sm);
     border: var(--bs-alert-border-width) solid var(--bs-alert-border-color);
+    /* A banner could leave one word alone on its last line. The browser is asked to
+       avoid that; where it does not know the hint the banner reads as before. */
+    text-wrap: pretty;
 }
 
 .alert-primary { --bs-alert-color: var(--mytel-accent-ink); --bs-alert-bg: var(--mytel-accent-soft); }
@@ -3132,4 +3135,135 @@ html[lang="fa"] .rd-auth-title {
 .apexcharts-xaxis text,
 .apexcharts-text {
     font-size: 12px;
+}
+
+/* --- the brand pass (2026-12-21) -------------------------------------------- */
+
+/* The foot of a page: the line of the brand at the start, the address of the site at
+   the end. It stands on every page with an account, and it is what a printed page
+   keeps of the brand (the print sheet hides the side menu, the top bar and the head
+   of the page). The main column is a column of two, and the content takes the room
+   there is, so that the foot stands at the bottom of a short page too. */
+.rd-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.rd-content {
+    flex: 1 0 auto;
+}
+
+.mytel-page-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    /* The same room at the sides as the fluid container gives its columns, so the line of
+       the brand begins where the first card of the page begins (measured: 298 px against
+       298 px at 1366, 24 against 24 at 390, in English; the same from the other side in
+       Persian). The gutter is the container's own; where no container states it, the
+       fallback is the gutter the theme gives it. */
+    padding: 0.875rem calc(var(--bs-gutter-x, 1.25rem) * .5) 0;
+    border-top: 1px solid var(--mytel-rule-soft);
+    color: var(--mytel-text-3);
+    font-size: var(--mytel-text-xs);
+}
+
+/* The line of the brand (layouts/partials/copyright): the vendor leads to the site of
+   the vendor. It takes the colour of the place it stands in — the foot of a page,
+   the navy hero of a signed-out page, the foot of the About box — and underlines the
+   name, as every link in content is underlined. */
+.mytel-copyright {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+}
+
+.mytel-copyright a {
+    color: inherit;
+    font-weight: var(--mytel-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    transition: color var(--mytel-duration) var(--mytel-ease);
+}
+
+.mytel-page-foot .mytel-copyright a:hover,
+.mytel-page-foot .mytel-copyright a:focus-visible,
+.rd-about-foot .mytel-copyright a:hover,
+.rd-about-foot .mytel-copyright a:focus-visible {
+    color: var(--mytel-link-hover);
+}
+
+/* On a phone the hero is not shown, so the line stands under the card. */
+.mytel-auth-stage-foot {
+    margin-block-start: 1.5rem;
+    color: var(--mytel-text-3);
+    text-align: center;
+}
+
+/* The address of the site (layouts/partials/site-link): a globe and the address, as
+   one link. The rules of the place it stands in give it its colour: the shell palette
+   in the side menu, the link colour in the About box. */
+.mytel-site-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: inherit;
+    font-size: inherit;
+    text-decoration: none;
+    transition: color var(--mytel-duration) var(--mytel-ease);
+}
+
+.mytel-site-link bdi {
+    unicode-bidi: isolate;
+}
+
+.mytel-page-foot .mytel-site-link:hover,
+.mytel-page-foot .mytel-site-link:focus-visible {
+    color: var(--mytel-link-hover);
+    text-decoration: underline;
+}
+
+/* The line in the hero of a signed-out page: at the bottom of the navy panel, in the
+   text colour of the shell, and the orange of the active entry when it is pointed at
+   (the link colour of a theme is made for the ground of that theme, not for navy). */
+.mytel-auth-hero .mytel-copyright {
+    margin: auto 0 0;
+    color: var(--mytel-shell-text-3);
+}
+
+.mytel-auth-hero .mytel-copyright a:hover,
+.mytel-auth-hero .mytel-copyright a:focus-visible {
+    color: var(--mytel-shell-active-text);
+}
+
+/* The first link of the About box is the site of the vendor: the same globe as in
+   the side menu, before the links the licence asks for. */
+.rd-about-links .mytel-site-link {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+/* The print sheet. The shell hides the side menu, the top bar and the head of the page on
+   paper (shell.css), but this sheet gives the head of the page its row back, and the menu
+   its column (":root .rd-sidebar"), later and above the rule of the shell; a printed page
+   carried the menu over its content. The three are hidden again here, at the end of the last
+   sheet, with the weight of the rules they are hidden by, and the column takes the whole
+   width. What stays of the brand on paper is the foot of the page: the line of the brand
+   and the address of the site. */
+@media print {
+    :root .rd-sidebar,
+    html .rd-topbar,
+    html .rd-page-head {
+        display: none;
+    }
+
+    html .rd-main {
+        margin: 0;
+    }
+
+    .mytel-page-foot {
+        padding-block: 0.5rem 0;
+    }
 }

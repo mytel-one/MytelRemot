@@ -9,6 +9,11 @@ document next to it, `docs/api/openapi.yaml`; this guide tells how to start and
 shows one call for each resource. Paths in backticks are relative to the
 repository root unless they start with `/api`.
 
+MyTel Remote is a product of MyTel.one: <https://mytel.one> (support:
+<mailto:info@mytel.one>). The version the API answers with is the version of
+the product the installation runs (`1.0.2` in the examples below), the same
+number the About box of the console shows.
+
 ## 1. Base URL
 
 Every endpoint sits under `/api/v1` on the address the console itself is
@@ -31,7 +36,7 @@ curl -s https://console.example.com/api/v1
 {
   "code": 0,
   "data": {
-    "version": "1.24.0",
+    "version": "1.0.2",
     "resources": [
       {
         "name": "users",

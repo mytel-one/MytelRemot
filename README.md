@@ -60,6 +60,9 @@
 > [محدودیت‌های شناخته‌شده](docs/KNOWN_LIMITATIONS.md) را بخوانید.
 
 - 🌐 وب‌سایت: <https://mytel.one>
+- 📧 ایمیل: <mailto:info@mytel.one>
+- 📞 تلفن: <span dir="ltr">021-91018746</span>
+- 📸 اینستاگرام: <https://www.instagram.com/mytel.one/>
 - 🖥️ سرویس رسمی: <https://remot.mytel.one>
 - 🚀 انتشارها: <https://github.com/mytel-one/MytelRemot/releases>
 - 🗣️ زبان‌ها: فارسی و انگلیسی
@@ -449,6 +452,9 @@ Devices, address books and logs stay on your machine.
 > [known limitations](docs/KNOWN_LIMITATIONS.md).
 
 - 🌐 Website: <https://mytel.one>
+- 📧 E-mail: <mailto:info@mytel.one>
+- 📞 Phone: <span dir="ltr">021-91018746</span>
+- 📸 Instagram: <https://www.instagram.com/mytel.one/>
 - 🖥️ Official service: <https://remot.mytel.one>
 - 🚀 Releases: <https://github.com/mytel-one/MytelRemot/releases>
 - 🗣️ Languages: Persian (fa-IR) and English (en-US)

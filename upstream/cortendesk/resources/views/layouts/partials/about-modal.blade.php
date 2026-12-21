@@ -1,9 +1,13 @@
 {{-- About dialog, opened from the version in the sidebar footer. Only the
-     people who see that version line get it. --}}
+     people who see that version line get it.
+
+     The version is the product's own (App\Support\ProductVersion), and the
+     first link is the site of the vendor. The links that follow are the ones
+     the AGPL asks for. --}}
 @if (auth()->user()?->consoleAllows('setting'))
     @php
-        $aboutVersion = config('cortendesk.api_version');
-        $aboutReleased = config('cortendesk.released_at');
+        $aboutVersion = \App\Support\ProductVersion::current();
+        $aboutReleased = \App\Support\ProductVersion::releasedAt();
         $aboutUpgrade = \App\Support\UpdateChecker::upgradeAvailable();
         $aboutChecked = \App\Support\UpdateChecker::latestVersion() !== null;
         $aboutReleases = (string) config('brand.releases_url');
@@ -72,6 +76,8 @@
                 <div class="rd-about-foot">
                     <p class="rd-about-license">{{ __('mytel_ui.about_license_note', ['product' => \App\Support\ProductName::for()]) }}</p>
                     <nav class="rd-about-links" aria-label="{{ __('nav.about_license') }}">
+                        {{-- The site of the vendor comes first; the links the AGPL asks for follow. --}}
+                        @include('layouts.partials.site-link')
                         @if ($aboutSourceOfVersion)
                             <a href="{{ $aboutSourceOfVersion }}" target="_blank" rel="noopener">{{ __('mytel_ui.about_source_of') }}</a>
                         @endif
@@ -84,6 +90,7 @@
                         <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">{{ __('nav.about_license') }}</a>
                     </nav>
                     <p class="rd-about-credit">{!! __('mytel_ui.about_credit', $aboutCredit) !!}</p>
+                    @include('layouts.partials.copyright', ['class' => 'rd-about-credit'])
                 </div>
             </div>
         </div>

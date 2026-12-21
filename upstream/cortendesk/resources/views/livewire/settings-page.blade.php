@@ -1022,7 +1022,7 @@
                         </div>
                         <div class="card-body">
                             <dl class="rd-deflist">
-                                <div class="rd-def"><dt>{{ __('common.cortendesk') }}</dt><dd class="rd-mono">v{{ config('cortendesk.api_version') }}</dd></div>
+                                <div class="rd-def"><dt>{{ __('common.cortendesk') }}</dt><dd class="rd-mono">v{{ \App\Support\ProductVersion::current() }}</dd></div>
                                 <div class="rd-def"><dt>{{ __('settings.laravel') }}</dt><dd class="rd-mono">{{ app()->version() }}</dd></div>
                                 <div class="rd-def"><dt>{{ __('settings.php') }}</dt><dd class="rd-mono">{{ PHP_VERSION }}</dd></div>
                             </dl>

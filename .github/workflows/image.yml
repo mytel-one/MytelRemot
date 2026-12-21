@@ -144,6 +144,16 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ steps.image.outputs.name }}
+          # The labels of the image are those of the product. Left to itself the
+          # action writes the name and the description of the repository, which is
+          # not what a customer reads in a registry; the same five are on the image
+          # file (docker/Dockerfile), for a build made by hand.
+          labels: |
+            org.opencontainers.image.title=MyTel Remote
+            org.opencontainers.image.description=Self-hosted remote desktop and remote support platform: web console, ID server and relay in one image. A product of MyTel.one.
+            org.opencontainers.image.vendor=MyTel.one
+            org.opencontainers.image.authors=MyTel.one
+            org.opencontainers.image.url=https://mytel.one
       - name: The version the image names is written the way the installers name it
         # The metadata action writes the name of the tag, with its "v" (v1.0.1).
         # The installer reads this label and compares it with the version it

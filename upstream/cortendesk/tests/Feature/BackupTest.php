@@ -300,8 +300,9 @@ it('mirrors the local list to S3: SigV4 PUT for what is missing, DELETE for what
 
     expect($code)->toBe(0)->and(Artisan::output())->toContain('to S3 bucket cd-backups/cd');
 
+    // The new archive is named after the product; the three of the bucket keep the name they were written with.
     Http::assertSent(fn (Request $r) => $r->method() === 'PUT'
-        && str_starts_with($r->url(), 'https://cd-backups.s3.eu-west-1.amazonaws.com/cd/cortendesk-backup-')
+        && str_starts_with($r->url(), 'https://cd-backups.s3.eu-west-1.amazonaws.com/cd/'.BackupService::PREFIX)
         && ! str_contains($r->url(), '2020010')
         && str_starts_with($r->header('Authorization')[0] ?? '', 'AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE/')
         && str_contains($r->header('Authorization')[0] ?? '', 'SignedHeaders=host;x-amz-content-sha256;x-amz-date')
@@ -618,7 +619,7 @@ it('logs a scheduled run as system and notifies that it completed', function () 
     $audit = ConsoleAudit::where('action', 'backup.create')->sole();
     expect($audit->username)->toBe('system')
         ->and($audit->user_id)->toBeNull()
-        ->and($audit->summary)->toStartWith('Scheduled backup: Wrote cortendesk-backup-');
+        ->and($audit->summary)->toStartWith('Scheduled backup: Wrote '.BackupService::PREFIX);
 
     $this->assertDatabaseHas('notification_deliveries', ['event' => 'backup.completed', 'status' => 'sent']);
     $this->assertDatabaseMissing('notification_deliveries', ['event' => 'backup.failed']);

@@ -46,10 +46,14 @@ class BackupService
 {
     public const FORMAT = 1;
 
-    public const PREFIX = 'cortendesk-backup-';
+    /** An archive is named after the product, as the operator sees it in the list of the backups tab and on their own storage. */
+    public const PREFIX = 'mytel-remote-backup-';
 
-    /** A backup file name: our prefix, a timestamp, an optional tag. Also what the download route accepts. */
-    public const NAME_PATTERN = '/^cortendesk-backup-\d{8}-\d{6}(?:-[a-z0-9]{1,16})?\.tar$/';
+    /** Archives written before the product was named carry the name of the console it derives from. They stay listed, downloadable and restorable. */
+    public const LEGACY_PREFIX = 'cortendesk-backup-';
+
+    /** A backup file name: one of the two prefixes, a timestamp, an optional tag. Also what the download route accepts. */
+    public const NAME_PATTERN = '/^(?:mytel-remote-backup|cortendesk-backup)-\d{8}-\d{6}(?:-[a-z0-9]{1,16})?\.tar$/';
 
     /** Per-process or per-request state, not data: neither backed up nor touched on restore. */
     public const SKIP_TABLES = [
@@ -251,7 +255,13 @@ class BackupService
         $dir = $this->directory();
         $rows = [];
 
-        foreach (glob($dir.'/'.self::PREFIX.'*.tar') ?: [] as $path) {
+        // The archives of this product and those written under the earlier name, as one list.
+        $paths = array_merge(
+            glob($dir.'/'.self::PREFIX.'*.tar') ?: [],
+            glob($dir.'/'.self::LEGACY_PREFIX.'*.tar') ?: [],
+        );
+
+        foreach ($paths as $path) {
             $name = basename($path);
             if (! preg_match(self::NAME_PATTERN, $name)) {
                 continue;
@@ -283,8 +293,11 @@ class BackupService
             ];
         }
 
-        // The timestamp is in the name, so a name sort is a time sort.
-        usort($rows, fn ($a, $b) => strcmp($b['name'], $a['name']));
+        // The timestamp is in the name, so a name sort is a time sort — once the
+        // name of the product is taken off it: an archive written under the earlier
+        // name sorts by its own time, not under every archive written since.
+        $stamp = static fn (array $row): string => (string) preg_replace('/^.*?-(\d{8}-\d{6})/', '$1', $row['name']);
+        usort($rows, fn ($a, $b) => strcmp($stamp($b), $stamp($a)));
 
         return $rows;
     }

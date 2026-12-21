@@ -21,6 +21,7 @@ return [
     'reset_your_app_password' => 'بازنشانی گذرواژه‌ی :app',
     'reset_your_password' => 'بازنشانی گذرواژه',
     'sent_by_app_at_url' => 'فرستنده: :app در :url.',
+    'signature_website' => 'وب‌سایت',
     'someone_asked_to_reset_password' => 'کسی درخواست بازنشانی گذرواژه‌ی حساب کاربری',
     'someone_signed_in_as' => 'کسی با حساب کاربری',
     'this_is_test_message_from' => 'این یک پیام آزمایشی از کنسول :app است. اگر آن را می‌خوانید، یعنی رله‌ی SMTP پیام را پذیرفته و تحویل داده است.',

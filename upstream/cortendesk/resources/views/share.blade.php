@@ -48,10 +48,12 @@
             <img src="/rdclient/logo.png" alt="" width="48" height="48">
             <p class="rd-wordmark" dir="auto">{{ $shareFirst }}@if ($shareRest) <span>{{ $shareRest }}</span>@endif</p>
             <p id="cd-share-error-text">{{ __('shares.link_invalid') }}</p>
-            {{-- A way on: the stage is black and has nothing else to click. --}}
+            {{-- A way on: the stage is black and has nothing else to click. The site of the
+                 vendor is the third way, where the brand configuration names one. --}}
             <p class="rd-share-links">
                 <a href="{{ route('login') }}">{{ __('common.sign_in') }}</a>
                 <a href="{{ route('downloads.index') }}">{{ __('common.client_downloads') }}</a>
+                @include('layouts.partials.site-link')
             </p>
         </div>
     </div>
@@ -94,8 +96,10 @@
                     myName: c.myName,
                     signalToken: c.signalToken || '',
                     webrtc: c.webrtc || null,
-                    version: @json(config('cortendesk.api_version')),
+                    version: @json(\App\Support\ProductVersion::current()),
                     productName: @json($shareName),
+                    // The site of the vendor, under the mark of the connect card; empty hides the link.
+                    website: @json((string) config('brand.website')),
                     messages: @json($messages),
                     workerUrl: '/rdclient/session.worker.js?v={{ $rdVer }}',
                     share: {

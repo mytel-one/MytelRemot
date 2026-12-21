@@ -2,7 +2,7 @@
 // and error lines. Shared by the desktop client and the terminal page, so both
 // sign in the same way.
 import { htl, tl } from '../i18n';
-import { productNameOf, wordmarkOf, type RdGlobalConfig } from './common';
+import { escapeHtml, productNameOf, siteOf, wordmarkOf, type RdGlobalConfig } from './common';
 
 export type ConnectCardEls = {
   overlayPeer: HTMLElement;
@@ -51,7 +51,14 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
   // right-to-left session (common.ts DIRECTIONAL_ICONS).
   const arrow = svg('<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>', 24, 'rd-dir-icon');
   // The mark is decoration beside the wordmark, which names the product.
-  const product = productNameOf((globalThis as { __RD__?: RdGlobalConfig }).__RD__);
+  const config = (globalThis as { __RD__?: RdGlobalConfig }).__RD__;
+  const product = productNameOf(config);
+  // The site of the vendor, under the version line, where the console names one.
+  // It comes from the console's configuration, so both parts are escaped here.
+  const site = siteOf(config);
+  const siteLink = site
+    ? `<a class="rd-site" href="${escapeHtml(site.url)}" target="_blank" rel="noopener">${escapeHtml(site.label)}</a>`
+    : '';
   // Each field is named by a caption of its own, a label bound to its input:
   // the placeholder is only a hint, and it is gone as soon as something is typed.
   overlay.innerHTML = `
@@ -61,6 +68,7 @@ export function renderConnectCard(overlay: HTMLElement, opts: ConnectCardOptions
         <span class="rd-wordmark">${wordmarkOf(product)}</span>
       </div>
       <div class="rd-tagline">${opts.tagline}</div>
+      ${siteLink}
       <div class="rd-divider" aria-hidden="true"></div>
       <p class="rd-help">${htl('enter_clients_temporary_or_permanent')}</p>
       <div class="rd-target" id="rd-target" hidden>

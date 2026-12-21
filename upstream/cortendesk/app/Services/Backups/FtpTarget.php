@@ -130,7 +130,7 @@ final class FtpTarget implements RemoteTarget
             $pwd = $this->quietly(fn () => ftp_pwd($conn));
             $this->names($conn);
 
-            $name = 'cortendesk-write-test-'.bin2hex(random_bytes(3)).'.tmp';
+            $name = 'mytel-remote-write-test-'.bin2hex(random_bytes(3)).'.tmp';
             $file = tempnam(sys_get_temp_dir(), 'ftp-test');
             try {
                 file_put_contents($file, config('brand.name')." connection test. Safe to delete.\n");

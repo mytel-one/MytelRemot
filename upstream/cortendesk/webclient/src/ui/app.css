@@ -1520,6 +1520,24 @@
   font-size: 18px;
   color: var(--rd-muted);
 }
+/* The address of the vendor's site, under the version line of the connect card: the
+   address itself is the text, read from the left in a right-to-left session (bdi), in
+   the quiet colour of the line above it and underlined as every link is. An island of
+   its own, so that nothing else on the line takes its direction. */
+.rd-site {
+  display: table;
+  margin-block-start: 6px;
+  margin-inline: auto;
+  color: var(--rd-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  unicode-bidi: isolate;
+}
+.rd-site:hover,
+.rd-site:focus-visible {
+  color: var(--rd-accent);
+}
 .rd-divider {
   width: 64px;
   height: 1px;

@@ -183,7 +183,11 @@ Rules that are checked by tests and by the detector:
 - **Brand.** `layouts/partials/brand` is the only lock-up: an icon (`sm` or
   `md`) and the word split into `MyTel` + an orange second word, read from
   `config('brand.name')`. Include it; never paste a logo path. Sizes come
-  from `public/assets/images/brand/` through `Asset::url()`.
+  from `public/assets/images/brand/` through `Asset::url()`. The mark is
+  derived from the emblem of the site: `branding/official/00-mytel-elementor-logo-icon.svg`
+  is the emblem as the site serves it, and `branding/tools/build.py` copies
+  its paths, strokes and gradients into the icon, the favicon set and the
+  rasters (`branding/LICENSES.md`).
 - **Sidebar** keeps the brand navy in both themes because it carries the light
   wordmark. The active item is orange text on a soft orange field with a
   blue-to-orange marker on the edge; group titles are small and muted; nested
@@ -198,9 +202,18 @@ Rules that are checked by tests and by the detector:
   icon.
 - **Page head.** Title first, then a breadcrumb whose root is the product's
   name for the home link.
-- **Sidebar foot.** Version and update state (for users who can reach
-  settings) opening the About box, then support and documentation links from
-  `config('brand.*')`. There is no sponsor or donation link anywhere.
+- **Foot of every page** (`layouts/partials/copyright`, `site-link`, since
+  2026-12-21): the line of the brand (the year and the vendor, the vendor
+  leading to the site of the vendor) at the start, the address of the site at
+  the end, on the room the fluid container gives its columns. It follows the
+  brand configuration and not what an account may reach, and it is the one
+  thing a printed page keeps of the brand: the print sheet hides the side
+  menu, the top bar and the head of the page (`mytel.css`, at its end).
+- **Sidebar foot.** The address of the site of the vendor (the address itself
+  is the link, `brand.website`), then the version and the update state (for
+  users who can reach settings) opening the About box, then the operator's
+  support and documentation links from `config('brand.*')`. An empty value
+  hides its link. There is no sponsor or donation link anywhere.
 
 ## Signed-out pages (part 4)
 
@@ -208,7 +221,10 @@ Sign-in, invitation, password and two-factor pages share one layout: a navy
 **hero** with the lock-up, a headline and three points, beside a **stage**
 that holds the form and follows the stored theme. The hero is the brand's
 constant; only the stage flips between dark and light. Below `lg` the hero
-hides and a centred lock-up moves above the card.
+hides and a centred lock-up moves above the card, and the line of the brand
+stands under the card, so that every width names the vendor and leads to its
+site. In Persian the line reads from the right with the sign and the year
+first (measured 2026-12-21, section 11 of `docs/DESIGN_REVIEW.md`).
 
 The headline is the one Persian heading set in Estedad (`--mytel-font-persian-display`,
 700, 1.6): a display size of 30–44 px, as on the MyTel.one site.
@@ -307,7 +323,15 @@ The headline is the one Persian heading set in Estedad (`--mytel-font-persian-di
   every new string is defined and used, and none contains the product name;
   the stylesheets are balanced; the direction-carrying selectors are rooted at
   `html`; the four Persian weights and the brand faces are declared; the demo
-  seeder's guards, record counts and addresses.
+  seeder's guards, record counts and addresses. The brand pass of 2026-12-21
+  (`BrandPassTest`, 11 tests): the version named is the product's where an
+  installation names one; the line of the brand and the address of the site
+  stand on every page, signed in or not, whatever the account may reach; the
+  About box leads to the site; the previews name the product; an e-mail
+  carries the band of the brand and the signature of the vendor; an archive
+  is named after the product and the archives of the earlier name stay
+  listed; and nothing of it is rendered where the brand configuration names
+  no site or no vendor.
 - **Detector:** `rtl-design` on the owned stylesheets and views: 0 errors; 6
   warnings in `mytel.css`, all reviewed — five are line-heights of headings,
   of the brand word and of a stat number (1.4–1.6, intentional; Persian body
@@ -328,12 +352,17 @@ The headline is the one Persian heading set in Estedad (`--mytel-font-persian-di
   email was switched on in that demo server (Settings → Email, with the
   example values the form suggests), so the dashboard carries no "Email is
   not configured" notice; a fresh demo server shows it until email is set
-  up. The version in the sidebar foot and in the About box (`v1.24.0`,
-  released December 6, 2026) is the version of the upstream tree: the demo
-  server names no product version, as the entry point of the image does
-  (`MYTEL_REMOTE_VERSION`; see `docs/LICENSING.md`). And the sign-in footer in
-  Persian keeps the order of a left-to-right line, so the year and the © sit
-  at its left end.
+  up. A sample that names no product version shows the number of the
+  upstream tree in the sidebar foot and in the About box, with its date: the
+  demo server does not set `MYTEL_REMOTE_VERSION`, as the entry point of the
+  image does (`docs/LICENSING.md`). A sample that names one
+  (`MYTEL_REMOTE_VERSION=1.0.2` in its `.env`) shows that number and no date
+  of another version (seen 2026-12-21). And the line of the brand in the
+  hero of a Persian page reads from the right with the sign and the year
+  first, then the vendor, then the sentence: measured 2026-12-21 on the
+  markup of that day, with the name of the vendor in an isolate of its own
+  (the sign at x 1306 to 1318, the right edge of the panel; the sentence
+  from 1030 to 1199, at 1366 px).
 
   Eight files are still from 2026-12-10, from before the typography pass, and
   were not taken again because the page is not ready to be shown: the

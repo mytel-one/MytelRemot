@@ -2,6 +2,8 @@
 
 Work package `wp/website`. State of 2026-12-10, asked again on 2026-12-11: **no release of MyTel Remote is published.** The pages say so, link to the releases page, and promise no download, version, certificate or number. The Persian text follows the English one ([فارسی](#فارسی)).
 
+**Asked again on 2026-12-21:** release `v1.0.2` is published (2026-12-13). The download centre reads the releases of GitHub at run time, so a site with the plugin shows them without a change to the plugin. Nothing of this package was changed for it: the preview was made in the state "no release" and was not made again (that needs the lab below), and the two recommendations of the brand pass of that day are recorded in the private hand-off, not applied: the support link should lead to the contact page of the site (`https://mytel.one/contact/`), and the pages should carry the published e-mail (`info@mytel.one`) and phone number (021-91018746).
+
 ## Contents
 
 ```
@@ -89,7 +91,7 @@ After the base address was changed, open **Settings > Permalinks** and save, so 
 | Security policy | `https://github.com/mytel-one/MytelRemot/blob/main/SECURITY.md` | |
 | Known limitations | `https://github.com/mytel-one/MytelRemot/blob/main/docs/KNOWN_LIMITATIONS.md` | |
 | License | `https://github.com/mytel-one/MytelRemot/blob/main/LICENSE` | |
-| Support | `https://mytel.one` | the home page; point it at the real contact page |
+| Support | `https://mytel.one` | the home page; the contact page of the site, `https://mytel.one/contact/`, carries the e-mail and the phone (not on these pages today) |
 | Default language | Persian | |
 | The official service is open to customers | off | while off, the pages say it is not open yet |
 | The release packages are code-signed | off | while off, the download page warns that they are not signed |
@@ -297,6 +299,8 @@ The facts that were not taken from a document: the address of the official servi
 
 بستهٔ کاری `wp/website`. وضعیت در ۱۹ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۱۰)، که روز بعد هم پرسیده شد و همان بود: **هیچ نسخه‌ای از مای‌تل ریموت منتشر نشده است.** صفحه‌ها همین را می‌گویند، به صفحهٔ انتشارها لینک می‌دهند و هیچ دانلود، نسخه، گواهی یا عددی را وعده نمی‌دهند.
 
+**بار دیگر در ۳۰ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۲۱) پرسیده شد:** نسخه‌ی `v1.0.2` در ۲۲ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۱۳) منتشر شده است. مرکز دانلود در زمان اجرا انتشارهای گیتهاب را می‌خواند؛ پس سایتی که این افزونه را دارد، آن‌ها را بدون تغییرِ افزونه نشان می‌دهد. از این بسته برای آن چیزی تغییر نکرد: پیش‌نمایش در وضعیت «بدون نسخه» ساخته شده و دوباره ساخته نشد (کارِ آزمایشگاه در پایین همین صفحه است)، و دو پیشنهادِ گذرِ برندِ همان روز در یادداشتِ تحویلِ خصوصی ثبت شده است، نه اعمال شده: پیوند پشتیبانی باید به صفحه‌ی تماس سایت (`https://mytel.one/contact/`) برود، و صفحه‌ها باید ایمیل منتشرشده (`info@mytel.one`) و شماره‌ی تلفن (<span dir="ltr">021-91018746</span>) را داشته باشند.
+
 ## محتویات
 
 <div dir="ltr">
@@ -398,7 +402,7 @@ define( 'MYTEL_REMOTE_SLUG', 'mytel-remote' ); // از این پس /mytel-remote
 | خط‌مشی امنیت | `https://github.com/mytel-one/MytelRemot/blob/main/SECURITY.md` | |
 | محدودیت‌های شناخته‌شده | `https://github.com/mytel-one/MytelRemot/blob/main/docs/KNOWN_LIMITATIONS.md` | |
 | مجوز | `https://github.com/mytel-one/MytelRemot/blob/main/LICENSE` | |
-| پشتیبانی | `https://mytel.one` | صفحهٔ اصلی؛ به صفحهٔ تماس واقعی تغییرش دهید |
+| پشتیبانی | `https://mytel.one` | صفحه‌ی اصلی؛ صفحه‌ی تماس سایت، `https://mytel.one/contact/`، ایمیل و شماره‌ی تلفن را دارد (امروز روی این صفحه‌ها نیست) |
 | زبان پیش‌فرض | فارسی | |
 | سرویس رسمی برای مشتریان باز است | خاموش | تا خاموش است، صفحه‌ها می‌گویند هنوز باز نشده |
 | بسته‌های انتشار امضای دیجیتال دارند | خاموش | تا خاموش است، صفحهٔ دانلود هشدار می‌دهد که امضا ندارند |

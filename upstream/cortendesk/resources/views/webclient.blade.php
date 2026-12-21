@@ -56,10 +56,12 @@
             myId: @json($myId),
             myName: @json($myName),
             productName: @json($productName),
+            // The site of the vendor, under the mark of the connect card; empty hides the link.
+            website: @json((string) config('brand.website')),
             signalToken: @json($signalToken ?? ''),
             webrtc: @json($webrtc ?? null),
             addressBook: @json($addressBook ?? null),
-            version: @json(config('cortendesk.api_version')),
+            version: @json(\App\Support\ProductVersion::current()),
             messages: @json($messages),
             workerUrl: '/rdclient/session.worker.js?v={{ $rdVer }}'
         };

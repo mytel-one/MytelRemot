@@ -778,6 +778,7 @@ Stop that program, or choose another port for the console with --http-port."
         fi
         say
         say "   Command line tool: $PRODUCT status | doctor | logs | backup | update | help"
+        say "   Documentation and support: https://mytel.one"
     else
         say "MyTel Remote $PLAN_VERSION is running in place of $old_version: $(console_url)"
         say "The previous version is kept; $PRODUCT rollback goes back to it."

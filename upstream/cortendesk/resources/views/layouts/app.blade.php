@@ -11,6 +11,13 @@
     <title>{{ $__env->yieldContent('title', __('common.console')) }} | {{ \App\Support\ProductName::for() }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ __('mytel_ui.meta_description', ['product' => \App\Support\ProductName::for()]) }}">
+    {{-- What a messenger or a social network shows when the address of a page is
+         shared: the product and one line on what it is. --}}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ \App\Support\ProductName::for() }}">
+    <meta property="og:title" content="{{ $__env->yieldContent('title', __('common.console')) }} | {{ \App\Support\ProductName::for() }}">
+    <meta property="og:description" content="{{ __('mytel_ui.meta_description', ['product' => \App\Support\ProductName::for()]) }}">
+    <meta name="application-name" content="{{ \App\Support\ProductName::for() }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $rdTheme === 'light' ? '#f2f6fb' : '#020914' }}" data-mytel-theme>
 
@@ -69,6 +76,15 @@
                     @yield('content')
 
                 </div>
+                {{-- The foot of every page: the line of the brand and the address of the
+                     site. It is also the one thing a printed page keeps of the brand: the
+                     print sheet hides the side menu, the top bar and the head of the page. --}}
+                @if (trim((string) config('brand.vendor')) !== '')
+                    <footer class="mytel-page-foot">
+                        @include('layouts.partials.copyright')
+                        @include('layouts.partials.site-link')
+                    </footer>
+                @endif
             </div>
         </div>
 

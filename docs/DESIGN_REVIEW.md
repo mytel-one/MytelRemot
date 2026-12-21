@@ -914,7 +914,9 @@ none changed after a query was typed. The dialog that assigns devices was not
 opened there: it needs a row, and the installation has none.
 
 **Left as it is, for the owner.** None is entered in the register; each is for
-the owner to accept, change or enter.
+the owner to accept, change or enter. On 2026-12-21 the owner left the items
+that concern the brand and the polish to the executor; what was decided for
+each of them is in section 11.
 
 1. **The word of the mark is a step smaller in Persian than in English**: 24 px
    against 26 px in the large lock-up, and 14 px against 15 px in the small one
@@ -984,8 +986,197 @@ the owner to accept, change or enter.
 20. **The dialog that creates a strategy has two fields of a note,** "Note"
     and "Change note (kept in the version history)", one under the other.
 
-## 11. Sources
+## 11. The brand pass of 2026-12-21 — what was decided and why
 
+**The order.** On 2026-12-21 the owner asked for four things: that the MyTel
+brand look beautiful and stand out; that the address of the site, `mytel.one`,
+be everywhere, in every version of the program and on the web; that the brand
+icon of the site be used; and that the templates be clean and excellent. The
+owner left the items of section 10 to the executor where they concern the brand
+and the polish, and asked for no question. This section records what was found,
+what was changed and what was decided. The status of the record does not
+change: a self-review, on the branch `wp/brand-site`, nothing committed.
+
+**What the survey found, before the pass.**
+
+- The name was right on every page a customer reads: the lock-up, the titles
+  and the `:product` placeholder of the English and the Persian catalogue. No
+  line of a catalogue carried the old name in its text; the keys keep the names
+  they were born with, which nobody reads.
+- The version was not, outside the image of the product. The About box, the
+  foot of the sidebar, the About card of the settings, the browser client and
+  the page of a share link read the number of the console. The entry point of
+  the image hands that of the product to the console as its number
+  (`docker/entrypoint.sh`), so an installation made by the image was right; a
+  run that names a version and does not hand it over (the development sample,
+  an installation from the sources) showed `1.24.0` and linked notes of a
+  release the product repository does not have. The API document carried that
+  number too.
+- `mytel.one` was in the brand configuration and on no page: the links of the
+  sidebar foot appeared only when an operator set a support or a documentation
+  address; an e-mail carried no mark and no signature; no page said what it is
+  to a messenger.
+- The archives the console makes for itself carried the name of the upstream
+  component (`cortendesk-backup-…`), as did two placeholders of the backups tab
+  and the file a write test leaves on an FTP target.
+- A printed page carried the side menu over its content, and its own head: two
+  rules later in the cascade outrank the print rule of the shell.
+- The image built by the workflow took the labels of the repository, its name
+  and its description, over those of the image file.
+- `SECURITY.md` named no address; the README named the site and not the
+  published e-mail, phone and Instagram; the command-line tools and the
+  installers said nothing of the site; the API document no contact.
+- The icon needed nothing. The emblem of the site is in the tree
+  (`branding/official/00-mytel-elementor-logo-icon.svg`: 1776 bytes, identical
+  byte for byte to the capture of the site), and every mark the console serves
+  is made from it by `branding/tools/build.py`: the lock-ups, the app icon of
+  the sidebar and of the sign-in card, the favicon set, the icons of the tab.
+- The page of a maintenance window (503) already wore the brand
+  (`errors/page.blade.php`; `ErrorPagesTest`).
+- The website package links to `https://mytel.one` as its support address and
+  carries neither the published e-mail nor the phone.
+
+**What changed.**
+
+- *The version.* `App\Support\ProductVersion`: the pages name the version the
+  installation names (`brand.version`), and the console's own only where nobody
+  named one — the About box, the foot of the sidebar, the About card of the
+  settings, the pages of the browser client and of a share link. The date the
+  tree carries is not shown under a number it does not belong to. Seen on a
+  sample that names `1.0.2`: "Version 1.0.2" and no date, where the box said
+  "Version 1.0.2" over the date of the console's own release.
+- *The site on every page.* Two partials: `copyright` (the year and the
+  vendor, the vendor leading to the site) and `site-link` (the address itself
+  is the text of the link). A foot on every page with an account, whatever it
+  may reach; in the foot of the side menu; first in the About box; in the hero
+  of every signed-out page and under the card on a phone; on the page of a
+  share link that is not valid; under the version line of the connect card of
+  the browser client; in the signature of every e-mail, under a navy band that
+  carries the mark and the orange rule.
+- *Previews.* The Open Graph tags (type, site name, title, description) and the
+  application name, on the signed-out pages and on those of the console.
+- *Print.* The menu, the top bar and the head of the page are hidden on paper
+  again; the foot stays.
+- *Archives.* Named after the product (`mytel-remote-backup-…`). Those of the
+  earlier name stay listed, downloadable and restorable, in one list by time.
+  The two placeholders and the write test follow.
+- *Around the console.* The API document: the version of the product and the
+  contact of MyTel.one. `SECURITY.md`: the published support address, with the
+  two confirmations still marked for the owner. The README: e-mail, phone and
+  Instagram beside the site. The image: the labels of the product in the
+  workflow too. Both command-line tools and both installers: the address in the
+  help, in `version`, and at the end of an installation.
+- *Catalogues.* Three keys in English and Persian (`nav_website`,
+  `signature_website`, and `copyright` in the place of `auth_footer`); the ten
+  lines of the other spelling of the ezafe rewritten (below).
+
+**Decisions on the items of section 10**, by their numbers there:
+
+1. **The word of the mark, a step smaller in Persian**: kept. The letters of
+   Vazirmatn are taller at the same size.
+2. **The lock-up of the share page and its mark in Persian**: kept. The mark
+   stands above the word, centred on it in both directions (measured at 1366 in
+   English and at 390 in Persian: the word under the mark, their centres 3 px
+   apart at most); the word is split as the lock-up of the browser client splits
+   it and reads in the direction of its own letters. A mark is never mirrored.
+   **The line of the brand on a Persian page**: measured, it reads from the
+   right with the sign and the year first, then the vendor, then the sentence
+   (the sign at x 1306 to 1318, the right edge of the panel, at 1366). The note
+   made before, that it ran from left to right, does not hold for it.
+3. **The spelling of the ezafe**: one form, the one the owner chose (M3-24):
+   he, a zero-width non-joiner, yeh. The catalogue had 335 lines of it and 10 of
+   "he with a hamza above" in five files; the ten were rewritten, and two
+   assertions of `ErrorPagesTest` follow.
+8. **A card stretched to the height of its neighbour**: kept. Cards of one
+   height read as a row; a card that ends early reads as one that lost its
+   content.
+9. **A word alone on the last line of a banner**: the browser is asked to avoid
+   it (`text-wrap: pretty` on every alert). Computed on every alert of the
+   sample; the banner of the overview had no such line before or after (last
+   lines of 10, 6, 8 and 3 words in the four variants). Not verified on a banner
+   that would leave one.
+10. **"404" and "macOS"**: kept. A status code is a technical identifier and
+    keeps its Latin digits (`docs/LOCALIZATION.md`); macOS is the name of a
+    product.
+14. **The page of a share link is dark**: kept; it is the stage of a session.
+    The box of a link that is not valid leads to the site now, beside the
+    sign-in and the downloads.
+17. **The archives**: named after the product, and the earlier ones accepted.
+    The storage of an operator is not touched: what is there keeps its name and
+    is still mirrored.
+
+Items 4 to 7, 11 to 13, 15, 16 and 18 to 20 are not of the brand or of the
+templates; they stay as they were.
+
+**Decisions of the pass itself.**
+
+- The address is the text of its link: a customer types what they read.
+- The foot follows the brand configuration and not what an account may reach.
+  Where the configuration names no vendor or no site, nothing is rendered.
+- The About box stays for those who can reach the settings; who else must see
+  the notice of the licence is the open row of `docs/LICENSING.md`, unchanged.
+- The credit the AGPL requires stays in the About box, under the links, and
+  nowhere else on a page: on the eight signed-in pages of the sample the text
+  of the content, of the top bar and of the menu holds no upstream name
+  (measured).
+- No picture for a preview: no image of the brand is made for a messenger. Left.
+- The maintenance page and the favicons: nothing to change.
+- The website package: nothing changed. Its lab is needed to make the preview
+  again and to run its checks; recorded for a pass of its own.
+
+**Checks, on the tree of the branch.** The whole suite on MariaDB: 2332
+passed, 20365 assertions, none skipped (146 s). The language check: 2524 keys,
+15 languages, no drift. PHPStan: no errors. Pint on the 15 changed PHP files:
+pass. The browser client: the type check is clean; 78 files, 793 passed and 1
+skipped; the four built files under `public/rdclient` are what a fresh build
+of the sources writes (a second build changed none of them). The installer
+tests: 324 checks, none failed. The gate of the version 1.0.2: nothing stale.
+ShellCheck: 49 scripts, clean. The detector of the `rtl-design` skill: 0 errors
+and 0 warnings on the 104 views, and no finding in the lines this pass added.
+A test of the pass: `BrandPassTest`, 11 tests. Every identifier the branch
+writes was compared by a script with its source, never read by eye: the 7 pins
+of the workflow are those of the base of the branch (40 hexadecimal characters
+each); `1.0.2` is what the two installers, the two tools and the image name;
+`1.24.0` is the console tree's own file on that base and `1.24.2` that file on
+`main` since the sync, compared the same way; the site, the e-mail, Instagram
+and the phone number are those of the audit of the site; the emblem is
+identical byte for byte to the capture.
+
+**Seen in a browser.** A development sample of the branch on `127.0.0.1:8093`,
+with `MYTEL_REMOTE_VERSION=1.0.2`, in Chromium: 34 pictures and 32
+measurements — sign-in, downloads and a page not found, in English light at
+1366, English dark at 390, Persian dark at 1366 and Persian light at 390; the
+overview and the settings in four variants (two languages, light and dark, 1366
+and 390), each with its About box; the print sheet; the drawer of a phone in
+two languages; the browser client in three variants; the page of a share link
+that is not valid in two. No page wider than its window (20 pages); the foot at
+the bottom of every page, its text starting where the first card starts (8
+pages);
+the site in the foot of the menu, inside the drawer of a phone; on paper no
+menu, no top bar, no head of the page and no margin of the column; no error of
+a page. Not seen: Firefox and Safari; an e-mail in a mail client (its markup is
+pinned by a test); the mail of an invitation or of a reset; a banner that
+leaves a word alone.
+
+**Left.** Bringing the branch onto `main`: the main session merged
+`wp/upstream-sync` there on 2026-12-21 (the console at v1.24.2) while this pass
+ran, and ten files are changed on both sides — six sources and documents, and
+the four built files of the browser client, which are to be made again after
+it (the private hand-off of the pass lists them, and the lines that meet). The
+theme on paper: a page in the dark theme prints its dark
+colours. The image of a preview. The native clients: surveyed for the hand-off
+only, their series not touched. `SECURITY.md`: two confirmations of the owner.
+The keys of the catalogues that keep a name with the old product name
+(`common.cortendesk`, `nav.about_cortendesk` and the like): not read by anyone,
+and renaming them touches fifteen catalogues and the baseline of the optional
+ones.
+
+## 12. Sources
+
+- The private run of the brand pass of 2026-12-21 (section 11): its 34
+  pictures and its file of measurements; the audit of the site of 2026-12-09
+  (`BRAND_AUDIT.md`, private); the hand-off `handoff-brand-site-20261221.md`
+  (private).
 - The fact sheet of the main session of 2026-12-11 (the two judgements of the
   owner, the browser checks, the facts of the mark).
 - `design-system/DESIGN_SYSTEM.md`, `CONTRAST.md`, `DESIGN_DIRECTIONS.md`.

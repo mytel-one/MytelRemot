@@ -21,6 +21,7 @@ return [
     'reset_your_app_password' => 'Reset your :app password',
     'reset_your_password' => 'Reset your password',
     'sent_by_app_at_url' => 'Sent by :app at :url.',
+    'signature_website' => 'Website',
     'someone_asked_to_reset_password' => 'Someone asked to reset the password for',
     'someone_signed_in_as' => 'Someone signed in as',
     'this_is_test_message_from' => 'This is a test message from the :app console. If you are reading it, the SMTP relay accepted the message and delivered it.',

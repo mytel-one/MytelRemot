@@ -275,7 +275,7 @@ return [
     'strategy_state_disabled' => 'غیرفعال',
     'strategy_state_enabled' => 'فعال',
     'strategy_state_not_allowed' => 'مجاز نیست',
-    't_behind_newest_fleet_version' => 'قدیمی‌تر از جدیدترین نسخهٔ ناوگان',
+    't_behind_newest_fleet_version' => 'قدیمی‌تر از جدیدترین نسخه‌ی ناوگان',
     't_configured_but_no_send_result_has_been_observed_no_message_i' => 'پیکربندی شده است، ولی هنوز نتیجه‌ی ارسالی مشاهده نشده است. هیچ پیامی خودکار ارسال نمی‌شود.',
     't_configured_hostname' => 'نام میزبان پیکربندی‌شده',
     't_configured_ip_address' => 'نشانی IP پیکربندی‌شده',
