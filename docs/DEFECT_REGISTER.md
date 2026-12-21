@@ -1147,6 +1147,19 @@ replaced.
 - Regression test: `installer/tests/30-install.sh`, "the address of the installation when it has no name", "settings: the address apps are told" and "an address given on an existing installation"; the address questions of `doctor` in the group of DEF-091
 - Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
 
+## DEF-093 — The SSO tab told the customer to write a variable of the upstream console
+
+- Severity: P3
+- Priority: 3
+- Component: Settings / single sign-on; `docker/entrypoint.sh`
+- Environment: found on 2026-12-21 in the pass over every page of the console of 1.0.2
+- Expected: a page of the product names the settings of the product
+- Actual: under the switch for password sign-in the tab showed `CORTENDESK_OIDC_DISABLED=true` as the line to write into `.env`
+- Root cause: the view of the console shows the name of its own variable
+- Proposed solution: applied on 2026-12-21: the tab names `MYTEL_REMOTE_SSO_DISABLED=true`, and the entry point of the image maps it onto the variable of the console; a `CORTENDESK_OIDC_DISABLED` set directly is still honoured
+- Regression test: `upstream/cortendesk/tests/Feature/MyTel/Design/AccountSettingsMarkupTest.php`, "names the switch that turns single sign-on off after the product, in both languages"
+- Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
