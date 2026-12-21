@@ -3152,7 +3152,12 @@ export class RdApp {
   private onEvent(ev: UiWorkerEvent): void {
     switch (ev.t) {
       case 'state':
-        if (this.restartFlow && ev.peerInitiated) {
+        if (ev.final) {
+          // An end that no new connection mends stands, whatever flow is about to connect
+          // again: a drop or a restart flow would otherwise connect again until its deadline.
+          this.clearRestartFlow();
+          this.setState(ev.state, ev.detail);
+        } else if (this.restartFlow && ev.peerInitiated) {
           this.clearRestartFlow();
           this.setState(ev.state, ev.detail);
         } else if (this.restartFlow && (ev.state === 'error' || ev.state === 'closed')) {

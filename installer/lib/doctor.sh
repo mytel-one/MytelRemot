@@ -5,6 +5,8 @@
 DR_FAILED=0
 DR_WARNED=0
 dr_ok() { say "ok       $*"; }
+# A line to read and act on only when apps from other networks are wanted.
+dr_note() { say "note     $*"; }
 dr_warn() { say "warning  $*"; DR_WARNED=$((DR_WARNED + 1)); }
 dr_fail() { say "FAILED   $*"; DR_FAILED=$((DR_FAILED + 1)); }
 
@@ -66,11 +68,17 @@ dr_settings() {
                 dr_warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4 in .env to the address apps reach and restart."
             fi
         elif ipv4_private "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"; then
-            dr_warn "MYTEL_REMOTE_PUBLIC_IPV4 is $(env_get MYTEL_REMOTE_PUBLIC_IPV4), an address of a private network: apps outside that network (through address translation or a port forward) cannot reach the servers. Set it to the public address in .env and restart, or give the installation a name (MYTEL_REMOTE_DOMAIN)."
+            # An address of the machine's own network is what the installer writes
+            # for a machine without a name: the usual case, and the installation
+            # works. A line to read, not a warning.
+            dr_note "MYTEL_REMOTE_PUBLIC_IPV4 is $(env_get MYTEL_REMOTE_PUBLIC_IPV4), an address of a private network: apps reach the servers inside that network. For apps outside it, set the public address in .env and restart, or give the installation a name (MYTEL_REMOTE_DOMAIN)."
         fi
         # Without HTTPS the browser client has no WebCodecs and shows only
-        # devices that send H.264 video.
-        dr_warn "The console is served over plain HTTP (no MYTEL_REMOTE_DOMAIN): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
+        # devices that send H.264 video. Behind a reverse proxy that serves
+        # HTTPS the console is reached over HTTPS all the same, name or no name.
+        if [ "$tls" = none ]; then
+            dr_warn "The console is served over plain HTTP (no MYTEL_REMOTE_DOMAIN): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
+        fi
     fi
 }
 

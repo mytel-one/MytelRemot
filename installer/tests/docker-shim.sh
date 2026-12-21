@@ -13,6 +13,7 @@
 #   digest-REF           what it prints for a RepoDigests format (else: label-REF)
 #   image-of-CONTAINER   the id of the image a container runs ("container inspect --format {{.Image}}")
 #   pull-fails           exists: every pull fails
+#   tag-fails            exists: every image tag fails
 #   run-fails            exists: every run fails
 #   run-tar-from         a directory: "run ... -cf - PATH" answers a tar of it
 #   run-stdout           printed by run
@@ -51,6 +52,7 @@ case "$1" in
                 if [ -f "$SHIM_DIR/$f" ]; then cat "$SHIM_DIR/$f"; else echo "Error: No such image: $a" >&2; exit 1; fi
                 ;;
             pull) [ ! -e "$SHIM_DIR/pull-fails" ] || exit 1 ;;
+            tag) [ ! -e "$SHIM_DIR/tag-fails" ] || exit 1 ;;
         esac
         ;;
     container)

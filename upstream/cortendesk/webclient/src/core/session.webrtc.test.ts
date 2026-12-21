@@ -6,7 +6,7 @@ import type { SessionEvent } from './contracts';
 import { Hash, IdPk, Message } from '../gen/message';
 import { RelayResponse, RendezvousMessage } from '../gen/rendezvous';
 import { sodiumReady } from './crypto';
-import { Session, type SessionSinks } from './session';
+import { HELD_RELEASE_MS, Session, type SessionSinks } from './session';
 import { CANDIDATE_RESEND_MS, RELAY_FALLBACK_DELAY_MS, encodeEndpoint, type CandidateInit } from './webrtc';
 
 const PEER_ID = '123456789';
@@ -161,6 +161,21 @@ describe('WebRTC offer and candidates', () => {
     startRacing(other);
     other.session.onLocalCandidate(LOCAL);
     expect(other.iceCandidates().map((c) => c.candidate)).toEqual([LOCAL]);
+  });
+
+  it('sends a held candidate after a moment when the device reports no address', () => {
+    // A device whose STUN is blocked never tells its public address; waiting for ever
+    // would give the session to the relay when it could go direct.
+    const h = harness({ hairpinCidrs: ['203.0.113.0/24'] });
+    startRacing(h);
+    h.session.onLocalCandidate(LOCAL);
+    expect(h.iceCandidates()).toEqual([]);
+    vi.advanceTimersByTime(HELD_RELEASE_MS - 1);
+    expect(h.iceCandidates()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(h.iceCandidates().map((c) => c.candidate)).toEqual([LOCAL]);
+    vi.advanceTimersByTime(CANDIDATE_RESEND_MS);
+    expect(h.iceCandidates().length).toBe(2);
   });
 
   it('buffers device candidates for this session only, then repairs their mid', () => {

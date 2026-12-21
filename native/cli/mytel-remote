@@ -230,21 +230,26 @@ run_setup() { systemctl restart "$PRODUCT-setup.service" || { show_setup_log; di
 # alone returns at once, while its services are still ending; a restore moves the
 # data directory after a stop, so nothing may be writing to it by then (DEF-085).
 stop_all() {
-    local unit state i
+    local unit state i busy
     systemctl stop "$PRODUCT.target" >/dev/null 2>&1 || true
     for unit in setup "${SERVICES[@]}" caddy; do
         systemctl stop "$PRODUCT-$unit.service" >/dev/null 2>&1 || true
     done
     for i in 1 2 3 4 5 6 7 8 9 10; do
         state=0
+        busy=''
         for unit in setup "${SERVICES[@]}" caddy; do
             case "$(systemctl show "$PRODUCT-$unit.service" -p ActiveState --value 2>/dev/null)" in
-                active | activating | deactivating | reloading) state=1 ;;
+                active | activating | deactivating | reloading) state=1; busy="$busy $unit" ;;
             esac
         done
         [ "$state" = 0 ] && return 0
         sleep 1
     done
+    # Still not over after ten seconds. The caller decides what that means: a
+    # restore or a rollback must not move the data while something may write.
+    warn "Some services are still ending after 10 seconds:$busy. Look with: systemctl status '$PRODUCT-*'"
+    return 1
 }
 
 start_all() {
@@ -300,13 +305,17 @@ cmd_status() {
 }
 
 cmd_start() { require_installed; start_all; say "MyTel Remote is running: $(console_url)"; }
-cmd_stop() { require_installed; stop_all; say "MyTel Remote is stopped. The data is kept."; }
+cmd_stop() {
+    require_installed
+    stop_all || die "$EXIT_ERROR" "MyTel Remote is not fully stopped; the services that are still ending are named above. Look again in a moment with: $BIN_PATH status"
+    say "MyTel Remote is stopped. The data is kept."
+}
 
 cmd_restart() {
     require_installed
     # In this order: the services stop, the preparation runs once more (a
     # changed setting in the settings file is read there), then all start.
-    stop_all
+    stop_all || die "$EXIT_ERROR" "the services did not all stop, so the preparation and the start were not run. Once they have stopped: $BIN_PATH start"
     run_setup
     start_all
     say "MyTel Remote is running again: $(console_url)"
@@ -384,7 +393,7 @@ doctor_check() {
 }
 
 doctor_run() {
-    local u v owner mode mb free port listening='' udp='' missing='' built_in=0
+    local u v owner mode mb free port tls listening='' udp='' missing='' built_in=0
     require_installed
     DOCTOR_FAILED=0
     doctor_check release 1 "release $(release MYTEL_REMOTE_VERSION) in $(release_dir)"
@@ -394,7 +403,8 @@ doctor_run() {
         v="$(unit_active "$u" && echo 1 || echo 0)"
         doctor_check "unit:$u" "$v" "service $u: $(unit_state "$u")" "journalctl -u $PRODUCT-$u.service -n 30; $BIN_PATH logs $u"
     done
-    [ "$(env_get MYTEL_REMOTE_TLS)" = builtin ] && built_in=1
+    tls="$(env_get MYTEL_REMOTE_TLS)"; [ -n "$tls" ] || tls=none
+    if [ "$tls" = builtin ]; then built_in=1; fi
     if [ "$built_in" = 1 ]; then
         v="$(unit_active caddy && echo 1 || echo 0)"
         doctor_check 'unit:caddy' "$v" "service caddy: $(unit_state caddy)" "journalctl -u $PRODUCT-caddy.service -n 30; $BIN_PATH logs caddy"
@@ -415,16 +425,18 @@ doctor_run() {
         warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4 in $ETC_DIR/env to the address of this machine, then run: $BIN_PATH restart"
     fi
     # Without HTTPS the browser client has no WebCodecs and shows only
-    # devices that send H.264 video.
-    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ]; then
-        warn "The console is served over plain HTTP (no MYTEL_REMOTE_DOMAIN): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
+    # devices that send H.264 video. Behind a reverse proxy that serves
+    # HTTPS the console is reached over HTTPS all the same, name or no name.
+    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ] && [ "$tls" = none ]; then
+        warn "The console is served over plain HTTP (MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_TLS are not set): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
     fi
     # The probes below never end the command: a disk that cannot be asked, or a
     # machine without ss, is one failed check and not an unexpected stop.
     free="$( { df -Pk "$DATA_DIR" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }')"
-    v=1
-    [ -n "$free" ] && [ "$free" -lt 1024 ] && v=0
-    doctor_check disk "$v" "${free:-?} MB free for the data" "free at least 1 GB under $DATA_DIR"
+    # A disk that cannot be asked is not reported as fine.
+    v=0
+    [ -n "$free" ] && [ "$free" -ge 1024 ] && v=1
+    doctor_check disk "$v" "${free:+$free MB free for the data}${free:-the free space under $DATA_DIR could not be read}" "free at least 1 GB under $DATA_DIR"
     mb="$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)"
     doctor_check memory "$([ "$mb" -ge 1024 ] && echo 1 || echo 0)" "${mb} MB of memory"
     # The ports this installation must hold.
@@ -664,7 +676,7 @@ backup_restore() {
     STAGE_DIR="$work"
     tar -C "$work" -xzf "$file" data || die "$EXIT_ERROR" "$file could not be unpacked; nothing was changed."
     [ -d "$work/data" ] || die "$EXIT_ERROR" "$file holds no data directory; nothing was changed."
-    stop_all
+    stop_all || die "$EXIT_ERROR" "the services did not all stop, so the data was not touched. Once they have stopped, run the restore again."
     moved="$DATA_DIR.before-restore-$(date +%Y%m%d-%H%M%S)"
     mv "$DATA_DIR" "$moved" || { start_all; die "$EXIT_ERROR" "the data directory could not be moved aside; nothing was changed."; }
     if ! cp -a "$work/data/." "$DATA_DIR/"; then
@@ -772,7 +784,7 @@ cmd_rollback() {
     warn "The database is not rolled back. If the newer version changed it, restore the backup made before the update: $BIN_PATH restore FILE"
     confirm "Go back now?" yes || { say "Cancelled."; return 0; }
     backup_now
-    stop_all
+    stop_all || die "$EXIT_ERROR" "the services did not all stop, so the release was not changed. Once they have stopped: $BIN_PATH start"
     switch_to "$previous"
     env_set MYTEL_REMOTE_VERSION "$(release MYTEL_REMOTE_VERSION)"
     run_setup

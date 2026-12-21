@@ -121,6 +121,10 @@ type RtcRace = {
   timers: Array<ReturnType<typeof setTimeout>>;
 };
 
+/** How long local candidates wait for the device's server-reflexive address before they
+ * are sent without it (see sendCandidate). */
+export const HELD_RELEASE_MS = 1500;
+
 const utf8Enc = new TextEncoder();
 const utf8Dec = new TextDecoder();
 
@@ -558,9 +562,24 @@ export class Session {
     const route = routeLocalCandidate(candidate, rtc.deviceAddrs, rtc.hairpin);
     if (route === 'drop') return;
     if (route === 'hold') {
+      const first = rtc.held.length === 0;
       rtc.held.push(json);
+      // They wait for the device's server-reflexive address. A device that cannot learn
+      // its own address (STUN blocked on its side) would never see ours, and a session that
+      // could go direct takes the relay: after a moment they are sent anyway.
+      if (first) rtc.timers.push(setTimeout(() => this.releaseHeld(rtc), HELD_RELEASE_MS));
       return;
     }
+    this.transmitCandidate(rtc, json);
+  }
+
+  /** Sends the held candidates as they are, without routing them again. */
+  private releaseHeld(rtc: RtcRace): void {
+    if (rtc !== this.rtc || rtc.done || !rtc.answered) return;
+    for (const h of rtc.held.splice(0)) this.transmitCandidate(rtc, h);
+  }
+
+  private transmitCandidate(rtc: RtcRace, json: string): void {
     const bytes = buildIceCandidate({ peerId: this.config.peerId, sessionKey: rtc.sessionKey, candidate: json });
     this.sinks.sendSignaling(bytes);
     rtc.timers.push(setTimeout(() => {

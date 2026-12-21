@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VideoFrame } from '../gen/message';
-import { ForwardingVideoPipeline, UNDECODABLE_MS } from './mse-video';
+import { ForwardingVideoPipeline, UNDECODABLE_GAP_MS, UNDECODABLE_MS } from './mse-video';
+
+const START = 1_000_000;
+const STEP = 500;
 
 function one(key: boolean): { data: Uint8Array; key: boolean; pts: bigint } {
   return { data: new Uint8Array([1, 2, 3]), key, pts: 0n };
@@ -24,10 +27,21 @@ function pipeline() {
   return { p, emit, refresh, undecodable };
 }
 
+/** The device keeps sending its codec: one frame every STEP milliseconds, from `from` to `to`. */
+function stream(p: ForwardingVideoPipeline, from: number, to: number): number {
+  let sent = 0;
+  for (let t = from; t < to; t += STEP) {
+    vi.setSystemTime(t);
+    p.pushFrame(vp9());
+    sent += 1;
+  }
+  return sent;
+}
+
 describe('ForwardingVideoPipeline (plain-HTTP path, H.264 only)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(1_000_000);
+    vi.setSystemTime(START);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -44,13 +58,12 @@ describe('ForwardingVideoPipeline (plain-HTTP path, H.264 only)', () => {
 
   it('asks for a refresh while the device sends another codec, then reports it once and stops', () => {
     const { p, refresh, undecodable } = pipeline();
-    p.pushFrame(vp9());
-    vi.setSystemTime(Date.now() + UNDECODABLE_MS / 2);
-    p.pushFrame(vp9());
-    expect(refresh).toHaveBeenCalledTimes(2);
+    const sent = stream(p, START, START + UNDECODABLE_MS);
+    expect(sent).toBe(UNDECODABLE_MS / STEP);
+    expect(refresh).toHaveBeenCalledTimes(sent);
     expect(undecodable).not.toHaveBeenCalled();
 
-    vi.setSystemTime(Date.now() + UNDECODABLE_MS);
+    vi.setSystemTime(START + UNDECODABLE_MS);
     p.pushFrame(vp9());
     expect(undecodable).toHaveBeenCalledExactlyOnceWith('vp9s');
 
@@ -58,20 +71,46 @@ describe('ForwardingVideoPipeline (plain-HTTP path, H.264 only)', () => {
     p.pushFrame(vp9());
     p.pushFrame(vp9());
     expect(undecodable).toHaveBeenCalledTimes(1);
-    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(sent);
   });
 
   it('counts from the start again when an H.264 frame arrives in between', () => {
     const { p, refresh, undecodable } = pipeline();
-    p.pushFrame(vp9());
-    vi.setSystemTime(Date.now() + UNDECODABLE_MS - 1);
+    stream(p, START, START + UNDECODABLE_MS - STEP);
     p.pushFrame(h264());
-    vi.setSystemTime(Date.now() + UNDECODABLE_MS - 1);
+    stream(p, START + UNDECODABLE_MS - STEP, START + 2 * UNDECODABLE_MS - STEP);
+    expect(undecodable).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalledTimes(2 * (UNDECODABLE_MS / STEP) - 1);
+
+    vi.setSystemTime(START + 2 * UNDECODABLE_MS - STEP);
+    p.pushFrame(vp9());
+    expect(undecodable).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the window again after a stall, so two lone frames far apart do not end the session', () => {
+    const { p, undecodable } = pipeline();
+    p.pushFrame(vp9());
+    const back = START + UNDECODABLE_MS + 10 * UNDECODABLE_GAP_MS;
+    vi.setSystemTime(back);
     p.pushFrame(vp9());
     expect(undecodable).not.toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalledTimes(2);
 
-    vi.setSystemTime(Date.now() + UNDECODABLE_MS);
+    stream(p, back + STEP, back + UNDECODABLE_MS - STEP);
+    expect(undecodable).not.toHaveBeenCalled();
+
+    vi.setSystemTime(back + UNDECODABLE_MS);
+    p.pushFrame(vp9());
+    expect(undecodable).toHaveBeenCalledTimes(1);
+  });
+
+  it('forgets the window when it is reset', () => {
+    const { p, undecodable } = pipeline();
+    stream(p, START, START + UNDECODABLE_MS - STEP);
+    p.reset();
+    stream(p, START + UNDECODABLE_MS - STEP, START + 2 * UNDECODABLE_MS - STEP);
+    expect(undecodable).not.toHaveBeenCalled();
+
+    vi.setSystemTime(START + 2 * UNDECODABLE_MS - STEP);
     p.pushFrame(vp9());
     expect(undecodable).toHaveBeenCalledTimes(1);
   });
