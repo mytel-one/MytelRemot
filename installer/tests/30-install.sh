@@ -933,6 +933,77 @@ t_lacks "with a name, the address is not asked about" "$out" "MYTEL_REMOTE_PUBLI
 rm -f "$T_WORK/openssl.log"
 rm -rf "$T_WORK/install"
 
+t_group "update to a name that moves: the image behind the name is compared"
+# (DEF-094) `update --image` with the name the installation already uses said
+# "already uses" and did nothing, although the registry held another image
+# under that name (a name like "main" moves with every build). The name is now
+# fetched and the images compared; the image that ran is kept by its digest,
+# so that the rollback goes back to it. What a real switch does besides the
+# decision is stood in for here.
+rm -rf "$T_WORK/install"
+mkdir -p "$T_WORK/install"
+printf '%s\n' compose.yml > "$T_WORK/install/compose.files"
+printf 'services: {}\n' > "$T_WORK/install/compose.yml"
+printf '%s\n' 'MYTEL_REMOTE_VERSION=old' 'MYTEL_REMOTE_IMAGE=example/remote:main' 'MYTEL_REMOTE_TLS=none' 'MYTEL_REMOTE_DB=sqlite' \
+    'MYTEL_REMOTE_HTTP_PORT=8080' "MYTEL_REMOTE_DATA_DIR=$T_WORK/data" 'MYTEL_REMOTE_ADMIN_USERNAME=admin' \
+    "MYTEL_REMOTE_ADMIN_PASSWORD=$(new_password)" > "$T_WORK/install/.env"
+chmod 600 "$T_WORK/install/.env"
+printf '%s\n' 'mytel-remote-app running healthy example/remote:main' > "$SHIM_DIR/inspect"
+printf '%s\n' 'main' > "$SHIM_DIR/label-example_remote_main"
+touch "$SHIM_DIR/docker-up"
+switch_probe() (
+    set +e
+    load_libs common preflight deploy doctor backup
+    # shellcheck disable=SC2329  # the stand-ins are called by switch_image, not from here
+    require_installed() { :; }
+    # shellcheck disable=SC2329
+    validate_settings() { :; }
+    # shellcheck disable=SC2329
+    # shellcheck disable=SC2034  # read by switch_image after the backup
+    backup_make() { BACKUP_MADE=/tmp/a-backup.tar.gz; }
+    # shellcheck disable=SC2329
+    stage_image() { STAGE_DIR="$T_WORK/stage"; }
+    # shellcheck disable=SC2329
+    install_deployment_files() { :; }
+    # shellcheck disable=SC2329
+    install_cli() { :; }
+    # shellcheck disable=SC2329
+    show_file_changes() { :; }
+    # shellcheck disable=SC2329
+    dc() { echo "compose up" >> "$T_WORK/switch.log"; }
+    # shellcheck disable=SC2329
+    wait_healthy() { return 0; }
+    : > "$T_WORK/switch.log"
+    switch_image unknown "$1"
+)
+out="$(switch_probe example/remote:main 2>&1)"
+t_has "the same image behind the name: nothing is done" "$out" "already uses example/remote:main"
+t_eq "no backup was made and nothing was started" "$(cat "$T_WORK/switch.log")" ''
+t_eq "the name stays in .env" "$(env_get MYTEL_REMOTE_IMAGE)" example/remote:main
+# The registry now holds another image under the same name: the console
+# container was made from the old one (its id), the name now leads to the new one.
+printf '%s\n' 'sha256:1111111111111111111111111111111111111111111111111111111111111111' > "$SHIM_DIR/image-of-mytel-remote-app"
+printf '%s\n' 'sha256:2222222222222222222222222222222222222222222222222222222222222222' > "$SHIM_DIR/id-example_remote_main"
+printf '%s\n' 'example/remote@sha256:3333333333333333333333333333333333333333333333333333333333333333' \
+    > "$SHIM_DIR/digest-sha256_1111111111111111111111111111111111111111111111111111111111111111"
+docker_log_reset
+out="$(switch_probe example/remote:main 2>&1)"
+t_has "another image behind the name: the installation moves to it" "$out" "now stands for another image"
+t_has "the name was fetched first" "$(docker_log)" "<pull> <--quiet> <example/remote:main>"
+t_has "and the stack was started" "$(cat "$T_WORK/switch.log")" "compose up"
+t_eq "the name stays in .env there too" "$(env_get MYTEL_REMOTE_IMAGE)" example/remote:main
+t_eq "the version is the one the image reports" "$(env_get MYTEL_REMOTE_VERSION)" main
+t_eq "the image that ran is kept by its digest for the rollback" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" \
+    example/remote@sha256:3333333333333333333333333333333333333333333333333333333333333333
+rm -f "$SHIM_DIR/digest-sha256_1111111111111111111111111111111111111111111111111111111111111111"
+printf '%s\n' 'sha256:4444444444444444444444444444444444444444444444444444444444444444' > "$SHIM_DIR/image-of-mytel-remote-app"
+printf '%s\n' 'sha256:2222222222222222222222222222222222222222222222222222222222222222' > "$SHIM_DIR/id-example_remote_main"
+out="$(switch_probe example/remote:main 2>&1)"
+t_has "an image loaded from a file has no digest: it moves all the same" "$out" "now stands for another image"
+t_eq "and the name is kept for the rollback" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" example/remote:main
+rm -f "$SHIM_DIR/image-of-mytel-remote-app" "$SHIM_DIR/id-example_remote_main" "$SHIM_DIR/label-example_remote_main" "$T_WORK/switch.log"
+rm -rf "$T_WORK/install" "$T_WORK/stage"
+
 t_group "the tool of the installation without a container"
 # (DEF-085 to DEF-089) its commands are run here with a stand-in for systemctl;
 # no installation is needed.

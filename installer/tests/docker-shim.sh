@@ -9,6 +9,9 @@
 #   ps, ps-a             output of "docker ps [--format ...]" and "docker ps -a"
 #   inspect              lines "<container> <status> <health|none> <image>"
 #   label-REF            what "docker image inspect --format ... REF" prints
+#   id-REF               what it prints for the format {{.Id}} (else: label-REF)
+#   digest-REF           what it prints for a RepoDigests format (else: label-REF)
+#   image-of-CONTAINER   the id of the image a container runs ("container inspect --format {{.Image}}")
 #   pull-fails           exists: every pull fails
 #   run-fails            exists: every run fails
 #   run-tar-from         a directory: "run ... -cf - PATH" answers a tar of it
@@ -39,7 +42,13 @@ case "$1" in
                 # The reference is the last argument; "/" and ":" cannot be in a file name.
                 for a; do :; done
                 ref="$(printf '%s' "$a" | tr '/:' '__')"
-                if [ -f "$SHIM_DIR/label-$ref" ]; then cat "$SHIM_DIR/label-$ref"; else echo "Error: No such image: $a" >&2; exit 1; fi
+                case "$*" in
+                    *'{{.Id}}'*) f="id-$ref" ;;
+                    *RepoDigests*) f="digest-$ref" ;;
+                    *) f="label-$ref" ;;
+                esac
+                [ -f "$SHIM_DIR/$f" ] || f="label-$ref"
+                if [ -f "$SHIM_DIR/$f" ]; then cat "$SHIM_DIR/$f"; else echo "Error: No such image: $a" >&2; exit 1; fi
                 ;;
             pull) [ ! -e "$SHIM_DIR/pull-fails" ] || exit 1 ;;
         esac
@@ -63,6 +72,7 @@ case "$1" in
                     *'{{.State.Health.Status}}'*) [ "$health" = none ] || echo "$health" ;;
                     *'{{.State.Status}}'*) echo "$status" ;;
                     *'{{.Config.Image}}'*) echo "$image" ;;
+                    *'{{.Image}}'*) [ ! -f "$SHIM_DIR/image-of-$a" ] || cat "$SHIM_DIR/image-of-$a" ;;
                     *) echo "{}" ;;
                 esac
                 ;;

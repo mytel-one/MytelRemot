@@ -1160,6 +1160,19 @@ replaced.
 - Regression test: `upstream/cortendesk/tests/Feature/MyTel/Design/AccountSettingsMarkupTest.php`, "names the switch that turns single sign-on off after the product, in both languages"
 - Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
 
+## DEF-094 — `update --image` with the name the installation already used did nothing, although the registry held another image under it
+
+- Severity: P3
+- Priority: 3
+- Component: Operations / `switch_image` in `lib/deploy.sh`
+- Environment: found on 2026-12-21 on Ubuntu 22.04, moving an installation of the image `main` of the branch to the build that holds the fix of DEF-090
+- Expected: the image behind the name is fetched and, when it is not the one running, the installation moves to it
+- Actual: "The installation already uses dashsaman/mytel-remote:main." and nothing happened. A name that moves with every build could not be followed with the tool
+- Root cause: the comparison was made on the name alone, before anything was fetched
+- Proposed solution: applied on 2026-12-21: the name is fetched and the two images are compared by their id. When they differ the installation moves to the new one, and the image that ran is kept by its digest, so that `rollback` returns to it (by its name when it has no digest, as one loaded from a file)
+- Regression test: `installer/tests/30-install.sh`, "update to a name that moves: the image behind the name is compared"
+- Status: **Resolved** (2026-12-21 in the sources; the tool on an installation is replaced by the next update)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)
