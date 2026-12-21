@@ -31,7 +31,7 @@ BACKUP_DIR=/var/backups/$PRODUCT
 RUN_USER=$PRODUCT
 BIN_PATH=/usr/local/bin/$PRODUCT
 SERVICES=(php-fpm nginx hbbs hbbr scheduler)
-TOOL_VERSION=1.0.4
+TOOL_VERSION=1.0.5
 
 EXIT_ERROR=1 EXIT_USAGE=2 EXIT_NOT_INSTALLED=3 EXIT_UNHEALTHY=4
 
@@ -392,6 +392,21 @@ doctor_check() {
     fi
 }
 
+# disk_free_mb DIR: the megabytes free under DIR, or nothing when it cannot be asked.
+disk_free_mb() { { df -Pk "$1" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }'; }
+
+# doctor_disk FREE DIR: the check of the free space under DIR. FREE is what df
+# answered, or nothing: a disk that cannot be asked is one failed check and is
+# not reported as fine (DEF-111), and the number is printed once (DEF-114).
+doctor_disk() {
+    local v=0 line="the free space under $2 could not be read"
+    if [ -n "$1" ]; then
+        line="$1 MB free for the data"
+        [ "$1" -ge 1024 ] && v=1
+    fi
+    doctor_check disk "$v" "$line" "free at least 1 GB under $2"
+}
+
 doctor_run() {
     local u v owner mode mb free port tls listening='' udp='' missing='' built_in=0
     require_installed
@@ -432,11 +447,8 @@ doctor_run() {
     fi
     # The probes below never end the command: a disk that cannot be asked, or a
     # machine without ss, is one failed check and not an unexpected stop.
-    free="$( { df -Pk "$DATA_DIR" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }')"
-    # A disk that cannot be asked is not reported as fine.
-    v=0
-    [ -n "$free" ] && [ "$free" -ge 1024 ] && v=1
-    doctor_check disk "$v" "${free:+$free MB free for the data}${free:-the free space under $DATA_DIR could not be read}" "free at least 1 GB under $DATA_DIR"
+    free="$(disk_free_mb "$DATA_DIR")"
+    doctor_disk "$free" "$DATA_DIR"
     mb="$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)"
     doctor_check memory "$([ "$mb" -ge 1024 ] && echo 1 || echo 0)" "${mb} MB of memory"
     # The ports this installation must hold.
@@ -744,7 +756,7 @@ cmd_update() {
         shift
     done
     require_installed
-    [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.5"
+    [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.6"
     # Read as the bootstrap reads it: the folder of the versions, or that of the version.
     base="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
     base="${base%/}"

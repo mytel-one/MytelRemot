@@ -1392,7 +1392,7 @@ replaced.
 - Root cause: the check failed only when a number below the limit was read
 - Proposed solution: applied on 2026-12-22 (`9223417`): it passes only when a number was read and is at least 1024 MB; otherwise it says that the free space could not be read
 - Regression test: none; the doctor of the native installation needs an installation, which the installer tests do not have
-- Status: **Resolved** (2026-12-22: read and checked by ShellCheck; not covered by a test)
+- Status: **Resolved** (2026-12-22: read and checked by ShellCheck; not covered by a test at first. Its first form printed the number twice: DEF-114. Since the release 1.0.5 the check is `doctor_disk`, covered by the unit tests)
 
 ## DEF-112 — The doctor warned of plain HTTP behind a reverse proxy, and of the address the installer itself writes
 
@@ -1419,6 +1419,32 @@ replaced.
 - Proposed solution: applied on 2026-12-22 (`9223417`): "none" is an answer (`address_is_a_change`), and the plan says that the address is removed
 - Regression test: `installer/tests/30-install.sh`, the group "the answer \"none\" to the address is a change for an existing installation" (six checks on what the questions decide; the questions themselves need a terminal)
 - Status: **Resolved** (2026-12-22: unit tests; not run on a real machine)
+
+## DEF-114 — The disk line of the doctor printed the number twice
+
+- Severity: P3
+- Priority: 3
+- Component: Native installation / doctor (`native/cli/mytel-remote`)
+- Environment: the round of the release 1.0.4 before its publication, on Ubuntu 24.04 and on Debian 12, in containers with systemd
+- Expected: "ok 840429 MB free for the data"
+- Actual: "ok 840429 MB free for the data840429"; the verdict of the check was right
+- Root cause: the correction of DEF-111 built its line with `${free:-word}` after `${free:+word}`; the first gives the value of the variable when it is set, not nothing
+- Proposed solution: applied on 2026-12-22 (release 1.0.5): the check is a function of its own, `doctor_disk`, and the number is printed once
+- Regression test: `installer/tests/30-install.sh`, "the disk line of the doctor names the number once", "and not a second time after it", "a disk under the limit fails", "a disk that cannot be asked fails and says so"
+- Status: **Resolved** (2026-12-22: unit tests; the release 1.0.4 carries the defect)
+
+## DEF-115 — build-info.json said the evidence files are signed before the publication
+
+- Severity: P4
+- Priority: 4
+- Component: Release evidence (`scripts/ci/release-attest.sh`)
+- Environment: the release 1.0.4, read from the published `build-info.json`
+- Expected: the file says when its four evidence files are signed
+- Actual: it said "Before the release is published … are signed"; the workflow attaches the files on the event of the publication, and they are signed after that
+- Root cause: the sentence was written for the release 1.0.4 without reading the order of the workflow again
+- Proposed solution: applied on 2026-12-22 (release 1.0.5): the sentence names the order as it is
+- Regression test: none; a sentence
+- Status: **Resolved** (2026-12-22: the file of the release 1.0.4 is signed as it is and was not replaced)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

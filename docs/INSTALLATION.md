@@ -5,7 +5,7 @@ quick installer, what it needs, what it changes, and how an installation is
 removed. The day-to-day commands (`status`, `backup`, `update`, `doctor`, ...)
 are described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-> **The release `1.0.4` is published, since 2026-12-21.**
+> **The release `1.0.5` is published, since 2026-12-21.**
 > The addresses on this page are its addresses, and the one command of the
 > Docker way was run from them, as it stands, on fresh machines of Ubuntu 22.04
 > and Debian 13 that had no Docker. The list of what there is:
@@ -33,10 +33,10 @@ brings everything in one container (a second one for MariaDB, a third for TLS).
 One command, as root:
 
 ```
-curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.4/bootstrap.sh | sudo sh
+curl -fsSL https://github.com/mytel-one/MytelRemot/releases/download/v1.0.5/bootstrap.sh | sudo sh
 ```
 
-It downloads the installer of version 1.0.4 and the checksum published with
+It downloads the installer of version 1.0.5 and the checksum published with
 it, refuses to run anything when the two do not match, and then asks a few
 questions (name, TLS, administrator, database, ports, data directory). The
 administrator password is generated and shown **once**, at the end.
@@ -46,8 +46,8 @@ two files from the same release and compares one SHA-256 value. To do the same
 by hand:
 
 ```
-curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.4/install.sh
-curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.4/install.sha256
+curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.5/install.sh
+curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.5/install.sha256
 sha256sum --check install.sha256
 sudo bash install.sh
 ```
@@ -59,7 +59,7 @@ complete and unchanged, not who published it.
 To install another version through the bootstrap, set `MYTEL_REMOTE_BOOTSTRAP_VERSION`:
 
 ```
-curl -fsSL .../releases/download/v1.0.4/bootstrap.sh | sudo MYTEL_REMOTE_BOOTSTRAP_VERSION=1.0.5 sh
+curl -fsSL .../releases/download/v1.0.5/bootstrap.sh | sudo MYTEL_REMOTE_BOOTSTRAP_VERSION=1.0.6 sh
 ```
 
 ## 3. Without questions
@@ -214,12 +214,12 @@ and load it:
 
 ```
 # on the machine that has the image
-docker save dashsaman/mytel-remote:1.0.4 | gzip > mytel-remote-1.0.4.tar.gz
-sha256sum mytel-remote-1.0.4.tar.gz > mytel-remote-1.0.4.tar.gz.sha256
+docker save dashsaman/mytel-remote:1.0.5 | gzip > mytel-remote-1.0.5.tar.gz
+sha256sum mytel-remote-1.0.5.tar.gz > mytel-remote-1.0.5.tar.gz.sha256
 
 # on the server (Docker installed already)
-sha256sum --check mytel-remote-1.0.4.tar.gz.sha256
-gunzip -c mytel-remote-1.0.4.tar.gz | docker load
+sha256sum --check mytel-remote-1.0.5.tar.gz.sha256
+gunzip -c mytel-remote-1.0.5.tar.gz | docker load
 sudo bash install.sh --yes --domain remote.example.com
 ```
 

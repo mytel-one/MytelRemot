@@ -3,7 +3,7 @@
 # a verification download.
 #
 # Runs when a release is published (stable or pre-release), or by hand for an
-# already published release (workflow_dispatch, tag = v1.0.4).
+# already published release (workflow_dispatch, tag = v1.0.5).
 #
 # The tests run first. A failure stops the workflow and nothing is attached to
 # the release. Nothing in this workflow deploys anywhere.
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The published release tag to attest (for example v1.0.4)
+        description: The published release tag to attest (for example v1.0.5)
         required: true
         type: string
 

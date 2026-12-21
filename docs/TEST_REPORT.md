@@ -1171,3 +1171,156 @@ options because no terminal asks.
 - The owner's installation: its server did not answer on 2026-12-21, so it still
   runs `1.0.2`.
 - Other browsers, a real phone, a screen reader, any load.
+
+## 13. The release 1.0.4 — what was run, and on what (2026-12-21 and 2026-12-22)
+
+The commit of the tag `v1.0.4` is `1637a68`, on the default branch. As in section
+12, everything was made by whoever built the release: a self-check. The lab of
+real machines no longer exists (its machines were removed on 2026-12-21); what
+stood in for it is said where it was used. The times are UTC.
+
+### 13.1 On GitHub
+
+| Workflow | Ref | Run | Result |
+| --- | --- | --- | --- |
+| `ci` | `1637a68` (main) | 50903875283 | green. Read in its log: the console suite 2367 passed with 20627 assertions on MariaDB 10.6 and the same on MySQL 8.4; 15 languages, no drift; the browser client, 79 files; the ID and relay servers 105 passed in 14 test binaries; ShellCheck, actionlint, Pint, PHPStan, the build kit on bash 3.2, the licence inventory of the native clients |
+| `security` | `1637a68` (main) | 50903875413 | green |
+| `image` | `1637a68` (main) | 50903875704 | green |
+| `ops-e2e` | `1637a68` (main) | 50903875578 | green after one rerun. Three of its four jobs passed at once. The job "A real installation, and the `mytel-remote` command" failed at its first run: 249 checks, 12 failed, all with one cause — when Caddy was started in the group of the built-in TLS, port 443 was already taken on the runner (`address already in use`), seconds after the check of the free ports had passed. The same job, run again with no change to anything, passed. What took the port was not found; it was not reproduced |
+| `image` | tag `v1.0.4` | 50911375094 | green: the image for linux/amd64 and linux/arm64, and the draft of the release with its ten files |
+| `security` | tag `v1.0.4` | 50911375229 | green |
+| `image`, the manual job with the commercial registry | tag `v1.0.4` | 50912064766 | green: the copy on Docker Hub |
+| `release` | on the event of the publication | 50914153865 | green |
+
+Before the push the two private scans ran on the tree and found nothing. On the
+workstation, before the push: the unit tests of the installer (450 checks, 0
+failed, on Debian 12 and on Ubuntu 24.04), ShellCheck, and the suite of the
+browser client (79 files, 816 passed, 1 skipped) with its type check.
+
+### 13.2 The release
+
+- Published on 2026-12-21 at 22:25 as a full release: not a draft, not a
+  pre-release.
+- Ten files were made by the `image` workflow on the tag and four were attached
+  by the `release` workflow on the event of the publication: `SHA256SUMS`
+  (13 lines), `build-info.json` and the two SBOMs of the image.
+- Before the publication the ten files of the draft were compared with the files
+  of the tag: every file of the release is the file of the tag, and every
+  checksum holds.
+- After the publication the fourteen assets were downloaded from a workstation
+  with no credential: the thirteen files of `SHA256SUMS` all check;
+  `build-info.json` names version 1.0.4, the tag `v1.0.4`, `prerelease: false`
+  and the source commit.
+- The four files made by the `release` workflow were signed with the OpenPGP key
+  of the project; the four signatures and the public key were added to the
+  release (nineteen assets), and the signatures were downloaded again from the
+  public addresses and verified in a fresh key ring that held the public key file
+  only: four of four good, the fingerprint the one named in `RELEASE_SIGNING.md`.
+- **Wrong in this release:** `build-info.json` says the four files are signed
+  "before the release is published". They are attached after the publication and
+  signed after that; the sentence is wrong about the order (`DEFECT_REGISTER.md`,
+  DEF-115). The file is signed as it is and was not replaced.
+- Not signed: the image (it carries an SBOM and a build provenance attestation,
+  neither signed), the installer files and bundles on their own, and every client
+  package.
+
+### 13.3 The image
+
+`dashsaman/mytel-remote:1.0.4`, `1.0` and `latest` hold one manifest list
+(`sha256:ef7153fe58f1796df9250543a549977774f22bfae59bf1d8600cf7ebf700f18f`), for
+linux/amd64 and linux/arm64, read without a credential. The tag `main` on Docker
+Hub was not moved by this release; it still holds the image built from `a6fea97`
+(section 12.3). The image was not pulled and run from Docker Hub on a fresh
+machine for this release: the Docker way was run on GitHub only (the end-to-end
+job of `ops-e2e`, with an image built from the same commit).
+
+### 13.4 The round before the publication: the installation without a container
+
+With the ten files of the draft, on two machines with systemd that are not real
+machines — privileged containers of the container engine of the workstation, on
+Ubuntu 24.04 and on Debian 12, x86-64:
+
+- A fresh installation from the bundle and its checksum: the installer ends with
+  0, the console answers "ready" with 200 from the workstation.
+- `status`: release 1.0.4 (`1637a68`), the target active, the five services
+  running, the administrator named.
+- `doctor`: every check ok and exit 0; one warning, the one about plain HTTP,
+  with the new wording of DEF-112.
+- `stop` (exit 0; every service inactive), `start` (exit 0), `restart` (exit 0),
+  the console ready again, and no failed unit.
+- **What this round found (DEF-114):** the disk line of `doctor` printed the
+  number twice ("840429 MB free for the data840429") on both machines. The cause
+  is the correction of DEF-111 in `9223417`: `${free:-word}` gives the value of
+  the variable when it is set, not nothing. The verdict of the check was right;
+  the line was wrong. It is corrected in the next release, with a unit test that
+  the round of 1.0.4 did not have.
+- Not run in this round, for the lack of a real machine and of a published
+  earlier bundle to come from: the update from 1.0.3 and the rollback, a restore,
+  removal. The corrections of `9223417` to those commands are covered by the unit
+  tests of the installer only.
+
+### 13.5 The clients, tried and not published
+
+The clients are not in the release 1.0.4: their licence review is not closed
+(`LICENSING.md`, `CLIENTS.md`). They were built by the three client workflows on
+GitHub from `98e0dda` with the kit at version 1.0.3 (runs 50893206741 for
+Windows, 50893233202 for Linux, 50893259580 for Android; all green; every package
+unsigned, the Android packages with the debug key of the runner; the artefacts
+are kept fourteen days). Every package carries the brand: the inspection of the
+workflow found the product name in each program and no forbidden identifier, and
+the names of the packages, the programs, the desktop entry, the service, the
+settings folder and the window titles are the product's.
+
+Tried on the workstation of the engineering agents against an installation of
+1.0.3 on a private network of the container engine (no credential, no public
+address):
+
+- **Linux (the Debian package).** Installed on a desktop without a display server
+  of its own (a virtual display). The program opened with the brand, took an
+  identifier and registered at the ID server of the installation. On a secure
+  page of the browser client (`localhost`), the screen of the desktop was drawn
+  at 1280×800 over the relay and what was typed in the browser was carried out on
+  the device: the command typed created its file there. On a page without HTTPS
+  the session ended at once with the reason (DEF-096): this desktop sends no
+  H.264 there. The official client of the pinned version, installed for a moment
+  on the same desktop, reports the same lists of encoders and decoders as the
+  branded client.
+- **Windows (the portable program of x86-64).** Started on the workstation
+  without installation. It opened with the brand, took an identifier and showed
+  "Ready", registered at the installation. The browser client reached it over a
+  direct connection and the branded request for access appeared on its screen
+  with the permissions it asks for. **The session was not completed:** the
+  program refuses a permanent password while it is not installed ("Installation
+  and administrative privileges required"), and the acceptance of the request on
+  its window was not managed by the automation of the test. The MSI was not
+  installed. The program was stopped and its files were removed afterwards.
+- **Android.** Not completed: the emulator of the workstation refused to install
+  (its package service did not answer).
+- Not tried on any platform: the client as the controlling side, a file transfer,
+  the editions other than Universal, the arm64 packages on a machine of that
+  architecture, the RPM packages, the AppImage.
+
+### 13.6 What was not tested
+
+- Everything that needs a real machine: both ways of the installation outside
+  GitHub and the containers of the workstation, the update from 1.0.3 and the
+  rollback of both ways, an update from an image without a repository digest
+  (DEF-106) on a real installation, the questions of the installer on a terminal.
+- The three corrections of the browser client (`9223417`: DEF-107, DEF-108,
+  DEF-109) on a live page: unit tests only.
+- The image and the bundle of arm64 on a machine of that architecture.
+- The owner's installation: its server did not answer on 2026-12-21 nor on
+  2026-12-22, so it still runs `1.0.2`.
+- Other browsers, a real phone, a screen reader, any load.
+
+### 13.7 The register of acceptance
+
+The pass of 2026-12-22 wrote 76 lines, each read from a test in the tree or from
+the release page: 147 of 353 requirements with recorded evidence (41.6 percent),
+206 not run, none failed. The register keeps its rule: a line only where a test
+asserts the behaviour the requirement names, every named thing of it. What the
+pass found wrong in the tree and left as it is: the three tests of the health
+probes of the console read the Dockerfile of the upstream project, not the one
+the product ships (`docker/Dockerfile`, whose health check is on readiness); the
+image layers are scanned for vulnerabilities only, never for secrets; the name of
+`ScheduleLocksTest` promises more than its one test about signal handlers.

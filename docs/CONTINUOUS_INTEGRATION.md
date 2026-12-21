@@ -278,7 +278,7 @@ published to GitHub Container Registry under `main` a few minutes before:
 | Digest of the manifest list | `sha256:5ceb2a4a03ac906a76887c2b060ba3832e4b3c93e48669a586161a2f9b3c22de`, the same on both registries |
 | What it holds | linux/amd64 and linux/arm64, with the SBOM and provenance attestations |
 | Read without a credential | yes: the manifest answered HTTP 200 to a reader who was not signed in |
-| Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build. (On 2026-12-13 the tags of `v1.0.0`, `v1.0.1` and `v1.0.2` were added: `1.0.0`, `1.0.1`, `1.0.2`, and `1.0` and `latest` on the image of `1.0.4`, the published release.) |
+| Tags there | `main` only. No version tag and no `latest`: nothing is released, and `main` is a pre-release build. (On 2026-12-13 the tags of `v1.0.0`, `v1.0.1` and `v1.0.2` were added: `1.0.0`, `1.0.1`, `1.0.2`, and `1.0` and `latest` on the image of `1.0.5`, the published release.) |
 
 Two things follow. Neither copy is an image of the installation of the owner,
 which was built, all day, on
@@ -447,7 +447,7 @@ then the `build` job writes that label the way the installers name a version
 and from a tag of a version the `release` job reads the label on the
 published image of both architectures before it attaches anything. Neither
 has run on a tag at the time of writing; the first tag after the change is
-`v1.0.4`.
+`v1.0.5`.
 The bundle is 66,536,508 bytes (amd64) and 63,897,540 bytes (arm64) at that
 commit.
 
@@ -487,7 +487,7 @@ commit.
 The same build runs locally, with the product image of the working tree:
 
 ```sh
-docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.4 \
+docker build -f native/Dockerfile.bundle --build-arg IMAGE=<image> --build-arg VERSION=1.0.5 \
   --output type=local,dest=dist .
 ```
 

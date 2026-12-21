@@ -43,7 +43,7 @@
 # 5 disk · 6 memory · 7 port in use · 8 not this product, or a machine with
 # the container installation · 10 network · 11 checksum · 12 settings.
 
-MYTEL_REMOTE_VERSION="1.0.4"
+MYTEL_REMOTE_VERSION="1.0.5"
 MYTEL_REMOTE_RELEASES_URL_DEFAULT="https://github.com/mytel-one/MytelRemot/releases/download"
 
 PRODUCT=mytel-remote-native
