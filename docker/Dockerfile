@@ -235,7 +235,10 @@ RUN find /opt/mytel-remote -type d -exec chmod 755 {} + \
     && chmod 755 /opt/mytel-remote/cli/mytel-remote
 
 LABEL org.opencontainers.image.title="MyTel Remote" \
-      org.opencontainers.image.description="Self-hosted remote desktop and remote support platform: web console, ID server and relay in one image." \
+      org.opencontainers.image.description="Self-hosted remote desktop and remote support platform: web console, ID server and relay in one image. A product of MyTel.one." \
+      org.opencontainers.image.vendor="MyTel.one" \
+      org.opencontainers.image.authors="MyTel.one" \
+      org.opencontainers.image.url="https://mytel.one" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \

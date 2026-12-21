@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setCatalog } from '../i18n';
 import { RdApp } from './app';
 import { renderConnectCard, showTwoFactor } from './connect-card';
+import type { RdGlobalConfig } from './common';
 
 afterEach(() => setCatalog(undefined));
 
@@ -55,6 +56,49 @@ describe('connect card', () => {
     expect(els.passwordRow.hidden).toBe(true);
     showTwoFactor(els, false, false);
     expect(els.passwordRow.hidden).toBe(false);
+  });
+
+  it('leads to the site of the vendor under the version line, where the console names one', () => {
+    const scope = globalThis as { __RD__?: RdGlobalConfig };
+    const overlay = document.createElement('div');
+    document.body.replaceChildren(overlay);
+
+    try {
+      scope.__RD__ = { website: 'https://mytel.example' } as RdGlobalConfig;
+      renderConnectCard(overlay, { tagline: 'Web Client v1.0.2' });
+
+      const link = overlay.querySelector<HTMLAnchorElement>('a.rd-site');
+
+      // The address is the text of the link, and the link opens the site in a tab of its own.
+      expect(link?.textContent).toBe('mytel.example');
+      expect(link?.getAttribute('href')).toBe('https://mytel.example/');
+      expect(link?.getAttribute('target')).toBe('_blank');
+      expect(link?.getAttribute('rel')).toBe('noopener');
+      // It stands right under the version line, inside the card.
+      expect(link?.previousElementSibling?.className).toBe('rd-tagline');
+      expect(link?.closest('.rd-card')).not.toBeNull();
+    } finally {
+      delete scope.__RD__;
+    }
+  });
+
+  it('draws no link to a site where the console names none, or names one that is not a web address', () => {
+    const scope = globalThis as { __RD__?: RdGlobalConfig };
+    const overlay = document.createElement('div');
+    document.body.replaceChildren(overlay);
+
+    try {
+      for (const website of [undefined, '', '   ', 'mytel.example', 'javascript:alert(1)', 'ftp://mytel.example']) {
+        scope.__RD__ = (website === undefined ? {} : { website }) as RdGlobalConfig;
+        renderConnectCard(overlay, { tagline: 'Web Client v1.0.2' });
+
+        expect(overlay.querySelector('a.rd-site')).toBeNull();
+        // The card itself is whole either way.
+        expect(overlay.querySelector('.rd-tagline')?.textContent).toBe('Web Client v1.0.2');
+      }
+    } finally {
+      delete scope.__RD__;
+    }
   });
 });
 

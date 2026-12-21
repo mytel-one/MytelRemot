@@ -84,6 +84,8 @@ mytel-remote-native $TOOL_VERSION — manage the MyTel Remote installation witho
                              --purge also removes the settings, the data and
                              the backups, and asks for the name of the product
   help                       this text
+
+Documentation and support: https://mytel.one
 EOF
 }
 
@@ -359,6 +361,7 @@ cmd_health() {
 cmd_version() {
     local previous
     say "mytel-remote-native tool $TOOL_VERSION"
+    say "MyTel Remote — https://mytel.one"
     if [ -L "$PREFIX/current" ] && [ -d "$PREFIX/current/" ]; then
         say "installed: $(release MYTEL_REMOTE_VERSION) (revision $(release MYTEL_REMOTE_REVISION), built $(release MYTEL_REMOTE_BUILT), console $(release MYTEL_REMOTE_CONSOLE_VERSION), servers $(release MYTEL_REMOTE_SERVER_VERSION))"
         previous="$(cat "$PREFIX/previous" 2>/dev/null || true)"

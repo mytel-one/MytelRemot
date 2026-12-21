@@ -30,11 +30,32 @@ export type RdGlobalConfig = {
   addressBook?: { url: string; csrfToken: string; available: boolean } | null;
   /** Product name as configured on the console (brand); titles and wordmarks use it. */
   productName?: string;
+  /** The site of the vendor as configured on the console (brand); absent or empty shows no link. */
+  website?: string;
 };
 
 /** The product name injected by the console, or a neutral name when it is absent. */
 export function productNameOf(g: RdGlobalConfig | undefined): string {
   return g?.productName?.trim() || 'Remote Desktop';
+}
+
+/**
+ * The site of the vendor, for the link under the version line of the connect
+ * card: the address to open and the address as its own text (`mytel.one`).
+ * Only a web address becomes a link — a value that is empty, malformed or of
+ * another scheme counts as no site, and the card shows no link.
+ */
+export function siteOf(g: RdGlobalConfig | undefined): { url: string; label: string } | null {
+  const raw = g?.website?.trim();
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  return { url: url.href, label: url.host };
 }
 
 /**

@@ -228,7 +228,7 @@
             @endphp
             <div class="rd-sidebar-version">
                 <button type="button" class="rd-sidebar-version-num" data-bs-toggle="modal" data-bs-target="#rd-about"
-                        title="{{ __('mytel_ui.nav_about', ['product' => \App\Support\ProductName::for()]) }}">v{{ config('cortendesk.api_version') }}</button>
+                        title="{{ __('mytel_ui.nav_about', ['product' => \App\Support\ProductName::for()]) }}">v{{ \App\Support\ProductVersion::current() }}</button>
                 {{-- With the update check off there is nothing to report. With an
                      upgrade out, the badge says it. --}}
                 @if (\App\Support\UpdateChecker::enabled() && ! $rdUpgrade)
@@ -251,8 +251,11 @@
             </div>
         @endif
 
-        @if (config('brand.support_url') || config('brand.docs_url'))
+        {{-- The site of the vendor, always; then the operator's support and documentation
+             links where the operator set them. --}}
+        @if (config('brand.website') || config('brand.support_url') || config('brand.docs_url'))
             <div class="mytel-sidebar-links">
+                @include('layouts.partials.site-link')
                 @if (config('brand.support_url'))
                     <a href="{{ config('brand.support_url') }}" target="_blank" rel="noopener">
                         <i class="ri-customer-service-2-line"></i><span>{{ __('mytel_ui.nav_support') }}</span>

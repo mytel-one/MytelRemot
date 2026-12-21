@@ -44,7 +44,7 @@ it('answers a page that is not allowed with the page of the brand', function () 
     $user = User::factory()->create(['locale' => 'fa']);
 
     $this->actingAs($user)->get('/closed-for-the-test', ['Accept-Language' => 'en'])->assertStatus(403)
-        ->assertSee('اجازهٔ ورود ندارید');
+        ->assertSee('اجازه‌ی ورود ندارید');
 });
 
 it('answers a form without its token with the page of the brand and the way back', function () {
@@ -54,7 +54,7 @@ it('answers a form without its token with the page of the brand and the way back
 
     $page->assertSee('اعتبار صفحه تمام شد')
         ->assertSee('بازگشت', false)
-        ->assertSee('صفحهٔ پیشین', false);
+        ->assertSee('صفحه‌ی پیشین', false);
 });
 
 it('answers a failure of the server with the page of the brand and without what the server said', function () {

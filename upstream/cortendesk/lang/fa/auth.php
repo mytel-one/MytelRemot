@@ -22,7 +22,7 @@ return [
     'recovery_code_xxxxx_xxxxx_works' => 'کد بازیابی (XXXXX-XXXXX) هم اینجا کار می‌کند.',
     'remember_me' => 'مرا به خاطر بسپار',
     'repeat_password' => 'گذرواژه را دوباره وارد کنید',
-    'reset_not_available_here' => 'بازنشانی گذرواژه در این نصب تنظیم نشده است. از مدیر خود گذرواژهٔ جدید بخواهید.',
+    'reset_not_available_here' => 'بازنشانی گذرواژه در این نصب تنظیم نشده است. از مدیر خود گذرواژه‌ی جدید بخواهید.',
     'reset_password' => 'بازنشانی گذرواژه',
     'return_to_rustdesk_client_and' => 'به کلاینت :product برگردید و دوباره تلاش کنید یا با مدیر خود تماس بگیرید.',
     'send_new_code' => 'ارسال کد جدید',

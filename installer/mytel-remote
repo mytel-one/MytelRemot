@@ -74,6 +74,8 @@ mytel-remote $MYTEL_PRODUCT_VERSION — manage the MyTel Remote installation in 
   uninstall [--purge]        remove the stack; --purge also removes settings
                              and data, and asks for the project name
   help                       this text
+
+Documentation and support: https://mytel.one
 EOF
 }
 
@@ -161,6 +163,7 @@ cmd_health() {
 cmd_version() {
     local running
     say "mytel-remote tool $MYTEL_PRODUCT_VERSION"
+    say "MyTel Remote — https://mytel.one"
     if is_installed; then
         say "installed: $(env_get MYTEL_REMOTE_VERSION) ($(env_get MYTEL_REMOTE_IMAGE))"
         running="$(dk container inspect --format '{{.Config.Image}}' "$(ctr app)" 2>/dev/null || true)"

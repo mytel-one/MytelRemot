@@ -9,8 +9,12 @@
 openapi: "3.1.0"
 info:
   title: "MyTel Remote console API"
-  version: "1.24.2"
+  version: "1.0.2"
   description: "The automation API of the MyTel Remote console, version 1 (/api/v1). Every request carries an API token: Authorization: Bearer <token>, created through this API or on the console's API tokens page. Every answer is one JSON envelope: code, data and message; a list adds total, current, total_pages and per_page; an error has the HTTP status in code, null in data, and on 422 errors naming each field that failed. A token sees and changes the organization of the account that created it; a platform administrator sees everything, and the resource organizations is for platform administrators only. A row of another organization is not found (404), a body attribute that names one is 422 and is answered as an id that does not exist is, and organization_id naming another organization than the caller's is 403. An account filed in no organization belongs to the only organization of an installation that has one; where several are installed it lists no tenant row, and every write of the API but on its own tokens (/tokens) is refused with 422 on organization_id. Each operation names the permission its route needs in x-permission. Requests are limited to 120 a minute for one account; the 429 carries Retry-After. Within version 1 fields are only added: a field is never removed and never changes its meaning. That gets a new version under a new prefix, and the old one keeps answering. docs/API.md in the repository tells how to create a token and shows one call for each resource."
+  contact:
+    name: "MyTel.one"
+    url: "https://mytel.one"
+    email: "info@mytel.one"
 servers:
   - url: "/"
     description: "The console the token was created on."
@@ -72,7 +76,7 @@ paths:
               example:
                 code: 0
                 data:
-                  version: "1.24.2"
+                  version: "1.0.2"
                   resources:
                     - name: "address-books"
                       platform_only: false
@@ -8453,7 +8457,7 @@ paths:
               example:
                 code: 0
                 data:
-                  version: "1.24.2"
+                  version: "1.0.2"
                   database: true
                   id_server: true
                   relay_server: true
@@ -8480,7 +8484,7 @@ paths:
               example:
                 code: 503
                 data:
-                  version: "1.24.2"
+                  version: "1.0.2"
                   database: true
                   id_server: false
                   relay_server: false

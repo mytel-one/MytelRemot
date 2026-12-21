@@ -8,6 +8,14 @@
     <meta charset="utf-8"/>
     <title>{{ $__env->yieldContent('title', __('common.sign_in')) }} | {{ \App\Support\ProductName::for() }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- What a messenger or a social network shows when the address of a page is
+         shared: the product and one line on what it is. --}}
+    <meta name="description" content="{{ __('mytel_ui.meta_description', ['product' => \App\Support\ProductName::for()]) }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ \App\Support\ProductName::for() }}">
+    <meta property="og:title" content="{{ $__env->yieldContent('title', __('common.sign_in')) }} | {{ \App\Support\ProductName::for() }}">
+    <meta property="og:description" content="{{ __('mytel_ui.meta_description', ['product' => \App\Support\ProductName::for()]) }}">
+    <meta name="application-name" content="{{ \App\Support\ProductName::for() }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#020914" data-mytel-theme>
 
@@ -66,8 +74,9 @@
             </div>
 
             {{-- A year in a line of text is not a count: it takes Persian digits and no
-                 mark of the thousands (docs/LOCALIZATION.md). --}}
-            <p class="mytel-auth-foot">{{ __('mytel_ui.auth_footer', ['year' => \App\Support\Locale::year(now()->year), 'vendor' => config('brand.vendor')]) }}</p>
+                 mark of the thousands (docs/LOCALIZATION.md). The vendor leads to the
+                 site of the vendor. --}}
+            @include('layouts.partials.copyright', ['class' => 'mytel-auth-foot'])
         </aside>
 
         <section class="mytel-auth-stage">
@@ -83,6 +92,13 @@
 
             <div class="mytel-auth-col">
                 @yield('content')
+
+                {{-- On a phone the hero, with its line of the brand, is not shown: the
+                     line stands under the card instead, so that every signed-out page
+                     names the vendor and leads to its site at every width. --}}
+                <div class="d-lg-none mytel-auth-stage-foot">
+                    @include('layouts.partials.copyright')
+                </div>
             </div>
         </section>
     </main>

@@ -1,9 +1,12 @@
 # Security policy
 
+MyTel Remote is a product of **MyTel.one** — <https://mytel.one>,
+`info@mytel.one`.
+
 ## Supported versions
 
-MyTel Remote `v1.0.0` is the first stable release. Until it is published, no
-version is supported.
+Release `v1.0.2` is published from this repository; it and the later patches
+of `1.0.x` are the supported versions.
 
 > **To be confirmed by the owner:** which versions receive security fixes, and
 > for how long after a newer version is published. The table below is a draft.
@@ -15,10 +18,12 @@ version is supported.
 
 ## Reporting a vulnerability
 
-> **To be confirmed by the owner:** the private reporting channel. No address
-> is listed here because none has been given. Until this section names one,
-> do not assume that a public issue or any e-mail address reaches the project
-> privately.
+Write to **`info@mytel.one`**, the support address MyTel.one publishes on its
+site.
+
+> **To be confirmed by the owner:** whether a separate address for security
+> reports, or the private reporting of the repository host, should replace it.
+> Until then the support address above is the one contact for a report.
 
 Please include the affected version or image digest, the steps to reproduce,
 and what an attacker gains. Do not open a public issue for an unpatched

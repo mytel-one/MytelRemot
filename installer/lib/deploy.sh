@@ -471,6 +471,7 @@ mr_deploy() {
     fi
     say
     say "Manage the installation with: $BIN_PATH status|doctor|backup|update|help"
+    say "Documentation and support: https://mytel.one"
 }
 
 # True when the proxy of the built-in TLS runs another Caddyfile than the installed one.
