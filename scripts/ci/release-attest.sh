@@ -228,7 +228,7 @@ main() {
                 npm: { source: "upstream/cortendesk/webclient/package-lock.json", count: ($npmDependencies | length), packages: $npmDependencies }
             },
             sbom: $sbom,
-            signing: "none: no release artifact is signed"
+            signing: "no installer file and no image is code-signed. Before the release is published, this file, SHA256SUMS and the two SBOMs are signed with the OpenPGP key of the project; SIGNING-KEY.asc is among the assets and docs/RELEASE_SIGNING.md says how to verify"
         }' > "$work/$info_file"
     cat "$work/$info_file" | jq '{version, sourceCommit, image, counts: {php: .dependencies.php.count, npm: .dependencies.npm.count}, sbom}'
 
