@@ -409,15 +409,22 @@ doctor_run() {
     doctor_check storage "$([ "$owner" = "$RUN_USER" ] && echo 1 || echo 0)" "the console's storage belongs to $owner" "chown -R $RUN_USER:$RUN_USER $PREFIX/current/app/storage $PREFIX/current/app/bootstrap/cache"
     mode="$(stat -c %a "$ETC_DIR/env" 2>/dev/null || echo '?')"
     doctor_check settings "$([ "$mode" = 600 ] && echo 1 || echo 0)" "the settings file is readable by its owner only (mode $mode)" "chmod 600 $ETC_DIR/env"
-    free="$(df -Pk "$DATA_DIR" 2>/dev/null | awk 'NR == 2 { print int($4 / 1024) }')"
+    # (DEF-090) The browser client follows the address the console is opened
+    # with; the desktop and mobile apps need an address.
+    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ] && [ -z "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ]; then
+        warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4 in $ETC_DIR/env to the address of this machine, then run: $BIN_PATH restart"
+    fi
+    # The probes below never end the command: a disk that cannot be asked, or a
+    # machine without ss, is one failed check and not an unexpected stop.
+    free="$( { df -Pk "$DATA_DIR" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }')"
     v=1
     [ -n "$free" ] && [ "$free" -lt 1024 ] && v=0
     doctor_check disk "$v" "${free:-?} MB free for the data" "free at least 1 GB under $DATA_DIR"
     mb="$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)"
     doctor_check memory "$([ "$mb" -ge 1024 ] && echo 1 || echo 0)" "${mb} MB of memory"
     # The ports this installation must hold.
-    listening="$(ss -ltnH 2>/dev/null | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
-    udp="$(ss -lunH 2>/dev/null | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
+    listening="$({ ss -ltnH 2>/dev/null || true; } | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
+    udp="$({ ss -lunH 2>/dev/null || true; } | awk '{ print $4 }' | sed 's/.*://' | tr '\n' ' ')"
     for port in 21115 21116 21117 21118 21119 $(console_port); do
         case " $listening " in *" $port "*) ;; *) missing="$missing tcp/$port" ;; esac
     done

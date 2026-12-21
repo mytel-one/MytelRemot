@@ -330,9 +330,12 @@ mr_deploy() {
             say "Dry run: installing MyTel Remote $version in $INSTALL_DIR."
         fi
         say "   database:  $db"
-        say "   TLS:       $tls${PLAN_DOMAIN:+, name $(lower_ascii "$PLAN_DOMAIN")}"
+        say "   TLS:       $tls${PLAN_DOMAIN:+, name $(lower_ascii "$PLAN_DOMAIN"))}"
         say "   data:      $PLAN_DATA_DIR"
         say "   web port:  $PLAN_HTTP_PORT"
+        if [ -z "$PLAN_DOMAIN" ] && [ "$tls" != builtin ]; then
+            say "   address:   ${PLAN_IPV4:-none found; desktop and mobile apps need one (--public-ipv4)}"
+        fi
         say
         say "Dry run: nothing was changed. Without --dry-run the image would be downloaded and the stack started."
         return 0
@@ -400,6 +403,7 @@ mr_deploy() {
     env_set MYTEL_REMOTE_IMAGE "$image"
     if [ "$existing" = 0 ]; then
         env_set MYTEL_REMOTE_DOMAIN "$(lower_ascii "$PLAN_DOMAIN")"
+        env_set MYTEL_REMOTE_PUBLIC_IPV4 "${PLAN_IPV4:-}"
         env_set MYTEL_REMOTE_DB "$db"
         env_set MYTEL_REMOTE_TLS "$tls"
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
@@ -416,10 +420,11 @@ mr_deploy() {
                 ;;
             external) database_settings_from_environment ;;
         esac
-    elif [ "$PLAN_TLS_GIVEN" = 1 ] || [ "$PLAN_PORT_GIVEN" = 1 ] || [ "$PLAN_DOMAIN_GIVEN" = 1 ]; then
+    elif [ "$PLAN_TLS_GIVEN" = 1 ] || [ "$PLAN_PORT_GIVEN" = 1 ] || [ "$PLAN_DOMAIN_GIVEN" = 1 ] || [ "${PLAN_IPV4_GIVEN:-0}" = 1 ]; then
         env_set MYTEL_REMOTE_TLS "$tls"
         env_set MYTEL_REMOTE_HTTP_PORT "$PLAN_HTTP_PORT"
         env_set MYTEL_REMOTE_DOMAIN "$(lower_ascii "$PLAN_DOMAIN")"
+        [ "${PLAN_IPV4_GIVEN:-0}" = 0 ] || env_set MYTEL_REMOTE_PUBLIC_IPV4 "${PLAN_IPV4:-}"
     fi
     if [ -n "$password" ]; then
         env_set MYTEL_REMOTE_ADMIN_USERNAME "$PLAN_ADMIN_USER"
@@ -459,6 +464,10 @@ mr_deploy() {
     }
     [ "$tls" = builtin ] || note "The console is served over plain HTTP. Put it behind a reverse proxy with TLS (MYTEL_REMOTE_TLS=proxy), or reinstall with --tls builtin and a domain name."
     [ "$tls" != builtin ] || note "The certificate is being obtained for $(env_get MYTEL_REMOTE_DOMAIN); the first start of HTTPS can take a minute or two."
+    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ] && [ -n "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ] && ipv4_private "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"; then
+        note "Desktop and mobile apps reach the servers at $(env_get MYTEL_REMOTE_PUBLIC_IPV4), the address of this machine on its network."
+        note "Clients that come from outside it (through address translation or a port forward) need MYTEL_REMOTE_PUBLIC_IPV4 in .env set to the public address, then: $BIN_PATH restart"
+    fi
     say "   Administrator: $(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
     if [ "$generated" = 1 ]; then
         if reveal "$password"; then :; else

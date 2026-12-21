@@ -95,6 +95,7 @@ sudo grep '^MYTEL_REMOTE_ADMIN_PASSWORD=' /opt/mytel-remote/.env
 |---|---|
 | `--yes` | no questions; what is needed must be given here |
 | `--domain HOSTNAME` | public name, e.g. `remote.example.com` (a name only: no `https://`, no port) |
+| `--public-ipv4 ADDRESS` | the public address of this host, when it has no name. Without it the installer uses the address of this machine on its network, and desktop and mobile apps are told that address |
 | `--tls none\|builtin\|proxy` | `builtin`: a certificate is obtained for the name (needs `--domain`); `proxy`: an existing reverse proxy terminates TLS; `none`: plain HTTP on the web port |
 | `--http-port PORT` | host port of the web console (default 8080; not with built-in TLS) |
 | `--db sqlite\|mariadb\|external` | see [DEPLOYMENT.md](DEPLOYMENT.md#databases) |

@@ -5,7 +5,7 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-13
+Last updated: 2026-12-21
 
 ## DEF-006 — Browser client chrome has no right-to-left rules
 
@@ -1108,6 +1108,44 @@ replaced.
 - Proposed solution: applied on 2026-12-21: the mark is set
 - Regression test: `installer/tests/30-install.sh`, the group of the tool without a container: "and without the trailer of an unexpected stop" (twice) and "with the message only"
 - Status: **Resolved** (2026-12-21 in the sources; it reaches an installation with the next release)
+
+## DEF-090 — The browser client dialled "localhost" when the console declared no address
+
+- Severity: P1
+- Priority: 1
+- Component: Web client / `WebClientPageController::wsBase`
+- Environment: found on 2026-12-21; an installation of 1.0.2 made without a name, whose console was opened from another machine through a port forward
+- Expected: the browser client connects on the address the console was opened with
+- Actual: "websocket error before open: ws://localhost:8080/ws/id". The session never opened; what was typed never reached the device
+- Root cause: the entry point of the image falls back to `APP_URL=http://localhost:PORT` when neither `MYTEL_REMOTE_DOMAIN` nor `MYTEL_REMOTE_PUBLIC_IPV4` is set, and the page took the WebSocket origin from `APP_URL` whenever it parsed
+- Proposed solution: applied on 2026-12-21: a declared loopback address is no address, and the origin comes from the request. Desktop and mobile apps still need an address of their own (DEF-092)
+- Regression test: `upstream/cortendesk/tests/Feature/WebClientBootstrapTest.php`, "follows the address the page was opened on when the console declares localhost". Without the fix it fails with `ws://localhost:8080/ws/id`
+- Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
+
+## DEF-091 — `doctor` stopped in the middle of its round when the certificate probe failed
+
+- Severity: P2
+- Priority: 2
+- Component: Operations / `lib/doctor.sh` of the tool with Docker
+- Environment: found on 2026-12-21 on Debian 13, with MariaDB and built-in TLS under a name that did not resolve
+- Expected: every check answers, then the summary, exit code 1
+- Actual: after "FAILED remote.test does not resolve" the tool ended with "ERROR: stopped unexpectedly (exit code 1) at line 414 of the tool."; the checks after it and the summary never ran
+- Root cause: the pipeline of the probe (`openssl s_client | openssl x509 | sed`) stands in an assignment, and under `set -e` with `pipefail` its failure ends the command
+- Proposed solution: applied on 2026-12-21: the probe never ends the command. Three reads of the same kind are guarded the same way: the image of a container in `dr_containers`, and `df` and `ss` in the tool without a container
+- Regression test: `installer/tests/30-install.sh`, "doctor finishes its round when a check fails": "the certificate is reported", "the round is finished with its summary" and "the memory of the machine is still checked after it". Without the fix the stand-in output ends with the trailer of the unexpected stop
+- Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
+
+## DEF-092 — An installation made without a name told desktop and mobile apps the servers are at 127.0.0.1
+
+- Severity: P1
+- Priority: 1
+- Component: Installer, both ways
+- Environment: found on 2026-12-21 on every installation of the lab made without `--domain` (Ubuntu 22.04, 24.04 and 26.04, Debian 12 and 13)
+- Expected: "access by address only" gives the apps the address of the machine
+- Actual: the installer with a container had no option for an address at all; its question offered "access by address only" and then wrote no address, so apps were told 127.0.0.1 and only `doctor` said why. The installer without a container had `--public-ipv4` but found nothing by itself
+- Proposed solution: applied on 2026-12-21: both installers find the address of the machine on its network (the source address of the default route) when no name and no address are given, show it in the plan, write it as `MYTEL_REMOTE_PUBLIC_IPV4` and accept `--public-ipv4`; when the address is a private one they say that clients from other networks need the public address. `doctor` of both tools names the address it found. On an existing installation only an address that was asked for is written
+- Regression test: `installer/tests/30-install.sh`, "the address of the installation when it has no name", "settings: the address apps are told" and "an address given on an existing installation"; the address questions of `doctor` in the group of DEF-091
+- Status: **Resolved** (2026-12-21 in the sources; it reaches installations with the next release)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

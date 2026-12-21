@@ -105,15 +105,18 @@ class WebClientPageController extends Controller
      *
      * Taken from APP_URL, which is what the deployment declares as its public
      * address and what drives the ID server and relay too; the current request
-     * covers a missing or unparseable one. Both the scheme and the port carry
-     * over: this used to be hardcoded to wss on an implicit 443, which broke
-     * every install not behind TLS on the default port (#23).
+     * covers a missing or unparseable one, and one that declares no address at
+     * all: a console that says "localhost" (DEF-090) is reached by the browser
+     * on whatever address it was opened with, and the bridge is on that origin.
+     * Both the scheme and the port carry over: this used to be hardcoded to wss
+     * on an implicit 443, which broke every install not behind TLS on the
+     * default port (#23).
      */
     private static function wsBase(Request $request): string
     {
         $parts = parse_url(trim((string) config('app.url')));
 
-        if (! is_array($parts) || empty($parts['host'])) {
+        if (! is_array($parts) || empty($parts['host']) || self::isLoopback((string) $parts['host'])) {
             $parts = parse_url($request->getSchemeAndHttpHost());
         }
 
@@ -132,5 +135,16 @@ class WebClientPageController extends Controller
         }
 
         return $scheme.'://'.$parts['host'].($port ? ':'.$port : '');
+    }
+
+    /**
+     * A host that names the machine it is read on and no other: what a
+     * deployment without a public address declares.
+     */
+    private static function isLoopback(string $host): bool
+    {
+        $host = strtolower(trim($host, '[]'));
+
+        return $host === 'localhost' || $host === '::1' || str_starts_with($host, '127.');
     }
 }

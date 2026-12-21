@@ -539,9 +539,10 @@ if [ -n "$url_host" ]; then
     server_host="$url_host"
 else
     server_host=127.0.0.1
-    warn "neither MYTEL_REMOTE_DOMAIN nor MYTEL_REMOTE_PUBLIC_IPV4 is set. Clients will be told
-    the servers are at '$server_host', which only works on this host; set one of them
-    to the address clients reach."
+    warn "neither MYTEL_REMOTE_DOMAIN nor MYTEL_REMOTE_PUBLIC_IPV4 is set. The browser
+    client connects on the address the console is opened with, but desktop and mobile
+    apps will be told the servers are at '$server_host', which only works on this
+    host; set one of them to the address apps reach."
 fi
 if [ "$EMBEDDED" = 1 ]; then
     # An explicit setting always wins; these only fill in the blanks.
