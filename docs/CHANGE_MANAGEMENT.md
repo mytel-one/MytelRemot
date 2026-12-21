@@ -103,6 +103,16 @@ rehearsed read-only". The change was made under the seven steps of section 4;
 the exact commands, the addresses and the rollback commands are in the private
 change plan, which was rehearsed read-only on 2026-12-10.
 
+| ID | When (UTC) | What changed | Result |
+| --- | --- | --- | --- |
+| CHG-022 | 2026-12-21 | On the shared router of the test of CHG-021, a production device: the password of its administrator account changed; its configuration service limited to the private networks; the history of its console cleared; a recovery key that had been made for the change removed again. A timer that would have put the old limits back was made before the change | verified: only the new password signs in; the configuration service answers from the private networks only; no timer of the change is left. Nothing else on the device was changed |
+
+### Test host (a private server of the owner; held the lab of virtual machines)
+
+| ID | When (UTC) | What changed | Result |
+| --- | --- | --- | --- |
+| CHG-023 | 2026-12-21 | The password of the root account changed. The five virtual machines of the lab, their disks, the private file mirror that served them and the rules that forwarded to them removed; the hypervisor stays installed | verified: only the new password signs in; no machine, disk, mirror or forward of the lab is left. The rounds of the releases after 1.0.3 were made in containers of the workstation instead (`TEST_REPORT.md`, sections 13.4 and 14) |
+
 ### Private installation (live since 2026-12-11 on the public name of the product)
 
 The installation was made with the product's own installer from a locally built
@@ -240,10 +250,10 @@ changed.
 **Pending on the installation (not done when this was written; each gets its
 identifier when it is made):**
 
-- the update to `1.0.3`: on 2026-12-21 the server of the installation did not
-  answer (no reply from the workstation, no entry in the table of neighbours,
-  every port timed out), so it still runs the published image of `1.0.2`
-  (CHG-020). The command is the one of CHG-020 with `1.0.3`;
+- the update of the installation: on 2026-12-21 and on 2026-12-22 the server of
+  the installation did not answer (no reply from the workstation, every port
+  timed out), so it still runs the published image of `1.0.2` (CHG-020). The
+  command is the one of CHG-020 with the current version (`1.0.4`, then `1.0.5`);
 - the first automatic run of the scheduled backup: the timer is on and
   announces the next run for 2026-12-12 02:33:17 UTC; the run itself has not
   been seen;
@@ -464,6 +474,27 @@ key of the project, made for this purpose and kept outside the repository, and t
 signatures and the public key were added to the release (`RELEASE_SIGNING.md`;
 nothing of the fourteen files of the publication was replaced). The installation of the
 owner was not moved: see CHG-021.
+
+**Since then: the release 1.0.4 (2026-12-21).** The merges from the release 1.0.3
+to it, in first-parent order: `98e0dda` (the records of the release 1.0.3),
+`afbae55` (the corrections of a second reading of the sources; DEF-106 to
+DEF-113), `8b244f0` (the guide of the signatures) and `1637a68` (1.0.4: the
+version, the register of acceptance with the pass of 2026-12-22, the register of
+defects, the sentence of `build-info.json` about the signatures). One tag,
+`v1.0.4`, on `1637a68`, pushed after the four workflows were green there
+(50903875283, 50903875413, 50903875704, and 50903875578 green on the rerun of
+one job: `TEST_REPORT.md`, section 13.1); on the tag the `image` and `security`
+workflows green (50911375094, 50911375229). Both secret scans ran before the
+push and found nothing. The image of the tag was copied to Docker Hub by the
+manual job (50912064766); the tag `main` there was not moved. The ten files of
+the draft were checked against the tag, and the installation without a container
+was run from them on two machines with systemd that are containers, not real
+machines. The release was published at 22:25 UTC as a full release, before the
+four evidence files were attached by the `release` workflow (50914153865); they
+were signed right after and the signatures added (nineteen assets). Two defects
+of the release were found in its round and its reading: DEF-114 and DEF-115,
+both corrected in the release that follows. The installation of the owner was
+not moved.
 
 ## 6. How to add an entry
 

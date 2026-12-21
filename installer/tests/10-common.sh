@@ -48,12 +48,12 @@ for args in "container rm -f other-web" "container stop other-web" "container ki
     "container logs -f other-web" "container attach other-web" "container stats other-web" "container port other-web" \
     "container top other-web" "container wait other-web" "container pause other-web" "container start other-web" \
     "container stop mytel-remote-app other-web" "container stop -t 20 other-web" "container stop -t 20 mytel-remote-app other-web" \
-    "image rm other/image:1" "image rm mytel-remote:0.9.0" "image tag mytel-remote:1.0.4 x" "image save mytel-remote:1.0.4" \
-    "image tag mytel-remote:1.0.4 other-project-previous:444444444444" \
+    "image rm other/image:1" "image rm mytel-remote:0.9.0" "image tag mytel-remote:1.0.5 x" "image save mytel-remote:1.0.5" \
+    "image tag mytel-remote:1.0.5 other-project-previous:444444444444" \
     "volume rm other-data" "volume rm mytel-remote-data" "volume create x" \
     "network rm mytel-remote_mytel-remote" "network create x" "network disconnect mytel-remote_mytel-remote mytel-remote-app" \
     "container rename mytel-remote-app x" "container update --memory 1g mytel-remote-app" "container cp x mytel-remote-app:/y" \
-    "container create --name x mytel-remote:1.0.4"; do
+    "container create --name x mytel-remote:1.0.5"; do
     # shellcheck disable=SC2086
     t_refused "'docker $args'" refused $args
 done
@@ -70,8 +70,8 @@ t_refused "Compose ps without the project named" refused compose ps
 t_allowed "which Compose is at hand" compose version --short
 
 t_group "dk: this installation's own containers, images and volumes pass unchanged"
-printf 'mytel-remote-app running healthy mytel-remote:1.0.4\nmytel-remote-db running none mytel-remote-db:1\n' > "$SHIM_DIR/inspect"
-for ref in mytel-remote_1.0.4 dashsaman_mytel-remote_1.0.4; do printf '1.0.4\n' > "$SHIM_DIR/label-$ref"; done
+printf 'mytel-remote-app running healthy mytel-remote:1.0.5\nmytel-remote-db running none mytel-remote-db:1\n' > "$SHIM_DIR/inspect"
+for ref in mytel-remote_1.0.5 dashsaman_mytel-remote_1.0.5; do printf '1.0.5\n' > "$SHIM_DIR/label-$ref"; done
 t_allowed "inspect with a format" container inspect --format '{{.State.Status}}' mytel-remote-app
 t_allowed "inspect with the short form of the format" container inspect -f '{{.State.Status}}' mytel-remote-app
 # What the stand-in answers has to be what Docker answers for that format.
@@ -79,7 +79,7 @@ t_allowed "inspect with the short form of the format" container inspect -f '{{.S
 shim_says() { docker container inspect --format "$2" "$1"; }
 t_eq "the stand-in: the format of the status" "$(shim_says mytel-remote-app '{{.State.Status}}')" running
 t_eq "the stand-in: the format of the health" "$(shim_says mytel-remote-app '{{.State.Health.Status}}')" healthy
-t_eq "the stand-in: the format of the image" "$(shim_says mytel-remote-app '{{.Config.Image}}')" mytel-remote:1.0.4
+t_eq "the stand-in: the format of the image" "$(shim_says mytel-remote-app '{{.Config.Image}}')" mytel-remote:1.0.5
 doctor_format='{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}'
 t_eq "the stand-in: the format the doctor asks with (status, then health)" "$(shim_says mytel-remote-app "$doctor_format")" "running healthy"
 t_eq "the stand-in: the same for a container without a health check" "$(shim_says mytel-remote-db "$doctor_format")" "running none"
@@ -95,10 +95,10 @@ t_allowed "several of this installation" container stop mytel-remote-app mytel-r
 t_allowed "the database service" container exec -i mytel-remote-db true
 t_allowed "port" container port mytel-remote-app 8080/tcp
 t_allowed "stats with a format" container stats --no-stream --format '{{.MemUsage}}' mytel-remote-app
-t_allowed "image inspect" image inspect --format '{{.Id}}' mytel-remote:1.0.4
-t_allowed "image inspect (last argument is the reference)" image inspect -f '{{index .Config.Labels "v"}}' mytel-remote:1.0.4
+t_allowed "image inspect" image inspect --format '{{.Id}}' mytel-remote:1.0.5
+t_allowed "image inspect (last argument is the reference)" image inspect -f '{{index .Config.Labels "v"}}' mytel-remote:1.0.5
 t_allowed "image ls" image ls
-t_allowed "image pull" image pull dashsaman/mytel-remote:1.0.4
+t_allowed "image pull" image pull dashsaman/mytel-remote:1.0.5
 t_allowed "image tag under the name a rollback finds (an image without a repository digest)" image tag \
     sha256:4444444444444444444444444444444444444444444444444444444444444444 mytel-remote-previous:444444444444
 t_allowed "volume rm of this project's volume" volume rm mytel-remote_mytel-remote-data
@@ -108,24 +108,24 @@ t_allowed "volume inspect" volume inspect mytel-remote_mytel-remote-db
 t_allowed "network ls" network ls
 t_allowed "top-level ps" ps
 t_allowed "top-level info" info
-t_allowed "top-level pull" pull --quiet mytel-remote:1.0.4
-t_allowed "top-level run (a helper container)" run --rm --network none --entrypoint tar mytel-remote:1.0.4 -C /opt/mytel-remote -cf - cli
+t_allowed "top-level pull" pull --quiet mytel-remote:1.0.5
+t_allowed "top-level run (a helper container)" run --rm --network none --entrypoint tar mytel-remote:1.0.5 -C /opt/mytel-remote -cf - cli
 
 t_group "dk: only images this installation used may be removed"
 mkdir -p "$T_WORK/install"
-printf "MYTEL_REMOTE_IMAGE=mytel-remote:1.0.5\n" > "$T_WORK/install/.env"
-printf "MYTEL_REMOTE_PREVIOUS_IMAGE=mytel-remote:1.0.4\n" > "$T_WORK/install/state.env"
-t_allowed "the running image" image rm mytel-remote:1.0.5
-t_allowed "the image before the update" image rm mytel-remote:1.0.4
-t_allowed "the released image" image rm dashsaman/mytel-remote:1.0.4
-t_refused "a version never used here" refused image rm mytel-remote:1.0.6
+printf "MYTEL_REMOTE_IMAGE=mytel-remote:1.0.6\n" > "$T_WORK/install/.env"
+printf "MYTEL_REMOTE_PREVIOUS_IMAGE=mytel-remote:1.0.5\n" > "$T_WORK/install/state.env"
+t_allowed "the running image" image rm mytel-remote:1.0.6
+t_allowed "the image before the update" image rm mytel-remote:1.0.5
+t_allowed "the released image" image rm dashsaman/mytel-remote:1.0.5
+t_refused "a version never used here" refused image rm mytel-remote:1.0.7
 try project_image_refs
-t_eq "the image references, without doubles" "$(printf '%s' "$T_OUT" | sort | tr '\n' ' ')" "dashsaman/mytel-remote:1.0.4 mytel-remote:1.0.4 mytel-remote:1.0.5 "
+t_eq "the image references, without doubles" "$(printf '%s' "$T_OUT" | sort | tr '\n' ' ')" "dashsaman/mytel-remote:1.0.5 mytel-remote:1.0.5 mytel-remote:1.0.6 "
 rm -rf "$T_WORK/install"
 
 t_group "dk: a call reaches Docker exactly as it was made"
-t_eq "the command is not changed by the checks" "$(tail -n 1 "$SHIM_LOG")" "call: <image> <rm> <dashsaman/mytel-remote:1.0.4>"
-printf '1.0.5\n' > "$SHIM_DIR/label-mytel-remote_1.0.5"
+t_eq "the command is not changed by the checks" "$(tail -n 1 "$SHIM_LOG")" "call: <image> <rm> <dashsaman/mytel-remote:1.0.5>"
+printf '1.0.6\n' > "$SHIM_DIR/label-mytel-remote_1.0.6"
 try dk container exec -i -u 82:82 -w /app mytel-remote-app php /opt/mytel-remote/cli/lib/app-tool.php state
 t_eq "a long call: exit code" "$T_RC" 0
 t_eq "and word for word" "$(tail -n 1 "$SHIM_LOG")" "call: <container> <exec> <-i> <-u> <82:82> <-w> </app> <mytel-remote-app> <php> </opt/mytel-remote/cli/lib/app-tool.php> <state>"
@@ -184,10 +184,10 @@ t_has "says so" "$T_OUT" "not installed"
 t_group "settings in .env: read, never replaced, stored the way Compose reads them"
 mkdir -p "$T_WORK/install"
 printf '%s\n' '# a comment' 'MYTEL_REMOTE_IMAGE=first' 'KEPT=kept' > "$T_WORK/install/.env"
-try env_set MYTEL_REMOTE_VERSION 1.0.4
+try env_set MYTEL_REMOTE_VERSION 1.0.5
 t_eq "exit code" "$T_RC" 0
 t_eq "the other lines stay, in their place" "$(grep -c . "$T_WORK/install/.env")" 4
-t_eq "a plain value is written as it is" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.4
+t_eq "a plain value is written as it is" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.5
 try env_set MYTEL_REMOTE_VERSION 2.0.0
 t_eq "a key is replaced, not doubled" "$(grep -c '^MYTEL_REMOTE_VERSION=' "$T_WORK/install/.env")" 1
 t_eq "and the comment survives" "$(grep -c '^# a comment' "$T_WORK/install/.env")" 1
@@ -293,12 +293,12 @@ t_eq "and nothing is asked" "$T_OUT" ''
 
 t_group "state file"
 mkdir -p "$T_WORK/install"
-try state_set MYTEL_REMOTE_PREVIOUS_IMAGE mytel-remote:1.0.4
-t_eq "exit code" "$T_RC" 0
-t_eq "read back" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" mytel-remote:1.0.4
-t_eq "file mode" "$(stat -c %a "$T_WORK/install/state.env")" 600
 try state_set MYTEL_REMOTE_PREVIOUS_IMAGE mytel-remote:1.0.5
-t_eq "replaced" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" mytel-remote:1.0.5
+t_eq "exit code" "$T_RC" 0
+t_eq "read back" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" mytel-remote:1.0.5
+t_eq "file mode" "$(stat -c %a "$T_WORK/install/state.env")" 600
+try state_set MYTEL_REMOTE_PREVIOUS_IMAGE mytel-remote:1.0.6
+t_eq "replaced" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" mytel-remote:1.0.6
 t_eq "not doubled" "$(grep -c MYTEL_REMOTE_PREVIOUS_IMAGE "$T_WORK/install/state.env")" 1
 t_rc "a value with a space is refused" "$EXIT_ERROR" try state_set A 'x y'
 t_eq "a missing key reads as empty" "$(state_set A '' ; state_get A)" ''
