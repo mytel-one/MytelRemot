@@ -61,6 +61,7 @@ Every value below ships with its safe default; an offline installation works wit
 | `MYTEL_REMOTE_CSP_REPORT_URI` | no | empty | Address that receives the policy violation reports |
 | `MYTEL_REMOTE_HSTS` | no | `off` | `on` sends HSTS, and only that exact value does: any other value, or none, sends nothing. With built-in TLS, Caddy sends `Strict-Transport-Security` for a year, subdomains of this host included, in place of the header of the application. Behind a proxy of one's own, the application sends its own header, 30 days and this host only, on HTTPS responses ([DEPLOYMENT.md](DEPLOYMENT.md)) |
 | `MYTEL_REMOTE_UPDATE_CHECK` | no | `false` | Let the console read the published version file to show an update notice; off means no outbound request |
+| `MYTEL_REMOTE_SSO_DISABLED` | no | empty | `true` switches single sign-on off whatever the settings of the console say; an account can always sign in with its password. The SSO tab of the settings names this variable |
 
 ## Rules
 

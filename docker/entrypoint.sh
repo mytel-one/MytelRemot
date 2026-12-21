@@ -247,6 +247,12 @@ if [ -n "${MYTEL_REMOTE_SERVER_PUBLIC_KEY:-}" ]; then
     _key="$(clean "$MYTEL_REMOTE_SERVER_PUBLIC_KEY")"
     export CORTENDESK_PUBLIC_KEY="${CORTENDESK_PUBLIC_KEY:-$_key}"
 fi
+# Single sign-on is switched off from the settings file under the name of the
+# product, which is the name the page of the settings shows. One given under
+# the console's own name (CORTENDESK_OIDC_DISABLED) is still honoured.
+if [ -n "${MYTEL_REMOTE_SSO_DISABLED:-}" ] && [ -z "${CORTENDESK_OIDC_DISABLED:-}" ]; then
+    export CORTENDESK_OIDC_DISABLED="$(clean "$MYTEL_REMOTE_SSO_DISABLED")"
+fi
 if [ -n "$ID_SERVER" ] || [ -n "$RELAY_SERVER" ]; then
     [ -n "$ID_SERVER" ] && [ -n "$RELAY_SERVER" ] \
         || die "set both MYTEL_REMOTE_ID_SERVER and MYTEL_REMOTE_RELAY_SERVER to use your own servers, or neither to use the embedded ones."

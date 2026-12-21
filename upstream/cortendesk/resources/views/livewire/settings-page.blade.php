@@ -669,7 +669,9 @@
                                     </div>
                                     <div class="form-text">
                                         {{ __('settings.turns_away_passwords_on_console') }}
-                                        <code class="text-nowrap" dir="ltr">CORTENDESK_OIDC_DISABLED=true</code> {{ __('settings.in_file') }} <code dir="ltr">.env</code> {{ __('settings.forces_it_off_from_shell') }}
+                                        {{-- The name is that of the product's settings file; the entry point of the
+                                             image maps it onto the console's own variable (DEF-093). --}}
+                                        <code class="text-nowrap" dir="ltr">MYTEL_REMOTE_SSO_DISABLED=true</code> {{ __('settings.in_file') }} <code dir="ltr">.env</code> {{ __('settings.forces_it_off_from_shell') }}
                                     </div>
                                 </div>
 

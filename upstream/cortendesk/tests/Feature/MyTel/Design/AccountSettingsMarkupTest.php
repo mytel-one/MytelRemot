@@ -162,6 +162,18 @@ it('gives the Client Setup tab an icon of its own, not the download tray', funct
         ->and($html)->not->toContain('ri-download-2-line');
 });
 
+it('names the switch that turns single sign-on off after the product, in both languages', function () {
+    // DEF-093. The SSO tab told the customer to write the console's own variable
+    // into .env: the name of another product on a page of this one. The entry
+    // point of the image maps the name of the product onto it.
+    foreach (['en', 'fa'] as $locale) {
+        $html = accountSettingsComponent($locale);
+
+        expect($html)->toContain('<code class="text-nowrap" dir="ltr">MYTEL_REMOTE_SSO_DISABLED=true</code>')
+            ->and($html)->not->toContain('CORTENDESK_');
+    }
+});
+
 // --- Settings: Persian wordings --------------------------------------------
 
 it('closes the example of a left-to-right field in a right-to-left isolate', function () {
