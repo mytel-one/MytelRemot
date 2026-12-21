@@ -293,11 +293,12 @@ The guide is `docs/INSTALL_NATIVE.md`; the evidence is in `docs/TEST_REPORT.md`
   back to Media Source playback, which plays H.264 alone. A device that cannot
   encode H.264 (a Linux desktop without hardware encoding, for one) cannot be
   shown there; since 2026-12-21 the session ends with the reason and what to do
-  (DEF-096), where before it stayed black without a word. Seen on that day over
-  a real connection from outside the network: the same device showed its screen
-  on a secure page. Over HTTPS every codec is available as before. The doctor of
-  both installations says it when there is no name. Not tested: such a page with
-  a device that has an H.264 encoder.
+  (DEF-096), where before it stayed black without a word. Seen on that day on
+  real pages: the reason on a plain page, in English and in Persian, and the
+  screen of the same device on a secure page, also over a real connection from
+  outside the network. Over HTTPS every codec is available as before. The doctor
+  of both installations says it when there is no name. Not tested: such a page
+  with a device that has an H.264 encoder.
 
 ## The ID and relay servers
 
