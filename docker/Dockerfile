@@ -222,7 +222,7 @@ ARG VERSION=1.0.2
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 ARG SERVER_VERSION=1.5.1
-ARG CONSOLE_VERSION=1.24.0
+ARG CONSOLE_VERSION=1.24.2
 
 COPY docker/compose.yml docker/compose.mariadb.yml docker/compose.tls.yml \
      docker/compose.external-server.yml docker/Caddyfile docker/.env.example \

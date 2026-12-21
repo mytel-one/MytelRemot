@@ -31,7 +31,7 @@ curl -s https://console.example.com/api/v1
 {
   "code": 0,
   "data": {
-    "version": "1.24.0",
+    "version": "1.24.2",
     "resources": [
       {
         "name": "users",

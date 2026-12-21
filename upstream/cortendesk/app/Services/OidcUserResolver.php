@@ -99,8 +99,7 @@ class OidcUserResolver
     private function admit(User $user, string $email, array $claims): array
     {
         if ($user->oidc_status === 'pending') {
-            return ['status' => 'pending', 'user' => null, 'message' =>
-                __('messages.awaiting_approval')];
+            return ['status' => 'pending', 'user' => null, 'message' => __('messages.awaiting_approval')];
         }
 
         if (! $user->is_active) {
@@ -176,8 +175,7 @@ class OidcUserResolver
         ]);
 
         if ($status === 'pending') {
-            return ['status' => 'pending', 'user' => null, 'message' =>
-                __('messages.account_created_pending')];
+            return ['status' => 'pending', 'user' => null, 'message' => __('messages.account_created_pending')];
         }
 
         return ['status' => 'ok', 'user' => $user, 'message' => ''];
@@ -202,7 +200,7 @@ class OidcUserResolver
         $username = $base;
         $suffix = 1;
 
-        while (User::query()->where('username', $username)->exists()) {
+        while (User::usernameTaken($username)) {
             $username = $base.'_'.$suffix;
             $suffix++;
         }

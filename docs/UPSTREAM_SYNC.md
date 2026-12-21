@@ -163,6 +163,215 @@ Renumber if a patch is inserted in the middle.
 5. Re-read `LICENCE` and the licences of the submodules of the new version for
    `docs/CLIENTS.md`.
 
+## Console: CortenDesk v1.24.2
+
+*Owner: the console workstream.*
+
+### Pins
+
+| Item | Value |
+| --- | --- |
+| Repository | `https://github.com/marcpope/cortendesk` |
+| Tag | `v1.24.2` (`1c113795b43707134021557eb3ac522012d8d243`), reached on 2026-12-21 by the merge below. The first import was `v1.24.0` (`af723feb`), in `09bb4b9`, tag `upstream/cortendesk-v1.24.0` |
+| Tag of this repository | `upstream/cortendesk-v1.24.2`, on the subtree commit of the release (step 10 of the sync). It does not exist while the merge waits in its work tree, resolved and not committed; until then `78e3bb4` (the squash commit, in the object store) stands for the release |
+| Licence | GNU AGPL v3 (file `LICENSE` in the tree) |
+
+The tree is a git subtree: a plain directory of this repository whose changes
+are ordinary commits (`git log -- upstream/cortendesk`). The statement of
+modifications the licence asks for is `upstream/cortendesk/CHANGES.md`.
+
+### How the first import was made, and what follows from it
+
+`09bb4b9` is a merge commit with two parents: our line of that day and a
+squash commit, `ab3f252`, whose tree is the upstream tree of `v1.24.0` at its
+root and whose message is `Squashed 'upstream/cortendesk/' content from commit
+af723fe`. That is what `git subtree add --squash` makes. The upstream history
+is not in the history of this repository, so a later upstream commit has no
+merge base with our line: `git merge` of the upstream commit itself refuses
+the merge as unrelated histories, and would add every upstream file afresh.
+
+### How the sync of 2026-12-21 was made
+
+1. `git fetch <clone of the upstream> refs/tags/v1.24.2` brought the commit
+   into the object store: no branch, no tag.
+2. The squash commit of the new release was made the way `git subtree pull
+   --squash` makes it: `git commit-tree FETCH_HEAD^{tree} -p ab3f252 -m
+   "Squashed 'upstream/cortendesk/' content from commit 1c11379"`, which is
+   `78e3bb4`: the tree of `v1.24.2` at its root, with the squash of `v1.24.0`
+   as its parent. From then on the merge base is `ab3f252`.
+3. `git merge --no-ff --no-commit -s subtree -X subtree=upstream/cortendesk
+   78e3bb4`. The subtree strategy moves the base and the new tree under the
+   prefix, so the merge is, file by file: base = the file of `v1.24.0`, ours =
+   our file, theirs = the file of `v1.24.2`.
+4. Ten files conflicted. Six are built assets under `public/rdclient/` (made
+   again, step 7) and two are lock files (steps 5 and 6). The other two are
+   sources of the browser client where both sides had changed the same line,
+   and both changes were kept: `webclient/src/core/contracts.ts` (the type
+   `SessionConfig`: our field `productName`, upstream's `webrtc.hairpinCidrs`)
+   and `webclient/src/ui/common.ts` (`buildSessionConfig`: our line that
+   passes `productName`, upstream's `...hairpin(g.webrtc)` on the next line).
+5. `composer.lock` was not merged by hand. Our lock is the base; in the PHP
+   test container (Composer 2.11.3, PHP 8.5.13) `composer update` moved the
+   packages upstream had bumped, each held to the version upstream locked
+   (`--with <package>:<version>`). Of the 27, twenty moved and seven were
+   already there; nothing was added or removed, and our development packages
+   (Pest 5, PHPUnit 13, Larastan, PHPStan) stay as they were. Four Symfony
+   components that our lock kept on the 8.2 line took the fix of that line,
+   8.2.2, where upstream locks 8.1.15 (`DEPENDENCY_GRAPH.md`, section 4.3).
+6. `webclient/package-lock.json` was not merged by hand and was not taken
+   from upstream: that file locks the versions before the five updates of
+   2026-12-11 (`DEPENDENCY_GRAPH.md`, section 4.1), and `npm ci` refuses it
+   against our `package.json` (eight entries out of sync). Our lock is the
+   base; `npm update` of the packages upstream had moved brought exactly
+   upstream's 21 changes of version, all of packages used to build and test.
+7. `public/rdclient/` was built again with `npm run build` in
+   `upstream/cortendesk/webclient`, from the merged sources. The four chunks
+   under `chunks/` are byte for byte those of `3e0307d`.
+8. Two files that the merge touches were formatted with Pint, because the
+   continuous integration requires a file it touches to be clean
+   (`scripts/ci/pint-changed.sh`): `app/Services/OidcUserResolver.php` and
+   `tests/Feature/WebClientBootstrapTest.php`. Whitespace and two `use`
+   lines; no change of behaviour.
+9. Everything upstream changed lies under `upstream/cortendesk/`: 42 paths,
+   exactly the ones upstream touched between `v1.24.0` and `v1.24.2`. Nothing
+   is at the top level of the repository; `VERSION`, `RELEASED` and
+   `README.md` of the console are upstream's files under the prefix.
+10. The tag `upstream/cortendesk-v1.24.2` is **not on the merge commit**.
+    `THIRD_PARTY_NOTICES.md` states the modifications of this project as the
+    difference between that tag and a release tag, under `upstream/cortendesk`,
+    and that difference must show all of them, those made before a sync
+    included. The merge commit of a sync holds them already. So the tag goes
+    on a **subtree commit of the release**: a commit that no branch contains,
+    whose tree is the tree of the release under `upstream/cortendesk/` and
+    nothing else, with the import as its parent (so the difference between
+    the two tags is what upstream changed). The first import needed no commit
+    of its own: `09bb4b9` held nothing but the upstream tree under the
+    prefix. Made when the merge is finished, in any checkout of this
+    repository (both objects are in its store):
+
+    ```sh
+    inner=$(printf '040000 tree %s\tcortendesk\n' "$(git rev-parse 78e3bb4^{tree})" | git mktree)
+    tree=$(printf '040000 tree %s\tupstream\n' "$inner" | git mktree)
+    commit=$(git commit-tree "$tree" -p 09bb4b9 -m "Squashed 'upstream/cortendesk/' content from commit 1c11379")
+    git tag upstream/cortendesk-v1.24.2 "$commit"
+    git diff --stat upstream/cortendesk-v1.24.0 upstream/cortendesk-v1.24.2 -- upstream/cortendesk | tail -n 1   # 42 files changed, 1188 insertions(+), 361 deletions(-)
+    git diff --stat upstream/cortendesk-v1.24.2 HEAD -- upstream/cortendesk | tail -n 1                         # the modifications of this project
+    ```
+
+    Checked on 2026-12-21 with the commit made in a throwaway object
+    directory, no tag: the difference between the two tags under the prefix
+    is upstream's own difference between `v1.24.0` and `v1.24.2`, patch for
+    patch; from the subtree commit to the merged tree of the sync, 746 files
+    differ (43,219 lines added, 3,657 removed) — the modifications of this
+    project.
+
+### What the sync brings
+
+From upstream's notes of the two releases, as they read in our tree:
+
+- **Security updates of the PHP packages.** Before the sync `composer audit`
+  listed 30 advisories for the lock of the console, in nine packages (Guzzle,
+  Livewire, six Symfony components, `vlucas/phpdotenv`); after it none
+  (`DEPENDENCY_GRAPH.md`, section 4.3).
+- **Sign-in with a username in any letter case** (`Admin` finds `admin`) on
+  every database, where SQLite used to compare names with their case. A name
+  that fits two accounts that differ in case only signs in to neither, and a
+  new account or invitation is refused when another account has the name in
+  another case.
+- **Fleet diagnostics** read the relay server of the environment again when
+  the saved setting is the same address.
+- **Browser client, address books:** an entry without a password of its own
+  signs in with the default password of its book, as a desktop client does.
+- **Browser client, sessions:** WebRTC between two parties on the same
+  network behind a NAT that does not hairpin, with the new setting
+  `CORTENDESK_WEBRTC_HAIRPIN_CIDRS` (below); a custom scale on touch screens.
+- `VERSION` and `RELEASED` of the console are upstream's (`1.24.2`,
+  2026-12-19). The entry point of the product image names the product
+  version to the console (`CORTENDESK_API_VERSION`), so a user of the product
+  reads no change there; a development stack that sets neither shows
+  `v1.24.2` in the foot of the sidebar and in the About box.
+
+### The new setting
+
+`CORTENDESK_WEBRTC_HAIRPIN_CIDRS` is an internal name of the console
+(`config/cortendesk.php`), empty by default: with it empty the browser client
+behaves as before. It is covered the way the other internal settings are:
+
+- `docker/compose.yml` hands the whole `.env` to the container (`env_file`),
+  and the entry point runs `php artisan config:cache` at every start, so a
+  line put into `.env` under that name reaches the console. Measured on
+  2026-12-21 in the PHP container: with the variable in the environment of
+  the start and not in the environment of the process that reads the
+  configuration (what a php-fpm worker sees), the cached configuration holds
+  it, and `IceServers::hairpinCidrs()` returns the networks that parse.
+- It is not listed in `docker/.env.example` nor in
+  `docs/CONFIGURATION_CONTRACT.md`: neither lists internal names of the
+  console, by the rule of that contract.
+- The installer without a container keeps a setting put in by hand in its
+  settings file (`native/install-native.sh`) and hands it to the services;
+  it is not one of the settings that installer takes from its environment.
+
+### Proof that the local changes survived
+
+`MytelRemote-work/diag/us-proof.txt` compares, for each of the 42 paths, four
+versions of the file: upstream `v1.24.0`, ours before the merge (`3e0307d`),
+upstream `v1.24.2` and the merged file. Result of 2026-12-21:
+
+- 33 files merged as text: the lines we had added to and removed from
+  `v1.24.0` are the same before and after the merge, and every region
+  upstream changed is intact.
+- `webclient/src/core/contracts.ts`: the one line both sides changed. The
+  merged line is upstream's line plus exactly the text we had inserted
+  (character by character; `common.ts`, the other conflict, merged as text).
+- Eight files made again, compared with both sides instead: `composer.lock`
+  (20 versions changed, all to what upstream locks; 135 entries before and
+  after), `webclient/package-lock.json` (21 versions changed, equal to
+  upstream's changes; 124 entries before and after) and the six built assets.
+- The two files of step 8 were files we had never changed, so each differs
+  from `v1.24.2` by Pint's change alone (2 lines added and 4 removed in the
+  one, 8 and 6 in the other), and Pint run on the merge result as it was
+  before gives the staged file, by blob id.
+- Files upstream did not touch are identical to `3e0307d`, inside the
+  subtree and outside it: the paths the merge staged are exactly the 42. The
+  local edits made for the sync besides the merge — the documents, the
+  default of `CONSOLE_VERSION` in `docker/Dockerfile`, the notices, the
+  licence inventory and `upstream/cortendesk/CHANGES.md` — are listed in
+  `MytelRemote-work/diag/us-proof-edits.txt`, and the script fails on any
+  other path.
+- The script was tried with a wrong file in the place of a right one, three
+  times: an upstream change missing, a local change lost, and a local change
+  lost in one file while all others are right. Each run ends `RESULT: NOT
+  PROVEN`.
+
+### Verifying and regenerating
+
+The runs of 2026-12-21 on this tree, with their summary lines, are in
+`docs/TEST_REPORT.md` (update of 2026-12-21). To rebuild what is built:
+`npm ci && npm run build` in `upstream/cortendesk/webclient`; to make the
+lock of the console again, the command of step 5 in the PHP test container
+(`scripts/dev/test-php.sh` names the image and the volumes).
+
+### Moving to a newer upstream version
+
+1. Fetch the tag, make the squash commit of the new release with the squash
+   commit of the release before it as its parent (`78e3bb4` after this sync),
+   and merge it with the subtree strategy, as above. Do not merge the
+   upstream commit itself.
+2. Resolve, keep both sides, and make the lock files and the built assets
+   again rather than merging them. Hold the PHP packages to the versions
+   upstream locks unless our lock is ahead of upstream on another line.
+3. Run `us-proof.txt`, then every check of `docs/TEST_REPORT.md` for the
+   console and the browser client, the whole suite on MariaDB **and** MySQL.
+4. Run Pint on every PHP file the merge touches: a file that was never
+   touched before may not be clean under the rule set of this repository.
+5. Update the pins of this section, `docs/ARCHITECTURE_DECISIONS.md`,
+   `docs/DEPENDENCY_GRAPH.md`, the acceptance records ARC-001,
+   `THIRD_PARTY_NOTICES.md`, the default of `CONSOLE_VERSION` in
+   `docker/Dockerfile`, `upstream/cortendesk/CHANGES.md` and the licence
+   inventory; and set the tag `upstream/cortendesk-v<version>` on a subtree
+   commit of the release (step 10 of the sync above), not on the merge
+   commit.
+
 ## Servers: CortenDesk Server v1.5.1
 
 *Owner: the operations workstream.*

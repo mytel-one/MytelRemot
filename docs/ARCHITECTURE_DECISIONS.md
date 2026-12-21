@@ -6,7 +6,7 @@ Status values: proposed · accepted · superseded. Decisions are never deleted; 
 
 | Component | Choice | Pinned version |
 |---|---|---|
-| Web console, API, browser client | `marcpope/cortendesk` — Laravel 13, Livewire 4, Blade, Bootstrap 5.3.8, native TypeScript browser client (`webclient/`) | `v1.24.0` (`af723febbcdd113a7acddb1f2b00c2bce16ecd83`) |
+| Web console, API, browser client | `marcpope/cortendesk` — Laravel 13, Livewire 4, Blade, Bootstrap 5.3.8, native TypeScript browser client (`webclient/`) | `v1.24.2` (`1c113795b43707134021557eb3ac522012d8d243`) since 2026-12-21; accepted on 2026-12-10 at `v1.24.0` (`af723febbcdd113a7acddb1f2b00c2bce16ecd83`), the first import (`docs/UPSTREAM_SYNC.md`, the console section) |
 | ID and relay servers | `marcpope/cortendesk-server` — Rust fork of `rustdesk-server` | `v1.5.1` (`a0b469eddc56b9485d85926ef27816332ab02463`) |
 | Native client | `rustdesk/rustdesk`, `libs/hbb_common` at `4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae` | `1.5.5` (`c8fcee54fa301850cbe22190e0c2dc38ba4f67bf`) |
 

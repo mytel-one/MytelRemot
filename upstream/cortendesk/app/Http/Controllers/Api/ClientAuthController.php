@@ -130,7 +130,7 @@ class ClientAuthController extends Controller
             return response()->json(['error' => __('messages.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)])]);
         }
 
-        $user = User::where('username', $username)->first();
+        $user = User::forLogin($username);
         $ok = $user !== null
             && $user->is_active
             && $password !== ''

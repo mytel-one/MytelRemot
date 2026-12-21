@@ -30,6 +30,48 @@ workflows of the repository on GitHub. The owner ended the independent review
 on 2026-11-13; no independent review of anything has taken place since, and
 the review cycles of the directive are open (`docs/RELEASE_CHECKLIST.md`).
 
+## Update of 2026-12-21 — the console brought to CortenDesk `v1.24.2`, and the tree it was checked on
+
+Written on 2026-12-21 by the agent that made the change, from runs it made
+itself in the work tree of `wp/upstream-sync`: the merge of `v1.24.2` stood
+resolved and staged on `3e0307d` (`MERGE_HEAD` = `78e3bb4`, the squash commit
+of the release), and nothing was committed. A self-check, like the rest of
+this report. The PHP sources and the lock files did not change after the
+first two rows; the documents of the sync were finished while the console
+suite ran, so the tests that read one of them (the contract of the API) ran
+again on the final tree (third row). The logs are in the private folder
+`MytelRemote-work/tmp/` of the workstation (`php-*-final.txt`,
+`us-static-run.txt`, `wc-*-final.txt`, `proof-final.txt`, `installer-tests*.txt`,
+`gate-check.txt`, `shellcheck-ci.txt`, `licence-inventory-write.txt`,
+`installer-tests-full.txt`).
+
+| What was run | Where | Result |
+|---|---|---|
+| The console suite on MariaDB 10.6: `wtest.cmd MytelRemote-wt\upstream-sync mariadb`, which is `scripts/dev/test-php.sh mariadb` (`composer install`, `php artisan test`, `php artisan lang:check`) | WSL; the containers `mytel-remote-php-dev:local` (PHP 8.5.13, Composer 2.11.3) and `mariadb:10.6` | `Tests: 2332 passed (20276 assertions)`, `Duration: 169.42s`; `2522 keys, 15 languages, no drift.` A run before two files were formatted with Pint gave the same: 2332 passed (20276 assertions), 147.30 s |
+| The console suite on MySQL 8.4: the same with `mysql` (container `mysql:8.4`) | WSL | `Tests: 2332 passed (20276 assertions)`, `Duration: 288.84s`; the same line of `lang:check`. **A first run had one failure:** `Tests: 1 failed, 2331 passed (20276 assertions)`, in `DeviceDetailTest`, "it writes the length of a session in words". Its `assertDontSee('4m')` met the letters `4m` inside the random identifier of the Livewire component on the page: the message of the failure shows the end of that identifier, `…Y2Qd4mC4x…`, right before `wire:name="device-detail"`. A test of this project that the merge does not touch, which fails by chance — by a rough count once in two hundred runs — and passed in the three other whole runs of the day. Not fixed by this change |
+| `php artisan test tests/Feature/MyTel/Api` on MariaDB, after the last change to a document | WSL | `Tests: 161 passed (8304 assertions)`, `Duration: 18.92s` |
+| `composer validate --strict`; `composer audit --locked`; `scripts/ci/lib/composer-audit-run.sh` (the audit of the `security` workflow, with its documented exception) | the PHP container, on the staged `composer.lock` | `./composer.json is valid`; `No security vulnerability advisories found.`; `0 advisory(ies) reported, 0 left out, 0 open; locked packages: 135.` The same audit on the lock before the sync, the same day: `Found 30 security vulnerability advisories affecting 9 packages` (`DEPENDENCY_GRAPH.md`, section 4.3) |
+| PHPStan as the `ci` workflow runs it: `vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --memory-limit=1G` | the PHP container | `[OK] No errors` |
+| Pint on the 19 PHP files the merge touches (`vendor/bin/pint --config pint.json --test`, the files `scripts/ci/pint-changed.sh` would find) | the PHP container | `PASS ... 19 files`. Two were not clean as the merge left them — `app/Services/OidcUserResolver.php` (two arrays written over two lines) and `tests/Feature/WebClientBootstrapTest.php` (fully qualified names) — and were formatted with Pint; Pint run on the merge result as it was before gives the staged file of each, by blob id |
+| The browser client: `npm ci`, `npm run typecheck`, `npm test`, `npm audit`, `npm run build` | Windows, Node 24.21.0 and npm 11.19.0, in `upstream/cortendesk/webclient` | `npm ci`: `added 66 packages`, exit 0 — on the lock file of upstream it refuses: `EUSAGE`, eight entries out of sync with our `package.json`; type check: exit 0; `Test Files 78 passed (78)`, `Tests 802 passed | 1 skipped (803)`; `found 0 vulnerabilities`; the build wrote the six staged files of `public/rdclient/` byte for byte |
+| The proof that the merge kept every local change: `MytelRemote-work/diag/us-proof.txt` | Windows, on the index | `RESULT: PROVEN`. 42 paths: 33 merged as text, with the local delta unchanged and 74 regions of upstream intact; `webclient/src/core/contracts.ts`, the one line both sides changed, is upstream's line plus exactly our insertion; 2 files formatted after the merge (the row above); 8 made again (`composer.lock`, `webclient/package-lock.json`, six built files). The index differs from `3e0307d` in those 42 paths and in the 17 local edits of the sync, and in nothing else. Three runs with a wrong file in the place of a right one end `RESULT: NOT PROVEN` (an upstream change missing; a local change lost; a local change lost in one file while all others are right) |
+| The new setting `CORTENDESK_WEBRTC_HAIRPIN_CIDRS` in the cached configuration: `php artisan config:cache` with the variable in the environment of the start, then a reading with the variable taken out of the environment of the process | the PHP container | `configuration cached: yes`; the cached configuration holds `'203.0.113.0/24, nonsense, 198.51.100.7'`; `IceServers::hairpinCidrs()` returns `["203.0.113.0\/24","198.51.100.7\/32"]` |
+| The unit tests of the installer: `native-local.py installer-tests --tree upstream-sync` (`scripts/dev/test-installer.sh`, Debian 12 and Ubuntu 24.04) | WSL, containers without a network | `The installer tests passed.`, exit 0; on each of Debian 12 and Ubuntu 24.04: `408 checks, 0 failed.`, `76 checks, 0 failed.`, `324 checks, 0 failed.` (`Unit tests on debian:12: passed`, `Unit tests on ubuntu:24.04: passed`) |
+| The version gate: `native-local.py gate-check 1.0.2 --tree upstream-sync` | WSL | `stale=0`, exit 0 |
+| The acceptance records after the change to ARC-001: `scripts/acceptance_report.py` (regenerate), then `--check` | Windows | `check rc=0`; `VERIFIED_REQUIREMENTS: 54`, `NOT_RUN: 299`, `FAILED: 0` |
+| ShellCheck as the `ci` workflow runs it: `native-local.py shellcheck-ci --tree upstream-sync` | WSL, container | exit 0, no finding |
+| The licence inventory: `native-local.py licence-inventory --tree upstream-sync --write` | WSL, container | `Written: licenses/inventory.json (813 components) and licenses/INVENTORY.md.` and the verdict of the job: `OK: every runtime component carries a licence that is verified and admitted.` (the note on `hbb_common`, acknowledged by the owner, is unchanged) |
+
+Counts against the release `1.0.2` (GitHub, `cdc1ada`): the console has 11
+tests more (2321 → 2332), the browser client 11 (791 passed → 802), the
+languages the same 2522 keys.
+
+Not run: the workflows on GitHub (nothing was pushed), the servers (`cargo
+test`: their tree did not change), the image and its scan, gitleaks, the
+end-to-end test of the installer, the native client builds, a session in a
+browser between two parties on one network behind a NAT, and the console
+suite on PHP 8.3, 8.4 or 8.6.
+
 ## Update of 2026-12-13 — the release `1.0.2`: both one-line installers from the public release, and the evidence of the release
 
 Written on 2026-12-13 (at night, time of the workstation), by the main

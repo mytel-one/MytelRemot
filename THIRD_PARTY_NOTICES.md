@@ -24,19 +24,28 @@ used only to state where the code comes from.
 
 ## 2. Console: CortenDesk
 
-- Project: CortenDesk, `https://github.com/marcpope/cortendesk`, release `v1.24.0` (commit
-  `af723feb`), imported as the tree `upstream/cortendesk` at the tag `upstream/cortendesk-v1.24.0`.
+- Project: CortenDesk, `https://github.com/marcpope/cortendesk`, release `v1.24.2` (commit
+  `1c11379`), imported as the tree `upstream/cortendesk` at `v1.24.0` (commit `af723feb`, tag
+`upstream/cortendesk-v1.24.0`) and brought to `v1.24.2` on 2026-12-21 (tag
+`upstream/cortendesk-v1.24.2`, on the subtree commit of the release;
+`docs/UPSTREAM_SYNC.md`, the console section).
 - Author: Marc Pope and contributors.
 - Copyright: not stated in the tree. `LICENSE` is the unmodified GNU AGPL v3 and `NOTICE` carries
   no copyright line.
 - Licence: AGPL-3.0-only (`composer.json`, `license` field).
 
 Modified by MyTel Remote contributors. The modifications are the difference between the tag
-`upstream/cortendesk-v1.24.0` and the tree `upstream/cortendesk/` of the released commit:
+of the upstream release the tree is on and the tree `upstream/cortendesk/` of the released
+commit. Since the sync of 2026-12-21 that release is `v1.24.2`:
 
 ```bash
-git diff --stat upstream/cortendesk-v1.24.0 <release tag> -- upstream/cortendesk
+git diff --stat upstream/cortendesk-v1.24.2 <release tag> -- upstream/cortendesk
 ```
+
+The same command with the tag `upstream/cortendesk-v1.24.0` gives the difference against the
+release the tree was imported at; it includes the changes upstream made between the two
+releases, which are not modifications of this project. `upstream/cortendesk/CHANGES.md` states
+the modifications in words.
 
 In short: the modules of MyTel Remote next to the upstream code (`app/MyTel`, `config/mytel.php`,
 `config/brand.php`, `lang/*/mytel*.php`, `routes/mytel.php`, the `mytel-*.css` style sheets), the
@@ -67,7 +76,7 @@ card no longer say CortenDesk), the mark beside the name is the MyTel Remote mar
 the top bar describes the product instead of naming the upstream project, and a recorded session is
 saved as `remote-session-…` instead of `cortendesk-session-…`; the built files
 under `public/rdclient/` were built again from it
-(`git diff upstream/cortendesk-v1.24.0 <release tag> -- upstream/cortendesk/webclient`). The
+(`git diff upstream/cortendesk-v1.24.2 <release tag> -- upstream/cortendesk/webclient`). The
 protocol definitions in `webclient/protos/` come from the RustDesk project and are AGPL-3.0
 (CortenDesk's `NOTICE`).
 
