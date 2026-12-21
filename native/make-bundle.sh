@@ -7,7 +7,7 @@
 # Runs inside a container made from that image, with patchelf installed:
 #
 #   docker build -f native/Dockerfile.bundle \
-#     --build-arg IMAGE=<the product image> --build-arg VERSION=1.0.3 \
+#     --build-arg IMAGE=<the product image> --build-arg VERSION=1.0.4 \
 #     --output type=local,dest=dist/native-amd64 .
 #
 # What leaves, under /out:

@@ -5,7 +5,7 @@ Every P0/P1 and every release-blocking P2 must be resolved before stable publica
 Severity is never changed to satisfy a release gate.
 This public register contains no private address, credential or router detail; those stay in the private deployment record.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## DEF-006 — Browser client chrome has no right-to-left rules
 
@@ -1315,6 +1315,110 @@ replaced.
 - Proposed solution: applied on 2026-12-21 (`49ca31f`): the two required fields are bound live on blur, and the errors of a field are withdrawn when it is left with a value in it; a field left empty keeps its mark
 - Regression test: `InterfaceFixesTest`, "withdraws the error of a required field of the user form as soon as the field is filled", "binds the two required fields of the user form live on blur"
 - Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
+## DEF-106 — The rollback had nothing to go back to after an update from an image without a repository digest
+
+- Severity: P2
+- Priority: 2
+- Component: Installer / update and rollback (`lib/deploy.sh`)
+- Environment: a second reading of the sources of the release 1.0.3 (2026-12-22, a fresh context of the same assistant); the installer tests with a stand-in for Docker
+- Expected: after `update --image` from an image built on the machine or loaded from a file, `update --rollback` returns to the image that ran
+- Actual: the image that ran was recorded by its first repository digest, which such an image does not have; the record stayed empty, so the rollback found nothing to return to
+- Root cause: the code read one form of name only and kept an empty answer as it was
+- Proposed solution: applied on 2026-12-22 (`9223417`): the image that ran is kept as `mytel-remote-previous:<the last twelve characters of its id>` before anything changes; when it cannot be tagged, nothing is changed and the message says so. The tool accepts `image tag` for that one name only
+- Regression test: `installer/tests/30-install.sh`, "the image that runs is kept under a name of its own", "and that name is kept for the rollback", "when it cannot be kept under a name, nothing is done"; `installer/tests/10-common.sh`, "image tag under the name a rollback finds"
+- Status: **Resolved** (2026-12-22: the installer tests with a stand-in for Docker. Not run on a real installation: the machines of the lab were removed on 2026-12-21)
+
+## DEF-107 — The browser client connected again after an end that was final
+
+- Severity: P2
+- Priority: 2
+- Component: Browser client / session flows (`ui/app.ts`)
+- Environment: the same reading; the tests of the browser client
+- Expected: a session that ends with a reason marked final (the page cannot show what the device sends) stays ended, with the reason on the screen
+- Actual: while a drop or a restart flow was running, the page took the final end as a drop and connected again, and the new session could only end the same way
+- Root cause: the event of the session was routed by the flow that was running before the mark was looked at
+- Proposed solution: applied on 2026-12-22 (`9223417`): a final end clears the flow and sets the state with its reason; an end that is not final reconnects as before
+- Regression test: `ui/app.reconnect.test.ts`, "RdApp: an end that is final during a reconnect flow" (three tests)
+- Status: **Resolved** (2026-12-22: unit tests. The first build of DEF-096 was seen on a live page without HTTPS on 2026-12-21; the corrected flow was not seen on a live page)
+
+## DEF-108 — Two lone frames in another codec, far apart, ended a session on a page without HTTPS
+
+- Severity: P3
+- Priority: 3
+- Component: Browser client / the plain-HTTP video path (`media/mse-video.ts`)
+- Environment: the same reading; the tests of the browser client
+- Expected: a stall (a slow link, a busy device) is not a stream that the page cannot show
+- Actual: the window of four seconds counted frames and not the time between them, and it survived a reset of the stream
+- Root cause: the window counted frames in a row and was not cleared by `reset()`
+- Proposed solution: applied on 2026-12-22 (`9223417`): a silence of more than a second between two frames starts the window again; a reset forgets it
+- Regression test: `media/mse-video.test.ts`, "starts the window again after a stall, so two lone frames far apart do not end the session", "forgets the window when it is reset"
+- Status: **Resolved** (2026-12-22: unit tests)
+
+## DEF-109 — An address held back while the device reports none was never sent
+
+- Severity: P3
+- Priority: 3
+- Component: Browser client / the connection (`core/session.ts`)
+- Environment: the same reading; the tests of the browser client
+- Expected: a candidate that waits for the address of the device is sent after a moment when no address comes
+- Actual: it stayed held for the whole session
+- Root cause: the hold was released by the report of an address only
+- Proposed solution: applied on 2026-12-22 (`9223417`): one timer of 1.5 seconds from the first held candidate (`HELD_RELEASE_MS`), then it is sent
+- Regression test: `core/session.webrtc.test.ts`, "sends a held candidate after a moment when the device reports no address"
+- Status: **Resolved** (2026-12-22: unit tests)
+
+## DEF-110 — `stop` said "stopped" while a service was still ending
+
+- Severity: P3
+- Priority: 3
+- Component: Native installation / the tool (`native/cli/mytel-remote`)
+- Environment: the same reading; the installer tests with a stand-in for systemctl
+- Expected: after ten seconds a service that is still active, activating, deactivating or reloading is named, and a restore or a rollback does not touch the data
+- Actual: the stop waited ten seconds and returned success whatever the state; a restore or a rollback then moved the data directory while something might still write to it
+- Root cause: the loop of the wait fell through with the status of its last command
+- Proposed solution: applied on 2026-12-22 (`9223417`): `stop_all` warns with the names and returns 1; `stop`, `restart`, `restore` and `rollback` end there, the last two before anything is moved
+- Regression test: `installer/tests/30-install.sh`, "a service still ending after ten seconds: the stop does not end well", "and says which one", "stop: the command ends with an error and not with success"
+- Status: **Resolved** (2026-12-22: unit tests with a stand-in for systemctl; not run on a real installation)
+
+## DEF-111 — The doctor of the native installation passed its disk check when the free space could not be read
+
+- Severity: P3
+- Priority: 3
+- Component: Native installation / doctor (`native/cli/mytel-remote`)
+- Environment: the same reading
+- Expected: a disk that cannot be asked is one failed check
+- Actual: the check passed and printed "? MB free for the data"
+- Root cause: the check failed only when a number below the limit was read
+- Proposed solution: applied on 2026-12-22 (`9223417`): it passes only when a number was read and is at least 1024 MB; otherwise it says that the free space could not be read
+- Regression test: none; the doctor of the native installation needs an installation, which the installer tests do not have
+- Status: **Resolved** (2026-12-22: read and checked by ShellCheck; not covered by a test)
+
+## DEF-112 — The doctor warned of plain HTTP behind a reverse proxy, and of the address the installer itself writes
+
+- Severity: P3
+- Priority: 3
+- Component: Installer / doctor (`lib/doctor.sh`); native installation / doctor
+- Environment: the same reading
+- Expected: the warning about plain HTTP is given when the console is served without HTTPS; an address of the machine's own network, written by the installer for an installation without a name, does not raise a warning on every run
+- Actual: with TLS behind a reverse proxy and no name in the settings, the doctor said the console was served over plain HTTP; the address found by the installer raised a warning each time
+- Root cause: both looked at the name only, and the address was judged as if an operator had chosen it
+- Proposed solution: applied on 2026-12-22 (`9223417`): the warning is given with TLS none only; the private address is a note (it does not count as a warning)
+- Regression test: `installer/tests/30-install.sh`, "behind a reverse proxy: no word of plain HTTP", "without TLS and without a name: the limit of plain HTTP is said", "a private address: a note, not a warning"
+- Status: **Resolved** (2026-12-22: unit tests for the installer; the doctor of the native installation is not covered by a test)
+
+## DEF-113 — "none" to the question about the address left an address written before in place
+
+- Severity: P3
+- Priority: 3
+- Component: Installer / the questions (`installer/install.sh`)
+- Environment: the same reading
+- Expected: on an existing installation, "none" removes the address that an earlier run wrote
+- Actual: the plan then showed "none" and the address stayed in the settings
+- Root cause: an empty answer was taken for "nothing said"
+- Proposed solution: applied on 2026-12-22 (`9223417`): "none" is an answer (`address_is_a_change`), and the plan says that the address is removed
+- Regression test: `installer/tests/30-install.sh`, the group "the answer \"none\" to the address is a change for an existing installation" (six checks on what the questions decide; the questions themselves need a terminal)
+- Status: **Resolved** (2026-12-22: unit tests; not run on a real machine)
 
 ## DEF-001 — Docker Hub publication credential unavailable
 

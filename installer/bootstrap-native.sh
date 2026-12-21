@@ -18,8 +18,8 @@
 # a signature. To check authenticity, compare the checksum with the one in
 # the release notes, or download both files and verify by hand:
 #
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/install-native.sh
-#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.3/install-native.sha256
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.4/install-native.sh
+#   curl -fsSLO https://github.com/mytel-one/MytelRemot/releases/download/v1.0.4/install-native.sha256
 #   sha256sum --check install-native.sha256
 #   bash install-native.sh --help
 #
@@ -32,7 +32,7 @@
 
 set -eu
 
-VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.3}"
+VERSION="${MYTEL_REMOTE_BOOTSTRAP_VERSION:-1.0.4}"
 # The installer reads the same variable with the same meaning, and takes the
 # bundle of its version from there as well.
 BASE="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
