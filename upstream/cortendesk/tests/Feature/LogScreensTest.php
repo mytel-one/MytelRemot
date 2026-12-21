@@ -119,11 +119,15 @@ it('writes the length of a session in words, not in the short units of the libra
         ]);
     }
 
-    Livewire::actingAs(logScreensUser())
+    // "4m" is looked for in what the page says; the state of the Livewire components
+    // on it is random text in which it turned up by chance (DEF-088).
+    $component = Livewire::actingAs(logScreensUser())
         ->test(ConnectionLog::class)
         ->assertSee('4 minutes')
-        ->assertSee('1 hour 14 minutes')
-        ->assertDontSee('4m');
+        ->assertSee('1 hour 14 minutes');
+
+    $html = (string) preg_replace('/ wire:[a-z]+="[^"]*"/', '', $component->html());
+    expect(strip_tags($html))->not->toContain('4m');
 });
 
 it('says what the page size of the connection log counts', function () {

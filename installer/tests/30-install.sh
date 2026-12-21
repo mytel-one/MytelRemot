@@ -732,4 +732,131 @@ t_eq "the files are gone" "$(find /etc/systemd/system -maxdepth 1 -name 'mytel-r
 t_eq "and the timer was stopped" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: disable --now mytel-remote-backup.timer\ncall: daemon-reload')"
 rm -f "$T_WORK/bin/systemctl" /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
 
+t_group "a wrong retention or a wrong time is refused before anything happens, and nothing half-made stays"
+# (DEF-083) `backup --keep abc` wrote the backup, printed an error of the shell and
+# ended with the exit code 0. (DEF-084) `--daily 25:00` was taken, systemd refused
+# the timer later, and its two unit files stayed on the disk.
+backup_probe() (
+    set +e
+    load_libs common preflight deploy doctor backup
+    eval "$(sed '$d' "$TESTS_DIR/../mytel-remote")"
+    # shellcheck disable=SC2329  # the stand-ins are called by the parser of the tool, not from here
+    backup_make() { printf 'A BACKUP WAS MADE\n'; }
+    # shellcheck disable=SC2329  # called by the parser of the tool, not from here
+    require_installed() { :; }
+    cmd_backup "$@"
+)
+out="$(backup_probe --keep abc 2>&1)"
+t_has "a retention that is not a number is refused with a message" "$out" "--keep needs a number such as 7"
+t_lacks "with the line of an unexpected stop" "$out" "stopped unexpectedly"
+for value in 0 -1 1.5 seven; do
+    t_lacks "the retention '$value' writes no backup" "$(backup_probe --keep "$value" 2>&1)" "A BACKUP WAS MADE"
+done
+out="$(backup_probe --keep 7 2>&1)"
+t_has "a number is taken" "$out" "A BACKUP WAS MADE"
+t_rc "a time of day that is no time of day is refused" "$EXIT_USAGE" schedule_probe --schedule --daily 25:00
+t_has "and says what it takes" "$T_OUT" "a time of day from 00:00 to 23:59"
+t_rc "so is a minute past 59" "$EXIT_USAGE" schedule_probe --schedule on --daily 12:71
+# The timer that systemd cannot enable: the two unit files written a moment before
+# are removed again, instead of staying as a timer that never runs.
+mkdir -p "$T_WORK/bin"
+# shellcheck disable=SC2016  # the stand-in is a script of its own; it expands $* when systemctl is called
+printf '%s\n' '#!/bin/sh' "echo \"call: \$*\" >> '$T_WORK/systemctl.log'" 'case "$1" in enable) exit 1 ;; esac' > "$T_WORK/bin/systemctl"
+chmod +x "$T_WORK/bin/systemctl"
+PATH="$T_WORK/bin:$PATH"
+rm -f /etc/systemd/system/mytel-remote-backup.service /etc/systemd/system/mytel-remote-backup.timer
+: > "$T_WORK/systemctl.log"
+# shellcheck disable=SC2329  # the stand-in is called by backup_schedule, not from here
+schedule_that_cannot_be_enabled() ( load_libs common backup; systemd_running() { return 0; }; backup_schedule on )
+t_rc "a timer that cannot be enabled ends with an error" "$EXIT_ERROR" schedule_that_cannot_be_enabled
+t_has "and says that nothing was left behind" "$T_OUT" "nothing was left behind"
+t_eq "the unit files are gone" "$(find /etc/systemd/system -maxdepth 1 -name 'mytel-remote-backup.*' | wc -l)" 0
+t_has "the disk was told twice" "$(cat "$T_WORK/systemctl.log")" "$(printf 'call: daemon-reload\ncall: enable --now mytel-remote-backup.timer\ncall: daemon-reload')"
+rm -f "$T_WORK/bin/systemctl"
+
+t_group "logs: the number of lines is written either way"
+# `logs --tail 50`, as the usage says, was refused; only `--tail=50` was taken.
+logs_probe() (
+    set +e
+    load_libs common preflight deploy doctor
+    eval "$(sed '$d' "$TESTS_DIR/../mytel-remote")"
+    # shellcheck disable=SC2329  # the stand-in is called by the parser of the tool, not from here
+    require_installed() { :; }
+    cmd_logs "$@"
+)
+t_rc "a number of lines that is not a number is refused" "$EXIT_USAGE" logs_probe --tail abc app
+t_has "and says what it takes" "$T_OUT" "a whole number"
+t_rc "so is one written without a number" "$EXIT_USAGE" logs_probe --tail
+t_has "with the message of the missing value" "$T_OUT" "--tail needs a number of lines"
+# What the Compose call carries: the installation directory of these tests holds a
+# list of Compose files again, and every call reaches the stand-in for Docker.
+mkdir -p "$T_WORK/install"
+printf '%s\n' compose.yml > "$T_WORK/install/compose.files"
+printf 'services: {}\n' > "$T_WORK/install/compose.yml"
+docker_log_reset
+out="$(logs_probe --tail 5 app 2>&1)"
+t_has "written with a space" "$(tail -n 1 "$SHIM_LOG")" '<logs> <--tail=5> <app>'
+t_lacks "and a failure of the call prints Docker's message, not the trailer of an unexpected stop" "$out" "stopped unexpectedly"
+docker_log_reset
+out="$(logs_probe --tail=7 db 2>&1)"
+t_has "written with an equals sign" "$(tail -n 1 "$SHIM_LOG")" '<logs> <--tail=7> <db>'
+docker_log_reset
+out="$(logs_probe app 2>&1)"
+t_has "and 200 lines unless said" "$(tail -n 1 "$SHIM_LOG")" '<logs> <--tail=200> <app>'
+
+t_group "the tool of the installation without a container"
+# (DEF-085 to DEF-089) its commands are run here with a stand-in for systemctl;
+# no installation is needed.
+native_tool() (
+    set +e
+    eval "$(sed '$d' "$TESTS_DIR/../../native/cli/mytel-remote")"
+    # shellcheck disable=SC2329  # the stand-in is called by the tool, not from here
+    require_installed() { :; }
+    # shellcheck disable=SC2034  # read by the commands of the tool, once they run
+    [ -z "${NATIVE_LOG_DIR:-}" ] || LOG_DIR="$NATIVE_LOG_DIR"
+    "$@"
+)
+# A command of the tool, as an operator types it.
+native_cmd() (
+    set +e
+    eval "$(sed '$d' "$TESTS_DIR/../../native/cli/mytel-remote")"
+    # shellcheck disable=SC2329  # the stand-in is called by the tool, not from here
+    require_installed() { :; }
+    # shellcheck disable=SC2034  # read by the commands of the tool, once they run
+    [ -z "${NATIVE_LOG_DIR:-}" ] || LOG_DIR="$NATIVE_LOG_DIR"
+    cmd_main "$@"
+)
+native_wrong_command() { native_cmd nosuchcommand; }
+t_rc "an unknown command is refused" 2 native_wrong_command
+t_has "with a message" "$T_OUT" "there is no command 'nosuchcommand'"
+t_lacks "and without the trailer of an unexpected stop" "$T_OUT" "stopped unexpectedly"
+native_wrong_keep() { native_cmd backup --keep abc; }
+t_rc "a retention that is not a number is refused" 2 native_wrong_keep
+t_has "with a message" "$T_OUT" "--keep needs a number such as 7"
+t_lacks "and without the trailer of an unexpected stop" "$T_OUT" "stopped unexpectedly"
+mkdir -p "$T_WORK/logs"
+seq 1 300 > "$T_WORK/logs/nginx.log"
+export NATIVE_LOG_DIR="$T_WORK/logs"
+native_logs() { native_cmd logs "$@"; }
+t_eq "the default shows the last 200 lines" "$(native_logs nginx 2>&1 | head -n 1)" "101"
+t_eq "written with a space" "$(native_logs --tail 3 nginx 2>&1)" "$(printf '298\n299\n300')"
+t_eq "written with an equals sign" "$(native_logs --tail=2 nginx 2>&1)" "$(printf '299\n300')"
+native_wrong_tail() { native_cmd logs --tail abc nginx; }
+t_rc "a number of lines that is not a number is refused" 2 native_wrong_tail
+t_lacks "with the message only" "$T_OUT" "stopped unexpectedly"
+# A stop waits for the services: it stops the target, then each unit by name, and
+# asks each one's state before it returns.
+printf '%s\n' '#!/bin/sh' "echo \"call: \$*\" >> '$T_WORK/systemctl.log'" > "$T_WORK/bin/systemctl"
+chmod +x "$T_WORK/bin/systemctl"
+: > "$T_WORK/systemctl.log"
+native_stop() { PATH="$T_WORK/bin:$PATH" native_tool stop_all; }
+t_rc "the stop ends well" 0 native_stop
+t_eq "the target and the seven units are stopped" "$(grep -c '^call: stop ' "$T_WORK/systemctl.log")" 8
+t_eq "and the state of each unit is asked once" "$(grep -c '^call: show ' "$T_WORK/systemctl.log")" 7
+t_eq "the target first" "$(head -n 1 "$T_WORK/systemctl.log")" "call: stop mytel-remote-native.target"
+rm -f "$T_WORK/bin/systemctl"
+# The unit of the web server: its stop ends with exit code 131, which systemd does
+# not count as a clean stop unless the unit says so.
+t_has "the unit of the web server counts its stop as a clean one" "$(cat "$TESTS_DIR/../../native/systemd/mytel-remote-native-nginx.service")" "SuccessExitStatus=131"
+
 t_done

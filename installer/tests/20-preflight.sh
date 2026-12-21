@@ -173,7 +173,7 @@ for v in 22.04 24.04 25.10 26.04; do
     try pf_distribution
     t_eq "Ubuntu $v: exit code" "$T_RC" 0
     t_has "Ubuntu $v is named" "$T_OUT" "ubuntu $v"
-    if [ "$v" = 22.04 ] || [ "$v" = 24.04 ]; then t_lacks "Ubuntu $v was tested: no warning" "$T_OUT" "WARNING"; else t_has "Ubuntu $v was not tested: a warning" "$T_OUT" "WARNING"; fi
+    if [ "$v" = 22.04 ] || [ "$v" = 24.04 ] || [ "$v" = 26.04 ]; then t_lacks "Ubuntu $v was tested: no warning" "$T_OUT" "WARNING"; else t_has "Ubuntu $v was not tested: a warning" "$T_OUT" "WARNING"; fi
 done
 for v in 12 13 11; do
     MYTEL_REMOTE_CLI_OS_RELEASE="$(os_release debian "$v")"
