@@ -71,7 +71,7 @@ Development-only packages come from the `packages-dev` section of the lock file.
 
 | Name | Version | Licence as stated | Relied on | Role | Verdict | Copyright | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CortenDesk, the console, as modified by MyTel Remote | v1.24.0 | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/marcpope/cortendesk |
+| CortenDesk, the console, as modified by MyTel Remote | v1.24.2 | `AGPL-3.0-only` | AGPL-3.0-only | runtime | allowed-with-note | not stated in the tree | https://github.com/marcpope/cortendesk |
 | bacon/bacon-qr-code | v3.1.1 | `BSD-2-Clause` | BSD-2-Clause | runtime | allowed | not stated | https://github.com/Bacon/BaconQrCode.git |
 | brick/math | 0.18.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/brick/math.git |
 | carbonphp/carbon-doctrine-types | 3.2.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/CarbonPHP/carbon-doctrine-types.git |
@@ -84,22 +84,22 @@ Development-only packages come from the `packages-dev` section of the lock file.
 | firebase/php-jwt | v7.1.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/googleapis/php-jwt.git |
 | fruitcake/php-cors | v1.4.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/fruitcake/php-cors.git |
 | graham-campbell/result-type | v1.2.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/GrahamCampbell/Result-Type.git |
-| guzzlehttp/guzzle | 7.17.5 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/guzzle.git |
+| guzzlehttp/guzzle | 7.19.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/guzzle.git |
 | guzzlehttp/promises | 2.6.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/promises.git |
-| guzzlehttp/psr7 | 2.13.7 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/psr7.git |
+| guzzlehttp/psr7 | 2.13.8 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/psr7.git |
 | guzzlehttp/uri-template | v2.0.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/guzzle/uri-template.git |
 | laravel/framework | v13.46.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/framework.git |
 | laravel/prompts | v0.3.26 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/prompts.git |
 | laravel/serializable-closure | v2.1.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/serializable-closure.git |
 | laravel/tinker | v3.0.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/laravel/tinker.git |
-| league/commonmark | 2.10.11 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/commonmark.git |
+| league/commonmark | 2.10.12 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/commonmark.git |
 | league/config | v1.2.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/thephpleague/config.git |
 | league/flysystem | 3.36.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/flysystem.git |
 | league/flysystem-local | 3.35.3 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/flysystem-local.git |
 | league/mime-type-detection | 1.17.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/mime-type-detection.git |
 | league/uri | 7.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/uri.git |
 | league/uri-interfaces | 7.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/thephpleague/uri-interfaces.git |
-| livewire/livewire | v4.4.8 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/livewire/livewire.git |
+| livewire/livewire | v4.4.13 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/livewire/livewire.git |
 | monolog/monolog | 3.12.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/Seldaek/monolog.git |
 | nesbot/carbon | 3.15.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/CarbonPHP/carbon.git |
 | nette/schema | v1.4.0 | `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/nette/schema.git |
@@ -122,17 +122,17 @@ Development-only packages come from the `packages-dev` section of the lock file.
 | ramsey/uuid | 4.9.4 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/ramsey/uuid.git |
 | spomky-labs/otphp | 11.6.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/Spomky-Labs/otphp.git |
 | symfony/clock | v8.2.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/clock.git |
-| symfony/console | v8.2.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/console.git |
-| symfony/css-selector | v8.1.10 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/css-selector.git |
+| symfony/console | v8.2.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/console.git |
+| symfony/css-selector | v8.1.14 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/css-selector.git |
 | symfony/deprecation-contracts | v3.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/deprecation-contracts.git |
-| symfony/error-handler | v8.1.10 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/error-handler.git |
+| symfony/error-handler | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/error-handler.git |
 | symfony/event-dispatcher | v8.1.5 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/event-dispatcher.git |
 | symfony/event-dispatcher-contracts | v3.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/event-dispatcher-contracts.git |
-| symfony/finder | v8.2.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/finder.git |
-| symfony/http-foundation | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/http-foundation.git |
-| symfony/http-kernel | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/http-kernel.git |
-| symfony/mailer | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/mailer.git |
-| symfony/mime | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/mime.git |
+| symfony/finder | v8.2.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/finder.git |
+| symfony/http-foundation | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/http-foundation.git |
+| symfony/http-kernel | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/http-kernel.git |
+| symfony/mailer | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/mailer.git |
+| symfony/mime | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/mime.git |
 | symfony/polyfill-ctype | v1.37.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-ctype.git |
 | symfony/polyfill-intl-grapheme | v1.44.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-intl-grapheme.git |
 | symfony/polyfill-intl-idn | v1.43.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-intl-idn.git |
@@ -141,19 +141,19 @@ Development-only packages come from the `packages-dev` section of the lock file.
 | symfony/polyfill-php80 | v1.43.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-php80.git |
 | symfony/polyfill-php84 | v1.43.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-php84.git |
 | symfony/polyfill-php85 | v1.44.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-php85.git |
-| symfony/polyfill-php86 | v1.43.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-php86.git |
+| symfony/polyfill-php86 | v1.44.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-php86.git |
 | symfony/polyfill-time | v1.42.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-time.git |
 | symfony/polyfill-uuid | v1.43.0 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/polyfill-uuid.git |
-| symfony/process | v8.2.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/process.git |
-| symfony/routing | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/routing.git |
+| symfony/process | v8.2.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/process.git |
+| symfony/routing | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/routing.git |
 | symfony/service-contracts | v3.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/service-contracts.git |
-| symfony/string | v8.2.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/string.git |
-| symfony/translation | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/translation.git |
+| symfony/string | v8.2.2 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/string.git |
+| symfony/translation | v8.1.15 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/translation.git |
 | symfony/translation-contracts | v3.8.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/translation-contracts.git |
-| symfony/uid | v8.1.9 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/uid.git |
-| symfony/var-dumper | v8.1.12 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/var-dumper.git |
+| symfony/uid | v8.1.14 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/uid.git |
+| symfony/var-dumper | v8.1.14 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/symfony/var-dumper.git |
 | tijsverkoyen/css-to-inline-styles | v2.4.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/tijsverkoyen/CssToInlineStyles.git |
-| vlucas/phpdotenv | v5.7.0 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/vlucas/phpdotenv.git |
+| vlucas/phpdotenv | v5.8.1 | `BSD-3-Clause` | BSD-3-Clause | runtime | allowed | not stated | https://github.com/phpdotenv/phpdotenv.git |
 | voku/portable-ascii | 2.1.1 | `MIT` | MIT | runtime | allowed | not stated | https://github.com/voku/portable-ascii.git |
 | brianium/paratest | v7.29.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://github.com/paratestphp/paratest.git |
 | doctrine/deprecations | 1.2.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://github.com/doctrine/deprecations.git |
@@ -257,24 +257,24 @@ Development-only packages are the ones the lock file marks `dev`.
 | @jridgewell/resolve-uri | 3.1.3 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz |
 | @jridgewell/sourcemap-codec | 1.6.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz |
 | @jridgewell/trace-mapping | 0.3.31 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz |
-| @oxc-project/types | 0.160.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz |
-| @rolldown/binding-android-arm-eabi | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz |
-| @rolldown/binding-android-arm64 | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.3.4.tgz |
-| @rolldown/binding-darwin-arm64 | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.3.4.tgz |
-| @rolldown/binding-darwin-x64 | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.3.4.tgz |
-| @rolldown/binding-freebsd-x64 | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.3.4.tgz |
-| @rolldown/binding-linux-arm-gnueabihf | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.3.4.tgz |
-| @rolldown/binding-linux-arm64-gnu | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.3.4.tgz |
-| @rolldown/binding-linux-arm64-musl | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.3.4.tgz |
-| @rolldown/binding-linux-ppc64-gnu | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.3.4.tgz |
-| @rolldown/binding-linux-s390x-gnu | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.3.4.tgz |
-| @rolldown/binding-linux-x64-gnu | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.3.4.tgz |
-| @rolldown/binding-linux-x64-musl | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.3.4.tgz |
-| @rolldown/binding-openharmony-arm64 | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.3.4.tgz |
-| @rolldown/binding-wasm32-wasi | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.3.4.tgz |
-| @rolldown/binding-win32-arm64-msvc | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.3.4.tgz |
-| @rolldown/binding-win32-x64-msvc | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.3.4.tgz |
-| @rolldown/pluginutils | 1.1.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz |
+| @oxc-project/types | 0.163.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz |
+| @rolldown/binding-android-arm-eabi | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.5.1.tgz |
+| @rolldown/binding-android-arm64 | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.5.1.tgz |
+| @rolldown/binding-darwin-arm64 | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.5.1.tgz |
+| @rolldown/binding-darwin-x64 | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.5.1.tgz |
+| @rolldown/binding-freebsd-x64 | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.5.1.tgz |
+| @rolldown/binding-linux-arm-gnueabihf | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.5.1.tgz |
+| @rolldown/binding-linux-arm64-gnu | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.5.1.tgz |
+| @rolldown/binding-linux-arm64-musl | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.5.1.tgz |
+| @rolldown/binding-linux-ppc64-gnu | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.5.1.tgz |
+| @rolldown/binding-linux-s390x-gnu | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.5.1.tgz |
+| @rolldown/binding-linux-x64-gnu | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.5.1.tgz |
+| @rolldown/binding-linux-x64-musl | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.5.1.tgz |
+| @rolldown/binding-openharmony-arm64 | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.5.1.tgz |
+| @rolldown/binding-wasm32-wasi | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.5.1.tgz |
+| @rolldown/binding-win32-arm64-msvc | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.5.1.tgz |
+| @rolldown/binding-win32-x64-msvc | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.5.1.tgz |
+| @rolldown/pluginutils | 1.1.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz |
 | @types/chai | 5.2.3 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz |
 | @types/deep-eql | 4.0.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz |
 | @types/estree | 1.0.11 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz |
@@ -322,8 +322,8 @@ Development-only packages are the ones the lock file marks `dev`.
 | obug | 3.0.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/obug/-/obug-3.0.0.tgz |
 | picocolors | 1.1.1 | `ISC` | ISC | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz |
 | picomatch | 4.0.7 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz |
-| postcss | 8.5.34 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz |
-| rolldown | 1.3.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz |
+| postcss | 8.5.35 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz |
+| rolldown | 1.5.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz |
 | source-map-js | 1.3.0 | `BSD-3-Clause` | BSD-3-Clause | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz |
 | std-env | 4.3.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz |
 | tinybench | 6.2.5 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz |
@@ -336,7 +336,7 @@ Development-only packages are the ones the lock file marks `dev`.
 | tweetnacl | 1.0.3 | `Unlicense` | Unlicense | runtime | allowed | not stated | https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz |
 | typescript | 5.9.3 | `Apache-2.0` | Apache-2.0 | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz |
 | undici-types | 8.9.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz |
-| vite | 8.4.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/vite/-/vite-8.4.1.tgz |
+| vite | 8.4.4 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/vite/-/vite-8.4.4.tgz |
 | vitest | 5.1.2 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz |
 | whatwg-mimetype | 3.0.0 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-3.0.0.tgz |
 | why-is-node-running | 3.2.1 | `MIT` | MIT | development | not-distributed (would be allowed) | not stated | https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz |

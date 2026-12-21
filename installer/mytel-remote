@@ -44,7 +44,9 @@ mytel-remote $MYTEL_PRODUCT_VERSION — manage the MyTel Remote installation in 
 
   status                     what runs, and on which image
   start | stop | restart     start, stop, or restart (and wait until healthy)
-  logs [-f] [SERVICE]        container log; SERVICE is app, db or caddy
+  logs [-f] [--tail N] [SERVICE]
+                             the last N lines of a container log (200 unless said);
+                             SERVICE is app, db or caddy
   health                     is the console ready (exit code 0 when it is)
   doctor                     check everything that can be wrong, and what to do
   version                    versions of the tool, the installation and the image
@@ -119,20 +121,29 @@ cmd_restart() {
 }
 
 cmd_logs() {
-    local -a follow=() lines=(--tail=200)
-    local service=app
+    local -a follow=() lines=()
+    local tail=200 service=app
     while [ $# -gt 0 ]; do
         case "$1" in
             -f | --follow) follow=(-f) ;;
-            --tail=*) lines=("$1") ;;
+            # Written either way: `--tail 50`, as the usage says, or `--tail=50`.
+            --tail=*) tail="${1#--tail=}" ;;
+            --tail) [ $# -ge 2 ] || usage_error "--tail needs a number of lines"; tail="$2"; shift ;;
             -*) usage_error "unknown option '$1' for logs" ;;
             *) service="$1" ;;
         esac
         shift
     done
+    grep -Eq '^[0-9]+$' <<<"$tail" || usage_error "the number of lines must be a whole number, such as 200"
+    lines=("--tail=$tail")
     require_installed
     case "$service" in app | db | caddy) ;; *) usage_error "there is no service '$service': app, db or caddy." ;; esac
-    dc logs "${lines[@]}" ${follow[@]+"${follow[@]}"} "$service"
+    # Docker says why a call failed; the line of an unexpected stop would only
+    # add noise after it. The exit code is kept.
+    local rc=0
+    dc logs "${lines[@]}" ${follow[@]+"${follow[@]}"} "$service" || rc=$?
+    [ "$rc" = 0 ] || ERROR_REPORTED=1
+    return "$rc"
 }
 
 cmd_health() {
@@ -237,12 +248,17 @@ cmd_backup() {
         ls -1t "$BACKUP_DIR"/mytel-remote-*.tar.gz* 2>/dev/null | grep -v '\.sha256$' || say "There is no backup in $BACKUP_DIR yet."
         return 0
     fi
+    # The retention is checked before anything is made, not only when old backups are
+    # removed: a wrong value used to write the backup and then end with an error of the
+    # shell and the exit code 0 (DEF-083).
+    [ -z "$keep" ] || grep -Eq '^[1-9][0-9]*$' <<<"$keep" || usage_error "--keep needs a number such as 7"
     if [ -n "$schedule" ]; then
         # The retention of the schedule is the one given with --keep; it used to be read by
         # the manual backup only, so a timer never removed an old backup (DEF-024).
         [ -z "$keep" ] || printf '%s' "$keep" | grep -Eq '^[1-9][0-9]*$' || usage_error "--keep needs a number such as 7"
         BACKUP_KEEP="$keep"
         [ "$schedule" = on ] || [ "$schedule" = off ] || usage_error "--schedule needs on or off"
+        backup_check_time
         backup_schedule "$schedule"
         return 0
     fi

@@ -246,8 +246,8 @@ system_note() {
     id="$(sed -n 's/^ID=//p' /etc/os-release | head -n 1 | tr -d '"')"
     version="$(sed -n 's/^VERSION_ID=//p' /etc/os-release | head -n 1 | tr -d '"')"
     case "$id:$version" in
-        ubuntu:22.04 | ubuntu:24.04 | debian:12 | debian:13) ;;
-        *) warn "this installer is written and tested for Ubuntu 22.04 and 24.04 and Debian 12 and 13. On ${id:-?} ${version:-?} it is not stopped, but nothing has been verified there." ;;
+        ubuntu:22.04 | ubuntu:24.04 | ubuntu:26.04 | debian:12 | debian:13) ;;
+        *) warn "this installer is written and tested for Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13. On ${id:-?} ${version:-?} it is not stopped, but nothing has been verified there." ;;
     esac
 }
 

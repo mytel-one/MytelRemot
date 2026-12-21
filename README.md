@@ -97,7 +97,7 @@
 
 ### 📦 پیش‌نیازها
 
-- 🐧 اوبونتو ۲۲٫۰۴ یا ۲۴٫۰۴، یا دبیان ۱۲ یا ۱۳
+- 🐧 اوبونتو ۲۲٫۰۴، ۲۴٫۰۴ یا ۲۶٫۰۴، یا دبیان ۱۲ یا ۱۳
 - ⚙️ پردازندهٔ x86-64 یا arm64
 - 💾 دو پردازنده، ۱ گیگابایت رم (۲ گیگابایت جا برای MariaDB و نشست‌های همزمانِ بیشتر می‌دهد) و
   ۱۰ گیگابایت جای خالی دیسک
@@ -489,7 +489,7 @@ and refuse to run when the two do not match.
 
 ### 📦 What the server needs
 
-- 🐧 Ubuntu 22.04 or 24.04, or Debian 12 or 13
+- 🐧 Ubuntu 22.04, 24.04 or 26.04, or Debian 12 or 13
 - ⚙️ x86-64 or arm64
 - 💾 2 processors, 1 GiB of memory (2 GiB gives room for MariaDB and more simultaneous sessions) and
   10 GB of free disk

@@ -10,10 +10,10 @@
    "title": "Upstream commit tracking: exact upstream versions, commits and dependency versions recorded",
    "status": "PASS",
    "evidence": [
-    "docs/UPSTREAM_SYNC.md and docs/ARCHITECTURE_DECISIONS.md pin every upstream: console CortenDesk v1.24.0 (af723feb), ID and relay servers through CortenDesk Server (rustdesk-server 1.1.17), client RustDesk 1.5.5 (c8fcee5) with hbb_common at 4aa4ed2",
+    "docs/UPSTREAM_SYNC.md and docs/ARCHITECTURE_DECISIONS.md pin every upstream: console CortenDesk v1.24.2 (1c11379, first imported at v1.24.0 af723feb), ID and relay servers through CortenDesk Server (rustdesk-server 1.1.17), client RustDesk 1.5.5 (c8fcee5) with hbb_common at 4aa4ed2",
     "the lock files of the console, the browser client and the servers are in the tree",
     "subtree tags and a registered submodule",
-    "read on 2026-12-11"
+    "read on 2026-12-21"
    ]
   },
   {
