@@ -20,8 +20,9 @@ live on the public name of the product and still runs `1.0.2`). Until
   files of the tag and the published image on five fresh machines (Ubuntu
   22.04, 24.04 and 26.04; Debian 12 and 13), and the two commands of the README
   as they stand from the public release on two of them
-  (`TEST_REPORT.md`, section 12). Nothing is signed and no client is released,
-  as with `1.0.2`. What the release changes is in its notes; the defects it
+  (`TEST_REPORT.md`, section 12). The four evidence files of the release are signed
+  with the key of the project (`RELEASE_SIGNING.md`); no client is released and no
+  image and no installer package is signed, as with `1.0.2`. What the release changes is in its notes; the defects it
   closes are DEF-090 to DEF-105 in `DEFECT_REGISTER.md`.
 - **The first published release was `1.0.2`** (2026-12-13). It was marked as a
   pre-release for some hours, until the owner made it a full release. The
@@ -45,7 +46,10 @@ live on the public name of the product and still runs `1.0.2`). Until
   two SBOMs of the image were attached by the `release` workflow on the event of the
   publication (run 50859229908, its five jobs green), and the fourteen assets were
   downloaded again from a workstation with no credential, every file matching its
-  checksum. Nothing is signed (`TEST_REPORT.md`, section 12).
+  checksum. The four files are signed with the OpenPGP key of the project: the
+  signatures and the public key were added to the release, and the signatures were
+  verified again from the public addresses with no credential (`RELEASE_SIGNING.md`;
+  `TEST_REPORT.md`, section 12).
 - **One installation runs, and it is the owner's, and it runs `1.0.2`.** Since
   2026-12-11 a private installation is live on the public name of the product;
   since 2026-12-13 at 17:08 UTC it runs the published image of `1.0.2`

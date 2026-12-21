@@ -60,9 +60,11 @@ each.
 
 Four facts to keep in mind:
 
-- Nothing is signed: no client package, no release artefact. The image carries
-  an SBOM and a build provenance attestation, and neither is signed. Say so in
-  release notes (SCL-004, DLC-003).
+- No client package, no image and no installer package is signed. The four evidence
+  files of a release (`SHA256SUMS`, `build-info.json` and the two SBOMs) carry a
+  detached OpenPGP signature made with the key of the project
+  (`RELEASE_SIGNING.md`). The image carries an SBOM and a build provenance
+  attestation, and neither is signed. Say so in release notes (SCL-004, DLC-003).
 - No workflow deploys anything. Publishing a release does not change any
   server.
 - Nothing goes to the commercial registry (Docker Hub) automatically. The copy
@@ -99,7 +101,7 @@ reviewed any of it.
 | Image build and publication | `image` green at every push to the default branch of 2026-12-11 that was read, up to `e87467f`; the package on GitHub Container Registry is private; the copy on Docker Hub exists, under the tag `main` only, and is since 19:58 UTC the image the workflow built from `e87467f` (copied by the manual job, run 48863689701; before it the copy was the image of `52b8b91`, run 48825489280). The architectures of the copy were not read again: the authentication service of the registry did not answer the network of the workstation at that hour | a version tag on a registry the public can read; documentation that names the image; an installation made from it (DOCK-010, DOCK-011) |
 | Installer and operations (`ops-e2e`) | success at `076c162`, `5b86659`, `16850f6`, `2b6d108`, `215b06a`, `f1eb810` and `e87467f` (at `2b6d108`: unit tests 408, 76 and 289 checks per system, smoke test 112, end to end 249, none failed; at `215b06a`, run 48846547846, at `f1eb810`, run 48850302593, and at `e87467f`, run 48861660390: the four jobs, the counts not read). It did not run at `74e0ab1`: that push changed none of the paths it listens to. The installer ran for real on the private installation: installed, switched to built-in TLS, upgraded six times, rolled back once, doctor, a manual backup and the daily schedule (CHG-005, CHG-011 to CHG-018). The passes at `215b06a` and at `f1eb810` carried the two forms of the fix of DEF-027, and neither made the proxy again in the upgrade that carried it; the fifth upgrade then showed that the second form made the proxy again at every update, which is corrected in `e87467f`: no test of the repository reaches those cases. The sixth upgrade ran with the old tool once more (CHG-018); the corrected comparison was measured by hand on the installation, in three cases | a run at the revision to be released; a test that changes the Caddyfile between two images and calls `update` (DEF-027) |
 | Licence and AGPL obligations | **not met** (LIC-001): the inventory has one finding, `hbb_common`, which is unverified. The copyright lines of the crates of the servers and the source offer for console users without settings access are open. The dependency lists of the native clients exist since `cc4856d` and hold the decisions of the owner: 21 crates and every Dart package (`LICENSING.md`, section 8.5). The statement of modifications of the console is in the tree since `aba61ee`, and the notices are in the image since `a47a8ee`; the statement and the folder of the licence texts were read in the running container of the installation after its upgrade (CHG-011), without the native client's lock evidence | the points of `LICENSING.md`, sections 6 and 8.5 |
-| Signing | **nothing is signed.** Android is signed with the throwaway debug key of the build runner | certificates, and the decision whether `v1.0.3` ships without them |
+| Signing | the four evidence files of the release are signed with the OpenPGP key of the project (`RELEASE_SIGNING.md`). **No client package, no image and no installer package is signed.** Android is signed with the throwaway debug key of the build runner | certificates, and the decision whether `v1.0.3` ships without them |
 | Native clients | five builds passed, once each, on `aba61ee`, unsigned; **no client was started on a device**; the compatibility checklist was not run. By the owner's decision of 2026-12-11 macOS and iOS are left out (ADR-010); Windows, Linux and Android stay, and their builds were started again on the lock file of patch 12 (`758c7e4`): all three passed, unsigned | NTV-009 to NTV-017, CMP-001 to CMP-012, for the three platforms that stay |
 | Website | the package is on the default branch (`f6588ae`; 1481 checks, none failed) and **not installed on the live website**; its pages state facts with a date | installation, a second reading of its facts on the day |
 | Review | **no independent review.** The owner ended it on 2026-11-13; the review cycles 1 to 6 are open. What exists: the self-checks of the engineering team and the first records of 2026-12-11 (test report, security audit, performance report, design review) | GOV-002 |
@@ -169,7 +171,8 @@ reviewed any of it.
       in `docker/Dockerfile`. From a stable tag the `release` job of the
       `image` workflow stops when one of them names another version.
 - [ ] Release notes are written: version, source commit, what changed, known
-      limits, that nothing is signed, and the checksum file to verify against.
+      limits, which files are signed (the four evidence files, `RELEASE_SIGNING.md`)
+      and which are not, and the checksum file to verify against.
 - [ ] On the repository: branch protection on `main` requires `ci` and
       `security`. (While the `Licence inventory` job fails on every revision,
       a rule that requires `security` would reject every merge: settle the

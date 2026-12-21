@@ -458,7 +458,11 @@ both ways, with the way from 1.0.2 up and back. The release was published at
 17:34 UTC as a full release, the two commands of the README were run from the
 public release on two fresh machines, and the `release` workflow ran on the
 event of the publication and attached the checksums, the build information and
-the SBOMs (50859229908) (`TEST_REPORT.md`, section 12). The installation of the
+the SBOMs (50859229908) (`TEST_REPORT.md`, section 12). After the publication, on
+the same day, the four evidence files of the release were signed with the OpenPGP
+key of the project, made for this purpose and kept outside the repository, and the
+signatures and the public key were added to the release (`RELEASE_SIGNING.md`;
+nothing of the fourteen files of the publication was replaced). The installation of the
 owner was not moved: see CHG-021.
 
 ## 6. How to add an entry
