@@ -75,7 +75,7 @@ by allowing a monitoring host through the firewall.
 | Setting | When |
 |---|---|
 | `MYTEL_REMOTE_DOMAIN` | the name clients and browsers use, e.g. `remote.example.com`. Its address record must point at the host's public address. Required for built-in TLS |
-| `MYTEL_REMOTE_PUBLIC_IPV4` | when the host is behind one-to-one address translation (its own address is not its public one): the public address clients use when no name is set |
+| `MYTEL_REMOTE_PUBLIC_IPV4` | when the host is behind one-to-one address translation (its own address is not its public one): the public address clients use when no name is set. With no name and no address, the installer writes the address of the host on its network; set the public one when clients come from outside that network |
 | `MYTEL_REMOTE_HTTP_PORT` | another host port for the plain-HTTP console (default 8080) |
 
 Without a name and without a public address, the installation works, but

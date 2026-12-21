@@ -74,6 +74,28 @@ lower_ascii() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 
 is_yes() { case "$(lower_ascii "$1")" in 1|true|yes|on|y) return 0 ;; esac; return 1; }
 
+# The address this machine has on the network its default route leaves by:
+# what clients on that network reach it at. Nothing when no address is found
+# (a machine without a network, or a container). The same function is in both
+# installers: the three must stay the same. Never fails.
+host_ipv4() {
+    local out=''
+    out="$( { ip -4 route get 1 2>/dev/null || true; } | sed -n 's/.* src \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
+    [ -n "$out" ] || out="$( { hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1; } || true)"
+    printf '%s\n' "${out:-}"
+}
+
+# True for an address that is reached from its own network only (the private
+# and the link-local ranges). The same function is in both installers.
+ipv4_private() {
+    local a b
+    IFS=. read -r a b _ <<<"${1:-}"
+    case "$a.$b" in
+        10.* | 127.* | 169.254 | 192.168 | 192.0.0 | 172.1[6-9] | 172.2[0-9] | 172.3[0-1]) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # Prints its argument once, on the terminal only: standard output when that is
 # a terminal, otherwise the controlling terminal. Returns 1 when there is none
 # (output redirected and no terminal): the caller then says how to retrieve the

@@ -15,7 +15,7 @@ DOCTOR_EXTERNAL=0
 
 # 1. Files and settings.
 dr_settings() {
-    local f problem db tls external listed port
+    local f problem db tls external listed port found
     while IFS= read -r f; do
         [ -n "$f" ] || continue
         [ -f "$INSTALL_DIR/$f" ] || dr_fail "$INSTALL_DIR/$f is listed in compose.files but is missing."
@@ -55,8 +55,19 @@ dr_settings() {
     if is_yes "$(env_get MYTEL_REMOTE_HSTS)" && [ "$tls" != builtin ]; then
         dr_warn "MYTEL_REMOTE_HSTS has an effect with built-in TLS only."
     fi
-    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ] && [ -z "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ]; then
-        dr_warn "neither MYTEL_REMOTE_DOMAIN nor MYTEL_REMOTE_PUBLIC_IPV4 is set, so clients have no address to use. Set one of them in .env and restart."
+    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ]; then
+        if [ -z "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ]; then
+            # (DEF-090) The browser client follows the address the console is
+            # opened with; the desktop and mobile apps need an address.
+            found="$(host_ipv4)"
+            if [ -n "$found" ]; then
+                dr_warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4=$found in .env (the address of this machine) and restart."
+            else
+                dr_warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4 in .env to the address apps reach and restart."
+            fi
+        elif ipv4_private "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"; then
+            dr_warn "MYTEL_REMOTE_PUBLIC_IPV4 is $(env_get MYTEL_REMOTE_PUBLIC_IPV4), an address of a private network: apps outside that network (through address translation or a port forward) cannot reach the servers. Set it to the public address in .env and restart, or give the installation a name (MYTEL_REMOTE_DOMAIN)."
+        fi
     fi
 }
 
@@ -89,7 +100,7 @@ dr_containers() {
                 starting | none) dr_warn "$c is running; its health is not known yet ($rest)" ;;
                 *) dr_fail "$c is $rest. See: $BIN_PATH logs app" ;;
             esac
-            image="$(dk container inspect --format '{{.Config.Image}}' "$c" 2>/dev/null)"
+            image="$(dk container inspect --format '{{.Config.Image}}' "$c" 2>/dev/null || true)"
             if [ "$image" = "$(env_get MYTEL_REMOTE_IMAGE)" ]; then
                 dr_ok "the console runs the image named in .env ($image)"
             else
@@ -206,7 +217,10 @@ dr_network() {
             fi
         fi
         if [ "$DOCTOR_TLS" != none ]; then
-            end="$(timeout 15 openssl s_client -connect "$domain:443" -servername "$domain" </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | sed 's/notAfter=//')"
+            # The probe fails when nothing answers (DEF-091): a failing pipeline
+            # in an assignment ended the whole command under `set -e`, after
+            # the FAILED line and before the checks that follow.
+            end="$( { timeout 15 openssl s_client -connect "$domain:443" -servername "$domain" </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | sed 's/notAfter=//'; } || true)"
             if [ -z "$end" ]; then
                 dr_fail "no TLS service answers on $domain:443. Check the firewall, the certificate ($BIN_PATH logs caddy) and that $domain reaches this host."
             else

@@ -126,7 +126,7 @@ bash install-native.sh --help
 |---|---|
 | `--yes` | no questions; what is needed must be given here |
 | `--domain HOSTNAME` | the public name of the installation |
-| `--public-ipv4 ADDRESS` | the public address, when there is no name |
+| `--public-ipv4 ADDRESS` | the public address, when there is no name (without it: the address of this machine on its network) |
 | `--admin-username NAME` | the login name of the administrator (`admin`) |
 | `--admin-password-file F` | the first line of F is the password of the administrator |
 | `--tls none\|builtin\|proxy` | TLS (`none`; `builtin` needs a name) |

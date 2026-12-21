@@ -80,6 +80,29 @@ it('uses wss and drops the implied port for an https console', function () {
         ->assertSee('wss:\/\/console.example.com\/ws\/id', false);
 });
 
+/*
+ * An installation that declares no public address falls back to "localhost" in
+ * APP_URL. The browser opened the console on the address it can reach, and the
+ * bridge is on that same origin; "localhost" made every session from another
+ * machine fail before the first frame (DEF-090).
+ */
+it('follows the address the page was opened on when the console declares localhost', function () {
+    config(['app.url' => 'http://localhost:8080', 'cortendesk.ws_id_url' => '', 'cortendesk.ws_relay_url' => '']);
+
+    // The request is made with the address the browser would use: the test
+    // request is built from the URI, so the host and the port come from it.
+    $response = $this->actingAs(User::factory()->create())
+        ->get('http://203.0.113.10:8080/webclient');
+
+    expect($response->viewData('wsIdUrl'))->toBe('ws://203.0.113.10:8080/ws/id')
+        ->and($response->viewData('wsRelayUrl'))->toBe('ws://203.0.113.10:8080/ws/relay');
+
+    $response->assertOk()
+        ->assertSee('ws:\/\/203.0.113.10:8080\/ws\/id', false)
+        ->assertSee('ws:\/\/203.0.113.10:8080\/ws\/relay', false)
+        ->assertDontSee('localhost:8080\/ws\/id', false);
+});
+
 it('keeps a non-default https port', function () {
     config(['app.url' => 'https://console.example.com:8443', 'cortendesk.ws_id_url' => '', 'cortendesk.ws_relay_url' => '']);
 

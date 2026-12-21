@@ -28,7 +28,7 @@ built-in password.
 |---|---|---|---|
 | `MYTEL_REMOTE_HTTP_PORT` | no | `8080` | Host port of the web console when TLS is not built in |
 | `MYTEL_REMOTE_TLS` | no | `none` | `none`, `builtin` (Caddy obtains a certificate) or `proxy` (an existing reverse proxy terminates TLS) |
-| `MYTEL_REMOTE_PUBLIC_IPV4` | no | empty | Public address when the host is behind one-to-one address translation |
+| `MYTEL_REMOTE_PUBLIC_IPV4` | no | empty | Public address when the host is behind one-to-one address translation. The installer writes the address of the host on its network when no name is given; with neither, the browser client follows the address the console is opened with and apps are told `127.0.0.1` |
 | `MYTEL_REMOTE_ID_SERVER` | no | empty | External ID server instead of the embedded one |
 | `MYTEL_REMOTE_RELAY_SERVER` | no | empty | External relay server instead of the embedded one |
 | `MYTEL_REMOTE_SERVER_PUBLIC_KEY` | with `MYTEL_REMOTE_ID_SERVER` | empty | The public key of that ID server: the one line of its `id_ed25519.pub` |

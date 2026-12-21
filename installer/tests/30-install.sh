@@ -8,6 +8,14 @@ set -u
 T_WORK="$(mktemp -d)"
 export T_WORK
 make_docker_shim
+# The network of these tests (DEF-092): a stand-in for `ip` answers with the
+# default route of a machine whose address is 203.0.113.7, and one for
+# `hostname -I` with another address. What the installer finds on the machine
+# is thereby the same in every run.
+printf '%s\n' '#!/bin/sh' 'echo "1.0.0.0 via 10.0.0.1 dev eth0 src 203.0.113.7 uid 0"' > "$T_WORK/bin/ip"
+# shellcheck disable=SC2016  # the stand-in is a script of its own; it reads its arguments when it runs
+printf '%s\n' '#!/bin/sh' '[ "${1:-}" = -I ] && { echo "198.51.100.9 2001:db8::1"; exit 0; }' 'exec /bin/hostname "$@"' > "$T_WORK/bin/hostname"
+chmod +x "$T_WORK/bin/ip" "$T_WORK/bin/hostname"
 load_libs common preflight deploy
 # The installer is sourced, never run: its functions are what is tested.
 MYTEL_INSTALL_SOURCED=1
@@ -87,6 +95,18 @@ for p in 0 65536 abc 80a '' -1 ' 80'; do
 done
 for u in admin operator.name a_b-c d@e.example; do
     t_ok "login name '$u'" valid_username "$u"
+done
+for a in 203.0.113.7 10.0.0.1 10.20.30.40 172.16.0.1 172.31.255.254; do
+    t_ok "IPv4 address '$a'" valid_ipv4 "$a"
+done
+for a in '' '203.0.113.7 ' '203.0.113' '203.0.113.7.1' '203.0.113.256' '999.1.1.1' 'fe80::1' 'a.b.c.d'; do
+    if valid_ipv4 "$a" >/dev/null 2>&1; then t_count; t_fail "not an IPv4 address: '$a'"; else t_count; t_pass "not an IPv4 address: '$a'"; fi
+done
+for a in 10.1.2.3 172.16.0.1 172.31.9.9 10.20.30.40 127.0.0.1; do
+    t_ok "private address '$a'" ipv4_private "$a"
+done
+for a in 203.0.113.7 8.8.8.8 172.15.0.1 172.32.0.1 192.169.0.1; do
+    if ipv4_private "$a" >/dev/null 2>&1; then t_count; t_fail "not a private address: '$a'"; else t_count; t_pass "not a private address: '$a'"; fi
 done
 for u in '' 'a b' 'a;b' 'a/b' 'ümit' 'a"b'; do
     if valid_username "$u" >/dev/null 2>&1; then t_count; t_fail "not a login name: '$u'"; else t_count; t_pass "not a login name: '$u'"; fi
@@ -220,6 +240,35 @@ t_has "the libraries were taken out of the image" "$(docker_log)" "<run> <--rm> 
 t_lacks "the image is there: nothing is downloaded" "$(docker_log)" "<pull>"
 t_eq "still no installation directory" "$(install_dir_there)" 0
 
+t_group "the address of the installation when it has no name"
+# (DEF-092) Without a name and without an address, desktop and mobile apps were
+# told the servers are at "localhost", which only works on the host itself. The
+# installer now finds the address of the machine on its network and has apps
+# use that, unless another one is given; the browser client follows the address
+# the console is opened with either way.
+t_eq "found: the source address of the default route" "$(host_ipv4)" 203.0.113.7
+mv "$T_WORK/bin/ip" "$T_WORK/ip.stand-in"
+t_eq "without a default route: the first address of the machine" "$(host_ipv4)" 198.51.100.9
+mv "$T_WORK/ip.stand-in" "$T_WORK/bin/ip"
+t_installer "an address that is not one is refused" 2 --yes --dry-run --public-ipv4 203.0.113.999
+t_has "and says what it takes" "$T_OUT" "is not an IPv4 address"
+t_installer "one of its numbers above 255 is refused too" 2 --yes --dry-run --public-ipv4 203.0.113.300
+t_installer "an address given is taken" 0 --yes --dry-run --public-ipv4 198.51.100.4
+t_has "in the plan" "$T_OUT" "address:   198.51.100.4"
+t_installer "without one, the address of the machine is in the plan" 0 --yes --dry-run
+t_has "the plan names the address found" "$T_OUT" "address:   203.0.113.7"
+t_installer "with a name, no address is looked for" 0 --yes --dry-run --domain remote.example.com --tls builtin
+t_lacks "the plan has no address line" "$T_OUT" "address:"
+t_installer "a name and an address together are allowed" 0 --yes --dry-run --domain remote.example.com --tls proxy --public-ipv4 198.51.100.4
+t_lacks "the plan has no address line there either" "$T_OUT" "address:"
+# Without Docker and without the image, the installer shows its first plan and
+# returns before the libraries of the image are there: the address is found there too.
+rm -f "$SHIM_DIR/docker-up" "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+t_installer "the first plan, without Docker and the image" 0 --yes --dry-run
+t_has "names the address found" "$T_OUT" "address:       203.0.113.7"
+touch "$SHIM_DIR/docker-up"
+printf '1.0.2\n' > "$SHIM_DIR/label-dashsaman_mytel-remote_1.0.2"
+
 t_group "a whole installation, against the stand-in"
 docker_ready_with_image
 fresh_install_dir
@@ -230,16 +279,18 @@ t_eq "exit code" "$T_RC" 0
 t_has "reports the installation" "$out" "is installed"
 t_has "says the password was generated" "$out" "generated but not printed"
 t_has "says how to get it" "$out" "MYTEL_REMOTE_ADMIN_PASSWORD="
-t_has "the address of the console" "$out" "http://<address of this host>:8080"
+t_has "the address of the console is the address found on the machine" "$out" "http://203.0.113.7:8080"
 t_has "the administrator" "$out" "Administrator: admin"
 t_has "reminds of plain HTTP" "$out" "plain HTTP"
 t_has "the tool" "$out" "status|doctor|backup|update|help"
+t_lacks "a public address: no word of clients from other networks" "$out" "port forward"
 t_eq ".env exists, for root only" "$(stat -c %a "$T_WORK/install/.env")" 600
 password="$(env_get MYTEL_REMOTE_ADMIN_PASSWORD)"
 t_matches "a password was generated for the administrator" "$password" '^[A-Za-z0-9]{20}$'
 t_count
 if grep -qF -- "$password" <<<"$out"; then t_fail "the password is not in the output"; else t_pass "the password is not in the output"; fi
 t_eq "settings: version" "$(env_get MYTEL_REMOTE_VERSION)" 1.0.2
+t_eq "settings: the address apps are told" "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" 203.0.113.7
 t_eq "settings: image" "$(env_get MYTEL_REMOTE_IMAGE)" dashsaman/mytel-remote:1.0.2
 t_eq "settings: database" "$(env_get MYTEL_REMOTE_DB)" sqlite
 t_eq "settings: TLS" "$(env_get MYTEL_REMOTE_TLS)" none
@@ -286,6 +337,13 @@ t_has "and why" "$T_OUT" "cannot change the database type"
 t_installer "another data directory is refused: exit code 12" 12 --yes --data-dir "$T_WORK/other-data"
 t_has "and why" "$T_OUT" "cannot move it"
 t_eq "a refused change leaves .env as it was" "$(env_get MYTEL_REMOTE_DB)" sqlite
+t_eq "an address that was not given is left as it was" "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" 203.0.113.7
+run_installer --yes --public-ipv4 10.20.30.40 --data-dir "$T_WORK/data"
+out="$T_OUT"
+t_eq "an address given on an existing installation: exit code" "$T_RC" 0
+t_eq "it is written" "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" 10.20.30.40
+t_has "the console is shown at it" "$out" "http://10.20.30.40:9090"
+t_has "and that clients from other networks need the public address" "$out" "address translation or a port forward"
 
 t_group "the version the image reports"
 fresh_install_dir
@@ -803,6 +861,77 @@ t_has "written with an equals sign" "$(tail -n 1 "$SHIM_LOG")" '<logs> <--tail=7
 docker_log_reset
 out="$(logs_probe app 2>&1)"
 t_has "and 200 lines unless said" "$(tail -n 1 "$SHIM_LOG")" '<logs> <--tail=200> <app>'
+
+t_group "doctor finishes its round when a check fails"
+# (DEF-091) On an installation with built-in TLS whose name does not resolve,
+# doctor printed the FAILED line and then stopped with the trailer of an
+# unexpected stop: the certificate probe fails, and a failing pipeline in an
+# assignment ends the command under `set -e`. The checks after it and the
+# summary never ran. The checks that need Docker are stood in for here.
+rm -rf "$T_WORK/install"
+mkdir -p "$T_WORK/install"
+doctor_env() {
+    # The directory of the installation of these tests, as doctor needs it.
+    # shellcheck disable=SC2317  # called below, in this file
+    printf '%s\n' compose.yml compose.tls.yml > "$T_WORK/install/compose.files"
+    printf 'services: {}\n' > "$T_WORK/install/compose.yml"
+    printf '# stand-in\n' > "$T_WORK/install/Caddyfile"
+    printf '%s\n' 'MYTEL_REMOTE_VERSION=1.0.2' 'MYTEL_REMOTE_IMAGE=dashsaman/mytel-remote:1.0.2' \
+        "MYTEL_REMOTE_DOMAIN=${1-remote.test}" "MYTEL_REMOTE_TLS=${2:-builtin}" 'MYTEL_REMOTE_DB=sqlite' \
+        'MYTEL_REMOTE_HTTP_PORT=8080' "MYTEL_REMOTE_DATA_DIR=$T_WORK/doctor-data" \
+        "MYTEL_REMOTE_PUBLIC_IPV4=${3-}" 'MYTEL_REMOTE_ADMIN_USERNAME=admin' "MYTEL_REMOTE_ADMIN_PASSWORD=$(new_password)" \
+        > "$T_WORK/install/.env"
+    chmod 600 "$T_WORK/install/.env"
+}
+doctor_probe() (
+    set +e
+    load_libs common preflight deploy doctor backup
+    eval "$(sed '$d' "$TESTS_DIR/../mytel-remote")"
+    # shellcheck disable=SC2329  # the stand-ins are called by doctor_run, not from here
+    docker_usable() { return 0; }
+    # shellcheck disable=SC2329
+    compose_version() { echo 5.8.1; }
+    # shellcheck disable=SC2329
+    project_containers() { :; }
+    # shellcheck disable=SC2329
+    dr_containers() { :; }
+    # shellcheck disable=SC2329
+    dr_console() { :; }
+    # shellcheck disable=SC2329
+    dr_application() { :; }
+    # shellcheck disable=SC2329
+    dr_keys() { :; }
+    cmd_doctor
+)
+# A stand-in for openssl that cannot connect: nothing answers on the name.
+printf '%s\n' '#!/bin/sh' 'echo "call: $*" >> "'"$T_WORK"'/openssl.log"' 'exit 1' > "$T_WORK/bin/openssl"
+chmod +x "$T_WORK/bin/openssl"
+: > "$T_WORK/openssl.log"
+doctor_env
+out="$(doctor_probe 2>&1)"
+rc=$?
+t_eq "a name that does not resolve: exit code" "$rc" 1
+t_has "the name is reported" "$out" "remote.test does not resolve"
+t_has "the certificate is reported" "$out" "no TLS service answers on remote.test:443"
+t_has "the probe was made for the name" "$(cat "$T_WORK/openssl.log")" "-connect remote.test:443"
+t_has "the round is finished with its summary" "$out" "check(s) failed"
+t_lacks "and without the trailer of an unexpected stop" "$out" "stopped unexpectedly"
+t_has "the memory of the machine is still checked after it" "$out" "MB of memory"
+rm -f "$T_WORK/bin/openssl"
+doctor_env '' none ''
+out="$(doctor_probe 2>&1)"
+t_has "without a name or an address, doctor names the address of this machine for the apps" "$out" "MYTEL_REMOTE_PUBLIC_IPV4=203.0.113.7"
+doctor_env '' none 10.20.30.40
+out="$(doctor_probe 2>&1)"
+t_has "a private address: apps from other networks are warned about" "$out" "an address of a private network"
+doctor_env '' none 203.0.113.7
+out="$(doctor_probe 2>&1)"
+t_lacks "a public address: no warning about it" "$out" "MYTEL_REMOTE_PUBLIC_IPV4"
+doctor_env remote.example.com builtin 10.20.30.40
+out="$(doctor_probe 2>&1)"
+t_lacks "with a name, the address is not asked about" "$out" "MYTEL_REMOTE_PUBLIC_IPV4"
+rm -f "$T_WORK/openssl.log"
+rm -rf "$T_WORK/install"
 
 t_group "the tool of the installation without a container"
 # (DEF-085 to DEF-089) its commands are run here with a stand-in for systemctl;

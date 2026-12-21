@@ -7,6 +7,8 @@
 # Options:
 #   --yes                    no questions; what is needed must be given here
 #   --domain HOSTNAME        public name of the installation (a bare hostname)
+#   --public-ipv4 ADDRESS    public address of this host, when it has no name;
+#                            without it, the address of this machine on its network
 #   --admin-username NAME    administrator login name (default: admin)
 #   --admin-password-file F  first line of F is the administrator's password;
 #                            without it one is generated and shown once
@@ -18,8 +20,8 @@
 #   --dry-run                check the host and show what would be done
 #   --version | --help
 #
-# Written for Ubuntu 22.04/24.04 and Debian 12/13 on x86-64 or arm64. Needs
-# 10 GB of free disk and 1 GB of memory. Installs Docker Engine with its
+# Written for Ubuntu 22.04/24.04/26.04 and Debian 12/13 on x86-64 or arm64.
+# Needs 10 GB of free disk and 1 GB of memory. Installs Docker Engine with its
 # Compose plugin from Docker's own repository when Docker is missing.
 #
 # The installer is one command on purpose. Everything version-specific — the
@@ -202,7 +204,51 @@ lower_ascii() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 valid_hostname() { grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' <<<"$1"; }
 valid_port() { grep -Eq '^[0-9]+$' <<<"$1" && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 valid_username() { grep -Eq '^[A-Za-z0-9._@-]{1,64}$' <<<"$1"; }
+# Four numbers from 0 to 255, apart; nothing else. The same function is in the
+# installer without a container.
+valid_ipv4() {
+    local part
+    grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$' <<<"$1" || return 1
+    for part in ${1//./ }; do
+        [ "$((10#$part))" -le 255 ] || return 1
+    done
+    return 0
+}
 have_terminal() { { : </dev/tty; } 2>/dev/null; }
+
+# Without a name and without an address, the desktop and mobile apps are told
+# the servers are at the address of this machine on its network (DEF-092: an
+# installation without either told them "localhost"). Nothing is looked for
+# with a name, with built-in TLS (which needs a name), or when an address is
+# there already.
+find_address() {
+    [ -z "$PLAN_DOMAIN" ] && [ "$PLAN_TLS" != builtin ] && [ -z "$PLAN_IPV4" ] || return 0
+    PLAN_IPV4="$(host_ipv4)"
+}
+
+# The address this machine has on the network its default route leaves by:
+# what clients on that network reach it at. Nothing when no address is found
+# (a machine without a network, or a container). The same function is in the
+# installer without a container and in the image's library (lib/common.sh,
+# host_ipv4): the three must stay the same.
+host_ipv4() {
+    local out=''
+    out="$( { ip -4 route get 1 2>/dev/null || true; } | sed -n 's/.* src \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
+    [ -n "$out" ] || out="$( { hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1; } || true)"
+    printf '%s\n' "$out"
+}
+
+# True for an address that is reached from its own network only (the private
+# and the link-local ranges). The same function is in the image's library
+# (lib/common.sh, ipv4_private).
+ipv4_private() {
+    local a b
+    IFS=. read -r a b _ <<<"$1"
+    case "$a.$b" in
+        10.* | 127.* | 169.254 | 192.168 | 192.0.0 | 172.1[6-9] | 172.2[0-9] | 172.3[0-1]) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 
 # True for a host port of the web console that is one of the ports of the
 # protocol, which the console must never take. (The library of the image keeps
@@ -261,18 +307,21 @@ show_plan() {
     say "   database:      $PLAN_DB"
     say "   TLS:           $PLAN_TLS${PLAN_DOMAIN:+ (name: $PLAN_DOMAIN)}"
     say "   web port:      $PLAN_HTTP_PORT"
+    if [ -z "$PLAN_DOMAIN" ] && [ "$PLAN_TLS" != builtin ]; then
+        say "   address:       ${PLAN_IPV4:-none found; desktop and mobile apps need one (--public-ipv4)}"
+    fi
     say "   data:          $PLAN_DATA_DIR"
     say "   administrator: $PLAN_ADMIN_USER, password $password"
 }
 
 # ---- main -----------------------------------------------------------------------
 installer_main() {
-    local given_domain=0 given_tls=0 given_port=0 given_db=0 given_data=0
+    local given_domain=0 given_tls=0 given_port=0 given_db=0 given_data=0 given_ipv4=0
     local f d u choice
     verify_own_checksum "$0"
 
     PLAN_YES=0 PLAN_DRY_RUN=0 PLAN_VERSION="$MYTEL_REMOTE_VERSION" PLAN_IMAGE="$MYTEL_REMOTE_IMAGE"
-    PLAN_DOMAIN='' PLAN_ADMIN_USER=admin PLAN_PASSWORD_FILE='' PLAN_DB=sqlite PLAN_TLS=none
+    PLAN_DOMAIN='' PLAN_IPV4='' PLAN_ADMIN_USER=admin PLAN_PASSWORD_FILE='' PLAN_DB=sqlite PLAN_TLS=none
     PLAN_HTTP_PORT=8080 PLAN_DATA_DIR=/var/lib/mytel-remote
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -282,6 +331,12 @@ installer_main() {
                 [ $# -ge 2 ] || usage_error "--domain needs a hostname"
                 PLAN_DOMAIN="$(lower_ascii "$2")"
                 given_domain=1
+                shift
+                ;;
+            --public-ipv4)
+                [ $# -ge 2 ] || usage_error "--public-ipv4 needs an address"
+                PLAN_IPV4="$2"
+                given_ipv4=1
                 shift
                 ;;
             --admin-username)
@@ -333,6 +388,7 @@ installer_main() {
     umask 022
 
     [ -z "$PLAN_DOMAIN" ] || valid_hostname "$PLAN_DOMAIN" || usage_error "'$PLAN_DOMAIN' is not a hostname (no scheme, path or port): --domain remote.example.com"
+    [ -z "$PLAN_IPV4" ] || valid_ipv4 "$PLAN_IPV4" || usage_error "'$PLAN_IPV4' is not an IPv4 address (four numbers, nothing else): --public-ipv4 203.0.113.10"
     case "$PLAN_DB" in sqlite | mariadb | external) ;; *) usage_error "--db must be sqlite, mariadb or external" ;; esac
     case "$PLAN_TLS" in none | builtin | proxy) ;; *) usage_error "--tls must be none, builtin or proxy" ;; esac
     valid_port "$PLAN_HTTP_PORT" || usage_error "--http-port must be a port (1-65535)"
@@ -372,6 +428,7 @@ installer_main() {
         # run; the plan is shown with the first checks only.
         say
         say "Dry run for MyTel Remote in $MYTEL_REMOTE_CLI_INSTALL_DIR:"
+        find_address
         show_plan
         say
         say "Nothing was changed. The image is not on this machine, so the checks of the image (ports, disk, memory on every path) were not run."
@@ -394,6 +451,7 @@ installer_main() {
         if [ "$given_tls" = 0 ]; then PLAN_TLS="$(env_get MYTEL_REMOTE_TLS)"; [ -n "$PLAN_TLS" ] || PLAN_TLS=none; fi
         if [ "$given_port" = 0 ]; then PLAN_HTTP_PORT="$(env_get MYTEL_REMOTE_HTTP_PORT)"; [ -n "$PLAN_HTTP_PORT" ] || PLAN_HTTP_PORT=8080; fi
         if [ "$given_domain" = 0 ]; then PLAN_DOMAIN="$(env_get MYTEL_REMOTE_DOMAIN)"; fi
+        if [ "$given_ipv4" = 0 ]; then PLAN_IPV4="$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"; fi
         if [ "$given_db" = 0 ]; then PLAN_DB="$(env_get MYTEL_REMOTE_DB)"; [ -n "$PLAN_DB" ] || PLAN_DB=sqlite; fi
         if [ "$given_data" = 0 ]; then d="$(env_get MYTEL_REMOTE_DATA_DIR)"; [ -z "$d" ] || PLAN_DATA_DIR="$d"; fi
         u="$(env_get MYTEL_REMOTE_ADMIN_USERNAME)"
@@ -405,8 +463,12 @@ installer_main() {
     PLAN_IMAGE_GIVEN=$([ "$PLAN_IMAGE" != "$MYTEL_REMOTE_IMAGE" ] && echo 1 || echo 0)
     # shellcheck disable=SC2034
     PLAN_TLS_GIVEN=$given_tls PLAN_PORT_GIVEN=$given_port PLAN_DOMAIN_GIVEN=$given_domain
+    # shellcheck disable=SC2034
+    PLAN_IPV4_GIVEN=$given_ipv4
 
     # --- questions ---
+    # What was not given was read from .env above on an existing installation.
+    find_address
     if [ "$PLAN_YES" != 1 ]; then
         say
         say "MyTel Remote $PLAN_VERSION. A few answers; Enter takes the default."
@@ -426,6 +488,12 @@ installer_main() {
             PLAN_TLS="$choice"
         else
             PLAN_TLS=none
+            while :; do
+                ask PLAN_IPV4 "${PLAN_IPV4:-$(host_ipv4)}" "Public IPv4 address of this machine, for the desktop and mobile apps (Enter: the address found on it; none: leave it out):"
+                case "$PLAN_IPV4" in none) PLAN_IPV4='' ; break ;; esac
+                [ -z "$PLAN_IPV4" ] || valid_ipv4 "$PLAN_IPV4" || { say "  That is not an IPv4 address, such as 203.0.113.10."; continue; }
+                break
+            done
         fi
         while :; do
             ask PLAN_ADMIN_USER "$PLAN_ADMIN_USER" "Administrator login name:"
@@ -464,6 +532,10 @@ installer_main() {
         say "This will install:"
         show_plan
         confirm "Install now?" yes || { say "Cancelled. Nothing was changed."; return 0; }
+        # An address answered or accepted here is a change; on an existing
+        # installation only what was asked for is written.
+        # shellcheck disable=SC2034  # read by mr_deploy (lib/deploy.sh)
+        [ -z "$PLAN_IPV4" ] || [ "$PLAN_IPV4" = "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ] || PLAN_IPV4_GIVEN=1
     fi
 
     mr_deploy

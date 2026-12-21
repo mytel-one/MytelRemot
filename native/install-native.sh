@@ -7,7 +7,8 @@
 # Options:
 #   --yes                     no questions; what is needed must be given here
 #   --domain HOSTNAME         public name of the installation (a bare hostname)
-#   --public-ipv4 ADDRESS     the public address, when there is no name
+#   --public-ipv4 ADDRESS     the public address, when there is no name (default:
+#                             the address of this machine on its network)
 #   --admin-username NAME     administrator login name (default: admin)
 #   --admin-password-file F   first line of F is the administrator's password;
 #                             without it one is generated and shown once
@@ -22,7 +23,7 @@
 #   --dry-run                 check the host and show what would be done
 #   --version (alone) | --help
 #
-# Written for Ubuntu 22.04/24.04 and Debian 12/13 on x86-64 or arm64 with
+# Written for Ubuntu 22.04/24.04/26.04 and Debian 12/13 on x86-64 or arm64 with
 # systemd. Nothing is installed into the system — no Docker, no PHP, no web
 # server, no database: the bundle holds the software of the product image
 # (the console, PHP, nginx, the ID and relay servers) and it runs from
@@ -95,10 +96,29 @@ lower_ascii() {
     printf '%s' "$1" | tr 'A-Z' 'a-z'
 }
 valid_hostname() { grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' <<<"$1"; }
-valid_ipv4() { grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$' <<<"$1"; }
+# Four numbers from 0 to 255, apart; nothing else. The same function is in the
+# installer with a container.
+valid_ipv4() {
+    local part
+    grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$' <<<"$1" || return 1
+    for part in ${1//./ }; do
+        [ "$((10#$part))" -le 255 ] || return 1
+    done
+    return 0
+}
 valid_port() { grep -Eq '^[0-9]+$' <<<"$1" && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 valid_username() { grep -Eq '^[A-Za-z0-9._@-]{1,64}$' <<<"$1"; }
 have_terminal() { { : </dev/tty; } 2>/dev/null; }
+# The address this machine has on the network its default route leaves by: what
+# clients on that network reach it at. Nothing when no address is found. The
+# same function is in the installer with a container and in the image's library
+# (lib/common.sh): the three must stay the same.
+host_ipv4() {
+    local out=''
+    out="$( { ip -4 route get 1 2>/dev/null || true; } | sed -n 's/.* src \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
+    [ -n "$out" ] || out="$( { hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1; } || true)"
+    printf '%s\n' "$out"
+}
 arch_name() {
     case "$(uname -m)" in
         x86_64 | amd64) echo amd64 ;;
@@ -626,6 +646,16 @@ installer_main() {
         PLAN_PASSWORD_FILE=''
     fi
 
+    # Without a name, the desktop and mobile apps are told the servers are at
+    # the address of this machine on its network, unless another one is given
+    # (DEF-092: an installation without either told them "localhost"). On an
+    # existing installation only what was asked for is changed.
+    if [ "$UPGRADE" = 0 ] || [ "$PLAN_YES" != 1 ]; then
+        if [ -z "$PLAN_DOMAIN" ] && [ "$PLAN_TLS" != builtin ] && [ -z "$PLAN_IPV4" ]; then
+            PLAN_IPV4="$(host_ipv4)"
+        fi
+    fi
+
     # --- questions ---
     if [ "$PLAN_YES" != 1 ]; then
         say
@@ -646,6 +676,12 @@ installer_main() {
             PLAN_TLS="$choice"
         else
             PLAN_TLS=none
+            while :; do
+                ask PLAN_IPV4 "${PLAN_IPV4:-$(host_ipv4)}" "Public IPv4 address of this machine, for the desktop and mobile apps (Enter: the address found on it; none: leave it out):"
+                case "$PLAN_IPV4" in none) PLAN_IPV4='' ; break ;; esac
+                [ -z "$PLAN_IPV4" ] || valid_ipv4 "$PLAN_IPV4" || { say "  That is not an IPv4 address, such as 203.0.113.10."; continue; }
+                break
+            done
         fi
         while :; do
             ask PLAN_ADMIN_USER "$PLAN_ADMIN_USER" "Administrator login name:"
