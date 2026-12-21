@@ -5,7 +5,7 @@ is recorded. The private record of the owner's infrastructure (addresses,
 credentials, router configuration) is kept outside this repository; this
 document holds the process and a sanitized log.
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-21.
 
 ## 1. Code
 
@@ -220,9 +220,30 @@ hand. (The updates of 2026-12-12 and of the day, to the eighth and the ninth
 pass of the design review, were made the same way and are in
 `PROJECT_STATUS.md`.)
 
+**CHG-021, 2026-12-21: a path for a test from outside the network, on the
+shared router and on the test server, made for a few hours and removed by its
+own timers the same day.** On the router three rules of destination
+translation, one entry of an address list and one scheduler, each marked with
+the comment of the test and placed so that they caught only the test's own
+traffic; on the test server one forward and one timer. Through it a session of
+the browser client was opened from a network outside, over the public address
+of the site, to a test machine behind the address translation of the test
+server: on a secure page the screen of the device and typed text. A plain page
+showed nothing there, which became DEF-096. The scheduler and the timer
+removed everything at the hour they were made for. Read afterwards: the counts
+of the router are those of before the test (78 rules of destination
+translation, 2959 entries of address lists, one scheduler) and no rule with
+the mark is left on either machine. Nothing was exported from the router and
+no other service was touched. The website and the name of the product were not
+changed.
+
 **Pending on the installation (not done when this was written; each gets its
 identifier when it is made):**
 
+- the update to `1.0.3`: on 2026-12-21 the server of the installation did not
+  answer (no reply from the workstation, no entry in the table of neighbours,
+  every port timed out), so it still runs the published image of `1.0.2`
+  (CHG-020). The command is the one of CHG-020 with `1.0.3`;
 - the first automatic run of the scheduled backup: the timer is on and
   announces the next run for 2026-12-12 02:33:17 UTC; the run itself has not
   been seen;
@@ -412,6 +433,33 @@ into an image or installed. **The installation of the owner still runs the
 image of the release 1.0.2 (CHG-020), whose console was built from the lock
 file with those 30 advisories** (the same lock file as the default branch
 before this change); it keeps them until a release that carries this change.
+
+**Since then, the same day: the release 1.0.3.** The merges from the release
+1.0.2 to it, in first-parent order: `d914b71` and `3e0307d` (the main page of the
+repository, Persian first; 2026-12-13), `b2422ae` (the release 1.0.2 made a full
+release), `ddb67cf` (the console brought to upstream `v1.24.2`, the paragraph
+above), `05e0ce2` (the management tools do what their help says), `bc5ec18` (the
+brand of MyTel.one, its site address and its icon on every page and in every
+client), `ccbc43c` (the browser client follows the address it is opened with;
+`doctor` finishes its round; the desktop and mobile apps get the address of the
+machine), `9652c42` (the tab of single sign-on names the switch of the product;
+DEF-093), `d819fe6` (`update` follows a name that moves), `13112f9` (the
+interface pass; DEF-097 to DEF-105), `2384654` (1.0.3: DEF-095, DEF-096, the
+register to DEF-105, the version) and `a6fea97` (the end of a session on a page
+without HTTPS is final). One tag, `v1.0.3`, on `a6fea97`, pushed after the four
+workflows were green there (50845465815, 50845465806, 50845465930, 50845610965);
+on the tag the `image` and `security` workflows green (50850272671,
+50850272717). Both secret scans ran before every push and found nothing. The
+image of the tag was copied to Docker Hub by the manual job (50852629609), and
+the tag `main` by a second copy from the default branch (50853413019). The ten
+files of the draft were checked against the tag, file by file and by their
+checksums, and installed with the image on five fresh machines of the test host,
+both ways, with the way from 1.0.2 up and back. The release was published at
+17:34 UTC as a full release, the two commands of the README were run from the
+public release on two fresh machines, and the `release` workflow ran on the
+event of the publication and attached the checksums, the build information and
+the SBOMs (50859229908) (`TEST_REPORT.md`, section 12). The installation of the
+owner was not moved: see CHG-021.
 
 ## 6. How to add an entry
 

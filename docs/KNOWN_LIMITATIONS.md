@@ -5,58 +5,60 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-13 (the release `1.0.2` is published;
-the tags `v1.0.0` and `v1.0.1` before it were withdrawn before publication;
-one private installation is live on the public name of the product). Until
+Last updated: 2026-12-21 (the release `1.0.3` is published; the tags `v1.0.0`
+and `v1.0.1` were withdrawn before publication; one private installation is
+live on the public name of the product and still runs `1.0.2`). Until
 2026-12-10 this line read "nothing released, nothing deployed".
 
 ## Release state
 
-- **The first published release is `1.0.2`.** It was marked as a pre-release
-  for some hours, until the owner made it a full release on 2026-12-13. There
-  is no signed package, and no client release. The release progression is
-  alpha, beta, release candidate, stable. The tag `v1.0.2` is on `cdc1ada`,
-  pushed and published on 2026-12-13; its image of both architectures is on
-  Docker Hub (`dashsaman/mytel-remote:1.0.2`, also `1.0` and `latest`) and on
-  GitHub Container Registry, and both one-line installers were run from the
-  public release on four fresh machines of a test host and installed on each
-  (`TEST_REPORT.md`). **Two tags before it were withdrawn before publication,
-  and their installer files should not be used:** `v1.0.0` (`ebcb19b`: the one
-  command of the Docker way could not add the repository of Docker on a server
-  without Docker, DEF-079, and the two bootstraps read the address of a
-  private copy of a release differently, DEF-078) and `v1.0.1` (`94625b6`: the
-  image the workflow published for it named its version as `v1.0.1`, and the
-  installer of the tag refused it, DEF-080). Their drafts say so. The images
-  `1.0.0` and `1.0.1` on the registries are the images of those commits and
-  run. The package on GitHub Container Registry is private: the public pulls
-  the image from Docker Hub. (Until the night of 2026-12-13 this said that no
-  release was published.)
-- **`latest` is the image of `1.0.2`.** The `image` workflow moves `latest` on
-  every tag of a version. Since `1.0.2` is a full release, that is what
-  `CHANGE_MANAGEMENT.md` asks in its section 2; what the workflow does with
-  `latest` on a tag of a pre-release has not been exercised. The installer
-  never uses `latest`: it names the version.
-- **The evidence of the release was attached by a run by hand.** The `release`
-  workflow failed on the event of the publication, in its first job (DEF-081),
-  and ran again from the default branch after the correction (DEF-082). So
-  `SHA256SUMS`, `build-info.json` and the two SBOMs of `v1.0.2` are in place
-  and were read again from the public addresses, but the workflow has not
-  passed on the event of a publication yet; it does at the next release.
-- **One installation runs, and it is the owner's.** Nothing was deployed until
-  2026-12-10. Since 2026-12-11 a private installation is live on the public
-  name of the product, made with the product's installer from a locally built
-  image of commit `076c162`. It was upgraded that day and the days after to
-  images built on the workstation from the default branch (CHG-011 to
-  CHG-018), and since 2026-12-13 at 17:08 UTC it runs the published image of
-  `1.0.2`, pulled from Docker Hub (CHG-020). No customer installation exists.
-- **The installation without a container is in the release `1.0.2`.** Its one
-  command was run from the public release on fresh machines of Ubuntu 24.04
-  and Debian 12, and installed on both (`TEST_REPORT.md`). What was not
-  tested on it is listed below.
-- Of 353 requirements, 54 are verified with recorded evidence
-  (`docs/acceptance/status.txt`, third pass of 2026-12-11). No requirement is
-  blocked, and no acceptance scenario (ACC-A to ACC-I) is recorded as passed.
-  Code that exists is not a verified requirement.
+- **The current published release is `1.0.3`**, a full release, on `a6fea97`,
+  pushed and published on 2026-12-21. Its image of both architectures is on
+  Docker Hub (`dashsaman/mytel-remote:1.0.3`, also under `1.0` and `latest`;
+  digest `sha256:6a4bd41529a8b5f3c8c63ecca2d5894267efc0cc1ad2605ec62085c1ed610596`)
+  and on GitHub Container Registry. Both one-line installers were run with the
+  files of the tag and the published image on five fresh machines (Ubuntu
+  22.04, 24.04 and 26.04; Debian 12 and 13), and the two commands of the README
+  as they stand from the public release on two of them
+  (`TEST_REPORT.md`, section 12). Nothing is signed and no client is released,
+  as with `1.0.2`. What the release changes is in its notes; the defects it
+  closes are DEF-090 to DEF-105 in `DEFECT_REGISTER.md`.
+- **The first published release was `1.0.2`** (2026-12-13). It was marked as a
+  pre-release for some hours, until the owner made it a full release. The
+  release progression is alpha, beta, release candidate, stable. **Two tags
+  before it were withdrawn before publication, and their installer files
+  should not be used:** `v1.0.0` (`ebcb19b`: the one command of the Docker way
+  could not add the repository of Docker on a server without Docker, DEF-079,
+  and the two bootstraps read the address of a private copy of a release
+  differently, DEF-078) and `v1.0.1` (`94625b6`: the image the workflow
+  published for it named its version as `v1.0.1`, and the installer of the tag
+  refused it, DEF-080). Their drafts say so. The images `1.0.0` and `1.0.1` on
+  the registries are the images of those commits and run. The package on
+  GitHub Container Registry is private: the public pulls the image from Docker
+  Hub.
+- **`latest` is the image of `1.0.3`.** The `image` workflow moves `latest` on
+  every tag of a version; for `1.0.3` the three tags point to one digest.
+  The installer never uses `latest`: it names the version.
+- **The evidence of the release `1.0.3`.** The ten installer files and bundles were
+  made by the `image` workflow on the tag and checked against the tag, file by file
+  and by their checksums, before publication. `SHA256SUMS`, `build-info.json` and the
+  two SBOMs of the image were attached by the `release` workflow on the event of the
+  publication (run 50859229908, its five jobs green), and the fourteen assets were
+  downloaded again from a workstation with no credential, every file matching its
+  checksum. Nothing is signed (`TEST_REPORT.md`, section 12).
+- **One installation runs, and it is the owner's, and it runs `1.0.2`.** Since
+  2026-12-11 a private installation is live on the public name of the product;
+  since 2026-12-13 at 17:08 UTC it runs the published image of `1.0.2`
+  (CHG-020). It was not moved to `1.0.3`: on 2026-12-21 its server did not
+  answer (`CHANGE_MANAGEMENT.md`, CHG-021). No customer installation exists.
+- **The installation without a container is in the releases `1.0.2` and
+  `1.0.3`.** In `1.0.3` its one command was run with the files of the tag on
+  fresh machines of each of the five systems, and the way from `1.0.2` up and
+  back on three of them (`TEST_REPORT.md`, section 12). What was not tested on
+  it is listed below.
+- Of 353 requirements, 71 are verified with recorded evidence
+  (`docs/acceptance/status.txt`, pass of 2026-12-21). No requirement is
+  blocked. Code that exists is not a verified requirement.
 
 ## Infrastructure
 
