@@ -57,6 +57,7 @@ return [
     'last_online' => 'آخرین بار آنلاین',
     'name_compliance' => 'انطباق :name',
     'name_revision_history' => 'تاریخچه‌ی نسخه‌های :name',
+    'no' => 'خیر',
     'no_default_strategy_devices_with' => 'راهبرد پیش‌فرضی وجود ندارد. دستگاه‌هایی که تخصیص مخصوص خودشان را ندارند، همان تنظیمات قبلی‌شان را نگه می‌دارند.',
     'no_device_groups_yet' => 'هنوز گروه دستگاهی وجود ندارد.',
     'no_devices_in_this_state' => 'دستگاهی در این وضعیت نیست.',

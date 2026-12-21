@@ -79,12 +79,16 @@ class AddressBookManager extends Component
     /** @var array<int, int|string> tag ids checked in the entry modal */
     public array $entryTagIds = [];
 
-    // Sharing rule form
-    public string $ruleSubjectType = 'everyone';
+    // Sharing rule form. The subject starts empty: a form nobody filled in asks
+    // for a choice instead of quietly adding "everyone can read".
+    public string $ruleSubjectType = '';
 
     public ?int $ruleSubjectId = null;
 
     public int $rulePermission = AddressBookRule::PERM_READ;
+
+    /** Shown once after a sharing rule is added; the banner dismisses itself. */
+    public bool $ruleSaved = false;
 
     public function mount(): void
     {
@@ -250,7 +254,7 @@ class AddressBookManager extends Component
 
     public function openAddRule(): void
     {
-        $this->ruleSubjectType = 'everyone';
+        $this->ruleSubjectType = '';
         $this->ruleSubjectId = null;
         $this->rulePermission = AddressBookRule::PERM_READ;
         $this->resetValidation();
@@ -274,7 +278,7 @@ class AddressBookManager extends Component
             'bookName' => 'required|string|max:255',
             'bookNote' => 'nullable|string|max:500',
             'bookPassword' => 'nullable|string|max:255',
-        ], [], ['bookName' => 'name', 'bookNote' => 'note', 'bookPassword' => 'default password']);
+        ]);
 
         $book = AddressBook::create([
             'name' => trim($this->bookName),
@@ -301,7 +305,7 @@ class AddressBookManager extends Component
             'bookName' => 'required|string|max:255',
             'bookNote' => 'nullable|string|max:500',
             'bookPassword' => 'nullable|string|max:255',
-        ], [], ['bookName' => 'name', 'bookNote' => 'note', 'bookPassword' => 'default password']);
+        ]);
 
         $oldName = $book->name;
         $had = $book->default_password_enc !== null;
@@ -367,7 +371,7 @@ class AddressBookManager extends Component
                 Rule::unique('tags', 'name')->where('address_book_id', $book->id),
             ],
             'tagColor' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ], [], ['tagName' => 'tag name', 'tagColor' => 'color']);
+        ]);
 
         $tag = Tag::create([
             'address_book_id' => $book->id,
@@ -486,21 +490,33 @@ class AddressBookManager extends Component
             $rules['ruleSubjectId'] = 'required|integer|exists:user_groups,id';
         }
 
-        $this->validate($rules, [], [
-            'ruleSubjectType' => 'subject',
-            'ruleSubjectId' => 'subject',
-            'rulePermission' => 'permission',
-        ]);
+        $this->validate($rules);
+
+        $subjectId = $this->ruleSubjectType === 'everyone' ? null : $this->ruleSubjectId;
+
+        // One rule per subject: a second one for the same user, group or everyone
+        // would only repeat the first. The message goes under the field that
+        // names the subject.
+        $taken = AddressBookRule::where('address_book_id', $book->id)
+            ->where('subject_type', $this->ruleSubjectType)
+            ->where(fn ($q) => $subjectId === null ? $q->whereNull('subject_id') : $q->where('subject_id', $subjectId))
+            ->exists();
+        if ($taken) {
+            $this->addError($subjectId === null ? 'ruleSubjectType' : 'ruleSubjectId', __('address_books.already_shared_with_that'));
+
+            return;
+        }
 
         AddressBookRule::create([
             'address_book_id' => $book->id,
             'subject_type' => $this->ruleSubjectType,
-            'subject_id' => $this->ruleSubjectType === 'everyone' ? null : $this->ruleSubjectId,
+            'subject_id' => $subjectId,
             'permission' => $this->rulePermission,
         ]);
 
         ConsoleAudit::record('address-book.rule-add', 'Added sharing rule to address book '.$book->name, 'address-book', $book->name);
 
+        $this->ruleSaved = true;
         $this->closeModal();
     }
 

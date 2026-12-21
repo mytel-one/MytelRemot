@@ -283,10 +283,12 @@ it('heads the two-factor card with its status on its own page', function () {
 it('reads the secret and the code of the two-factor setup from the left', function () {
     // M4-6 and M4-11, on a state of the page that no capture shows. The secret is no
     // longer a one-line field (G2-6): it is a block that wraps, shown from the left
-    // inside it, with the copy button at its end.
+    // inside it, with the copy button at its end. The block itself is marked as
+    // left-to-right: as a paragraph of a Persian page it sat flush to the right and
+    // its groups were typed in reverse.
     $html = Livewire::actingAs(accountSettingsAdmin())->test(TwoFactorSettings::class)->call('startSetup')->html();
 
-    expect($html)->toContain('<span class="rd-mono rd-secret-text" id="tf-secret">')
+    expect($html)->toContain('<span class="rd-mono rd-secret-text" id="tf-secret" dir="ltr">')
         ->and($html)->not->toContain('class="form-control rd-mono" dir="ltr" readonly')
         ->and($html)->toContain('dir="ltr" wire:model="confirmCode" placeholder="123456">')
         ->and($html)->toContain('<div class="col-12 col-sm-4">')

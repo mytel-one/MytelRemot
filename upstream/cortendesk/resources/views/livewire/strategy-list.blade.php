@@ -362,15 +362,34 @@
                             @empty
                                 <tr><td colspan="3" class="text-muted">{{ __('strategies.no_option_changes') }}</td></tr>
                             @endforelse
+                            {{-- The rows take their names from the editor (the words of the form
+                                 above, in the language of the page) and their yes and no from the
+                                 catalog: written out of the column names, both came out in English
+                                 on a Persian page. --}}
+                            @php
+                                $reviewLabels = [
+                                    'name' => __('common.name'),
+                                    'note' => __('common.note'),
+                                    'enabled' => __('common.enabled'),
+                                    'is_default' => __('strategies.default_strategy'),
+                                    'enforce' => __('strategies.enforce'),
+                                    'confirmation_timeout_minutes' => __('strategies.confirmation_timeout_minutes'),
+                                ];
+                                $reviewValue = fn ($value) => is_bool($value)
+                                    ? ($value ? __('strategies.yes') : __('strategies.no'))
+                                    : ($value ?? '—');
+                            @endphp
                             @foreach (($impactPreview['metadata_changes'] ?? []) as $key => $change)
-                                <tr><td>{{ str_replace('_', ' ', ucfirst($key)) }}</td><td>{{ is_bool($change['before']) ? ($change['before'] ? __('strategies.yes') : 'No') : ($change['before'] ?? '—') }}</td><td>{{ is_bool($change['after']) ? ($change['after'] ? __('strategies.yes') : 'No') : ($change['after'] ?? '—') }}</td></tr>
+                                <tr><td>{{ $reviewLabels[$key] ?? str_replace('_', ' ', ucfirst($key)) }}</td><td>{{ $reviewValue($change['before']) }}</td><td>{{ $reviewValue($change['after']) }}</td></tr>
                             @endforeach
                             </tbody>
                         </table></div>
                         @if (!empty($impactPreview['affected_devices']))
                             <details><summary class="fw-semibold">{{ __('strategies.affected_device_sample_up_to') }}</summary><div class="d-flex flex-wrap gap-1 mt-2">
+                                {{-- The level that won is a code (device, user, device_group, default):
+                                     the same name as in the strategy inspector of a device. --}}
                                 @foreach ($impactPreview['affected_devices'] as $device)
-                                    <span class="badge bg-secondary-subtle text-secondary">{{ $device['rustdesk_id'] }} · {{ $device['label'] }} @if ($device['winning_level']) · {{ str_replace('_', ' ', $device['winning_level']) }} @endif</span>
+                                    <span class="badge bg-secondary-subtle text-secondary">{{ $device['rustdesk_id'] }} · {{ $device['label'] }} @if ($device['winning_level']) · {{ \App\Support\Label::get('strategy_level', $device['winning_level'], str_replace('_', ' ', $device['winning_level'])) }} @endif</span>
                                 @endforeach
                             </div></details>
                         @endif

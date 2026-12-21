@@ -73,6 +73,14 @@
                         </div>
                     </div>
 
+                    {{-- Why the visitor landed here: a page they may not open sent them
+                         back. Without this line the bounce was silent. --}}
+                    @if (session('denied'))
+                        <div class="alert alert-warning" role="alert">
+                            <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ session('denied') }}
+                        </div>
+                    @endif
+
                     @yield('content')
 
                 </div>

@@ -398,6 +398,13 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            {{-- The answer to "Add rule": the dialog closes, so the banner says
+                                 that the rule was added, as the settings forms do. --}}
+                            @if ($ruleSaved)
+                                <div class="alert alert-success py-2" wire:poll.4s="$set('ruleSaved', false)">
+                                    <i class="ri-check-line me-1"></i>{{ __('address_books.sharing_rule_added') }}
+                                </div>
+                            @endif
                             @forelse ($bookRules as $rule)
                                 <div class="d-flex align-items-center gap-2 rd-inset mb-2 flex-wrap" wire:key="rule{{ $rule->id }}">
                                     <span class="flex-grow-1 text-truncate">
@@ -626,6 +633,9 @@
                                 <label class="form-label" for="ab-rule-type">{{ __('address_books.share_with') }}</label>
                                 <select id="ab-rule-type" class="form-select @error('ruleSubjectType') is-invalid @enderror"
                                         wire:model.live="ruleSubjectType">
+                                    {{-- Nothing is chosen to begin with: the form asks for a
+                                         choice instead of adding "everyone can read" by itself. --}}
+                                    <option value="">{{ __('address_books.choose_share_target') }}</option>
                                     <option value="everyone">{{ __('address_books.everyone') }}</option>
                                     <option value="user">{{ __('address_books.specific_user') }}</option>
                                     <option value="group">{{ __('address_books.user_group') }}</option>

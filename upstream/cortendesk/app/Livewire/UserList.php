@@ -133,6 +133,24 @@ class UserList extends Component
         $this->resetPage();
     }
 
+    // The two required fields of the form are bound live on blur. An error that was
+    // shown under one of them goes away as soon as the field is left with a value
+    // in it, instead of waiting for the next submit; a submit sets it again if it
+    // still stands.
+    public function updatedUsername(): void
+    {
+        if (trim($this->username) !== '') {
+            $this->resetErrorBag('username');
+        }
+    }
+
+    public function updatedPassword(): void
+    {
+        if ($this->password !== '') {
+            $this->resetErrorBag('password');
+        }
+    }
+
     public function resetFilters(): void
     {
         $this->reset('search', 'role', 'status');

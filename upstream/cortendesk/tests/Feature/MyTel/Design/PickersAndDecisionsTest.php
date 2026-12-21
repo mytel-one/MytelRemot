@@ -246,7 +246,7 @@ it('shows the key of the second step as a block that wraps, beside a copy button
 
     $grouped = trim(chunk_split(session('2fa_setup_secret'), 4, ' '));
 
-    expect($html)->toContain('<span class="rd-mono rd-secret-text" id="tf-secret">'.$grouped.'</span>')
+    expect($html)->toContain('<span class="rd-mono rd-secret-text" id="tf-secret" dir="ltr">'.$grouped.'</span>')
         ->and($html)->toContain('class="btn btn-sm btn-light rd-secret-copy" title="Copy" aria-label="Copy"')
         ->and($html)->not->toContain('input-group input-group-sm mb-3');
 });

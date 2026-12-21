@@ -113,7 +113,7 @@ class TwoFactorSettings extends Component
 
         $this->validate([
             'disablePassword' => ['required', 'string'],
-        ], [], ['disablePassword' => 'password']);
+        ]);
 
         if (! Hash::check($this->disablePassword, $user->password)) {
             $this->addError('disablePassword', __('messages.password_incorrect'));
@@ -153,7 +153,7 @@ class TwoFactorSettings extends Component
 
         $this->validate([
             'disablePassword' => ['required', 'string'],
-        ], [], ['disablePassword' => 'password']);
+        ]);
 
         if (! Hash::check($this->disablePassword, $user->password)) {
             $this->addError('disablePassword', __('messages.password_incorrect'));
