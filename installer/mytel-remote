@@ -115,7 +115,11 @@ cmd_stop() {
 
 cmd_restart() {
     require_installed
-    dc restart
+    # The containers are made again, not only restarted: a restart keeps the
+    # settings the containers were made with, so a changed .env never reached
+    # them (DEF-095).
+    note_unkept_environment
+    dc up -d --remove-orphans --force-recreate
     wait_healthy || { show_recent_logs; die "$EXIT_ERROR" "the console did not become healthy. See the log above and run: $BIN_PATH doctor"; }
     say "MyTel Remote is running again: $(console_url)"
 }
@@ -188,7 +192,7 @@ cmd_update() {
     done
     require_installed
     if [ -z "$image" ]; then
-        [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.3, or update --image REPOSITORY:TAG"
+        [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.4, or update --image REPOSITORY:TAG"
         image="dashsaman/mytel-remote:$version"
     fi
     [ -n "$version" ] || version=unknown

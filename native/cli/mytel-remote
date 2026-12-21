@@ -31,7 +31,7 @@ BACKUP_DIR=/var/backups/$PRODUCT
 RUN_USER=$PRODUCT
 BIN_PATH=/usr/local/bin/$PRODUCT
 SERVICES=(php-fpm nginx hbbs hbbr scheduler)
-TOOL_VERSION=1.0.2
+TOOL_VERSION=1.0.3
 
 EXIT_ERROR=1 EXIT_USAGE=2 EXIT_NOT_INSTALLED=3 EXIT_UNHEALTHY=4
 
@@ -414,6 +414,11 @@ doctor_run() {
     if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ] && [ -z "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ]; then
         warn "MYTEL_REMOTE_DOMAIN and MYTEL_REMOTE_PUBLIC_IPV4 are both empty: the browser client connects on the address it is opened with, but desktop and mobile apps are told the servers are at 127.0.0.1, which only works on this host. Set MYTEL_REMOTE_PUBLIC_IPV4 in $ETC_DIR/env to the address of this machine, then run: $BIN_PATH restart"
     fi
+    # Without HTTPS the browser client has no WebCodecs and shows only
+    # devices that send H.264 video.
+    if [ -z "$(env_get MYTEL_REMOTE_DOMAIN)" ]; then
+        warn "The console is served over plain HTTP (no MYTEL_REMOTE_DOMAIN): the browser client then shows only devices that send H.264 video. Give the installation a name with a certificate, or reach other devices with the desktop and mobile apps."
+    fi
     # The probes below never end the command: a disk that cannot be asked, or a
     # machine without ss, is one failed check and not an unexpected stop.
     free="$( { df -Pk "$DATA_DIR" 2>/dev/null || true; } | awk 'NR == 2 { print int($4 / 1024) }')"
@@ -727,7 +732,7 @@ cmd_update() {
         shift
     done
     require_installed
-    [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.3"
+    [ -n "$version" ] || usage_error "say which version to install: update --version 1.0.4"
     # Read as the bootstrap reads it: the folder of the versions, or that of the version.
     base="${MYTEL_REMOTE_RELEASES_URL:-https://github.com/mytel-one/MytelRemot/releases/download}"
     base="${base%/}"

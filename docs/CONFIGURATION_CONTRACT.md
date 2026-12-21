@@ -9,7 +9,7 @@ Internal names inherited from the upstream core are not documented to customers.
 | Variable | Required | Meaning |
 |---|---|---|
 | `MYTEL_REMOTE_VERSION` | yes | Installed product version, written by the installer |
-| `MYTEL_REMOTE_IMAGE` | yes | Container image reference, e.g. `dashsaman/mytel-remote:1.0.2` |
+| `MYTEL_REMOTE_IMAGE` | yes | Container image reference, e.g. `dashsaman/mytel-remote:1.0.3` |
 | `MYTEL_REMOTE_DOMAIN` | no | Public hostname, e.g. `remote.example.com`. Empty means address-only access |
 
 ## Administrator (first boot only)

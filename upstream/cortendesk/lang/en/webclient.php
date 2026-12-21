@@ -232,6 +232,7 @@ return [
     'peer_toggled' => 'Peer :state :what',
     'peer_version' => 'Peer version',
     'platform' => 'Platform',
+    'plain_http_no_h264' => 'This page was opened over plain HTTP, so it can show only devices that send H.264 video, and this device sends another format. Open the console over HTTPS (a domain with a certificate) or use the desktop or mobile app.',
     'pointer' => 'Pointer',
     'pointer_mode_touch_acts_as' => 'Pointer mode — touch acts as a pressed button',
     'privacy_disabling' => 'Disabling privacy mode…',

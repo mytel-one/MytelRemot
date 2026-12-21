@@ -11,14 +11,14 @@
 #       (installer/tests/docker-shim.sh) and the containers have no network.
 #   scripts/dev/test-installer.sh --distro debian:13
 #       The same on another Debian or Ubuntu (--distro may be repeated).
-#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.2
+#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.3
 #       A real installation. A container is the "host" (Debian 12, with the Docker
 #       command line of this machine); the engine is the one DOCKER_HOST names,
 #       else the local one, whose socket is mounted into that container.
 #       installer/tests/e2e.sh installs, backs up, restores, updates, rolls back,
 #       resets the password and uninstalls, and checks after each step that
 #       nothing of another project was touched.
-#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.2 --also-unit
+#   scripts/dev/test-installer.sh --e2e mytel-remote:1.0.3 --also-unit
 #       Both.   Other options: --scratch DIR, --rebuild, -h
 #
 # The end-to-end test publishes the ports of the product on the engine's host

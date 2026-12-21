@@ -1173,6 +1173,149 @@ replaced.
 - Regression test: `installer/tests/30-install.sh`, "update to a name that moves: the image behind the name is compared"
 - Status: **Resolved** (2026-12-21 in the sources; the tool on an installation is replaced by the next update)
 
+## DEF-095 — `restart` did not bring a changed settings file to the containers
+
+- Severity: P2
+- Priority: 2
+- Component: Installer / management program (an installation with Docker)
+- Environment: every installation made with Docker; seen on a test machine on 2026-12-21, after the address for the desktop and mobile apps was written into the settings file
+- Expected: after a setting is changed in the settings file, `restart` makes the console run with it
+- Actual: `restart` restarted the containers, which kept the settings they were made with; only `start`, which makes them again, applied the change. The summary of the installer and the doctor both said "restart"
+- Root cause: the command ran `docker compose restart`, which does not read the settings file again
+- Proposed solution: applied on 2026-12-21: `restart` makes the containers again with the settings as they stand (`up -d --remove-orphans --force-recreate`), after the note about settings exported in the environment of the command
+- Regression test: `installer/tests/30-install.sh`, "the whole stack is started in five places: the installer, update and rollback, restore, start and restart" and "and the containers are never merely restarted"; the end-to-end test runs `restart` on a real installation
+- Status: **Resolved** (2026-12-21 in the sources; the tool on an installation is replaced by the next update)
+
+## DEF-096 — The browser client on a page without HTTPS showed a black screen when the device sends no H.264
+
+- Severity: P2
+- Priority: 2
+- Component: Web client / video (the path of a page opened over plain HTTP)
+- Environment: a console opened over plain HTTP (an installation with an address and no name), which has no WebCodecs in the browser, and a device that cannot encode H.264; seen on 2026-12-21 with a Linux desktop without hardware encoding, over a real connection from outside the network. The same device over a secure page showed its screen
+- Expected: the operator is told why the screen stays black
+- Actual: the session connected (the device showed as online, the transport as relay) and the screen stayed black with no word; the device encoded a fresh key frame every second for nothing, for as long as the session lasted
+- Root cause: without HTTPS the browser has no WebCodecs, and the client falls back to Media Source, which plays H.264 only. The client advertises that; a device with no H.264 encoder sends another codec anyway, and the client answered every such frame with a request for a fresh key frame
+- Proposed solution: applied on 2026-12-21: after four seconds of frames in a codec the page cannot show, the session ends with the reason and what to do (open the console over HTTPS, or use the desktop or mobile app), in the language of the page. The doctor of both installations says, when there is no name, that the browser client then shows only devices that send H.264 video
+- Regression test: `webclient/src/media/mse-video.test.ts` (four tests) and `webclient/src/worker/session.worker.test.ts`, "ends the session with the reason when the plain-HTTP path cannot show the device"
+- Status: **Resolved in the sources** (2026-12-21; the committed bundle of the browser client is built again from them. The real session is recorded in `docs/TEST_REPORT.md`)
+
+## DEF-097 — A user who may not open a page was sent to the overview without a word
+
+- Severity: P2
+- Priority: 2
+- Component: Console / shell (the signed-in layout)
+- Environment: the interface pass of 2026-12-21, every restricted page for a signed-in user who is not an administrator; seen on a development sample, Persian light at 390×844, with an account without a role opening `/settings`
+- Expected: the overview the user is sent to says why they were sent there
+- Actual: `/settings` (or any restricted page) opened the overview as if nothing had been asked: no banner, no explanation
+- Root cause: `ConsoleCan`, `EnsureAdmin` and `SetTenant` bounce with `->with('denied', __('…'))`, and no Blade view read `session('denied')`
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): `resources/views/layouts/app.blade.php` prints `session('denied')` as a warning alert between the head of the page and its content, the way the sign-in page prints `status`
+- Regression test: `tests/Feature/MyTel/Design/InterfaceFixesTest.php`, "says why a signed-in user who may not open a page lands on the overview", "prints the reason of every bounce, and nothing when nobody was sent back"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390; the alert stands once and is gone on the next load)
+
+## DEF-098 — "Add rule" took a form nobody had filled in, and the same rule again
+
+- Severity: P2
+- Priority: 2
+- Component: Console / address books (the sharing rules of a shared book)
+- Environment: the interface pass of 2026-12-21, phone and desktop; seen on a development sample, Persian light at 390×844
+- Expected: the dialog asks who the book is shared with; a subject that already has a rule is not taken a second time; the page says that the rule was added
+- Actual: the dialog opened with "Everyone" and "Read" already chosen, the primary button added that rule without a word, and pressing it again added the same rule again
+- Root cause: `AddressBookManager` opened the form with `ruleSubjectType = 'everyone'`, whose default passes the validation without a subject; `addRule()` looked for no existing rule for the subject; the closing of the dialog was the only feedback
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the form opens with nothing chosen, so the validation asks for a choice; `addRule()` refuses a second rule for the same user, group or everyone with a message under the field; a banner that dismisses itself says that the rule was added
+- Regression test: `InterfaceFixesTest`, "asks for a choice when the form of a sharing rule is submitted untouched", "refuses a second sharing rule for the same subject", "says that a sharing rule was added"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
+## DEF-099 — The device dialog named the levels of its strategy inspector in English on a Persian page
+
+- Severity: P3
+- Priority: 3
+- Component: Console / devices (the edit dialog; the inspector under the strategy select)
+- Environment: the interface pass of 2026-12-21, Persian states; seen on a development sample, Persian light at 390×844
+- Expected: the three names of the levels in Persian, beside the other Persian lines of the list
+- Actual: `This device`, `Owner`, `Device group` among Persian lines
+- Root cause: `Strategy::explainFor()` stored the three labels as English strings and `device-edit-modal.blade.php` printed them as they were
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the model looks the three names up in `labels.php`, as it already did for the default strategy
+- Regression test: `InterfaceFixesTest`, "names the levels of the strategy inspector in the language of the page"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
+## DEF-100 — A validation message named its field in English on a Persian page
+
+- Severity: P3
+- Priority: 3
+- Component: Console / localization (the address books, the strategies, the second step)
+- Environment: the interface pass of 2026-12-21: a new or renamed address book, a new tag, a new rule, a new strategy, turning the second step off; Persian states
+- Expected: «فیلد نام دفترچه آدرس الزامی است.»
+- Actual: «فیلد name الزامی است.», and the same for seven other fields
+- Root cause: the third argument of `$this->validate()` in `AddressBookManager`, `StrategyList` and `TwoFactorSettings` held English names set by hand, which cover the names of `validation.php`
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the custom name arrays are dropped, so the validator takes the name of the field from `lang/<code>/validation.php`; the two fields that had no name there got one in both languages
+- Regression test: `InterfaceFixesTest`, "names the field of a validation message in the language of the page", "names every field the three forms validate in both catalogs"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
+## DEF-101 — The badge of a console log row wrote the code of the action
+
+- Severity: P3
+- Priority: 3
+- Component: Console / logs (the console log, the page of a user)
+- Environment: the interface pass of 2026-12-21, Persian states
+- Expected: the name of the action in the language of the page where the row said `user.create`
+- Actual: every row carried a badge with a code (`device.approve`, `user.create`, `settings.update`), in both languages
+- Root cause: `console-audit-list.blade.php` and `user-detail.blade.php` printed `$audit->action`; the filter of the same page already looked the name up through `App\Support\Label`
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the badge shows the name the filter uses; the code stays as the hint of the badge
+- Regression test: `InterfaceFixesTest`, "names the action of a console log row in the language of the page and keeps a code it does not know"
+- Status: **Resolved, in part** (2026-12-21. Not done: the English sentence of the Details column and the rows of the alarm log, which are stored in English — known limit 11 of `DESIGN_REVIEW.md`)
+
+## DEF-102 — The impact review of a strategy was in English on a Persian page
+
+- Severity: P3
+- Priority: 3
+- Component: Console / strategies (the second step of the editor, after "Review impact")
+- Environment: the interface pass of 2026-12-21, Persian states; seen on a development sample, Persian light at 390×844
+- Expected: the rows of the review, and their yes and no, in the language of the page
+- Actual: the labels `Name`, `Enabled` and the value `No` in English, beside «به»
+- Root cause: the table of the review in `strategy-list.blade.php` wrote its rows out of the names of the columns and a literal `'No'`; the sample of affected devices wrote its level out of the code the same way
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the rows take the names of the editor, yes and no come from the catalog, and the level that won is named from `labels.php`
+- Regression test: `InterfaceFixesTest`, "shows the impact review of a strategy in the language of the page", "names the level that won for a device of the review as the inspector of a device does"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
+## DEF-103 — The key of the second step read from the right and was typed in reverse
+
+- Severity: P2
+- Priority: 2
+- Component: Console / account (the setup of two-factor authentication)
+- Environment: the interface pass of 2026-12-21, Persian, phone and desktop; measured on a development sample, Persian light at 390×844
+- Expected: the groups of the key read from the left, one line after the other, with the short last line under the first group
+- Actual: the groups stood flush to the right on five lines and the short last line at the right; a user who reads the block as a Persian paragraph starts at the right and types the groups in reverse, and gets "wrong code"
+- Root cause: `#tf-secret` followed the direction of the page, and a run of Latin letters inside a right-to-left paragraph is aligned as that paragraph is
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the key is marked `dir="ltr"` in the view and its sheet makes it an island (`direction: ltr; unicode-bidi: isolate`), as the recovery codes and the one-time token already were; a test holds the two rules
+- Regression test: `InterfaceFixesTest`, "sets the key of the second step as a left-to-right island, in the markup and in the sheet", "keeps the recovery codes and the one-time token left to right, as the key now is"
+- Status: **Resolved** (2026-12-21: measured on a development sample, Persian light at 390: the five lines start at the left of the block and the last line stands under the first group)
+
+## DEF-104 — Tap targets under 40 px on a phone
+
+- Severity: P3
+- Priority: 3
+- Component: Console / theme (the phone states of every page)
+- Environment: the interface pass of 2026-12-21, 390×844; measured again on a development sample, Persian light at 390×844, and the desktop at 1440×900 in English dark
+- Expected: a hit area of at least 40 px for the controls a thumb presses most
+- Actual: the box that selects a device 17×17; the identifier and alias links of a row 18 and 17 px high; the lock-up of the brand in the top bar 117×28; the close of a dialog 31×31; the close of the drawer 22 px wide; the items of the menus of the top bar 40 and 38 px
+- Root cause: the controls are sized for a pointer; the rules of the theme for a phone enlarge the buttons of the action strip and the menu button, and none of these
+- Proposed solution: applied on 2026-12-21 (`49ca31f`), all in the block of the phone of `mytel.css` and with logical properties only: each control of the list got a sheet that stands out around it, so that a tap reaches it from 40 px or more; the desktop measures as before
+- Regression test: `InterfaceFixesTest`, "gives the small controls of a phone a hit area of at least 40 px and keeps the desktop as it was", "wraps the box that selects a device in the label that stands around it"
+- Status: **Resolved, in part** (2026-12-21: measured on a development sample with a tap at points around each control. Not done: the status chips (38 px), the colour swatches of a tag (32 px), the version button (51×29), "View log" on the page of a device (101×26), and the checkbox of the browser client)
+
+## DEF-105 — The mark of "required" stayed under a field that had been filled
+
+- Severity: P4
+- Priority: 4
+- Component: Console / users (the form of a user)
+- Environment: the interface pass of 2026-12-21, Users, "Add user", on a phone; seen on a development sample, Persian light at 390×844
+- Expected: once the username and the password hold a value, their red border and message go away
+- Actual: after an empty submit both fields kept the red border and the message while they held a value, until the next submit
+- Root cause: the fields were bound with the deferred `wire:model`, so a value typed into them reached the server with the next request only
+- Proposed solution: applied on 2026-12-21 (`49ca31f`): the two required fields are bound live on blur, and the errors of a field are withdrawn when it is left with a value in it; a field left empty keeps its mark
+- Regression test: `InterfaceFixesTest`, "withdraws the error of a required field of the user form as soon as the field is filled", "binds the two required fields of the user form live on blur"
+- Status: **Resolved** (2026-12-21: seen on a development sample, Persian light at 390)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

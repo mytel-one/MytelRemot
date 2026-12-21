@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import english from '../i18n-en.json';
 import type {
   SessionConfig,
   SessionState,
@@ -165,6 +166,7 @@ class FakeSession implements SessionLike {
 
 class FakeVideo implements VideoPipelineLike {
   onNeedReadvertise: ((disabled: EncodedCase) => void) | null = null;
+  onUndecodable: ((codec: string) => void) | null = null;
   disabled: EncodedCase[] = [];
   frames: VideoFrame[] = [];
   resets = 0;
@@ -465,6 +467,18 @@ describe('media plumbing', () => {
     expect(sd.ability_h264).toBe(0);
     expect(sd.ability_vp9).toBe(1);
     expect(sd.ability_vp8).toBe(1);
+  });
+
+  it('ends the session with the reason when the plain-HTTP path cannot show the device', async () => {
+    const rig = makeRig();
+    await connectWithRelay(rig);
+    rig.posts.length = 0;
+    rig.video().onUndecodable!('vp9s');
+    // Said once, as an error the page shows in place of its black screen.
+    expect(rig.states()).toEqual([{ state: 'error', detail: english['plain_http_no_h264'] }]);
+    expect(rig.video().closes).toBe(1);
+    expect(rig.transports[0]!.closed).toBe(true);
+    expect(rig.transports[1]!.closed).toBe(true);
   });
 
   it('routes audio format/frames to the pipeline and PCM up with a transfer list', async () => {
