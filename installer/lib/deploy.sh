@@ -503,14 +503,26 @@ proxy_on_old_file() {
 # show what changes, switch, wait. PREVIOUS_IMAGE always names the image to
 # fall back to.
 switch_image() {
-    local version="$1" image="$2" current label
+    local version="$1" image="$2" current label running wanted
     require_installed
     validate_settings
     current="$(env_get MYTEL_REMOTE_IMAGE)"
     [ -n "$current" ] || die "$EXIT_CONFIG" "MYTEL_REMOTE_IMAGE is not set in .env."
     if [ "$image" = "$current" ]; then
-        say "The installation already uses $image."
-        return 0
+        # (DEF-094) A name that moves, such as "main", can stand for another
+        # image than the one running. The name is fetched and the two images
+        # compared; the image running is then kept by its digest, so that the
+        # rollback goes back to it and not to whatever the name will mean then.
+        dk pull --quiet "$image" >/dev/null 2>&1 || true
+        running="$(dk container inspect --format '{{.Image}}' "$(ctr app)" 2>/dev/null || true)"
+        wanted="$(dk image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)"
+        if [ -z "$running" ] || [ -z "$wanted" ] || [ "$running" = "$wanted" ]; then
+            say "The installation already uses $image."
+            return 0
+        fi
+        say "The name $image now stands for another image than the one running; the installation moves to it."
+        current="$(dk image inspect --format '{{index .RepoDigests 0}}' "$running" 2>/dev/null || true)"
+        [ -n "$current" ] || current="$image"
     fi
     say "Backing up before the change."
     backup_make || die "$EXIT_ERROR" "the backup did not succeed, so nothing was changed."

@@ -251,7 +251,8 @@ fi
 # product, which is the name the page of the settings shows. One given under
 # the console's own name (CORTENDESK_OIDC_DISABLED) is still honoured.
 if [ -n "${MYTEL_REMOTE_SSO_DISABLED:-}" ] && [ -z "${CORTENDESK_OIDC_DISABLED:-}" ]; then
-    export CORTENDESK_OIDC_DISABLED="$(clean "$MYTEL_REMOTE_SSO_DISABLED")"
+    CORTENDESK_OIDC_DISABLED="$(clean "$MYTEL_REMOTE_SSO_DISABLED")"
+    export CORTENDESK_OIDC_DISABLED
 fi
 if [ -n "$ID_SERVER" ] || [ -n "$RELAY_SERVER" ]; then
     [ -n "$ID_SERVER" ] && [ -n "$RELAY_SERVER" ] \
