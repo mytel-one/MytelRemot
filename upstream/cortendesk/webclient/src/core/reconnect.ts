@@ -26,7 +26,12 @@ export const DROP_RECONNECT_TIMEOUT_MS = 5 * 60_000;
 /** Texts RustDesk itself never retries on (check_if_retry), for details that carry them. */
 const NO_RETRY = /offline|not exist|mismatch|manually|restricted|incoming only|not allowed|inactivity|password/i;
 
-export type SessionEnd = { state: SessionState; detail?: string; peerInitiated?: boolean };
+/**
+ * `final`: the worker ends the session for a reason of this page, which no new
+ * connection can mend (it cannot show what the device sends). The page shows
+ * the reason instead of reconnecting.
+ */
+export type SessionEnd = { state: SessionState; detail?: string; peerInitiated?: boolean; final?: boolean };
 
 export function shouldAutoReconnect(
   end: SessionEnd,
@@ -34,7 +39,7 @@ export function shouldAutoReconnect(
 ): boolean {
   if (end.state !== 'error' && end.state !== 'closed') return false;
   if (ctx.userClosed || !ctx.wasStreaming) return false;
-  if (end.peerInitiated) return false;
+  if (end.peerInitiated || end.final) return false;
   return !NO_RETRY.test(end.detail ?? '');
 }
 

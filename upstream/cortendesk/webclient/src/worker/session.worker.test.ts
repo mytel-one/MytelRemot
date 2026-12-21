@@ -474,8 +474,9 @@ describe('media plumbing', () => {
     await connectWithRelay(rig);
     rig.posts.length = 0;
     rig.video().onUndecodable!('vp9s');
-    // Said once, as an error the page shows in place of its black screen.
-    expect(rig.states()).toEqual([{ state: 'error', detail: english['plain_http_no_h264'] }]);
+    // Said once, as an error the page shows in place of its black screen. Final:
+    // the page must not try a new connection, which cannot show the device either.
+    expect(rig.posts).toEqual([{ t: 'state', state: 'error', detail: english['plain_http_no_h264'], final: true }]);
     expect(rig.video().closes).toBe(1);
     expect(rig.transports[0]!.closed).toBe(true);
     expect(rig.transports[1]!.closed).toBe(true);

@@ -20,6 +20,12 @@ describe('shouldAutoReconnect', () => {
     expect(shouldAutoReconnect({ state: 'error', detail: 'relay connect failed' }, { wasStreaming: false, userClosed: false })).toBe(false);
   });
 
+  it('not when the worker says the end is final: this page cannot show the device, whatever it tries', () => {
+    expect(
+      shouldAutoReconnect({ state: 'error', detail: 'This page was opened over plain HTTP, so it can show only H.264 video', final: true }, live),
+    ).toBe(false);
+  });
+
   it('not for the errors RustDesk never retries', () => {
     for (const detail of ['Remote desktop is offline', 'ID does not exist', 'Key mismatch', 'Connection not allowed', 'Incoming only mode', 'Wrong password']) {
       expect(shouldAutoReconnect({ state: 'error', detail }, live), detail).toBe(false);

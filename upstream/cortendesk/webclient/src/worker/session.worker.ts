@@ -733,7 +733,7 @@ export class WorkerHost {
    */
   private failUndecodable(): void {
     if (this.tornDown) return;
-    this.deps.post({ t: 'state', state: 'error', detail: tl('plain_http_no_h264') });
+    this.deps.post({ t: 'state', state: 'error', detail: tl('plain_http_no_h264'), final: true });
     this.teardown();
   }
 
