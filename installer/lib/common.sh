@@ -381,7 +381,12 @@ dk() {
             done
             ;;
         image/*)
-            case "$verb" in inspect | ls | list | pull) ;; *) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;; esac
+            # tag only names the image that ran for a rollback: mytel-remote-previous:<id>.
+            case "$verb" in
+                inspect | ls | list | pull) ;;
+                tag) case "${!#}" in "$MYTEL_PROJECT"-previous:*) ;; *) die "$EXIT_ERROR" "refused: docker image tag names only $MYTEL_PROJECT-previous:<id> here." ;; esac ;;
+                *) die "$EXIT_ERROR" "refused: docker $group $verb is not something this tool does." ;;
+            esac
             ;;
         # Compose names the volumes of a project "<project>_<name>".
         volume/rm)

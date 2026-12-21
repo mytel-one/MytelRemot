@@ -928,7 +928,14 @@ out="$(doctor_probe 2>&1)"
 t_has "without a name or an address, doctor names the address of this machine for the apps" "$out" "MYTEL_REMOTE_PUBLIC_IPV4=203.0.113.7"
 doctor_env '' none 10.20.30.40
 out="$(doctor_probe 2>&1)"
-t_has "a private address: apps from other networks are warned about" "$out" "an address of a private network"
+t_has "a private address: a note, not a warning" "$out" "note     MYTEL_REMOTE_PUBLIC_IPV4 is 10.20.30.40, an address of a private network"
+t_lacks "a private address: the installation is not called into question" "$out" "warning  MYTEL_REMOTE_PUBLIC_IPV4"
+doctor_env '' proxy ''
+out="$(doctor_probe 2>&1)"
+t_lacks "behind a reverse proxy: no word of plain HTTP" "$out" "plain HTTP"
+doctor_env '' none ''
+out="$(doctor_probe 2>&1)"
+t_has "without TLS and without a name: the limit of plain HTTP is said" "$out" "warning  The console is served over plain HTTP"
 doctor_env '' none 203.0.113.7
 out="$(doctor_probe 2>&1)"
 t_lacks "a public address: no warning about it" "$out" "MYTEL_REMOTE_PUBLIC_IPV4"
@@ -936,6 +943,32 @@ doctor_env remote.example.com builtin 10.20.30.40
 out="$(doctor_probe 2>&1)"
 t_lacks "with a name, the address is not asked about" "$out" "MYTEL_REMOTE_PUBLIC_IPV4"
 rm -f "$T_WORK/openssl.log"
+rm -rf "$T_WORK/install"
+
+t_group "the answer \"none\" to the address is a change for an existing installation"
+# (review of 2026-12-22) "none" in the questions left the address that an
+# earlier run had written in place, while the plan had said "none". The
+# questions need a terminal, so what they decide is a function of its own.
+# (The directory of the installation of these tests is where env_get reads.)
+address_none() { load_libs common preflight; PLAN_IPV4=''; PLAN_IPV4_NONE=1; address_is_a_change; }
+address_held() { load_libs common preflight; PLAN_IPV4='10.20.30.40'; PLAN_IPV4_NONE=0; address_is_a_change; }
+address_other() { load_libs common preflight; PLAN_IPV4='198.51.100.4'; PLAN_IPV4_NONE=0; address_is_a_change; }
+address_nothing() { load_libs common preflight; PLAN_IPV4=''; PLAN_IPV4_NONE=0; address_is_a_change; }
+mkdir -p "$T_WORK/install"
+doctor_env '' none 10.20.30.40
+t_rc "\"none\" while the settings hold an address: a change" 0 try address_none
+t_rc "the address of the settings accepted with Enter: no change" 1 try address_held
+t_rc "another address: a change" 0 try address_other
+doctor_env '' none ''
+t_rc "\"none\" while the settings hold no address: no change" 1 try address_none
+t_rc "nothing found and nothing held: no change" 1 try address_nothing
+plan_none() {
+    PLAN_VERSION=1.0.3 PLAN_IMAGE=dashsaman/mytel-remote:1.0.3 PLAN_DB=sqlite PLAN_TLS=none PLAN_DOMAIN='' \
+        PLAN_HTTP_PORT=8080 PLAN_IPV4='' PLAN_IPV4_NONE=1 PLAN_DATA_DIR=/var/lib/mytel-remote \
+        PLAN_ADMIN_USER=admin PLAN_PASSWORD_FILE=''
+    show_plan
+}
+t_has "the plan says that the address is removed" "$(plan_none)" "address:       none (an address written before is removed)"
 rm -rf "$T_WORK/install"
 
 t_group "update to a name that moves: the image behind the name is compared"
@@ -1005,8 +1038,15 @@ printf '%s\n' 'sha256:4444444444444444444444444444444444444444444444444444444444
 printf '%s\n' 'sha256:2222222222222222222222222222222222222222222222222222222222222222' > "$SHIM_DIR/id-example_remote_main"
 out="$(switch_probe example/remote:main 2>&1)"
 t_has "an image loaded from a file has no digest: it moves all the same" "$out" "now stands for another image"
-t_eq "and the name is kept for the rollback" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" example/remote:main
-rm -f "$SHIM_DIR/image-of-mytel-remote-app" "$SHIM_DIR/id-example_remote_main" "$SHIM_DIR/label-example_remote_main" "$T_WORK/switch.log"
+t_has "the image that runs is kept under a name of its own" "$out" "it is kept as mytel-remote-previous:444444444444"
+t_eq "and that name is kept for the rollback" "$(state_get MYTEL_REMOTE_PREVIOUS_IMAGE)" mytel-remote-previous:444444444444
+t_has "the image running was tagged with it" "$(docker_log)" "<tag> <sha256:4444444444444444444444444444444444444444444444444444444444444444> <mytel-remote-previous:444444444444>"
+touch "$SHIM_DIR/tag-fails"
+: > "$T_WORK/switch.log"
+out="$(switch_probe example/remote:main 2>&1)"
+t_has "when it cannot be kept under a name, nothing is done" "$out" "could not be kept under a name of its own. Nothing was changed"
+t_eq "no backup was made and nothing was started" "$(cat "$T_WORK/switch.log")" ''
+rm -f "$SHIM_DIR/tag-fails" "$SHIM_DIR/image-of-mytel-remote-app" "$SHIM_DIR/id-example_remote_main" "$SHIM_DIR/label-example_remote_main" "$T_WORK/switch.log"
 rm -rf "$T_WORK/install" "$T_WORK/stage"
 
 t_group "the tool of the installation without a container"
@@ -1060,6 +1100,27 @@ t_eq "the target and the seven units are stopped" "$(grep -c '^call: stop ' "$T_
 t_eq "and the state of each unit is asked once" "$(grep -c '^call: show ' "$T_WORK/systemctl.log")" 7
 t_eq "the target first" "$(head -n 1 "$T_WORK/systemctl.log")" "call: stop mytel-remote-native.target"
 rm -f "$T_WORK/bin/systemctl"
+# (review of 2026-12-22) A service that is still ending after ten seconds: the
+# stop says which one and returns 1, so that a restore or a rollback does not
+# move the data while something may still write to it. The wait is stood in
+# for, so that the ten seconds pass at once.
+# shellcheck disable=SC2016  # the stand-in is a script of its own; it reads its arguments when it runs
+printf '%s\n' '#!/bin/sh' "echo \"call: \$*\" >> '$T_WORK/systemctl.log'" \
+    '[ "$1" = show ] && [ "$2" = mytel-remote-native-nginx.service ] && { echo deactivating; exit 0; }' \
+    'exit 0' > "$T_WORK/bin/systemctl"
+printf '%s\n' '#!/bin/sh' 'exit 0' > "$T_WORK/bin/sleep"
+chmod +x "$T_WORK/bin/systemctl" "$T_WORK/bin/sleep"
+: > "$T_WORK/systemctl.log"
+native_stop_stuck() { PATH="$T_WORK/bin:$PATH" native_tool stop_all; }
+t_rc "a service still ending after ten seconds: the stop does not end well" 1 native_stop_stuck
+t_has "and says which one" "$T_OUT" "Some services are still ending after 10 seconds: nginx."
+t_eq "the state of each was asked ten times" "$(grep -c '^call: show mytel-remote-native-nginx.service' "$T_WORK/systemctl.log")" 10
+t_eq "and nothing was stopped a second time" "$(grep -c '^call: stop ' "$T_WORK/systemctl.log")" 8
+native_cmd_stop_stuck() { PATH="$T_WORK/bin:$PATH" native_cmd stop; }
+t_rc "stop: the command ends with an error and not with success" 1 native_cmd_stop_stuck
+t_has "and does not say that the installation is stopped" "$T_OUT" "is not fully stopped"
+t_lacks "stop: the sentence of a stop that worked is not printed" "$T_OUT" "is stopped. The data is kept."
+rm -f "$T_WORK/bin/systemctl" "$T_WORK/bin/sleep"
 # The unit of the web server: its stop ends with exit code 131, which systemd does
 # not count as a clean stop unless the unit says so.
 t_has "the unit of the web server counts its stop as a clean one" "$(cat "$TESTS_DIR/../../native/systemd/mytel-remote-native-nginx.service")" "SuccessExitStatus=131"

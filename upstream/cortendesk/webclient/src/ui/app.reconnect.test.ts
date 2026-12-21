@@ -88,3 +88,55 @@ describe('RdApp reconnect deadline', () => {
     expect(app.toast).toHaveBeenLastCalledWith('Connection restored after the restart request');
   });
 });
+
+describe('RdApp: an end that is final during a reconnect flow', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    vi.stubGlobal('window', { confirm: vi.fn(() => true) });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('ends the session with its reason while a drop flow is about to connect again', () => {
+    const app = makeApp();
+    app.beginDropReconnect('lost');
+    expect(app.restartFlow?.kind).toBe('drop');
+
+    app.onEvent({ t: 'state', state: 'error', detail: 'This page cannot show the device', final: true });
+
+    expect(app.state).toBe('error');
+    expect(app.el.root.dataset.state).toBe('error');
+    expect(app.restartFlow).toBeUndefined();
+    vi.advanceTimersByTime(DROP_RECONNECT_TIMEOUT_MS + 60_000);
+    expect(app.startSession).not.toHaveBeenCalled();
+  });
+
+  it('ends the session with its reason while a restart flow is running', () => {
+    const app = makeApp();
+    app.post = vi.fn();
+    app.beginRemoteRestart();
+    expect(app.restartFlow?.kind).toBe('restart');
+
+    app.onEvent({ t: 'state', state: 'error', detail: 'This page cannot show the device', final: true });
+
+    expect(app.state).toBe('error');
+    expect(app.restartFlow).toBeUndefined();
+    vi.advanceTimersByTime(RESTART_RECONNECT_TIMEOUT_MS + 60_000);
+    expect(app.startSession).not.toHaveBeenCalled();
+  });
+
+  it('still reconnects after a plain error in a drop flow', () => {
+    const app = makeApp();
+    app.beginDropReconnect('lost');
+    vi.advanceTimersByTime(1_000); // the first retry starts a session
+    app.onEvent({ t: 'state', state: 'closed', detail: 'gone' });
+
+    expect(app.restartFlow?.kind).toBe('drop');
+    vi.advanceTimersByTime(60_000);
+    expect(app.startSession).toHaveBeenCalledTimes(2);
+  });
+});

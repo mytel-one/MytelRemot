@@ -308,10 +308,26 @@ show_plan() {
     say "   TLS:           $PLAN_TLS${PLAN_DOMAIN:+ (name: $PLAN_DOMAIN)}"
     say "   web port:      $PLAN_HTTP_PORT"
     if [ -z "$PLAN_DOMAIN" ] && [ "$PLAN_TLS" != builtin ]; then
-        say "   address:       ${PLAN_IPV4:-none found; desktop and mobile apps need one (--public-ipv4)}"
+        if [ "${PLAN_IPV4_NONE:-0}" = 1 ]; then
+            say "   address:       none (an address written before is removed)"
+        else
+            say "   address:       ${PLAN_IPV4:-none found; desktop and mobile apps need one (--public-ipv4)}"
+        fi
     fi
     say "   data:          $PLAN_DATA_DIR"
     say "   administrator: $PLAN_ADMIN_USER, password $password"
+}
+
+# True when the address of the plan is a change for an existing installation:
+# another one than the settings hold, or "none" while they hold one (an
+# address that an earlier run wrote is then removed). Read for the questions,
+# where Enter takes what the settings hold; a value given as an option counts
+# as given without this.
+address_is_a_change() {
+    local current
+    current="$(env_get MYTEL_REMOTE_PUBLIC_IPV4)"
+    if [ "${PLAN_IPV4_NONE:-0}" = 1 ]; then [ -n "$current" ]; return; fi
+    [ -n "$PLAN_IPV4" ] && [ "$PLAN_IPV4" != "$current" ]
 }
 
 # ---- main -----------------------------------------------------------------------
@@ -490,7 +506,7 @@ installer_main() {
             PLAN_TLS=none
             while :; do
                 ask PLAN_IPV4 "${PLAN_IPV4:-$(host_ipv4)}" "Public IPv4 address of this machine, for the desktop and mobile apps (Enter: the address found on it; none: leave it out):"
-                case "$PLAN_IPV4" in none) PLAN_IPV4='' ; break ;; esac
+                case "$PLAN_IPV4" in none) PLAN_IPV4=''; PLAN_IPV4_NONE=1; break ;; esac
                 [ -z "$PLAN_IPV4" ] || valid_ipv4 "$PLAN_IPV4" || { say "  That is not an IPv4 address, such as 203.0.113.10."; continue; }
                 break
             done
@@ -535,7 +551,7 @@ installer_main() {
         # An address answered or accepted here is a change; on an existing
         # installation only what was asked for is written.
         # shellcheck disable=SC2034  # read by mr_deploy (lib/deploy.sh)
-        [ -z "$PLAN_IPV4" ] || [ "$PLAN_IPV4" = "$(env_get MYTEL_REMOTE_PUBLIC_IPV4)" ] || PLAN_IPV4_GIVEN=1
+        address_is_a_change && PLAN_IPV4_GIVEN=1
     fi
 
     mr_deploy

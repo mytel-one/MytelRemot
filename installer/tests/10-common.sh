@@ -49,6 +49,7 @@ for args in "container rm -f other-web" "container stop other-web" "container ki
     "container top other-web" "container wait other-web" "container pause other-web" "container start other-web" \
     "container stop mytel-remote-app other-web" "container stop -t 20 other-web" "container stop -t 20 mytel-remote-app other-web" \
     "image rm other/image:1" "image rm mytel-remote:0.9.0" "image tag mytel-remote:1.0.3 x" "image save mytel-remote:1.0.3" \
+    "image tag mytel-remote:1.0.3 other-project-previous:444444444444" \
     "volume rm other-data" "volume rm mytel-remote-data" "volume create x" \
     "network rm mytel-remote_mytel-remote" "network create x" "network disconnect mytel-remote_mytel-remote mytel-remote-app" \
     "container rename mytel-remote-app x" "container update --memory 1g mytel-remote-app" "container cp x mytel-remote-app:/y" \
@@ -98,6 +99,8 @@ t_allowed "image inspect" image inspect --format '{{.Id}}' mytel-remote:1.0.3
 t_allowed "image inspect (last argument is the reference)" image inspect -f '{{index .Config.Labels "v"}}' mytel-remote:1.0.3
 t_allowed "image ls" image ls
 t_allowed "image pull" image pull dashsaman/mytel-remote:1.0.3
+t_allowed "image tag under the name a rollback finds (an image without a repository digest)" image tag \
+    sha256:4444444444444444444444444444444444444444444444444444444444444444 mytel-remote-previous:444444444444
 t_allowed "volume rm of this project's volume" volume rm mytel-remote_mytel-remote-data
 t_allowed "volume rm, forced, of this project's volume" volume rm -f mytel-remote_mytel-remote-data
 t_allowed "volume ls" volume ls

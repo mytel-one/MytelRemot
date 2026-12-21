@@ -522,7 +522,17 @@ switch_image() {
         fi
         say "The name $image now stands for another image than the one running; the installation moves to it."
         current="$(dk image inspect --format '{{index .RepoDigests 0}}' "$running" 2>/dev/null || true)"
-        [ -n "$current" ] || current="$image"
+        if [ -z "$current" ]; then
+            # An image built here or loaded from a file has no repository digest. It is kept
+            # under a name of its own, so that the rollback finds this image and not whatever
+            # the name that moved will mean then.
+            current="$MYTEL_PROJECT-previous:$(printf '%s' "${running#sha256:}" | tail -c 12)"
+            # The error of the tool is kept: a refusal of dk must not vanish with it.
+            if ! output="$(dk image tag "$running" "$current" 2>&1)"; then
+                die "$EXIT_DOCKER" "the image that runs ($running) has no repository digest and could not be kept under a name of its own. Nothing was changed.${output:+ ($output)}"
+            fi
+            say "   The image that runs has no repository digest; it is kept as $current."
+        fi
     fi
     say "Backing up before the change."
     backup_make || die "$EXIT_ERROR" "the backup did not succeed, so nothing was changed."

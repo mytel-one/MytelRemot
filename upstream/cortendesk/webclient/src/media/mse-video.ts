@@ -29,6 +29,9 @@ import type { EncodedCase } from './video';
  * of a black screen with no word why.
  */
 export const UNDECODABLE_MS = 4000;
+/** A silence longer than this between two frames in another codec is a stall, not a stream:
+ * the window starts again when the frames come back. */
+export const UNDECODABLE_GAP_MS = 1000;
 
 /**
  * Worker side: implements the same shape as VideoPipeline but decodes nothing.
@@ -48,6 +51,7 @@ export class ForwardingVideoPipeline {
   private closed = false;
   private seenKey = false;
   private otherSinceMs: number | null = null;
+  private otherLastMs = 0;
   private undecodable = false;
 
   constructor(
@@ -67,7 +71,12 @@ export class ForwardingVideoPipeline {
     if (!u) return;
     if (u.$case !== 'h264s') {
       const now = Date.now();
-      this.otherSinceMs ??= now;
+      // The window counts frames that keep coming. After a stall (a slow link, a busy
+      // device) it starts again, so that two lone frames far apart do not end the session.
+      if (this.otherSinceMs === null || now - this.otherLastMs > UNDECODABLE_GAP_MS) {
+        this.otherSinceMs = now;
+      }
+      this.otherLastMs = now;
       if (this.undecodable) return;
       if (now - this.otherSinceMs >= UNDECODABLE_MS) {
         this.undecodable = true;
@@ -94,6 +103,8 @@ export class ForwardingVideoPipeline {
 
   reset(): void {
     this.seenKey = false;
+    this.otherSinceMs = null;
+    this.otherLastMs = 0;
   }
 
   close(): void {
