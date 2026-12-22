@@ -1425,3 +1425,41 @@ free for the data"). DEF-114 is closed on what was seen there.
 ### 14.7 The register of acceptance
 
 Not changed by this release: 147 of 353 requirements with recorded evidence.
+
+## 15. A test of the servers that failed on the records (2026-12-22)
+
+The push of the records (`57dabbc`: documents only) turned the workflow `ci`
+red in one job, "ID and relay servers (Rust)" (run 50934942706): in
+`stream_registration` the test `signalling_messages_over_1_mib_are_refused`
+stopped at its first line with "hbbs exited during startup". Eleven tests of the
+file passed and the other nine jobs were green. What the server wrote went to
+nowhere, so the cause is not known (DEF-116). The rerun of the job on the same
+commit passed (03:00 UTC); `security` and `image` passed at once.
+
+The tests were changed in that file alone: the ports are checked on the
+any-address where the two servers bind them, what a server writes goes to a
+file of its folder, a server that leaves during its start is started again on
+other ports, three times at most, and the wait for a listening server is ten
+seconds. The product does not change, and no release is cut for it.
+
+What was run with the change, on the workstation, in the image of CI and with
+the command of CI (`scripts/ci/servers-test.sh`; a container, not a real
+machine):
+
+- `cargo test --locked` three times: 105 tests, 0 failed, each time (50, 15, 9,
+  3, 1, 1, 3, 4, 12, 5 and 2, binary by binary).
+- `cargo test --locked --test stream_registration` four times in a row with the
+  wait of ten seconds: 12 passed each time. With the wait of five seconds that
+  the file had before, seven of ten runs failed: eight or nine of the twelve
+  servers had not listened after five seconds, and the last line of each was the
+  one before the line that says its key is written. A server listens in about
+  150 ms when the disk is quiet (measured in the same image, twelve started at
+  once); the disk of the workstation was busy.
+- On GitHub: the workflows of the commit that carries the change — on its work
+  branch, then on the default branch after the merge — are its evidence there;
+  their run numbers stand under the commit in the tab of the actions.
+
+Not changed: the other test files of the servers (`udp_punch.rs`,
+`signalling_handshake.rs`, `admin_console.rs`, `relay_websocket.rs`,
+`relay_report.rs`) still send what their servers write to nowhere. None of them
+failed.

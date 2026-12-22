@@ -1446,6 +1446,19 @@ replaced.
 - Regression test: none; a sentence
 - Status: **Resolved** (2026-12-22: the file of the release 1.0.4 is signed as it is and was not replaced)
 
+## DEF-116 — A test of the ID server failed when the server left during its start
+
+- Severity: P4
+- Priority: 4
+- Component: Tests of the ID and relay servers (`upstream/cortendesk-server/tests/stream_registration.rs`); the product does not change
+- Environment: the workflow `ci` on `57dabbc`, a change of the records alone; the job "ID and relay servers (Rust)"; run 50934942706
+- Expected: the twelve tests of the file pass, as on the commits before
+- Actual: `signalling_messages_over_1_mib_are_refused` stopped at its first line with "hbbs exited during startup"; eleven passed; the other nine jobs of the workflow were green
+- Root cause: not known. The test picked its ports before it started the server and checked them on the loopback address alone, while the server binds the any-address, and what the server wrote went to nowhere; a port taken on the way, or held on another address of the runner, is the likely cause. The output that would have shown it was discarded
+- Proposed solution: applied on 2026-12-22: the ports are checked on the any-address; what a started server writes goes to a file of its folder; a server that leaves during its start is started again on other ports, three times at most; one that leaves every time, or never listens, fails the test with its status and its last lines. The wait for a listening server is ten seconds and not five: on a workstation with a busy disk eight of twelve servers had not listened after five, each before the line that says its key is written
+- Regression test: the file itself, run on the workstation in the image of CI: the command of CI three times (105 tests, 0 failed each time), then the file alone four times in a row with the wait of ten seconds (12 passed each time). On GitHub, the workflows of the commit that carries the change (`TEST_REPORT.md`, section 15)
+- Status: **Resolved** (2026-12-22: the rerun of the job on `57dabbc` passed without any change)
+
 ## DEF-001 — Docker Hub publication credential unavailable
 
 - Severity: P1 (release blocker)

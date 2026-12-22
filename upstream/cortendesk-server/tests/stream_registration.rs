@@ -21,7 +21,7 @@ use hbb_common::{
 use sodiumoxide::crypto::{box_, secretbox, sign};
 use std::{
     net::{TcpListener, UdpSocket as StdUdp},
-    process::{Child, Command, Stdio},
+    process::{Child, Command},
     time::{Duration, Instant},
 };
 use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
@@ -40,22 +40,129 @@ impl Drop for Server {
         let _ = self.child.wait();
     }
 }
+/// The address the two servers bind when they are given none: the any-address
+/// of IPv6 with IPv4 allowed, or, where IPv6 is missing, of IPv4 alone.
+fn any_address() -> std::net::IpAddr {
+    let v6 = std::net::Ipv6Addr::UNSPECIFIED;
+    if TcpListener::bind((v6, 0)).is_ok() {
+        v6.into()
+    } else {
+        std::net::Ipv4Addr::UNSPECIFIED.into()
+    }
+}
+/// A port whose own number, the one before it and the two after it are free
+/// where the servers bind them: on the any-address, not on the loopback address
+/// alone. A port held on another address of this machine, by a listener or by a
+/// connection that left from it, makes a server leave during its start.
 fn free_port() -> u16 {
+    let any = any_address();
     loop {
-        let main = TcpListener::bind("127.0.0.1:0").unwrap();
+        let main = TcpListener::bind((any, 0)).unwrap();
         let port = main.local_addr().unwrap().port();
         if port < 1024 || port > 65000 {
             continue;
         }
         if let (Ok(_), Ok(_), Ok(_), Ok(_)) = (
-            TcpListener::bind(("127.0.0.1", port - 1)),
-            TcpListener::bind(("127.0.0.1", port + 1)),
-            TcpListener::bind(("127.0.0.1", port + 2)),
-            StdUdp::bind(("127.0.0.1", port)),
+            TcpListener::bind((any, port - 1)),
+            TcpListener::bind((any, port + 1)),
+            TcpListener::bind((any, port + 2)),
+            StdUdp::bind((any, port)),
         ) {
             return port;
         }
     }
+}
+/// A server that `start_listening` brought up. It does not stop the process:
+/// its fields go into a `Server`, which does.
+struct Started {
+    child: Child,
+    _dir: tempfile::TempDir,
+    port: u16,
+    /// The public key of the ID server; the key the relay server was given.
+    key: String,
+}
+/// The last lines a server wrote, for the message of a failure.
+fn last_lines(path: &std::path::Path) -> String {
+    std::fs::read_to_string(path)
+        .map(|text| {
+            let lines: Vec<&str> = text.lines().collect();
+            lines[lines.len().saturating_sub(8)..].join("\n")
+        })
+        .unwrap_or_else(|e| format!("(nothing could be read: {e})"))
+}
+/// Starts one of the two servers on free ports and waits, for ten seconds, until
+/// the port that `signal` names answers and `key_of` has its key. What the
+/// server writes goes to a file of its folder. The ports are picked before the
+/// process starts and another test can take one in between, so a server that
+/// leaves during its start is started again on other ports, three times at
+/// most. One that leaves every time, or never listens, fails the test with its
+/// last lines. Ten seconds and not five: a server takes about 150 ms to listen
+/// on a runner of GitHub, and on a workstation with a busy disk eight of twelve
+/// had not printed the line that says their key is written after five seconds.
+async fn start_listening(
+    binary: &str,
+    arguments: impl Fn(u16) -> Vec<String>,
+    envs: &[(&str, &str)],
+    without: &[&str],
+    name: &str,
+    signal: impl Fn(u16) -> u16,
+    key_of: impl Fn(&std::path::Path) -> Option<String>,
+) -> Started {
+    let mut left = String::new();
+    for _ in 0..3 {
+        let dir = tempfile::tempdir().unwrap();
+        let port = free_port();
+        let output = dir.path().join("output.log");
+        let written = std::fs::File::create(&output).unwrap();
+        let mut command = Command::new(binary);
+        command
+            .current_dir(dir.path())
+            .args(arguments(port))
+            .envs(envs.iter().copied())
+            .stdout(written.try_clone().unwrap())
+            .stderr(written);
+        for variable in without {
+            command.env_remove(variable);
+        }
+        let mut child = command.spawn().unwrap();
+        let mut key = None;
+        for _ in 0..200 {
+            if let Some(status) = child.try_wait().unwrap() {
+                left = format!(
+                    "{name} left during its start with {status}. Its last lines:\n{}",
+                    last_lines(&output)
+                );
+                break;
+            }
+            if TcpStream::connect(("127.0.0.1", signal(port)))
+                .await
+                .is_ok()
+            {
+                if let Some(found) = key_of(dir.path()) {
+                    key = Some(found);
+                    break;
+                }
+            }
+            sleep(Duration::from_millis(50)).await;
+        }
+        if let Some(key) = key {
+            return Started {
+                child,
+                _dir: dir,
+                port,
+                key,
+            };
+        }
+        if left.is_empty() {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!(
+                "{name} did not listen within 10 seconds. Its last lines:\n{}",
+                last_lines(&output)
+            );
+        }
+    }
+    panic!("{left}");
 }
 impl Server {
     async fn start() -> Self {
@@ -65,50 +172,50 @@ impl Server {
         Self::start_with(proxies, &[], &[]).await
     }
     async fn start_with(proxies: &str, args: &[&str], envs: &[(&str, &str)]) -> Self {
-        let dir = tempfile::tempdir().unwrap();
-        let port = free_port();
-        let child = Command::new(env!("CARGO_BIN_EXE_hbbs"))
-            .current_dir(dir.path())
-            .args([
-                "-p",
-                &port.to_string(),
-                "-k",
-                "_",
-                "--trusted-proxies",
-                proxies,
-            ])
-            .args(args)
-            .envs(envs.iter().copied())
-            .env_remove("TRUSTED_PROXIES")
-            .env_remove("DB_URL")
-            .env("TEST_HBBS", "no")
-            .env("RUST_LOG", "info")
-            .env("TOKIO_WORKER_THREADS", "2")
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
-        let mut server = Self {
+        let mut environment = vec![
+            ("TEST_HBBS", "no"),
+            ("RUST_LOG", "info"),
+            ("TOKIO_WORKER_THREADS", "2"),
+        ];
+        environment.extend_from_slice(envs);
+        let Started {
             child,
-            _dir: dir,
+            _dir,
             port,
-            key: String::new(),
-        };
-        for _ in 0..100 {
-            assert!(
-                server.child.try_wait().unwrap().is_none(),
-                "hbbs exited during startup"
-            );
-            if TcpStream::connect(("127.0.0.1", port)).await.is_ok() {
-                if let Ok(key) = std::fs::read_to_string(server._dir.path().join("id_ed25519.pub"))
-                {
-                    server.key = key.trim().to_owned();
-                    return server;
-                }
-            }
-            sleep(Duration::from_millis(50)).await;
+            key,
+        } = start_listening(
+            env!("CARGO_BIN_EXE_hbbs"),
+            |port| {
+                [
+                    "-p",
+                    &port.to_string(),
+                    "-k",
+                    "_",
+                    "--trusted-proxies",
+                    proxies,
+                ]
+                .iter()
+                .map(|word| (*word).to_owned())
+                .chain(args.iter().map(|word| (*word).to_owned()))
+                .collect()
+            },
+            &environment,
+            &["TRUSTED_PROXIES", "DB_URL"],
+            "hbbs",
+            |port| port,
+            |dir| {
+                std::fs::read_to_string(dir.join("id_ed25519.pub"))
+                    .ok()
+                    .map(|key| key.trim().to_owned())
+            },
+        )
+        .await;
+        Self {
+            child,
+            _dir,
+            port,
+            key,
         }
-        panic!("hbbs failed to start");
     }
     async fn ws(&self) -> Ws {
         self.ws_ip("203.0.113.55").await
@@ -497,36 +604,35 @@ async fn persistence_failure_returns_server_error_without_claiming_identity() {
 
 #[tokio::test]
 async fn relay_preserves_messages_for_native_ws_and_mixed_pairs() {
-    let dir = tempfile::tempdir().unwrap();
-    let port = free_port();
-    let child = Command::new(env!("CARGO_BIN_EXE_hbbr"))
-        .current_dir(dir.path())
-        .args(["-p", &port.to_string(), "-k", "relay-test-key"])
-        .env("RUST_LOG", "info")
-        .env("TOKIO_WORKER_THREADS", "2")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-    let mut server = Server {
+    let Started {
         child,
-        _dir: dir,
+        _dir,
         port,
-        key: "relay-test-key".into(),
+        key,
+    } = start_listening(
+        env!("CARGO_BIN_EXE_hbbr"),
+        |port| {
+            vec![
+                "-p".into(),
+                port.to_string(),
+                "-k".into(),
+                "relay-test-key".into(),
+            ]
+        },
+        &[("RUST_LOG", "info"), ("TOKIO_WORKER_THREADS", "2")],
+        &[],
+        "hbbr",
+        |port| port + 2,
+        |_| Some("relay-test-key".into()),
+    )
+    .await;
+    let server = Server {
+        child,
+        _dir,
+        port,
+        key,
     };
-    for _ in 0..100 {
-        assert!(
-            server.child.try_wait().unwrap().is_none(),
-            "hbbr exited during startup"
-        );
-        if connect_async(format!("ws://127.0.0.1:{}/ws/relay", port + 2))
-            .await
-            .is_ok()
-        {
-            break;
-        }
-        sleep(Duration::from_millis(50)).await;
-    }
+    let port = server.port;
     // hbbr reserves native loopback connections for its management interface.
     // Connect through this machine's non-loopback address to exercise relay data.
     let host = local_ip_address::local_ip().expect("local interface for relay test");
