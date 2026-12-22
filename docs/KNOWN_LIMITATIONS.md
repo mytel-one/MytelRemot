@@ -5,24 +5,39 @@ relying on the product, as it is on the date below. A limitation leaves this
 file only when the change that removes it is on the default branch and a
 test or a recorded run proves it.
 
-Last updated: 2026-12-21 (the release `1.0.3` is published; the tags `v1.0.0`
-and `v1.0.1` were withdrawn before publication; one private installation is
-live on the public name of the product and still runs `1.0.2`). Until
-2026-12-10 this line read "nothing released, nothing deployed".
+Last updated: 2026-12-22 (the release `1.0.5` is published, after `1.0.4` and
+`1.0.3`; the tags `v1.0.0` and `v1.0.1` were withdrawn before publication; one
+private installation is live on the public name of the product and still runs
+`1.0.2`). Until 2026-12-10 this line read "nothing released, nothing deployed".
 
 ## Release state
 
-- **The current published release is `1.0.3`**, a full release, on `a6fea97`,
+- **The current published release is `1.0.5`**, a full release, on `d2617a7`,
   pushed and published on 2026-12-21. Its image of both architectures is on
-  Docker Hub (`dashsaman/mytel-remote:1.0.3`, also under `1.0` and `latest`;
-  digest `sha256:6a4bd41529a8b5f3c8c63ecca2d5894267efc0cc1ad2605ec62085c1ed610596`)
-  and on GitHub Container Registry. Both one-line installers were run with the
+  Docker Hub (`dashsaman/mytel-remote:1.0.5`, also under `1.0` and `latest`;
+  digest `sha256:f7a476130bad1526097b8eb62380a461ebab5078e8cd0cb45fce99a97cba68de`)
+  and on GitHub Container Registry. It was not run on a real machine: the lab of
+  real machines no longer exists. What was run is in `TEST_REPORT.md`, sections 13
+  and 14: the Docker way end to end on GitHub, the installation without a
+  container with the files of the release on two machines with systemd that are
+  containers of the workstation, and the one command of the README without Docker
+  from the public release on two such machines. **The one command with Docker
+  from a public release was not run outside GitHub for 1.0.4 and 1.0.5.** The four
+  evidence files of the release are signed with the key of the project
+  (`RELEASE_SIGNING.md`); no client is released and no image and no installer
+  package is signed. The defects the two releases close are DEF-106 to DEF-115 in
+  `DEFECT_REGISTER.md`.
+- **The release before it, `1.0.4`**, on `1637a68` (published on 2026-12-21),
+  carries one defect of display (DEF-114: the disk line of `doctor` on an
+  installation without a container printed its number twice) and one wrong
+  sentence in `build-info.json` (DEF-115); its image stays on Docker Hub under its
+  version tag.
+- **The release before it, `1.0.3`**, on `a6fea97`, published on 2026-12-21.
+  Both one-line installers were run with the
   files of the tag and the published image on five fresh machines (Ubuntu
   22.04, 24.04 and 26.04; Debian 12 and 13), and the two commands of the README
   as they stand from the public release on two of them
-  (`TEST_REPORT.md`, section 12). The four evidence files of the release are signed
-  with the key of the project (`RELEASE_SIGNING.md`); no client is released and no
-  image and no installer package is signed, as with `1.0.2`. What the release changes is in its notes; the defects it
+  (`TEST_REPORT.md`, section 12). What the release changes is in its notes; the defects it
   closes are DEF-090 to DEF-105 in `DEFECT_REGISTER.md`.
 - **The first published release was `1.0.2`** (2026-12-13). It was marked as a
   pre-release for some hours, until the owner made it a full release. The
