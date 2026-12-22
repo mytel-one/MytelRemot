@@ -1324,3 +1324,104 @@ probes of the console read the Dockerfile of the upstream project, not the one
 the product ships (`docker/Dockerfile`, whose health check is on readiness); the
 image layers are scanned for vulnerabilities only, never for secrets; the name of
 `ScheduleLocksTest` promises more than its one test about signal handlers.
+
+## 14. The release 1.0.5 — what was run, and on what (2026-12-21)
+
+The commit of the tag `v1.0.5` is `d2617a7`. From 1.0.4 it changes two things of
+the product — the disk line of the doctor of the installation without a container
+(DEF-114) and the sentence of `build-info.json` about the signatures (DEF-115) —
+and it holds the records of section 13. The conditions are those of section 13: a
+self-check, and no real machine.
+
+### 14.1 On GitHub
+
+| Workflow | Ref | Run | Result |
+| --- | --- | --- | --- |
+| `ci` | `d2617a7` (main) | 50923075875 | green (its counts were not read again: neither the console nor the browser client changed since `1637a68`) |
+| `security` | `d2617a7` (main) | 50923075826 | green |
+| `image` | `d2617a7` (main) | 50923075818 | green |
+| `ops-e2e` | `d2617a7` (main) | 50923075876 | green at once, four jobs |
+| `image` | tag `v1.0.5` | 50927003035 | green: the image for linux/amd64 and linux/arm64, and the draft of the release with its ten files |
+| `security` | tag `v1.0.5` | 50927002991 | green |
+| `image`, the manual job with the commercial registry | tag `v1.0.5` | 50929244960 | green: the copy on Docker Hub |
+| `release` | on the event of the publication | 50929741390 | green, five jobs |
+
+Before the push: the two private scans found nothing; on the workstation the unit
+tests of the installer (413, 456 and 76 checks, 0 failed, on Debian 12 and on
+Ubuntu 24.04) and ShellCheck.
+
+### 14.2 The release
+
+- Published on 2026-12-21 at 23:54 as a full release: not a draft, not a
+  pre-release.
+- Ten files were made by the `image` workflow on the tag and compared with the
+  files of the tag before the publication: every file of the release is the file
+  of the tag, and every checksum holds. Four were attached by the `release`
+  workflow on the event of the publication.
+- After the publication the fourteen assets were downloaded from a workstation
+  with no credential: the thirteen files of `SHA256SUMS` all check;
+  `build-info.json` names version 1.0.5, the tag `v1.0.5`, `prerelease: false`,
+  the source commit and the corrected sentence: the evidence files are attached
+  after the publication and signed after that.
+- The four evidence files were signed with the OpenPGP key of the project; the
+  signatures and the public key were added (nineteen assets, read as the public
+  API names them) and the signatures were downloaded again from the public
+  addresses and verified in a fresh key ring: four of four good.
+
+### 14.3 The image
+
+`dashsaman/mytel-remote:1.0.5`, `1.0` and `latest` hold one manifest list
+(`sha256:f7a476130bad1526097b8eb62380a461ebab5078e8cd0cb45fce99a97cba68de`), for
+linux/amd64 and linux/arm64, read without a credential. The tag `main` on Docker
+Hub was not moved. The image was not pulled from Docker Hub onto a fresh machine
+for this release.
+
+### 14.4 The round before the publication
+
+The installation without a container, with the ten files of the draft, on the two
+machines with systemd of section 13.4 (Ubuntu 24.04 and Debian 12, containers of
+the workstation): the installer ends with 0, the console is ready, `status`,
+`doctor` (every check ok, exit 0), `stop`, `start`, `restart`, ready again, no
+failed unit — and the disk line prints its number once on both ("ok 841142 MB
+free for the data"). DEF-114 is closed on what was seen there.
+
+### 14.5 After the publication: the one command of the README, from the public release
+
+- **Without Docker.** On a terminal of a fresh machine with systemd (a container
+  of the workstation), the command exactly as the README has it, with `sh` for
+  `sudo sh` because the shell is root there, every question answered with its
+  default by Enter (six questions): on Ubuntu 24.04 it ended with exit code 0
+  after 16 seconds, on Debian 12 after 19 seconds. From the workstation the
+  console answered ready with 200; the tool named release 1.0.5 (`d2617a7`) and
+  `doctor` passed every check. The same command of the public release 1.0.4 had
+  done the same on Ubuntu 24.04 in 24 seconds.
+- **With Docker: not achieved.** Twice on Ubuntu 24.04 the command installed the
+  engine and its plugin from the official repository, as it says, and the engine
+  then could not extract the layers of the image ("failed to extract layer … to
+  overlayfs"), the second time with a folder of its own for its images; the
+  installer stopped with exit code 10 and its message about the download. This is
+  an engine inside a container of the workstation: on GitHub the Docker way ran
+  end to end at the same commit (the job of `ops-e2e`), and on 2026-12-21 on five
+  real machines with 1.0.3 (section 12.4). The command of a public release with
+  Docker was not run on a real machine for 1.0.4 or 1.0.5.
+
+### 14.6 What was not tested
+
+- Everything that needs a real machine: both ways outside GitHub and the
+  containers of the workstation, the one command with Docker from the public
+  release, the update from 1.0.4 and the rollback of both ways, an update from an
+  image without a repository digest (DEF-106) on a real installation.
+- The three corrections of the browser client (`9223417`) on a live page: unit
+  tests only.
+- The image and the bundle of arm64 on a machine of that architecture.
+- The owner's installation: its server did not answer on 2026-12-21 nor on
+  2026-12-22, so it still runs `1.0.2`.
+- The clients (section 13.5). The Android client was not installed anywhere: the
+  emulator of the workstation did not get its package service up in three boots
+  (its system server was stopped by its own watchdog), and the manager that makes
+  a new virtual device is not installed there.
+- Other browsers, a real phone, a screen reader, any load.
+
+### 14.7 The register of acceptance
+
+Not changed by this release: 147 of 353 requirements with recorded evidence.

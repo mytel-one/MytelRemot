@@ -1431,7 +1431,7 @@ replaced.
 - Root cause: the correction of DEF-111 built its line with `${free:-word}` after `${free:+word}`; the first gives the value of the variable when it is set, not nothing
 - Proposed solution: applied on 2026-12-22 (release 1.0.5): the check is a function of its own, `doctor_disk`, and the number is printed once
 - Regression test: `installer/tests/30-install.sh`, "the disk line of the doctor names the number once", "and not a second time after it", "a disk under the limit fails", "a disk that cannot be asked fails and says so"
-- Status: **Resolved** (2026-12-22: unit tests; the release 1.0.4 carries the defect)
+- Status: **Resolved** (2026-12-22: unit tests; the release 1.0.4 carries the defect. In the release 1.0.5 the line was seen with the files of the release on both machines of its round, with the number once: `TEST_REPORT.md`, section 14.4)
 
 ## DEF-115 — build-info.json said the evidence files are signed before the publication
 

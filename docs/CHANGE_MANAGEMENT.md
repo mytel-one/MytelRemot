@@ -496,6 +496,24 @@ of the release were found in its round and its reading: DEF-114 and DEF-115,
 both corrected in the release that follows. The installation of the owner was
 not moved.
 
+**Then: the release 1.0.5 (2026-12-21).** One merge from the release 1.0.4 to
+it: `d2617a7` (the disk line of the doctor, DEF-114; the sentence of
+`build-info.json`, DEF-115; the records of the release 1.0.4; the version). One
+tag, `v1.0.5`, on `d2617a7`, pushed after the four workflows were green there at
+once (50923075875, 50923075826, 50923075818, 50923075876); on the tag the `image`
+and `security` workflows green (50927003035, 50927002991). Both secret scans ran
+before the push and found nothing. The image of the tag was copied to Docker Hub
+by the manual job (50929244960). The ten files of the draft were checked against
+the tag, and the installation without a container was run from them on the two
+machines with systemd of the release before. The release was published at 23:54
+UTC as a full release; the `release` workflow attached the four evidence files on
+the event of the publication (50929741390), they were signed right after and the
+signatures added (nineteen assets). After the publication the one command of the
+README without Docker was run from the public release, on a terminal, on two such
+machines (`TEST_REPORT.md`, section 14.5); the one command with Docker was not
+achieved in the containers of the workstation and was not run on a real machine.
+The installation of the owner was not moved.
+
 ## 6. How to add an entry
 
 Give the change the next identifier of its target, write the sanitized row
